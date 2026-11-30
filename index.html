@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
   <style>
     :root {
@@ -651,9 +653,14 @@
       </div>
 
       <div class="field-group">
-        <label for="googleTokenInput">🔑 Google OAuth Access Token (Gmail · Tasks · Calendar 실시간 연동)</label>
-        <input type="password" id="googleTokenInput" class="text-input" placeholder="ya29.... (OAuth Playground에서 발급)" />
-        <span style="font-size:11px; font-weight:500;">토큰 입력 후 저장하면 HQ에서 매일·매시간 Gmail, Tasks, Calendar를 자동으로 불러옵니다.</span>
+        <label for="gasWebAppUrlInput">🔗 Google Apps Script 웹앱 URL (Gmail · Tasks · Calendar 연동)</label>
+        <input type="url" id="gasWebAppUrlInput" class="text-input" placeholder="https://script.google.com/macros/s/..../exec" autocomplete="off" />
+        <span style="font-size:11px; font-weight:500;">Apps Script를 “웹 앱 · 실행 주체: 나 · 액세스 권한: 모든 사용자”로 배포한 뒤 나오는 /exec 주소를 붙여넣으세요.</span>
+      </div>
+      <div class="field-group">
+        <label for="gasSecretKeyInput">🔑 접근 비밀 키 (Apps Script의 SECRET_KEY)</label>
+        <input type="password" id="gasSecretKeyInput" class="text-input" placeholder="Apps Script 파일 상단의 SECRET_KEY 값" autocomplete="new-password" />
+        <span style="font-size:11px; font-weight:500;">웹앱 URL과 비밀 키를 입력하면 만료 없이 매시간 자동 동기화됩니다. 두 값은 이 브라우저(localStorage)에만 저장되고, 내려받는 index.html 파일에는 포함되지 않습니다.</span>
       </div>
 
       <div class="field-group">
@@ -782,7 +789,8 @@
           schedule: GOOGLE_CALENDAR_URL,
           rest: GOOGLE_KEEP_URL
         },
-        googleTasksToken: "",
+        gasWebAppUrl: "",
+        gasSecretKey: "",
         gmailMessages: [
           { id: "m1", subject: "[중요] 주간 자동화 스프린트 일정 확정 안내", from: "team@workspace.com", important: true },
           { id: "m2", subject: "[긴급] 신규 파트너십 제안서 회신 요청", from: "partner@client.co.kr", important: true },
@@ -853,8 +861,9 @@
           });
           return {
             urls: urls,
-            googleTasksToken: typeof parsed.googleTasksToken === "string" ? parsed.googleTasksToken : "",
-            gmailMessages: Array.isArray(parsed.gmailMessages) && parsed.gmailMessages.length > 0 ? parsed.gmailMessages : fallback.gmailMessages,
+            gasWebAppUrl: typeof parsed.gasWebAppUrl === "string" ? parsed.gasWebAppUrl : "",
+            gasSecretKey: typeof parsed.gasSecretKey === "string" ? parsed.gasSecretKey : "",
+            gmailMessages: Array.isArray(parsed.gmailMessages) ? parsed.gmailMessages : fallback.gmailMessages,
             dailyBriefingDate: typeof parsed.dailyBriefingDate === "string" ? parsed.dailyBriefingDate : "",
             lastHourlySlot: typeof parsed.lastHourlySlot === "string" ? parsed.lastHourlySlot : "",
             lastBriefingTime: typeof parsed.lastBriefingTime === "string" ? parsed.lastBriefingTime : "",
@@ -989,6 +998,16 @@
       }
 
       // === Download Standalone index.html for GitHub Pages ===
+      // 배포용 파일에는 웹앱 URL·비밀 키 등 로컬 설정이 절대 포함되지 않도록 마지막에 한 번 더 걸러냅니다.
+      function scrubSecretsFromHtml(html) {
+        let out = String(html || "");
+        const secret = (data.gasSecretKey || "").trim();
+        const gasUrl = (data.gasWebAppUrl || "").trim();
+        if (secret) out = out.split(secret).join("");
+        if (gasUrl) out = out.split(gasUrl).join("");
+        return out;
+      }
+
       function downloadIndexHtml() {
         try {
           const clonedDoc = document.documentElement.cloneNode(true);
@@ -1005,8 +1024,20 @@
             clonedToast.classList.remove("show");
             clonedToast.textContent = "";
           }
+          // 설정 입력값은 DOM 속성/텍스트 어느 쪽으로도 직렬화되지 않게 비워 둡니다.
+          ["#gasSecretKeyInput", "#gasWebAppUrlInput"].forEach(function (sel) {
+            const el = clonedDoc.querySelector(sel);
+            if (!el) return;
+            el.removeAttribute("value");
+            if (el.tagName === "TEXTAREA") el.textContent = "";
+          });
+          clonedDoc.querySelectorAll("input").forEach(function (el) {
+            el.removeAttribute("value");
+          });
 
-          const htmlContent = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
+          const rawHtml = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
+          const htmlContent = scrubSecretsFromHtml(rawHtml);
+          const scrubbed = htmlContent !== rawHtml;
           const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
@@ -1018,7 +1049,9 @@
           setTimeout(function () {
             URL.revokeObjectURL(url);
           }, 1500);
-          showToast("💾 GitHub 배포용 index.html 파일 다운로드가 시작됐어요!");
+          showToast(scrubbed
+            ? "💾 다운로드됐어요. (보안을 위해 웹앱 URL·비밀 키는 파일에서 제거했습니다)"
+            : "💾 GitHub 배포용 index.html 파일 다운로드가 시작됐어요!");
         } catch (err) {
           showToast("다운로드 중 오류가 발생했습니다. 브라우저 우클릭 → 다른 이름으로 저장을 이용해 주세요.");
         }
@@ -1065,128 +1098,218 @@
         };
       }
 
-      // === Google APIs Sync (Optional via OAuth Token) ===
+      // === Google Sync (Google Apps Script 웹앱 + 비밀 키) ===
+      // 웹앱 URL과 비밀 키는 브라우저 localStorage 에만 저장되며, 배포용 index.html 에는 절대 직렬화하지 않습니다.
+      const GAS_TIMEOUT_MS = 25000;
+
+      function hasGasConfig() {
+        return !!((data.gasWebAppUrl || "").trim() && (data.gasSecretKey || "").trim());
+      }
+
+      function gasHintText() {
+        return "[5개 방 가동] 설정에 Apps Script 웹앱 URL과 비밀 키를 입력하면 만료 없이 매시간 자동 동기화됩니다.";
+      }
+
+      // Apps Script 웹앱 호출.
+      // Content-Type 을 text/plain 으로 보내면 CORS preflight 없이 동작하고,
+      // 비밀 키도 URL 쿼리에 남지 않습니다(본문으로만 전송).
+      async function callGas(action) {
+        const url = (data.gasWebAppUrl || "").trim();
+        const key = (data.gasSecretKey || "").trim();
+        if (!url || !key) throw new Error("not_configured");
+
+        const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, GAS_TIMEOUT_MS) : null;
+        let res;
+        try {
+          res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ key: key, action: action || "all" }),
+            redirect: "follow",
+            signal: ctrl ? ctrl.signal : undefined
+          });
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        const text = await res.text();
+        let payload;
+        try {
+          payload = JSON.parse(text);
+        } catch (e) {
+          // 배포 권한이 맞지 않으면 Apps Script 가 HTML 로그인/오류 페이지를 돌려줍니다.
+          throw new Error("invalid_json");
+        }
+        if (!payload || payload.ok !== true) {
+          throw new Error((payload && payload.error) || "bad_response");
+        }
+        return payload;
+      }
+
+      function gasErrorToast(err, label) {
+        const msg = String((err && err.message) || err || "");
+        const name = String((err && err.name) || "");
+        if (msg === "not_configured") {
+          showToast("⚙️ " + gasHintText());
+          openSettingsModal();
+          return;
+        }
+        if (msg === "unauthorized") {
+          showToast("🔒 비밀 키가 올바르지 않아요. [5개 방 가동] 설정의 비밀 키를 확인해 주세요.");
+          return;
+        }
+        if (msg === "invalid_json") {
+          showToast("⚠️ " + label + " 응답을 읽지 못했어요. 웹앱 배포 설정(실행 주체: 나, 액세스: 모든 사용자)을 확인해 주세요.");
+          return;
+        }
+        if (name === "AbortError" || msg === "AbortError" || msg.indexOf("aborted") !== -1) {
+          showToast("⏱️ " + label + " 응답이 늦어요. 잠시 후 다시 시도해 주세요.");
+          return;
+        }
+        showToast("⚠️ " + label + " 동기화 실패: " + msg);
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function gasCalLabel(ev) {
+        const item = ev || {};
+        const title = item.title ? String(item.title) : "제목 없는 일정";
+        const loc = item.location ? " · " + String(item.location) : "";
+        if (item.allDay) {
+          const d = String(item.start || "");
+          const day = d.length >= 10 ? d.slice(5, 10) : "";
+          return "[" + (day || "종일") + " 종일] " + title + loc;
+        }
+        const start = item.start ? new Date(item.start) : null;
+        if (!start || isNaN(start.getTime())) return title + loc;
+        return "[" + pad2(start.getMonth() + 1) + "-" + pad2(start.getDate()) + " " + pad2(start.getHours()) + ":" + pad2(start.getMinutes()) + "] " + title + loc;
+      }
+
+      function gasMailDateLabel(m) {
+        if (!m || !m.date) return "";
+        const d = new Date(m.date);
+        if (!d || isNaN(d.getTime())) return "";
+        return " · " + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      // 응답 JSON 을 기존 화면 포맷으로 안전하게 반영 (없는 배열은 건드리지 않음)
+      function applyGasPayload(payload) {
+        const applied = { gmail: false, tasks: false, calendar: false };
+        if (!payload) return applied;
+
+        if (Array.isArray(payload.gmail)) {
+          data.gmailMessages = payload.gmail.map(function (m) {
+            const item = m || {};
+            return {
+              id: String(item.id || "gm_" + Math.random().toString(36).slice(2)),
+              subject: String(item.subject || "(제목 없음)"),
+              from: String(item.from || "알 수 없는 발신자"),
+              date: String(item.date || ""),
+              unread: item.unread === true,
+              important: item.starred === true
+            };
+          });
+          applied.gmail = true;
+        }
+
+        if (Array.isArray(payload.tasks)) {
+          data.rooms.tasks.todos = payload.tasks.map(function (t) {
+            const item = t || {};
+            const due = item.due ? String(item.due).slice(0, 10) : "";
+            const dueLabel = due.length === 10 ? " (마감 " + due.slice(5).replace("-", "/") + ")" : "";
+            return {
+              id: "gt_" + String(item.id || item.title || Math.random().toString(36).slice(2)),
+              text: String(item.title || "").trim() + dueLabel,
+              done: item.completed === true || item.status === "completed"
+            };
+          }).filter(function (t) { return t.text; });
+          applied.tasks = true;
+        }
+
+        if (Array.isArray(payload.calendar)) {
+          data.rooms.schedule.todos = payload.calendar.map(function (ev) {
+            const item = ev || {};
+            return {
+              id: "gc_" + String(item.id || item.title || Math.random().toString(36).slice(2)),
+              text: gasCalLabel(item),
+              done: false
+            };
+          });
+          applied.calendar = true;
+        }
+
+        return applied;
+      }
+
       async function syncGoogleGmail(silent) {
-        const token = (data.googleTasksToken || "").trim();
-        if (!token) {
+        if (!hasGasConfig()) {
           if (!silent) {
-            showToast("실시간 Gmail 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
+            showToast("⚙️ " + gasHintText());
             openSettingsModal();
           }
           return false;
         }
         if (!silent) showToast("🔄 Gmail 최근 메일을 불러오는 중...");
         try {
-          const listRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=6&q=in:inbox", {
-            headers: { Authorization: "Bearer " + token }
-          });
-          if (!listRes.ok) throw new Error("HTTP " + listRes.status);
-          const listJson = await listRes.json();
-          const rawIds = Array.isArray(listJson.messages) ? listJson.messages : [];
-          const fetched = [];
-          for (let i = 0; i < rawIds.length; i++) {
-            const msgId = rawIds[i].id;
-            const mRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + encodeURIComponent(msgId) + "?format=metadata&metadataHeaders=Subject&metadataHeaders=From", {
-              headers: { Authorization: "Bearer " + token }
-            });
-            if (!mRes.ok) continue;
-            const mJson = await mRes.json();
-            const headers = (mJson.payload && mJson.payload.headers) || [];
-            const subjObj = headers.find(function (h) { return h.name === "Subject"; });
-            const fromObj = headers.find(function (h) { return h.name === "From"; });
-            const labels = Array.isArray(mJson.labelIds) ? mJson.labelIds : [];
-            fetched.push({
-              id: msgId,
-              subject: (subjObj && subjObj.value) || "(제목 없음)",
-              from: (fromObj && fromObj.value) || "알 수 없는 발신자",
-              important: labels.indexOf("STARRED") !== -1 || labels.indexOf("IMPORTANT") !== -1
-            });
-          }
-          if (fetched.length > 0) {
-            data.gmailMessages = fetched;
-            safeSaveData();
-            renderStatusCard();
-            if (!silent) showToast("📧 Gmail 받은편지함 " + fetched.length + "건을 동기화했어요!");
-          } else if (!silent) {
-            showToast("가져온 새 메일이 없어요.");
-          }
+          const payload = await callGas("gmail");
+          applyGasPayload(payload);
+          safeSaveData();
+          renderStatusCard();
+          if (!silent) showToast("📧 Gmail 받은편지함 " + (data.gmailMessages || []).length + "건을 동기화했어요!");
           return true;
         } catch (err) {
-          if (!silent) showToast("Gmail 동기화 실패: Gmail API 권한 및 토큰을 확인해 주세요.");
+          if (!silent) gasErrorToast(err, "Gmail");
           return false;
         }
       }
 
       async function syncGoogleTasks(silent) {
-        const token = (data.googleTasksToken || "").trim();
-        if (!token) {
+        if (!hasGasConfig()) {
           if (!silent) {
-            showToast("실시간 Tasks 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
+            showToast("⚙️ " + gasHintText());
             openSettingsModal();
           }
           return false;
         }
         if (!silent) showToast("🔄 Google Tasks 목록을 불러오는 중...");
         try {
-          const res = await fetch("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?showCompleted=true&maxResults=20", {
-            headers: { Authorization: "Bearer " + token }
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const json = await res.json();
-          const items = Array.isArray(json.items) ? json.items : [];
-          data.rooms.tasks.todos = items
-            .filter(function (it) { return it.title && it.title.trim(); })
-            .map(function (it) {
-              return {
-                id: "gt_" + it.id,
-                text: it.title.trim(),
-                done: it.status === "completed"
-              };
-            });
+          const payload = await callGas("tasks");
+          applyGasPayload(payload);
           safeSaveData();
           renderStatusCard();
-          if (!silent) showToast("✅ Google Tasks " + data.rooms.tasks.todos.length + "건을 동기화했어요!");
+          if (!silent) {
+            showToast("✅ Google Tasks " + data.rooms.tasks.todos.length + "건을 동기화했어요!");
+            if (payload.notes && payload.notes.tasks) showToast("ℹ️ " + payload.notes.tasks);
+          }
           return true;
         } catch (err) {
-          if (!silent) showToast("Google Tasks 동기화 실패: 토큰 만료 여부를 확인해 주세요.");
+          if (!silent) gasErrorToast(err, "Google Tasks");
           return false;
         }
       }
 
       async function syncGoogleCalendar(silent) {
-        const token = (data.googleTasksToken || "").trim();
-        if (!token) {
+        if (!hasGasConfig()) {
           if (!silent) {
-            showToast("실시간 캘린더 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
+            showToast("⚙️ " + gasHintText());
             openSettingsModal();
           }
           return false;
         }
         if (!silent) showToast("🔄 Google Calendar 일정을 불러오는 중...");
         try {
-          const timeMin = new Date().toISOString();
-          const url = "https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=15&timeMin=" + encodeURIComponent(timeMin);
-          const res = await fetch(url, {
-            headers: { Authorization: "Bearer " + token }
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const json = await res.json();
-          const items = Array.isArray(json.items) ? json.items : [];
-          data.rooms.schedule.todos = items.map(function (ev) {
-            const rawStart = (ev.start && (ev.start.dateTime || ev.start.date)) || "";
-            const shortDate = rawStart ? rawStart.slice(5, 16).replace("T", " ") : "";
-            return {
-              id: "gc_" + ev.id,
-              text: (shortDate ? "[" + shortDate + "] " : "") + (ev.summary || "제목 없는 일정"),
-              done: false
-            };
-          });
+          const payload = await callGas("calendar");
+          applyGasPayload(payload);
           safeSaveData();
           renderStatusCard();
           if (!silent) showToast("📅 Google Calendar 일정 " + data.rooms.schedule.todos.length + "건을 불러왔어요!");
           return true;
         } catch (err) {
-          if (!silent) showToast("Google Calendar 동기화 실패: 토큰 권한을 확인해 주세요.");
+          if (!silent) gasErrorToast(err, "Google Calendar");
           return false;
         }
       }
@@ -1203,16 +1326,23 @@
         data.lastHourlySlot = getCurrentHourlySlot();
         data.lastBriefingTime = formatTimeHHMM(new Date());
 
-        const token = (data.googleTasksToken || "").trim();
-        if (token) {
+        if (hasGasConfig()) {
           if (!isAutoTrigger) {
-            showToast("🔄 오늘의 Gmail · Google Tasks · 캘린더를 동기화해 브리핑을 정리합니다...");
+            showToast("🔄 Gmail · Google Tasks · 캘린더를 한 번에 동기화해 브리핑을 정리합니다...");
           }
-          await Promise.all([
-            syncGoogleCalendar(true),
-            syncGoogleTasks(true),
-            syncGoogleGmail(true)
-          ]);
+          try {
+            // action: "all" 한 번으로 세 가지를 동시에 갱신 (호출 1회)
+            const payload = await callGas("all");
+            applyGasPayload(payload);
+            if (!isAutoTrigger) {
+              if (payload.notes && payload.notes.tasks) showToast("ℹ️ " + payload.notes.tasks);
+              if (payload.notes && (payload.notes.gmail || payload.notes.calendar)) {
+                showToast("⚠️ 일부 데이터를 불러오지 못했어요: " + [payload.notes.gmail, payload.notes.calendar].filter(Boolean).join(" / "));
+              }
+            }
+          } catch (err) {
+            if (!isAutoTrigger) gasErrorToast(err, "브리핑");
+          }
         }
 
         safeSaveData();
@@ -1338,9 +1468,9 @@
                 '<span>' + (data.lastBriefingTime ? '업데이트 ' + escapeHtml(data.lastBriefingTime) : '정시 대기') + '</span>' +
               '</div>' +
               '<div style="font-size:11px; color:var(--muted);">' +
-                ((data.googleTasksToken || "").trim()
-                  ? '🟢 Google API 실시간 연동 ON (매일 &amp; 매시간 정각 자동 갱신)'
-                  : '🟡 로컬 데이터 브리핑 중 (실시간 메일·일정은 우측 [5개 방 가동]에서 토큰 입력)') +
+                (hasGasConfig()
+                  ? '🟢 Apps Script 연동 ON (만료 없이 매일 &amp; 매시간 정각 자동 갱신)'
+                  : '🟡 로컬 데이터 브리핑 중 (실시간 메일·일정은 우측 [5개 방 가동]에서 웹앱 URL·비밀 키 입력)') +
               '</div>' +
               '<div class="briefing-group">' +
                 '<div class="briefing-group-title">📅 주요 캘린더 일정 (' + activeSchedules.length + '건)</div>' +
@@ -1365,7 +1495,7 @@
               '<div class="briefing-item">' +
                 '<div style="min-width:0; flex:1;">' +
                   '<div style="font-weight:700; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(m.subject) + '</div>' +
-                  '<div style="font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(m.from) + '</div>' +
+                  '<div style="font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + (m.unread ? '<span style="color:#c2410c; font-weight:700;">● </span>' : "") + escapeHtml(m.from) + escapeHtml(gasMailDateLabel(m)) + '</div>' +
                 '</div>' +
                 '<button type="button" class="icon-btn ' + (m.important ? "starred" : "") + '" data-mail-star="' + escapeHtml(m.id) + '" title="HQ 중요 메일 표시">' + (m.important ? "⭐" : "☆") + '</button>' +
               '</div>'
@@ -2348,7 +2478,8 @@
       // === Settings Modal ===
       const settingsModal = document.getElementById("settingsModal");
       function openSettingsModal() {
-        document.getElementById("googleTokenInput").value = data.googleTasksToken || "";
+        document.getElementById("gasWebAppUrlInput").value = data.gasWebAppUrl || "";
+        document.getElementById("gasSecretKeyInput").value = data.gasSecretKey || "";
         document.getElementById("urlOverviewInput").value = data.urls.overview || "";
         document.getElementById("urlHqInput").value = data.urls.hq || "";
         document.getElementById("urlGmailInput").value = data.urls.gmail || "";
@@ -2386,7 +2517,8 @@
       bindCustomSprite("file4everbae", "4everbae");
 
       document.getElementById("btnSaveSettings").addEventListener("click", function () {
-        data.googleTasksToken = document.getElementById("googleTokenInput").value.trim();
+        data.gasWebAppUrl = document.getElementById("gasWebAppUrlInput").value.trim();
+        data.gasSecretKey = document.getElementById("gasSecretKeyInput").value.trim();
         data.urls.overview = document.getElementById("urlOverviewInput").value.trim() || GOOGLE_GMAIL_URL;
         data.urls.hq = document.getElementById("urlHqInput").value.trim() || GOOGLE_CALENDAR_URL;
         data.urls.gmail = document.getElementById("urlGmailInput").value.trim() || GOOGLE_GMAIL_URL;
@@ -2397,7 +2529,10 @@
         settingsModal.classList.remove("open");
         renderStatusCard();
         showToast("✅ 연동 설정이 저장되었습니다!");
-        if (data.googleTasksToken) {
+        if (data.gasWebAppUrl && !/^https:\/\/script\.google\.com\/macros\/s\/[^\s/]+\/exec/.test(data.gasWebAppUrl)) {
+          showToast("ℹ️ 웹앱 URL 형식을 확인해 주세요: https://script.google.com/macros/s/…/exec");
+        }
+        if (hasGasConfig()) {
           refreshDailyBriefing(false);
         }
       });
