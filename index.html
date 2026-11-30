@@ -1,2319 +1,2125 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>uspecial &amp; 4everbae 합동 비서실</title>
-<style>
-  :root {
-    --bg: #f6f0e6;
-    --card: #fffdf9;
-    --soft: #f3eadc;
-    --walnut: #7c4923;
-    --walnut-dark: #5e3517;
-    --walnut-soft: #efe3d2;
-    --ink: #352417;
-    --muted: #7f6c5a;
-    --border: #e7dccb;
-    --green: #2c8a56;
-    --green-bg: #e7f6ee;
-    --amber-bg: #fff6d9;
-    --amber-border: #e8cf86;
-    --shadow: 0 10px 28px rgba(84, 52, 24, 0.08);
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    padding: 16px 14px 28px;
-    line-height: 1.45;
-  }
-
-  .app-shell {
-    width: 100%;
-    max-width: 520px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* 1. Top Navigation (2 rows x 3 pills) */
-  .top-nav {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-
-  .nav-pill {
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--ink);
-    border-radius: 999px;
-    padding: 10px 8px;
-    font-size: 13.5px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    box-shadow: 0 2px 6px rgba(84, 52, 24, 0.04);
-    transition: all 0.16s ease;
-  }
-
-  .nav-pill:hover {
-    background: var(--soft);
-  }
-
-  .nav-pill.active {
-    background: var(--walnut);
-    color: #fff;
-    border-color: var(--walnut);
-    box-shadow: 0 6px 14px rgba(124, 73, 35, 0.28);
-  }
-
-  /* Main Responsive Grid */
-  .main-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .left-col,
-  .right-col {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  /* 2. Status / Room Detail Card */
-  .status-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 18px 18px 16px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .card-top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .badge-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--walnut-soft);
-    color: var(--walnut-dark);
-    font-size: 11.5px;
-    font-weight: 800;
-    padding: 5px 11px;
-    border-radius: 999px;
-  }
-
-  .badge-linked {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--green-bg);
-    color: var(--green);
-    font-size: 11px;
-    font-weight: 800;
-    padding: 4px 10px;
-    border-radius: 999px;
-  }
-
-  .dot-green {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #28a764;
-    display: inline-block;
-  }
-
-  .card-title {
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-
-  .card-subtitle {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.5;
-  }
-
-  .btn-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .btn-quick-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  .btn-primary {
-    width: 100%;
-    border: none;
-    background: var(--walnut);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 800;
-    padding: 13px 16px;
-    border-radius: 14px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    box-shadow: 0 6px 16px rgba(124, 73, 35, 0.24);
-    transition: background 0.16s ease, transform 0.12s ease;
-  }
-
-  .btn-primary:hover {
-    background: var(--walnut-dark);
-  }
-
-  .btn-primary:active {
-    transform: scale(0.985);
-  }
-
-  .btn-soft {
-    width: 100%;
-    border: 1px solid var(--border);
-    background: var(--soft);
-    color: var(--walnut-dark);
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 10px 12px;
-    border-radius: 12px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    transition: background 0.15s ease;
-  }
-
-  .btn-soft:hover {
-    background: #eadcca;
-  }
-
-  .section-label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  .todo-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .todo-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #faf6ef;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 8px 10px;
-  }
-
-  .todo-item input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--walnut);
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .todo-text {
-    flex: 1;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink);
-    word-break: break-word;
-  }
-
-  .todo-text.done {
-    text-decoration: line-through;
-    color: var(--muted);
-  }
-
-  .gmail-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .gmail-item {
-    background: #fff9f2;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 8px 10px;
-    font-size: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .gmail-subject {
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .gmail-from {
-    font-size: 11px;
-    color: var(--muted);
-  }
-
-  .gmail-item-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .star-btn {
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-size: 14px;
-    line-height: 1;
-    padding: 2px;
-    color: #c8b8a4;
-    flex-shrink: 0;
-  }
-
-  .star-btn.starred {
-    color: #e69b00;
-  }
-
-  .briefing-box {
-    background: #fcf8f0;
-    border: 1px solid #e4d5be;
-    border-radius: 14px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .briefing-date {
-    font-size: 11.5px;
-    font-weight: 800;
-    color: var(--walnut-dark);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .briefing-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .briefing-group-title {
-    font-size: 11.5px;
-    font-weight: 800;
-    color: var(--ink);
-  }
-
-  .briefing-list {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .briefing-row {
-    font-size: 12px;
-    color: var(--ink);
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 6px 9px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .briefing-empty {
-    font-size: 11.5px;
-    color: var(--muted);
-    padding: 4px 2px;
-  }
-
-  .todo-del {
-    border: none;
-    background: transparent;
-    color: #ad9a85;
-    cursor: pointer;
-    font-size: 13px;
-    padding: 2px 6px;
-    border-radius: 6px;
-  }
-
-  .todo-del:hover {
-    color: #c2410c;
-    background: rgba(194, 65, 12, 0.08);
-  }
-
-  .inline-form {
-    display: flex;
-    gap: 6px;
-  }
-
-  .text-input {
-    flex: 1;
-    min-width: 0;
-    border: 1px solid var(--border);
-    background: #faf6ef;
-    color: var(--ink);
-    border-radius: 11px;
-    padding: 9px 12px;
-    font-size: 13px;
-    outline: none;
-  }
-
-  .text-input:focus {
-    border-color: var(--walnut);
-    background: #fff;
-  }
-
-  .btn-small {
-    border: none;
-    background: var(--walnut);
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 0 14px;
-    border-radius: 11px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .btn-small:hover {
-    background: var(--walnut-dark);
-  }
-
-  .memo-area {
-    width: 100%;
-    min-height: 76px;
-    resize: vertical;
-    border: 1px solid var(--border);
-    background: #faf6ef;
-    color: var(--ink);
-    border-radius: 12px;
-    padding: 10px 12px;
-    font-family: inherit;
-    font-size: 13px;
-    outline: none;
-  }
-
-  .memo-area:focus {
-    border-color: var(--walnut);
-    background: #fff;
-  }
-
-  /* 3. Control Strip */
-  .control-strip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .ctrl-pill {
-    flex: 1;
-    min-width: 100px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--ink);
-    border-radius: 999px;
-    padding: 9px 10px;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    box-shadow: 0 2px 6px rgba(84, 52, 24, 0.04);
-    transition: all 0.15s ease;
-  }
-
-  .ctrl-pill:hover {
-    background: var(--soft);
-  }
-
-  .ctrl-pill.motion-on {
-    background: var(--amber-bg);
-    border-color: var(--amber-border);
-    color: #7d5210;
-  }
-
-  /* 4. 2.5D Isometric Wood Diorama Stage */
-  .diorama-stage {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1 / 0.94;
-    border-radius: 26px;
-    overflow: hidden;
-    background: radial-gradient(circle at 50% 35%, #fdf6ea 0%, #efe1cc 100%);
-    border: 1px solid var(--border);
-    box-shadow: 0 16px 38px rgba(84, 52, 24, 0.14);
-    user-select: none;
-    touch-action: manipulation;
-    cursor: pointer;
-  }
-
-  #dioramaCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .pin-overlay {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .room-pin {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    pointer-events: auto;
-    border: 1.5px solid rgba(124, 73, 35, 0.16);
-    background: rgba(255, 253, 249, 0.94);
-    color: var(--ink);
-    border-radius: 999px;
-    padding: 5px 11px;
-    font-size: 11.5px;
-    font-weight: 800;
-    cursor: pointer;
-    white-space: nowrap;
-    box-shadow: 0 5px 14px rgba(58, 35, 16, 0.18);
-    transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
-  }
-
-  .room-pin:hover {
-    transform: translate(-50%, -56%) scale(1.04);
-    background: #fff;
-  }
-
-  .room-pin.active {
-    background: var(--walnut);
-    color: #fff;
-    border-color: var(--walnut);
-  }
-
-  /* 5. Command Bar */
-  .command-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 10px;
-    box-shadow: 0 4px 12px rgba(84, 52, 24, 0.05);
-  }
-
-  .command-form {
-    display: flex;
-    gap: 7px;
-  }
-
-  /* Footer Privacy Note */
-  .privacy-note {
-    text-align: center;
-    font-size: 11.5px;
-    color: var(--muted);
-    padding: 2px 8px;
-    line-height: 1.5;
-  }
-
-  /* Settings Modal */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(38, 25, 14, 0.48);
-    backdrop-filter: blur(4px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 100;
-  }
-
-  .modal-backdrop.open {
-    display: flex;
-  }
-
-  .modal-box {
-    width: 100%;
-    max-width: 460px;
-    max-height: 88vh;
-    overflow-y: auto;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    box-shadow: 0 20px 50px rgba(35, 20, 10, 0.25);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .modal-head {
-    padding: 15px 18px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .modal-head h2 {
-    font-size: 15px;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  .modal-close {
-    border: none;
-    background: var(--soft);
-    color: var(--ink);
-    width: 30px;
-    height: 30px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-weight: 800;
-  }
-
-  .modal-body {
-    padding: 16px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .modal-group-title {
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--walnut-dark);
-    margin-bottom: 8px;
-  }
-
-  .field-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .field-row {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .field-row label {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  .upload-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .upload-card {
-    border: 1px dashed #cdbba4;
-    background: #faf5ec;
-    border-radius: 14px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    text-align: center;
-  }
-
-  .upload-card strong {
-    font-size: 12px;
-  }
-
-  .upload-card span {
-    font-size: 10.5px;
-    color: var(--muted);
-  }
-
-  .upload-label {
-    display: inline-block;
-    background: var(--walnut);
-    color: #fff;
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 6px 12px;
-    border-radius: 9px;
-    cursor: pointer;
-  }
-
-  .modal-foot {
-    padding: 12px 18px 16px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    gap: 8px;
-  }
-
-  /* Toast */
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: 22px;
-    transform: translateX(-50%) translateY(16px);
-    background: rgba(45, 29, 17, 0.94);
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 10px 16px;
-    border-radius: 999px;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.22s ease, transform 0.22s ease;
-    z-index: 200;
-    max-width: 90vw;
-    text-align: center;
-  }
-
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  /* Desktop 2-Column Adaptive Layout */
-  @media (min-width: 920px) {
-    .app-shell {
-      max-width: 1080px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>uspecial &amp; 4everbae 합동 비서실</title>
+  <style>
+    :root {
+      --bg: #f6efe4;
+      --card: #fffdf9;
+      --card-soft: #f2e8d9;
+      --wood: #7c4a21;
+      --wood-dark: #5c3415;
+      --wood-light: #b68456;
+      --gold: #f5e6c8;
+      --gold-border: #e1c799;
+      --text: #36281c;
+      --muted: #7b6855;
+      --green: #16a34a;
+      --border: #e6d8c3;
+      --shadow: 0 10px 26px rgba(74, 46, 20, 0.08);
     }
-    .top-nav {
-      grid-template-columns: repeat(6, 1fr);
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      line-height: 1.5;
     }
+
+    .app-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(74, 46, 20, 0.04);
+      transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .tab-btn:active { transform: scale(0.97); }
+    .tab-btn.active {
+      background: var(--wood);
+      color: #fffaf3;
+      border-color: var(--wood);
+      box-shadow: 0 6px 14px rgba(124, 74, 33, 0.25);
+    }
+
     .main-grid {
       display: grid;
-      grid-template-columns: 420px 1fr;
-      gap: 18px;
-      align-items: start;
+      grid-template-columns: 1fr;
+      gap: 14px;
     }
-    .diorama-stage {
-      aspect-ratio: 1 / 0.88;
-    }
-  }
 
-  @media (max-width: 440px) {
-    .nav-pill { font-size: 12.5px; padding: 9px 6px; }
-    .room-pin { font-size: 10.5px; padding: 4px 8px; }
-    .upload-grid { grid-template-columns: 1fr; }
-    .btn-quick-grid { grid-template-columns: 1fr; }
-  }
-</style>
+    @media (min-width: 920px) {
+      .top-tabs { grid-template-columns: repeat(6, 1fr); }
+      .main-grid {
+        grid-template-columns: 420px 1fr;
+        align-items: start;
+      }
+    }
+
+    .status-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .badge-pill {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--gold);
+      border: 1px solid var(--gold-border);
+      color: #6b441e;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #2b1d12;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .primary-cta {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      background: var(--wood);
+      color: #fffaf2;
+      padding: 13px 16px;
+      font-size: 14.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(124, 74, 33, 0.25);
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+
+    .primary-cta:hover { background: var(--wood-dark); }
+    .primary-cta:active { transform: scale(0.985); }
+
+    .secondary-cta {
+      appearance: none;
+      width: 100%;
+      border: 1.5px solid var(--gold-border);
+      border-radius: 15px;
+      background: #fbf3e4;
+      color: #5c3818;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+
+    .secondary-cta:hover { background: #f4e6cc; }
+    .secondary-cta:active { transform: scale(0.985); }
+
+    .quick-links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-chip {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(74, 46, 20, 0.04);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pill-chip:active { transform: scale(0.96); }
+    .pill-chip.motion-on {
+      background: #fbf0d9;
+      border-color: #e4c78e;
+      color: #6b4719;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+    }
+
+    .diorama-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1.03;
+      max-height: 600px;
+      border-radius: 28px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 24%, #fffaf1 0%, #f1e5d2 62%, #e6d4ba 100%);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    #officeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .pin-layer, .bubble-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .room-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      appearance: none;
+      border: 1.5px solid #eadcc6;
+      background: rgba(255, 253, 249, 0.96);
+      color: #2f2116;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(58, 35, 14, 0.16);
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+      z-index: 5;
+    }
+
+    .room-pin:hover {
+      transform: translate(-50%, -54%) scale(1.04);
+      background: #fff;
+    }
+
+    .room-pin.active {
+      background: var(--wood);
+      color: #fffaf2;
+      border-color: var(--wood);
+    }
+
+    .speech-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(255, 253, 248, 0.97);
+      border: 1.5px solid #dfc8a4;
+      color: #362516;
+      border-radius: 14px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 5px 12px rgba(60, 36, 14, 0.14);
+      z-index: 6;
+      animation: popIn 0.2s ease-out;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      border-width: 6px 5px 0;
+      border-style: solid;
+      border-color: rgba(255, 253, 248, 0.97) transparent transparent;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translate(-50%, -90%) scale(0.92); }
+      to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+    }
+
+    /* HQ Daily & Hourly Briefing Box */
+    .briefing-box {
+      background: #fbf5ea;
+      border: 1.5px solid #e6d3b3;
+      border-radius: 18px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .briefing-date {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #7c4a21;
+      border-bottom: 1px dashed #e0cbb0;
+      padding-bottom: 6px;
+    }
+
+    .briefing-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .briefing-group-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #4a3320;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .briefing-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .briefing-item {
+      font-size: 12.5px;
+      color: #36281c;
+      background: #fffdf9;
+      border: 1px solid #eadcc6;
+      border-radius: 10px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .briefing-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f5e6c8;
+      color: #6b441e;
+      white-space: nowrap;
+    }
+
+    /* Checklist & Memo inside Room View */
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #6e553f;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .todo-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fbf7f0;
+      border: 1px solid #eadcc6;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .todo-left input[type="checkbox"] {
+      accent-color: var(--wood);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .todo-text {
+      word-break: break-word;
+    }
+
+    .todo-text.done {
+      text-decoration: line-through;
+      color: #9b8876;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #9b8876;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover { background: #efe2cf; color: var(--wood-dark); }
+    .icon-btn.starred { color: #d97706; }
+
+    .add-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid var(--border);
+      background: #fbf7f0;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .text-input:focus { border-color: var(--wood-light); background: #fff; }
+
+    .small-btn {
+      appearance: none;
+      border: none;
+      background: var(--wood);
+      color: #fffaf2;
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .memo-area {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      border: 1.5px solid var(--border);
+      background: #fbf7f0;
+      border-radius: 14px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .memo-area:focus { border-color: var(--wood-light); background: #fff; }
+
+    .command-bar {
+      display: flex;
+      gap: 6px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: 0 4px 12px rgba(74, 46, 20, 0.05);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 10px 0;
+      line-height: 1.55;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(38, 24, 12, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(38, 24, 12, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(16px);
+      background: #2f2116;
+      color: #fffaf2;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
 <body>
+  <div class="app-wrap">
+    <!-- 상단 6개 탭 -->
+    <nav class="top-tabs" aria-label="부서 이동 탭">
+      <button class="tab-btn" data-tab="overview">🗺️ 전체 지도</button>
+      <button class="tab-btn active" data-tab="hq">🎯 HQ</button>
+      <button class="tab-btn" data-tab="gmail">📧 Gmail</button>
+      <button class="tab-btn" data-tab="tasks">✅ 할일</button>
+      <button class="tab-btn" data-tab="schedule">📅 일정</button>
+      <button class="tab-btn" data-tab="rest">💡 Keep</button>
+    </nav>
 
-<div class="app-shell">
-  <!-- === 1. Top Navigation (2 rows x 3 pill buttons) === -->
-  <nav class="top-nav" aria-label="비서실 방 탐색">
-    <button type="button" class="nav-pill active" data-tab="overview">🗺️ 전체 지도</button>
-    <button type="button" class="nav-pill" data-tab="hq">🎯 HQ</button>
-    <button type="button" class="nav-pill" data-tab="gmail">📧 Gmail</button>
-    <button type="button" class="nav-pill" data-tab="tasks">✅ 할일</button>
-    <button type="button" class="nav-pill" data-tab="schedule">📅 일정</button>
-    <button type="button" class="nav-pill" data-tab="rest">💡 Keep</button>
-  </nav>
+    <div class="main-grid">
+      <!-- 좌측/상단 상태 및 부서 상세 카드 -->
+      <section class="status-card" id="statusCard"></section>
 
-  <div class="main-grid">
-    <!-- Left Column: Status / Room Card + Control Bar + Command Input -->
-    <div class="left-col">
-      <!-- === 2. Dynamic Status / Room Card === -->
-      <section id="statusCard" class="status-card" aria-live="polite"></section>
+      <!-- 우측/하단 2.5D 아이소메트릭 디오라마 영역 -->
+      <section style="display:flex; flex-direction:column; gap:10px;">
+        <div class="control-bar">
+          <button class="pill-chip" id="btnOverviewChip">🗺️ 전체 지도</button>
+          <button class="pill-chip motion-on" id="btnMotionChip">✨ 움직임 ON</button>
+          <button class="pill-chip" id="btnSettingsChip"><span class="live-dot"></span> 5개 방 가동</button>
+        </div>
 
-      <!-- === 3. Control Strip === -->
-      <div class="control-strip">
-        <button type="button" id="btnOverviewQuick" class="ctrl-pill">🗺️ 전체 지도</button>
-        <button type="button" id="btnMotionToggle" class="ctrl-pill motion-on">✨ 움직임 ON</button>
-        <button type="button" id="btnOpenSettings" class="ctrl-pill"><span class="dot-green"></span>5개 방 가동</button>
-      </div>
+        <div class="diorama-stage" id="dioramaStage">
+          <canvas id="officeCanvas"></canvas>
+          <div class="pin-layer" id="pinLayer"></div>
+          <div class="bubble-layer" id="bubbleLayer"></div>
+        </div>
 
-      <!-- === 5. Command Input Bar === -->
-      <div class="command-card">
-        <form id="cmdForm" class="command-form">
-          <input id="cmdInput" type="text" class="text-input" autocomplete="off"
-                 placeholder="비서실에 지시하기 (예: 오늘 브리핑해줘, 지메일 확인, 할일 정리, 일정)" />
-          <button type="submit" class="btn-small">전송</button>
+        <!-- 빠른 지시 입력 바 -->
+        <form class="command-bar" id="commandForm">
+          <input
+            type="text"
+            class="text-input"
+            id="commandInput"
+            placeholder="지시 입력 (예: 오늘 브리핑해줘, 메일 확인, 일정 정리, 할일 추가)"
+            autocomplete="off"
+          />
+          <button type="submit" class="small-btn">전달</button>
         </form>
-      </div>
+      </section>
     </div>
 
-    <!-- Right Column: 2.5D Isometric Diorama -->
-    <div class="right-col">
-      <!-- === 4. Interactive 2.5D Isometric Wood Diorama Stage === -->
-      <div id="dioramaStage" class="diorama-stage">
-        <canvas id="dioramaCanvas"></canvas>
-        <div class="pin-overlay">
-          <button type="button" class="room-pin" data-pin="hq"       style="left: 50%; top: 37%;">🎯 HQ · 브리핑</button>
-          <button type="button" class="room-pin" data-pin="tasks"    style="left: 27%; top: 53%;">✅ 할일 🔗</button>
-          <button type="button" class="room-pin" data-pin="gmail"    style="left: 73%; top: 47%;">📧 Gmail 🔗</button>
-          <button type="button" class="room-pin" data-pin="schedule" style="left: 69%; top: 67%;">📅 일정 🔗</button>
-          <button type="button" class="room-pin" data-pin="rest"     style="left: 34%; top: 76%;">💡 Keep 🔗</button>
-        </div>
+    <footer class="footer-note">
+      체크 표시와 메모, 직접 추가한 할 일은 이 브라우저에 저장돼요. HQ에서는 매일 및 매시간 자동으로 오늘의 일정·할 일·중요 이메일 브리핑을 업데이트합니다.
+    </footer>
+  </div>
+
+  <!-- 설정 및 커스텀 캐릭터 모달 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ 연동 설정 &amp; 캐릭터 커스텀</h3>
+        <button class="icon-btn" id="btnCloseModal" type="button">✕</button>
       </div>
 
-      <p class="privacy-note">
-        체크 표시와 메모, 직접 추가한 할 일은 이 브라우저에만 저장돼요. 비서실 웹페이지에는 개인정보가 담기지 않아요.
-      </p>
+      <div class="field-group">
+        <label for="googleTokenInput">🔑 Google OAuth Access Token (Gmail · Tasks · Calendar 실시간 동기화용)</label>
+        <input type="password" class="text-input" id="googleTokenInput" placeholder="ya29.... (비워두면 바로가기 및 로컬 브리핑으로 작동)" />
+      </div>
+
+      <div class="field-group">
+        <label for="urlOverviewInput">🌐 전체 바로가기 URL</label>
+        <input type="url" class="text-input" id="urlOverviewInput" />
+      </div>
+      <div class="field-group">
+        <label for="urlHqInput">🎯 HQ 바로가기 URL</label>
+        <input type="url" class="text-input" id="urlHqInput" />
+      </div>
+      <div class="field-group">
+        <label for="urlGmailInput">📧 Gmail URL</label>
+        <input type="url" class="text-input" id="urlGmailInput" />
+      </div>
+      <div class="field-group">
+        <label for="urlTasksInput">✅ Google Tasks URL</label>
+        <input type="url" class="text-input" id="urlTasksInput" />
+      </div>
+      <div class="field-group">
+        <label for="urlScheduleInput">📅 Google Calendar URL</label>
+        <input type="url" class="text-input" id="urlScheduleInput" />
+      </div>
+      <div class="field-group">
+        <label for="urlRestInput">💡 Google Keep URL</label>
+        <input type="url" class="text-input" id="urlRestInput" />
+      </div>
+
+      <div class="field-group">
+        <label for="fileUspecial">🧑 uspecial (SW) PNG/GIF 교체</label>
+        <input type="file" accept="image/png,image/gif,image/webp" id="fileUspecial" class="text-input" />
+      </div>
+      <div class="field-group">
+        <label for="file4everbae">👩 4everbae (MR) PNG/GIF 교체</label>
+        <input type="file" accept="image/png,image/gif,image/webp" id="file4everbae" class="text-input" />
+      </div>
+
+      <button type="button" class="primary-cta" id="btnSaveSettings">설정 저장하기</button>
     </div>
   </div>
-</div>
 
-<!-- === Settings Modal (Links, Google Tasks & Calendar API, Custom PNG/GIF Sprites) === -->
-<div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h2 id="modalTitle"><span class="dot-green"></span>5개 방 설정 · Google 연동 &amp; 캐릭터</h2>
-      <button type="button" id="btnCloseModal" class="modal-close" aria-label="닫기">✕</button>
-    </div>
-    <div class="modal-body">
-      <div>
-        <div class="modal-group-title">🔗 부서별 외부 페이지 주소 (Gmail · Tasks · Calendar · Keep)</div>
-        <div id="notionFields" class="field-list"></div>
-      </div>
+  <div class="toast" id="toast"></div>
 
-      <div>
-        <div class="modal-group-title">🔑 Google API 실시간 동기화 토큰 (선택)</div>
-        <div class="field-row">
-          <label for="googleTokenInput">Google OAuth Access Token (Gmail · Tasks · Calendar 통합 동기화)</label>
-          <input id="googleTokenInput" type="password" class="text-input" placeholder="ya29.a0... (비워두면 바로가기 링크 모드로 작동)" />
-        </div>
-      </div>
+  <script>
+    (function () {
+      const STORAGE_KEY = "uspecial_4everbae_secretariat_v5";
+      const GOOGLE_GMAIL_URL = "https://mail.google.com/";
+      const GOOGLE_TASKS_URL = "https://tasks.google.com/";
+      const GOOGLE_CALENDAR_URL = "https://calendar.google.com/";
+      const GOOGLE_KEEP_URL = "https://keep.google.com/";
 
-      <div>
-        <div class="modal-group-title">🖼️ 커스텀 캐릭터 PNG / GIF 교체</div>
-        <div class="upload-grid">
-          <div class="upload-card">
-            <strong>uspecial (SW)</strong>
-            <span id="uploadNameU">기본 SD 치비 사용 중</span>
-            <label class="upload-label">파일 선택<input id="fileUspecial" type="file" accept="image/png,image/gif,image/webp" hidden /></label>
-          </div>
-          <div class="upload-card">
-            <strong>4everbae (MR)</strong>
-            <span id="uploadNameF">기본 SD 치비 사용 중</span>
-            <label class="upload-label">파일 선택<input id="file4everbae" type="file" accept="image/png,image/gif,image/webp" hidden /></label>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button type="button" id="btnResetSprites" class="btn-soft" style="flex: 1;">캐릭터 초기화</button>
-      <button type="button" id="btnSaveSettings" class="btn-primary" style="flex: 1.4; padding: 11px;">저장하기</button>
-    </div>
-  </div>
-</div>
-
-<!-- Toast -->
-<div id="toast" class="toast" role="status"></div>
-
-<script>
-(function () {
-  "use strict";
-
-  const STORAGE_KEY = "uspecial_4everbae_secretariat_v25d";
-  const GOOGLE_GMAIL_URL = "https://mail.google.com/";
-  const GOOGLE_TASKS_URL = "https://tasks.google.com/";
-  const GOOGLE_CALENDAR_URL = "https://calendar.google.com/";
-  const GOOGLE_KEEP_URL = "https://keep.google.com/";
-
-  const ROOMS = {
-    hq: {
-      id: "hq",
-      icon: "🎯",
-      name: "HQ",
-      badge: "🎯 HQ · 매일 Gmail · Tasks · 캘린더 브리핑",
-      desc: "매일 업데이트되는 Gmail, Google Tasks, Google Calendar를 바탕으로 오늘 가장 중요한 일들을 정리해 보여줘요.",
-      spots: { uspecial: { u: 2.8, v: 2.9 }, "4everbae": { u: 3.9, v: 2.8 } },
-      lines: {
-        uspecial: "오늘 Gmail · Tasks · 캘린더 중요 항목을 HQ 브리핑에 정리했어요! 🎯",
-        "4everbae": "매일 새로 업데이트되는 핵심 일정·할 일·메일만 쏙 골라 두었어요 ✨"
-      },
-      defaultTodos: [
-        { id: "h1", text: "오전 데일리 브리핑(캘린더·Tasks·중요 메일) 점검", done: false },
-        { id: "h2", text: "오늘의 최우선 중요 업무 3가지 확정", done: true }
-      ],
-      defaultMemo: "HQ 데일리 브리핑 메모: 오늘 하루 반드시 끝내야 할 중요 안건을 기록해 두세요."
-    },
-    gmail: {
-      id: "gmail",
-      icon: "📧",
-      name: "Gmail",
-      badge: "📧 Gmail · Google Gmail 연동",
-      desc: "내 Google Gmail 받은편지함과 연동해 중요 메일을 확인하고 별표(⭐)로 HQ 브리핑에 올릴 수 있어요.",
-      spots: { uspecial: { u: 6.2, v: 3.4 }, "4everbae": { u: 7.3, v: 3.8 } },
-      lines: {
-        uspecial: "Google Gmail 받은편지함 연결 완료! 중요 메일 분류해 둘게요 📧",
-        "4everbae": "별표(⭐) 표시한 메일은 HQ 데일리 브리핑에 바로 올라가요 ✨"
-      },
-      defaultTodos: [
-        { id: "g1", text: "Gmail 미확인 중요 메일 확인 및 회신", done: false },
-        { id: "g2", text: "핵심 메일에 별표 표시해 HQ 브리핑에 반영", done: false }
-      ],
-      defaultMemo: "Gmail 메모: 답장이 필요한 중요 메일이나 발신자 연락처를 기록해 두세요."
-    },
-    tasks: {
-      id: "tasks",
-      icon: "✅",
-      name: "할일",
-      badge: "✅ 할일 · Google Tasks 연동",
-      desc: "오늘 처리해야 할 액션 아이템과 체크리스트를 내 Google Tasks와 연동해 관리해요.",
-      spots: { uspecial: { u: 2.0, v: 5.5 }, "4everbae": { u: 3.1, v: 5.7 } },
-      lines: {
-        uspecial: "Google Tasks 할 일 목록 확인 완료! 바로 처리할게요 ✅",
-        "4everbae": "우선순위 높은 할 일부터 차근차근 체크해 두었어요 📝"
-      },
-      defaultTodos: [
-        { id: "t1", text: "Google Tasks 오늘 마감 할 일 확인", done: false },
-        { id: "t2", text: "주간 핵심 업무 체크리스트 정리", done: false }
-      ],
-      defaultMemo: "할일 메모: Google Tasks와 함께 관리할 액션 아이템을 적어두세요."
-    },
-    schedule: {
-      id: "schedule",
-      icon: "📅",
-      name: "일정",
-      badge: "📅 일정 · Google Calendar 연동",
-      desc: "약속·마감·주요 일정을 내 Google Calendar와 연동해 한눈에 확인하고 관리해요.",
-      spots: { uspecial: { u: 6.8, v: 6.2 }, "4everbae": { u: 7.8, v: 6.5 } },
-      lines: {
-        uspecial: "Google Calendar 다가오는 일정 알림 동기화 완료했어요 📅",
-        "4everbae": "오늘 일정 시간과 이동 동선까지 캘린더에 맞춰 정리했어요 ⏰"
-      },
-      defaultTodos: [
-        { id: "s1", text: "오늘 Google Calendar 일정 점검", done: false },
-        { id: "s2", text: "이번 주 주요 마감일 리마인더 확인", done: false }
-      ],
-      defaultMemo: "일정 메모: 다가오는 약속과 준비사항을 기록해 두세요."
-    },
-    rest: {
-      id: "rest",
-      icon: "💡",
-      name: "Keep",
-      badge: "💡 Keep · Google Keep 연동",
-      desc: "떠오른 아이디어와 영감 메모, 빠른 체크리스트를 내 Google Keep과 연동해 관리해요.",
-      spots: { uspecial: { u: 4.1, v: 7.6 }, "4everbae": { u: 5.2, v: 7.9 } },
-      lines: {
-        uspecial: "Google Keep 메모 보드 준비 완료! 아이디어 바로 기록할게요 💡",
-        "4everbae": "떠오른 영감과 메모를 Keep에 깔끔하게 정리해 두었어요 📝"
-      },
-      defaultTodos: [
-        { id: "r1", text: "스레드 다음 콘텐츠 아이디어 Keep에 기록", done: false },
-        { id: "r2", text: "참고 링크 및 영감 메모 정리하기", done: false }
-      ],
-      defaultMemo: "Google Keep 메모: 떠오르는 아이디어나 영감을 자유롭게 적어두세요."
-    }
-  };
-
-  function safeLoadData() {
-    const fallback = {
-      urls: {
-        overview: GOOGLE_GMAIL_URL,
-        hq: GOOGLE_CALENDAR_URL,
-        gmail: GOOGLE_GMAIL_URL,
-        tasks: GOOGLE_TASKS_URL,
-        schedule: GOOGLE_CALENDAR_URL,
-        rest: GOOGLE_KEEP_URL
-      },
-      googleTasksToken: "",
-      gmailMessages: [],
-      dailyBriefingDate: "",
-      rooms: {}
-    };
-    Object.keys(ROOMS).forEach(function (k) {
-      fallback.rooms[k] = {
-        todos: ROOMS[k].defaultTodos.map(function (t) { return Object.assign({}, t); }),
-        memo: ROOMS[k].defaultMemo
+      const ROOMS = {
+        hq: {
+          id: "hq",
+          icon: "🎯",
+          name: "HQ",
+          badge: "🎯 HQ · 매일·매시간 브리핑 센터",
+          desc: "매일 및 매시간 업데이트되는 Gmail · Google Tasks · 캘린더를 바탕으로 오늘의 중요한 일들을 정리해 드려요.",
+          ctaLabel: "🔄 오늘의 Gmail·Tasks·캘린더 통합 브리핑",
+          pinPos: { u: 2.3, v: 2.2 },
+          spots: {
+            uspecial: { u: 2.2, v: 3.1 },
+            "4everbae": { u: 3.4, v: 2.5 }
+          }
+        },
+        gmail: {
+          id: "gmail",
+          icon: "📧",
+          name: "Gmail",
+          badge: "📧 Gmail · 이메일 브리핑실",
+          desc: "내 Google Gmail 받은편지함과 연동해 중요 메일(⭐)을 선별하고 HQ 데일리 브리핑에 자동 반영해요.",
+          ctaLabel: "📧 내 Google Gmail 열기 ↗",
+          pinPos: { u: 6.3, v: 2.5 },
+          spots: {
+            uspecial: { u: 5.8, v: 3.3 },
+            "4everbae": { u: 7.0, v: 2.9 }
+          }
+        },
+        tasks: {
+          id: "tasks",
+          icon: "✅",
+          name: "할일",
+          badge: "✅ 할일 · Google Tasks 연동실",
+          desc: "Google Tasks와 연동해 오늘 처리할 핵심 실행 항목을 체크하고 관리해요.",
+          ctaLabel: "✅ Google Tasks 열기 ↗",
+          pinPos: { u: 7.8, v: 4.5 },
+          spots: {
+            uspecial: { u: 7.2, v: 5.2 },
+            "4everbae": { u: 8.1, v: 4.9 }
+          }
+        },
+        schedule: {
+          id: "schedule",
+          icon: "📅",
+          name: "일정",
+          badge: "📅 일정 · Google Calendar 연동실",
+          desc: "Google Calendar와 연동해 오늘과 이번 주 주요 미팅·마감 일정을 한눈에 점검해요.",
+          ctaLabel: "📅 Google Calendar 열기 ↗",
+          pinPos: { u: 7.2, v: 7.2 },
+          spots: {
+            uspecial: { u: 6.4, v: 7.4 },
+            "4everbae": { u: 7.6, v: 6.9 }
+          }
+        },
+        rest: {
+          id: "rest",
+          icon: "💡",
+          name: "Keep",
+          badge: "💡 Keep · Google Keep 메모 라운지",
+          desc: "빠른 아이디어와 회의 메모를 적고 원클릭 복사해 Google Keep으로 바로 옮길 수 있어요.",
+          ctaLabel: "💡 Google Keep 열기 ↗",
+          pinPos: { u: 2.8, v: 7.3 },
+          spots: {
+            uspecial: { u: 2.4, v: 6.8 },
+            "4everbae": { u: 3.7, v: 7.5 }
+          }
+        }
       };
-    });
 
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return fallback;
-      const parsed = JSON.parse(raw);
-      const urls = Object.assign({}, fallback.urls, parsed.urls || {});
-      if (!urls.overview || !urls.overview.trim()) urls.overview = GOOGLE_GMAIL_URL;
-      if (!urls.hq || !urls.hq.trim()) urls.hq = GOOGLE_CALENDAR_URL;
-      if (!urls.gmail || !urls.gmail.trim()) urls.gmail = GOOGLE_GMAIL_URL;
-      if (!urls.tasks || !urls.tasks.trim()) urls.tasks = GOOGLE_TASKS_URL;
-      if (!urls.schedule || !urls.schedule.trim()) urls.schedule = GOOGLE_CALENDAR_URL;
-      if (!urls.rest || !urls.rest.trim()) urls.rest = GOOGLE_KEEP_URL;
-
-      const rooms = {};
-      Object.keys(ROOMS).forEach(function (k) {
-        const savedRoom = (parsed.rooms && parsed.rooms[k]) || {};
-        rooms[k] = {
-          todos: Array.isArray(savedRoom.todos) ? savedRoom.todos : fallback.rooms[k].todos,
-          memo: typeof savedRoom.memo === "string" ? savedRoom.memo : fallback.rooms[k].memo
-        };
-      });
-      return {
-        urls: urls,
-        googleTasksToken: typeof parsed.googleTasksToken === "string" ? parsed.googleTasksToken : "",
-        gmailMessages: Array.isArray(parsed.gmailMessages) ? parsed.gmailMessages : [],
-        dailyBriefingDate: typeof parsed.dailyBriefingDate === "string" ? parsed.dailyBriefingDate : "",
-        rooms: rooms
+      const defaultData = {
+        urls: {
+          overview: GOOGLE_GMAIL_URL,
+          hq: GOOGLE_CALENDAR_URL,
+          gmail: GOOGLE_GMAIL_URL,
+          tasks: GOOGLE_TASKS_URL,
+          schedule: GOOGLE_CALENDAR_URL,
+          rest: GOOGLE_KEEP_URL
+        },
+        googleTasksToken: "",
+        gmailMessages: [
+          { id: "m1", subject: "[중요] 주간 자동화 스프린트 일정 확정 안내", from: "team@workspace.com", important: true },
+          { id: "m2", subject: "[긴급] 신규 파트너십 제안서 회신 요청", from: "partner@client.co.kr", important: true },
+          { id: "m3", subject: "Google Workspace 보안 및 API 업데이트 요약", from: "no-reply@google.com", important: false }
+        ],
+        dailyBriefingDate: "",
+        lastHourlySlot: "",
+        lastBriefingTime: "",
+        rooms: {
+          hq: {
+            todos: [
+              { id: "hq1", text: "[중요] 오전 주요 이메일 및 캘린더 브리핑 점검", done: false },
+              { id: "hq2", text: "uspecial & 4everbae 오늘 핵심 우선순위 3가지 확정", done: false }
+            ],
+            memo: "매일 및 매시간 정각마다 Gmail·Tasks·캘린더 핵심 요약이 자동 갱신됩니다."
+          },
+          gmail: {
+            todos: [
+              { id: "gm1", text: "[중요] 클라이언트 제안서 회신 메일 발송", done: false },
+              { id: "gm2", text: "받은편지함 중요 메일 별표(⭐) 분류 완료", done: false }
+            ],
+            memo: "중요 표시한 메일은 HQ 브리핑 카드 상단에 자동으로 노출됩니다."
+          },
+          tasks: {
+            todos: [
+              { id: "tk1", text: "[중요] 오늘 마감 핵심 태스크 1순위 처리", done: false },
+              { id: "tk2", text: "Google Tasks 완료 항목 정리", done: false }
+            ],
+            memo: "중요·긴급·마감 키워드가 들어간 할 일은 HQ에 우선 브리핑됩니다."
+          },
+          schedule: {
+            todos: [
+              { id: "sc1", text: "[10:00] uspecial & 4everbae 오피스 주간 싱크", done: false },
+              { id: "sc2", text: "[15:00] 프로젝트 진행 현황 및 일정 점검", done: false }
+            ],
+            memo: "Google Calendar 연동을 켜면 다가오는 실제 일정이 자동으로 채워집니다."
+          },
+          rest: {
+            todos: [
+              { id: "kp1", text: "다음 주 자동화 워크플로우 개선 아이디어 메모", done: false }
+            ],
+            memo: "빠른 메모를 적어두고 아래 버튼으로 Google Keep에 바로 붙여넣으세요."
+          }
+        }
       };
-    } catch (e) {
-      return fallback;
-    }
-  }
 
-  function safeSaveData() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch (e) {
-      // Ignore storage quota / sandbox restrictions
-    }
-  }
+      function safeLoadData() {
+        const fallback = JSON.parse(JSON.stringify(defaultData));
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          const urls = Object.assign({}, fallback.urls, parsed.urls || {});
+          if (!urls.overview || !urls.overview.trim()) urls.overview = GOOGLE_GMAIL_URL;
+          if (!urls.hq || !urls.hq.trim()) urls.hq = GOOGLE_CALENDAR_URL;
+          if (!urls.gmail || !urls.gmail.trim()) urls.gmail = GOOGLE_GMAIL_URL;
+          if (!urls.tasks || !urls.tasks.trim()) urls.tasks = GOOGLE_TASKS_URL;
+          if (!urls.schedule || !urls.schedule.trim()) urls.schedule = GOOGLE_CALENDAR_URL;
+          if (!urls.rest || !urls.rest.trim()) urls.rest = GOOGLE_KEEP_URL;
 
-  let data = safeLoadData();
-
-  function getTodayIsoDate() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  }
-
-  function ensureDailyBriefingSnapshot() {
-    const todayIso = getTodayIsoDate();
-    if (data.dailyBriefingDate !== todayIso) {
-      data.dailyBriefingDate = todayIso;
-      safeSaveData();
-    }
-  }
-
-  const state = {
-    activeTab: "overview",
-    motionOn: true,
-    tick: 0,
-    keys: {},
-    ripples: [],
-    steam: [],
-    customSprites: {
-      uspecial: null,
-      "4everbae": null
-    }
-  };
-
-  const actors = {
-    uspecial: {
-      id: "uspecial",
-      name: "uspecial",
-      role: "SW",
-      u: 3.1, v: 4.5,
-      tu: 3.1, tv: 4.5,
-      speed: 2.8,
-      moving: false,
-      walkPhase: 0,
-      blinkTimer: 2.1,
-      isBlinking: false,
-      bubbleText: "uspecial & 4everbae 합동 비서실 오픈! 👋",
-      bubbleUntil: performance.now() + 4200
-    },
-    "4everbae": {
-      id: "4everbae",
-      name: "4everbae",
-      role: "MR",
-      u: 4.5, v: 4.8,
-      tu: 4.5, tv: 4.8,
-      speed: 2.8,
-      moving: false,
-      walkPhase: 0.9,
-      blinkTimer: 3.2,
-      isBlinking: false,
-      bubbleText: "원하는 방을 눌러 바로 들어가 보세요 ✨",
-      bubbleUntil: performance.now() + 4800
-    }
-  };
-
-  // === Toast Notification ===
-  let toastTimer = null;
-  function showToast(msg) {
-    const el = document.getElementById("toast");
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      el.classList.remove("show");
-    }, 2800);
-  }
-
-  function showBubble(id, text, ms) {
-    const a = actors[id];
-    if (!a) return;
-    a.bubbleText = text;
-    a.bubbleUntil = performance.now() + (ms || 3800);
-  }
-
-  function moveActorsToRoom(roomId) {
-    const r = ROOMS[roomId];
-    if (!r) return;
-    actors.uspecial.tu = r.spots.uspecial.u;
-    actors.uspecial.tv = r.spots.uspecial.v;
-    actors["4everbae"].tu = r.spots["4everbae"].u;
-    actors["4everbae"].tv = r.spots["4everbae"].v;
-    showBubble("uspecial", r.lines.uspecial, 4200);
-    setTimeout(function () {
-      showBubble("4everbae", r.lines["4everbae"], 4200);
-    }, 450);
-  }
-
-  function openExternalLink(key) {
-    const url = (data.urls[key] || "").trim();
-    if (!url) {
-      showToast("아직 연결된 주소가 없어요. 설정에서 주소를 입력해 주세요!");
-      openSettingsModal(key);
-      return;
-    }
-    try {
-      window.open(url, "_blank", "noopener,noreferrer");
-    } catch (e) {
-      showToast("새 탭을 열 수 없습니다. 주소: " + url);
-    }
-  }
-
-  // === Google Gmail API Sync (Optional via OAuth Token) ===
-  async function syncGoogleGmail() {
-    const token = (data.googleTasksToken || "").trim();
-    if (!token) {
-      showToast("실시간 Gmail 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
-      openSettingsModal("googleToken");
-      return;
-    }
-    showToast("🔄 Gmail 최근 메일을 불러오는 중...");
-    try {
-      const listRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=6&q=in:inbox", {
-        headers: { Authorization: "Bearer " + token }
-      });
-      if (!listRes.ok) throw new Error("HTTP " + listRes.status);
-      const listJson = await listRes.json();
-      const rawIds = Array.isArray(listJson.messages) ? listJson.messages : [];
-      const fetched = [];
-      for (let i = 0; i < rawIds.length; i++) {
-        const msgId = rawIds[i].id;
-        const mRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + encodeURIComponent(msgId) + "?format=metadata&metadataHeaders=Subject&metadataHeaders=From", {
-          headers: { Authorization: "Bearer " + token }
-        });
-        if (!mRes.ok) continue;
-        const mJson = await mRes.json();
-        const headers = (mJson.payload && mJson.payload.headers) || [];
-        const subjObj = headers.find(function (h) { return h.name === "Subject"; });
-        const fromObj = headers.find(function (h) { return h.name === "From"; });
-        const labels = Array.isArray(mJson.labelIds) ? mJson.labelIds : [];
-        fetched.push({
-          id: msgId,
-          subject: (subjObj && subjObj.value) || "(제목 없음)",
-          from: (fromObj && fromObj.value) || "알 수 없는 발신자",
-          important: labels.indexOf("STARRED") !== -1 || labels.indexOf("IMPORTANT") !== -1
-        });
-      }
-      if (fetched.length > 0) {
-        data.gmailMessages = fetched;
-        safeSaveData();
-        renderStatusCard();
-        showToast("📧 Gmail 받은편지함 " + fetched.length + "건을 동기화했어요!");
-      } else {
-        showToast("가져온 새 메일이 없어요.");
-      }
-    } catch (err) {
-      showToast("Gmail 동기화 실패: Gmail API 권한 및 토큰을 확인해 주세요.");
-    }
-  }
-
-  function isImportantTaskText(text) {
-    const s = String(text || "").toLowerCase();
-    return ["중요", "긴급", "급함", "마감", "핵심", "필수", "발표", "보고", "미팅", "회의", "결제", "승인", "important", "urgent", "due"]
-      .some(function (kw) { return s.indexOf(kw) !== -1; });
-  }
-
-  // === HQ Daily Briefing Refresh (Gmail + Google Tasks + Google Calendar) ===
-  async function refreshDailyBriefing() {
-    ensureDailyBriefingSnapshot();
-    const token = (data.googleTasksToken || "").trim();
-    if (token) {
-      showToast("🔄 오늘의 Gmail · Google Tasks · 캘린더를 동기화해 브리핑을 정리합니다...");
-      await Promise.all([syncGoogleCalendar(), syncGoogleTasks(), syncGoogleGmail()]);
-    } else {
-      safeSaveData();
-      renderStatusCard();
-      showToast("🎯 오늘의 캘린더 · 할일 · 중요 메일 기준으로 HQ 브리핑을 정리했어요!");
-    }
-    const schedCount = data.rooms.schedule.todos.filter(function (t) { return !t.done; }).length;
-    const taskCount = data.rooms.tasks.todos.filter(function (t) { return !t.done; }).length;
-    const impMails = (data.gmailMessages || []).filter(function (m) { return m.important; }).length ||
-                     data.rooms.gmail.todos.filter(function (t) { return !t.done; }).length;
-    showBubble("uspecial", "오늘 브리핑: 일정 " + schedCount + " · 할일 " + taskCount + " · 메일 " + impMails + "건! 🎯", 4800);
-    setTimeout(function () {
-      showBubble("4everbae", "Gmail·Tasks·캘린더 핵심 항목만 HQ에 요약해 뒀어요 ✨", 4500);
-    }, 650);
-  }
-
-  // === Google Tasks API Sync (Optional via OAuth Token) ===
-  async function syncGoogleTasks() {
-    const token = (data.googleTasksToken || "").trim();
-    if (!token) {
-      showToast("실시간 API 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
-      openSettingsModal("googleToken");
-      return;
-    }
-    showToast("🔄 Google Tasks 목록을 불러오는 중...");
-    try {
-      const res = await fetch("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?showCompleted=true&maxResults=20", {
-        headers: { Authorization: "Bearer " + token }
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const json = await res.json();
-      const items = Array.isArray(json.items) ? json.items : [];
-      data.rooms.tasks.todos = items
-        .filter(function (it) { return it.title && it.title.trim(); })
-        .map(function (it) {
+          const rooms = {};
+          Object.keys(ROOMS).forEach(function (k) {
+            const savedRoom = (parsed.rooms && parsed.rooms[k]) || {};
+            rooms[k] = {
+              todos: Array.isArray(savedRoom.todos) ? savedRoom.todos : fallback.rooms[k].todos,
+              memo: typeof savedRoom.memo === "string" ? savedRoom.memo : fallback.rooms[k].memo
+            };
+          });
           return {
-            id: "gt_" + it.id,
-            googleTaskId: it.id,
-            text: it.title.trim(),
-            done: it.status === "completed"
+            urls: urls,
+            googleTasksToken: typeof parsed.googleTasksToken === "string" ? parsed.googleTasksToken : "",
+            gmailMessages: Array.isArray(parsed.gmailMessages) && parsed.gmailMessages.length > 0 ? parsed.gmailMessages : fallback.gmailMessages,
+            dailyBriefingDate: typeof parsed.dailyBriefingDate === "string" ? parsed.dailyBriefingDate : "",
+            lastHourlySlot: typeof parsed.lastHourlySlot === "string" ? parsed.lastHourlySlot : "",
+            lastBriefingTime: typeof parsed.lastBriefingTime === "string" ? parsed.lastBriefingTime : "",
+            rooms: rooms
           };
-        });
-      safeSaveData();
-      renderStatusCard();
-      showToast("✅ Google Tasks " + data.rooms.tasks.todos.length + "건을 동기화했어요!");
-    } catch (err) {
-      showToast("Google Tasks 동기화 실패: 토큰 만료 여부를 확인해 주세요.");
-    }
-  }
+        } catch (e) {
+          return fallback;
+        }
+      }
 
-  async function pushGoogleTaskCreate(title) {
-    const token = (data.googleTasksToken || "").trim();
-    if (!token) return null;
-    try {
-      const res = await fetch("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json"
+      function safeSaveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      let data = safeLoadData();
+
+      function getTodayIsoDate() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      function getCurrentHourlySlot() {
+        const now = new Date();
+        return getTodayIsoDate() + " " + String(now.getHours()).padStart(2, "0") + ":00";
+      }
+
+      function formatTimeHHMM(dateObj) {
+        const d = dateObj || new Date();
+        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      }
+
+      function ensureDailyBriefingSnapshot() {
+        const todayIso = getTodayIsoDate();
+        if (data.dailyBriefingDate !== todayIso) {
+          data.dailyBriefingDate = todayIso;
+          safeSaveData();
+        }
+      }
+
+      const state = {
+        activeTab: "hq",
+        motionOn: true,
+        tick: 0,
+        keys: {},
+        ripples: [],
+        steam: [],
+        hourlyAutoEnabled: true,
+        customSprites: {
+          uspecial: null,
+          "4everbae": null
+        }
+      };
+
+      const actors = {
+        uspecial: {
+          id: "uspecial",
+          name: "uspecial",
+          role: "SW",
+          u: 2.4,
+          v: 3.1,
+          tu: 2.4,
+          tv: 3.1,
+          moving: false,
+          walkPhase: 0,
+          blinkTimer: 2.4,
+          blinking: false,
+          bubble: "",
+          bubbleUntil: 0
         },
-        body: JSON.stringify({ title: title })
-      });
-      if (!res.ok) return null;
-      const created = await res.json();
-      return created.id || null;
-    } catch (e) {
-      return null;
-    }
-  }
+        "4everbae": {
+          id: "4everbae",
+          name: "4everbae",
+          role: "MR",
+          u: 3.5,
+          v: 2.6,
+          tu: 3.5,
+          tv: 2.6,
+          moving: false,
+          walkPhase: 1.2,
+          blinkTimer: 3.1,
+          blinking: false,
+          bubble: "",
+          bubbleUntil: 0
+        }
+      };
 
-  async function pushGoogleTaskToggle(googleTaskId, done) {
-    const token = (data.googleTasksToken || "").trim();
-    if (!token || !googleTaskId) return;
-    try {
-      await fetch("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks/" + encodeURIComponent(googleTaskId), {
-        method: "PATCH",
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ status: done ? "completed" : "needsAction" })
-      });
-    } catch (e) {
-      // Ignore network errors silently
-    }
-  }
+      const stage = document.getElementById("dioramaStage");
+      const canvas = document.getElementById("officeCanvas");
+      const ctx = canvas.getContext("2d");
+      const pinLayer = document.getElementById("pinLayer");
+      const bubbleLayer = document.getElementById("bubbleLayer");
+      const statusCard = document.getElementById("statusCard");
+      const toastEl = document.getElementById("toast");
 
-  // === Google Calendar API Sync (Optional via OAuth Token) ===
-  async function syncGoogleCalendar() {
-    const token = (data.googleTasksToken || "").trim();
-    if (!token) {
-      showToast("실시간 캘린더 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
-      openSettingsModal("googleToken");
-      return;
-    }
-    showToast("🔄 Google Calendar 일정을 불러오는 중...");
-    try {
-      const timeMin = new Date().toISOString();
-      const url = "https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=15&timeMin=" + encodeURIComponent(timeMin);
-      const res = await fetch(url, {
-        headers: { Authorization: "Bearer " + token }
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const json = await res.json();
-      const items = Array.isArray(json.items) ? json.items : [];
-      data.rooms.schedule.todos = items.map(function (ev) {
-        const rawStart = (ev.start && (ev.start.dateTime || ev.start.date)) || "";
-        const shortDate = rawStart ? rawStart.slice(5, 16).replace("T", " ") : "";
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2600);
+      }
+
+      function showBubble(who, text, ms) {
+        const a = actors[who];
+        if (!a) return;
+        a.bubble = text;
+        a.bubbleUntil = performance.now() + (ms || 3600);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // === 2.5D Isometric Projection ===
+      let W = 600;
+      let H = 618;
+
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = rect.width;
+        H = rect.height;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        layoutPins();
+      }
+
+      function iso(u, v, z) {
+        const cx = W * 0.5;
+        const cy = H * 0.355;
+        const tileW = W * 0.044;
+        const tileH = H * 0.0255;
+        const zScale = H * 0.036;
         return {
-          id: "gc_" + ev.id,
-          text: (shortDate ? "[" + shortDate + "] " : "") + (ev.summary || "제목 없는 일정"),
-          done: false
+          x: cx + (u - v) * tileW,
+          y: cy + (u + v) * tileH - (z || 0) * zScale
         };
-      });
-      safeSaveData();
-      renderStatusCard();
-      showToast("📅 Google Calendar 일정 " + data.rooms.schedule.todos.length + "건을 불러왔어요!");
-    } catch (err) {
-      showToast("Google Calendar 동기화 실패: 토큰 권한을 확인해 주세요.");
-    }
-  }
-
-  async function pushGoogleCalendarQuickEvent(summary) {
-    const token = (data.googleTasksToken || "").trim();
-    if (!token) return;
-    try {
-      const start = new Date(Date.now() + 60 * 60 * 1000);
-      const end = new Date(start.getTime() + 60 * 60 * 1000);
-      await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          summary: summary,
-          start: { dateTime: start.toISOString() },
-          end: { dateTime: end.toISOString() }
-        })
-      });
-    } catch (e) {
-      // Ignore network errors silently
-    }
-  }
-
-  // === Tab & UI Rendering ===
-  function setActiveTab(tabId, shouldMove) {
-    state.activeTab = tabId;
-    document.querySelectorAll(".nav-pill").forEach(function (btn) {
-      btn.classList.toggle("active", btn.dataset.tab === tabId);
-    });
-    document.querySelectorAll(".room-pin").forEach(function (pin) {
-      pin.classList.toggle("active", pin.dataset.pin === tabId);
-    });
-    if (shouldMove && tabId !== "overview") {
-      moveActorsToRoom(tabId);
-    }
-    renderStatusCard();
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function renderStatusCard() {
-    ensureDailyBriefingSnapshot();
-    const card = document.getElementById("statusCard");
-    if (state.activeTab === "overview") {
-      card.innerHTML =
-        '<div class="card-top-row">' +
-          '<span class="badge-pill">👑 uspecial &amp; 4everbae 합동 비서실</span>' +
-          '<span class="badge-linked"><span class="dot-green"></span>Gmail · Tasks · Calendar · Keep</span>' +
-        '</div>' +
-        '<h1 class="card-title">5개 방이 대기 중이에요</h1>' +
-        '<p class="card-subtitle">HQ에서 매일 업데이트되는 Gmail · Tasks · 캘린더의 중요 항목을 확인하고, 각 방에서 바로 업무를 처리하세요.</p>' +
-        '<div class="btn-stack">' +
-          '<button type="button" id="btnOpenOverviewBriefing" class="btn-primary">🎯 오늘의 Gmail · Tasks · 캘린더 브리핑 보기</button>' +
-            '<button type="button" id="btnOpenGmailQuick" class="btn-soft">📧 Gmail ↗</button>' +
-            '<button type="button" id="btnOpenTasksQuick" class="btn-soft">✅ Google Tasks ↗</button>' +
-            '<button type="button" id="btnOpenCalendarQuick" class="btn-soft">📅 Calendar ↗</button>' +
-            '<button type="button" id="btnOpenKeepQuick" class="btn-soft">💡 Keep ↗</button>' +
-          '</div>' +
-        '</div>';
-
-      document.getElementById("btnOpenOverviewBriefing").addEventListener("click", function () {
-        setActiveTab("hq", true);
-        refreshDailyBriefing();
-      });
-      document.getElementById("btnOpenGmailQuick").addEventListener("click", function () { openExternalLink("gmail"); });
-      document.getElementById("btnOpenTasksQuick").addEventListener("click", function () { openExternalLink("tasks"); });
-      document.getElementById("btnOpenCalendarQuick").addEventListener("click", function () { openExternalLink("schedule"); });
-      document.getElementById("btnOpenKeepQuick").addEventListener("click", function () { openExternalLink("rest"); });
-      return;
-    }
-
-    const room = ROOMS[state.activeTab];
-    const roomData = data.rooms[room.id];
-    const hasUrl = Boolean((data.urls[room.id] || "").trim());
-    const isHqRoom = room.id === "hq";
-    const isGmailRoom = room.id === "gmail";
-    const isTasksRoom = room.id === "tasks";
-    const isScheduleRoom = room.id === "schedule";
-    const isKeepRoom = room.id === "rest";
-    const doneCount = roomData.todos.filter(function (t) { return t.done; }).length;
-
-    let linkedBadgeText = "연동됨";
-    let primaryBtnLabel = room.icon + " " + room.name + " 열기 ↗";
-    if (isHqRoom) {
-      linkedBadgeText = "Gmail · Tasks · 캘린더 브리핑";
-      primaryBtnLabel = "🔄 오늘의 Gmail · Tasks · 캘린더 통합 브리핑";
-    } else if (isGmailRoom) {
-      linkedBadgeText = "Google Gmail 연동됨";
-      primaryBtnLabel = "📧 내 Google Gmail 열기 ↗";
-    } else if (isTasksRoom) {
-      linkedBadgeText = "Google Tasks 연동됨";
-      primaryBtnLabel = "✅ Google Tasks 열기 ↗";
-    } else if (isScheduleRoom) {
-      linkedBadgeText = "Google Calendar 연동됨";
-      primaryBtnLabel = "📅 Google Calendar 열기 ↗";
-    } else if (isKeepRoom) {
-      linkedBadgeText = "Google Keep 연동됨";
-      primaryBtnLabel = "💡 Google Keep 열기 ↗";
-    }
-
-    const todosHtml = roomData.todos.map(function (t) {
-      return (
-        '<div class="todo-item">' +
-          '<input type="checkbox" data-todo-toggle="' + escapeHtml(t.id) + '"' + (t.done ? " checked" : "") + ' />' +
-          '<span class="todo-text' + (t.done ? " done" : "") + '">' + escapeHtml(t.text) + "</span>" +
-          '<button type="button" class="todo-del" data-todo-del="' + escapeHtml(t.id) + '" title="삭제">✕</button>' +
-        "</div>"
-      );
-    }).join("");
-
-    // HQ Daily Briefing Summary (Google Calendar + Google Tasks + Gmail)
-    let hqBriefingHtml = "";
-    if (isHqRoom) {
-      const today = new Date();
-      const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
-      const dateStr = today.getFullYear() + "년 " + (today.getMonth() + 1) + "월 " + today.getDate() + "일 (" + weekdays[today.getDay()] + ")";
-
-      // 1) Calendar Schedule
-      const activeSchedules = data.rooms.schedule.todos.filter(function (t) { return !t.done; }).slice(0, 3);
-      const schedRows = activeSchedules.length
-        ? activeSchedules.map(function (t) {
-            return '<div class="briefing-row"><span>📌</span><span>' + escapeHtml(t.text) + '</span></div>';
-          }).join("")
-        : '<div class="briefing-empty">등록된 미완료 캘린더 일정이 없습니다.</div>';
-
-      // 2) Important Google Tasks (priority keywords first, then remaining open tasks)
-      const openTasks = data.rooms.tasks.todos.filter(function (t) { return !t.done; });
-      const priorityTasks = openTasks.filter(function (t) { return isImportantTaskText(t.text); });
-      const importantTasks = (priorityTasks.length > 0 ? priorityTasks : openTasks).slice(0, 3);
-      const taskRows = importantTasks.length
-        ? importantTasks.map(function (t) {
-            const tag = isImportantTaskText(t.text) ? "🔥 " : "☑️ ";
-            return '<div class="briefing-row"><span>' + tag + '</span><span>' + escapeHtml(t.text) + '</span></div>';
-          }).join("")
-        : '<div class="briefing-empty">중요 할 일이 없습니다. 할일 방에서 추가하거나 동기화해 보세요.</div>';
-
-      // 3) Important Gmail Messages (starred/important synced mails or open Gmail todos)
-      const importantSynced = (data.gmailMessages || []).filter(function (m) { return m.important; }).slice(0, 3);
-      let emailRows = "";
-      if (importantSynced.length > 0) {
-        emailRows = importantSynced.map(function (m) {
-          return '<div class="briefing-row"><span>⭐</span><span>' + escapeHtml(m.subject) + (m.from ? ' <small style="color:var(--muted);">(' + escapeHtml(m.from) + ')</small>' : '') + '</span></div>';
-        }).join("");
-      } else {
-        const gmailTodos = data.rooms.gmail.todos.filter(function (t) { return !t.done; }).slice(0, 3);
-        emailRows = gmailTodos.length
-          ? gmailTodos.map(function (t) {
-              return '<div class="briefing-row"><span>📧</span><span>' + escapeHtml(t.text) + '</span></div>';
-            }).join("")
-          : '<div class="briefing-empty">중요 이메일이 없습니다. Gmail 방에서 동기화하거나 ⭐로 표시해 보세요.</div>';
       }
 
-      hqBriefingHtml =
-        '<div class="briefing-box">' +
-          '<div class="briefing-date"><span>🌅 일일 중요 브리핑 (' + escapeHtml(data.dailyBriefingDate || getTodayIsoDate()) + ')</span><span>' + dateStr + '</span></div>' +
-          '<div class="briefing-group">' +
-            '<div class="briefing-group-title">📅 주요 캘린더 일정 (' + activeSchedules.length + '건)</div>' +
-            '<div class="briefing-list">' + schedRows + '</div>' +
-          '</div>' +
-          '<div class="briefing-group">' +
-            '<div class="briefing-group-title">✅ 중요 할 일 · Google Tasks (' + importantTasks.length + '건)</div>' +
-            '<div class="briefing-list">' + taskRows + '</div>' +
-          '</div>' +
-          '<div class="briefing-group">' +
-            '<div class="briefing-group-title">📧 중요 이메일 · Gmail</div>' +
-            '<div class="briefing-list">' + emailRows + '</div>' +
-          '</div>' +
-        '</div>';
-    }
-
-    // Gmail Room Inbox List with Important Star Toggle
-    let gmailHtml = "";
-    if (isGmailRoom && data.gmailMessages && data.gmailMessages.length > 0) {
-      gmailHtml =
-        '<div class="section-label"><span>📧 최근 Gmail 받은편지함 (⭐ 클릭 시 HQ 브리핑 반영)</span><span>' + data.gmailMessages.length + '건</span></div>' +
-        '<div class="gmail-list">' +
-          data.gmailMessages.map(function (m) {
-            return (
-              '<div class="gmail-item">' +
-                '<div class="gmail-item-top">' +
-                  '<div class="gmail-subject">' + escapeHtml(m.subject) + '</div>' +
-                  '<button type="button" class="star-btn ' + (m.important ? 'starred' : '') + '" data-mail-star="' + escapeHtml(m.id) + '" title="HQ 중요 브리핑에 포함">' + (m.important ? '★' : '☆') + '</button>' +
-                '</div>' +
-                '<div class="gmail-from">' + escapeHtml(m.from) + '</div>' +
-              '</div>'
-            );
-          }).join("") +
-        '</div>';
-    }
-
-    card.innerHTML =
-      '<div class="card-top-row">' +
-        '<span class="badge-pill">' + escapeHtml(room.badge) + '</span>' +
-        (hasUrl ? '<span class="badge-linked"><span class="dot-green"></span>' + linkedBadgeText + '</span>' : '') +
-      '</div>' +
-      '<h1 class="card-title">' + room.icon + ' ' + escapeHtml(room.name) + '</h1>' +
-      '<p class="card-subtitle">' + escapeHtml(room.desc) + '</p>' +
-      hqBriefingHtml +
-      '<div class="btn-stack">' +
-        '<button type="button" id="btnOpenRoomLink" class="btn-primary">' + primaryBtnLabel + '</button>' +
-        (isHqRoom ? '<div class="btn-quick-grid"><button type="button" id="btnOpenHqSchedule" class="btn-soft">📅 Google Calendar ↗</button><button type="button" id="btnOpenHqGmail" class="btn-soft">📧 Google Gmail ↗</button></div>' : '') +
-        (isGmailRoom ? '<button type="button" id="btnSyncGoogleGmail" class="btn-soft">🔄 Gmail 받은편지함 실시간 동기화</button>' : '') +
-        (isTasksRoom ? '<button type="button" id="btnSyncGoogleTasks" class="btn-soft">🔄 Google Tasks 실시간 동기화</button>' : '') +
-        (isScheduleRoom ? '<button type="button" id="btnSyncGoogleCalendar" class="btn-soft">🔄 Google Calendar 실시간 동기화</button>' : '') +
-        (isKeepRoom ? '<button type="button" id="btnCopyToKeep" class="btn-soft">📋 메모 복사 후 Google Keep 열기 ↗</button>' : '') +
-      '</div>' +
-      gmailHtml +
-      '<div class="section-label"><span>체크리스트</span><span>' + doneCount + ' / ' + roomData.todos.length + ' 완료</span></div>' +
-      '<div class="todo-list">' + (todosHtml || '<div class="card-subtitle" style="font-size:12px;">등록된 항목이 없어요. 아래에서 추가해 보세요.</div>') + '</div>' +
-      '<form id="addTodoForm" class="inline-form">' +
-        '<input id="addTodoInput" type="text" class="text-input" placeholder="' + escapeHtml(room.name) + ' 항목 추가..." autocomplete="off" />' +
-        '<button type="submit" class="btn-small">추가</button>' +
-      '</form>' +
-      '<div class="section-label"><span>부서 메모 (자동 저장)</span></div>' +
-      '<textarea id="roomMemoArea" class="memo-area" placeholder="이 방의 메모를 자유롭게 적어두세요...">' + escapeHtml(roomData.memo) + '</textarea>';
-
-    document.getElementById("btnOpenRoomLink").addEventListener("click", function () {
-      if (isHqRoom) {
-        refreshDailyBriefing();
-      } else {
-        openExternalLink(room.id);
+      function screenToIso(px, py) {
+        const cx = W * 0.5;
+        const cy = H * 0.355;
+        const tileW = W * 0.044;
+        const tileH = H * 0.0255;
+        const dx = (px - cx) / tileW;
+        const dy = (py - cy) / tileH;
+        return {
+          u: (dx + dy) * 0.5,
+          v: (dy - dx) * 0.5
+        };
       }
-    });
 
-    if (isHqRoom) {
-      document.getElementById("btnOpenHqSchedule").addEventListener("click", function () { openExternalLink("schedule"); });
-      document.getElementById("btnOpenHqGmail").addEventListener("click", function () { openExternalLink("gmail"); });
-    }
-    if (isGmailRoom) {
-      document.getElementById("btnSyncGoogleGmail").addEventListener("click", syncGoogleGmail);
-      card.querySelectorAll("[data-mail-star]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          const mid = btn.getAttribute("data-mail-star");
-          const targetMail = (data.gmailMessages || []).find(function (m) { return m.id === mid; });
-          if (targetMail) {
-            targetMail.important = !targetMail.important;
+      // === Google APIs Sync (Optional via OAuth Token) ===
+      async function syncGoogleGmail(silent) {
+        const token = (data.googleTasksToken || "").trim();
+        if (!token) {
+          if (!silent) {
+            showToast("실시간 Gmail 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
+            openSettingsModal();
+          }
+          return false;
+        }
+        if (!silent) showToast("🔄 Gmail 최근 메일을 불러오는 중...");
+        try {
+          const listRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=6&q=in:inbox", {
+            headers: { Authorization: "Bearer " + token }
+          });
+          if (!listRes.ok) throw new Error("HTTP " + listRes.status);
+          const listJson = await listRes.json();
+          const rawIds = Array.isArray(listJson.messages) ? listJson.messages : [];
+          const fetched = [];
+          for (let i = 0; i < rawIds.length; i++) {
+            const msgId = rawIds[i].id;
+            const mRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + encodeURIComponent(msgId) + "?format=metadata&metadataHeaders=Subject&metadataHeaders=From", {
+              headers: { Authorization: "Bearer " + token }
+            });
+            if (!mRes.ok) continue;
+            const mJson = await mRes.json();
+            const headers = (mJson.payload && mJson.payload.headers) || [];
+            const subjObj = headers.find(function (h) { return h.name === "Subject"; });
+            const fromObj = headers.find(function (h) { return h.name === "From"; });
+            const labels = Array.isArray(mJson.labelIds) ? mJson.labelIds : [];
+            fetched.push({
+              id: msgId,
+              subject: (subjObj && subjObj.value) || "(제목 없음)",
+              from: (fromObj && fromObj.value) || "알 수 없는 발신자",
+              important: labels.indexOf("STARRED") !== -1 || labels.indexOf("IMPORTANT") !== -1
+            });
+          }
+          if (fetched.length > 0) {
+            data.gmailMessages = fetched;
             safeSaveData();
             renderStatusCard();
-            showToast(targetMail.important ? "⭐ HQ 데일리 브리핑 중요 메일에 추가했어요!" : "중요 메일 표시를 해제했어요.");
+            if (!silent) showToast("📧 Gmail 받은편지함 " + fetched.length + "건을 동기화했어요!");
+          } else if (!silent) {
+            showToast("가져온 새 메일이 없어요.");
           }
-        });
-      });
-    }
-    if (isTasksRoom) {
-      document.getElementById("btnSyncGoogleTasks").addEventListener("click", syncGoogleTasks);
-    }
-    if (isScheduleRoom) {
-      document.getElementById("btnSyncGoogleCalendar").addEventListener("click", syncGoogleCalendar);
-    }
-    if (isKeepRoom) {
-      document.getElementById("btnCopyToKeep").addEventListener("click", function () {
-        const lines = [];
-        if (roomData.memo && roomData.memo.trim()) lines.push(roomData.memo.trim());
-        if (roomData.todos.length > 0) {
-          lines.push("");
-          roomData.todos.forEach(function (t) {
-            lines.push((t.done ? "[x] " : "[ ] ") + t.text);
-          });
+          return true;
+        } catch (err) {
+          if (!silent) showToast("Gmail 동기화 실패: Gmail API 권한 및 토큰을 확인해 주세요.");
+          return false;
         }
-        const payload = lines.join("\n").trim();
-        if (payload) {
-          try {
-            const ta = document.createElement("textarea");
-            ta.value = payload;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta);
-            showToast("📋 Keep 메모를 복사했어요! Google Keep에 바로 붙여넣어 보세요.");
-          } catch (e) {
-            showToast("Google Keep 페이지를 엽니다.");
-          }
-        }
-        openExternalLink("rest");
-      });
-    }
+      }
 
-    card.querySelectorAll("[data-todo-toggle]").forEach(function (cb) {
-      cb.addEventListener("change", function () {
-        const id = cb.getAttribute("data-todo-toggle");
-        const found = roomData.todos.find(function (t) { return t.id === id; });
-        if (found) {
-          found.done = cb.checked;
+      async function syncGoogleTasks(silent) {
+        const token = (data.googleTasksToken || "").trim();
+        if (!token) {
+          if (!silent) {
+            showToast("실시간 Tasks 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
+            openSettingsModal();
+          }
+          return false;
+        }
+        if (!silent) showToast("🔄 Google Tasks 목록을 불러오는 중...");
+        try {
+          const res = await fetch("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?showCompleted=true&maxResults=20", {
+            headers: { Authorization: "Bearer " + token }
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const json = await res.json();
+          const items = Array.isArray(json.items) ? json.items : [];
+          data.rooms.tasks.todos = items
+            .filter(function (it) { return it.title && it.title.trim(); })
+            .map(function (it) {
+              return {
+                id: "gt_" + it.id,
+                text: it.title.trim(),
+                done: it.status === "completed"
+              };
+            });
           safeSaveData();
           renderStatusCard();
-          if (isTasksRoom && found.googleTaskId) {
-            pushGoogleTaskToggle(found.googleTaskId, found.done);
-          }
+          if (!silent) showToast("✅ Google Tasks " + data.rooms.tasks.todos.length + "건을 동기화했어요!");
+          return true;
+        } catch (err) {
+          if (!silent) showToast("Google Tasks 동기화 실패: 토큰 만료 여부를 확인해 주세요.");
+          return false;
         }
-      });
-    });
+      }
 
-    card.querySelectorAll("[data-todo-del]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const id = btn.getAttribute("data-todo-del");
-        roomData.todos = roomData.todos.filter(function (t) { return t.id !== id; });
+      async function syncGoogleCalendar(silent) {
+        const token = (data.googleTasksToken || "").trim();
+        if (!token) {
+          if (!silent) {
+            showToast("실시간 캘린더 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
+            openSettingsModal();
+          }
+          return false;
+        }
+        if (!silent) showToast("🔄 Google Calendar 일정을 불러오는 중...");
+        try {
+          const timeMin = new Date().toISOString();
+          const url = "https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=15&timeMin=" + encodeURIComponent(timeMin);
+          const res = await fetch(url, {
+            headers: { Authorization: "Bearer " + token }
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const json = await res.json();
+          const items = Array.isArray(json.items) ? json.items : [];
+          data.rooms.schedule.todos = items.map(function (ev) {
+            const rawStart = (ev.start && (ev.start.dateTime || ev.start.date)) || "";
+            const shortDate = rawStart ? rawStart.slice(5, 16).replace("T", " ") : "";
+            return {
+              id: "gc_" + ev.id,
+              text: (shortDate ? "[" + shortDate + "] " : "") + (ev.summary || "제목 없는 일정"),
+              done: false
+            };
+          });
+          safeSaveData();
+          renderStatusCard();
+          if (!silent) showToast("📅 Google Calendar 일정 " + data.rooms.schedule.todos.length + "건을 불러왔어요!");
+          return true;
+        } catch (err) {
+          if (!silent) showToast("Google Calendar 동기화 실패: 토큰 권한을 확인해 주세요.");
+          return false;
+        }
+      }
+
+      function isImportantTaskText(text) {
+        const s = String(text || "").toLowerCase();
+        return ["중요", "긴급", "급함", "마감", "핵심", "필수", "발표", "보고", "미팅", "회의", "결제", "승인", "important", "urgent", "due"]
+          .some(function (kw) { return s.indexOf(kw) !== -1; });
+      }
+
+      // === HQ Daily & Hourly Briefing Refresh ===
+      async function refreshDailyBriefing(isAutoTrigger) {
+        ensureDailyBriefingSnapshot();
+        data.lastHourlySlot = getCurrentHourlySlot();
+        data.lastBriefingTime = formatTimeHHMM(new Date());
+
+        const token = (data.googleTasksToken || "").trim();
+        if (token) {
+          if (!isAutoTrigger) {
+            showToast("🔄 오늘의 Gmail · Google Tasks · 캘린더를 동기화해 브리핑을 정리합니다...");
+          }
+          await Promise.all([
+            syncGoogleCalendar(true),
+            syncGoogleTasks(true),
+            syncGoogleGmail(true)
+          ]);
+        }
+
         safeSaveData();
         renderStatusCard();
-      });
-    });
 
-    document.getElementById("addTodoForm").addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const inp = document.getElementById("addTodoInput");
-      const txt = inp.value.trim();
-      if (!txt) return;
-      const newTodo = { id: "t_" + Date.now(), text: txt, done: false };
-      if (isTasksRoom) {
-        const gid = await pushGoogleTaskCreate(txt);
-        if (gid) newTodo.googleTaskId = gid;
-      } else if (isScheduleRoom) {
-        pushGoogleCalendarQuickEvent(txt);
+        const schedList = data.rooms.schedule.todos.filter(function (t) { return !t.done; });
+        const importantSynced = (data.gmailMessages || []).filter(function (m) { return m.important; });
+        const mailCount = importantSynced.length > 0
+          ? importantSynced.length
+          : data.rooms.gmail.todos.filter(function (t) { return !t.done; }).length;
+
+        const firstSched = schedList[0] ? schedList[0].text : "예정 일정 없음";
+        const firstMail = importantSynced[0]
+          ? importantSynced[0].subject
+          : (data.rooms.gmail.todos.find(function (t) { return !t.done; }) || {}).text || "중요 메일 없음";
+
+        if (!isAutoTrigger) {
+          showToast("🎯 [" + data.lastBriefingTime + "] HQ 브리핑이 업데이트됐어요!");
+        } else {
+          showToast("⏰ [" + data.lastBriefingTime + "] 정시 HQ 자동 브리핑 완료!");
+        }
+
+        showBubble("uspecial", "⏰ " + data.lastBriefingTime + " 브리핑: 일정 " + schedList.length + " · 메일 " + mailCount + "건!", 5200);
+        setTimeout(function () {
+          showBubble("4everbae", "핵심: " + firstSched.slice(0, 14) + " / " + firstMail.slice(0, 14), 5200);
+        }, 650);
       }
-      roomData.todos.unshift(newTodo);
-      safeSaveData();
-      renderStatusCard();
-      showToast(room.icon + " 새 항목이 추가됐어요!");
-    });
 
-    document.getElementById("roomMemoArea").addEventListener("input", function (e) {
-      roomData.memo = e.target.value;
-      safeSaveData();
-    });
-  }
+      // === UI Rendering ===
+      function renderStatusCard() {
+        const tab = state.activeTab;
 
-  // === Settings Modal ===
-  const modal = document.getElementById("settingsModal");
+        if (tab === "overview") {
+          const totalTodos = Object.keys(ROOMS).reduce(function (acc, k) {
+            return acc + data.rooms[k].todos.filter(function (t) { return !t.done; }).length;
+          }, 0);
+          statusCard.innerHTML =
+            '<span class="badge-pill">👑 uspecial &amp; 4everbae 합동 비서실</span>' +
+            '<h2 class="card-title">5개 방이 대기 중이에요</h2>' +
+            '<p class="card-desc">방 이름을 누르면 uspecial과 4everbae가 이동해요. 현재 남은 할 일 <strong>' + totalTodos + '건</strong>이 대기 중입니다.</p>' +
+            '<div class="quick-links-grid">' +
+              '<button type="button" class="secondary-cta" data-open-url="' + escapeHtml(data.urls.gmail) + '">📧 Gmail 열기 ↗</button>' +
+              '<button type="button" class="secondary-cta" data-open-url="' + escapeHtml(data.urls.tasks) + '">✅ Tasks 열기 ↗</button>' +
+              '<button type="button" class="secondary-cta" data-open-url="' + escapeHtml(data.urls.schedule) + '">📅 Calendar 열기 ↗</button>' +
+              '<button type="button" class="secondary-cta" data-open-url="' + escapeHtml(data.urls.rest) + '">💡 Keep 열기 ↗</button>' +
+            '</div>' +
+            '<button type="button" class="primary-cta" id="btnGoHqOverview">🎯 HQ 오늘의 브리핑 바로 보기</button>';
 
-  function openSettingsModal(focusKey) {
-    const fields = [
-      { key: "hq", label: "🎯 HQ 바로가기 주소" },
-      { key: "gmail", label: "📧 Gmail (Google Gmail 주소)" },
-      { key: "tasks", label: "✅ 할일 (Google Tasks 주소)" },
-      { key: "schedule", label: "📅 일정 (Google Calendar 주소)" },
-      { key: "rest", label: "💡 Keep (Google Keep 주소)" }
-    ];
-    const container = document.getElementById("notionFields");
-    container.innerHTML = fields.map(function (f) {
-      return (
-        '<div class="field-row">' +
-          '<label for="url-' + f.key + '">' + f.label + '</label>' +
-          '<input id="url-' + f.key + '" data-url-key="' + f.key + '" type="url" class="text-input" placeholder="https://..." value="' + escapeHtml(data.urls[f.key] || "") + '" />' +
-        '</div>'
-      );
-    }).join("");
+          document.getElementById("btnGoHqOverview").addEventListener("click", function () {
+            setActiveTab("hq");
+          });
+          statusCard.querySelectorAll("[data-open-url]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              window.open(btn.getAttribute("data-open-url"), "_blank", "noopener");
+            });
+          });
+          return;
+        }
 
-    document.getElementById("googleTokenInput").value = data.googleTasksToken || "";
-    modal.classList.add("open");
+        const room = ROOMS[tab];
+        const rData = data.rooms[tab];
+        const url = data.urls[tab] || GOOGLE_GMAIL_URL;
+        const isHqRoom = tab === "hq";
+        const isGmailRoom = tab === "gmail";
+        const isTasksRoom = tab === "tasks";
+        const isScheduleRoom = tab === "schedule";
+        const isKeepRoom = tab === "rest";
 
-    if (focusKey === "googleToken") {
-      setTimeout(function () { document.getElementById("googleTokenInput").focus(); }, 60);
-    } else if (focusKey) {
-      setTimeout(function () {
-        const target = document.getElementById("url-" + focusKey);
-        if (target) target.focus();
-      }, 60);
-    }
-  }
+        const todosHtml = rData.todos.map(function (item) {
+          return (
+            '<li class="todo-item">' +
+              '<label class="todo-left">' +
+                '<input type="checkbox" data-toggle="' + escapeHtml(item.id) + '" ' + (item.done ? "checked" : "") + ' />' +
+                '<span class="todo-text ' + (item.done ? "done" : "") + '">' + escapeHtml(item.text) + '</span>' +
+              '</label>' +
+              '<button type="button" class="icon-btn" data-del="' + escapeHtml(item.id) + '" title="삭제">✕</button>' +
+            '</li>'
+          );
+        }).join("");
 
-  function closeSettingsModal() {
-    modal.classList.remove("open");
-  }
+        let hqBriefingHtml = "";
+        if (isHqRoom) {
+          ensureDailyBriefingSnapshot();
+          const activeSchedules = data.rooms.schedule.todos.filter(function (t) { return !t.done; });
+          const allActiveTasks = data.rooms.tasks.todos.filter(function (t) { return !t.done; });
+          const priorityTasks = allActiveTasks.filter(function (t) { return isImportantTaskText(t.text); });
+          const importantTasks = priorityTasks.length > 0 ? priorityTasks : allActiveTasks;
 
-  document.getElementById("btnOpenSettings").addEventListener("click", function () { openSettingsModal(); });
-  document.getElementById("btnCloseModal").addEventListener("click", closeSettingsModal);
-  modal.addEventListener("click", function (e) {
-    if (e.target === modal) closeSettingsModal();
-  });
+          const syncedImportantMails = (data.gmailMessages || []).filter(function (m) { return m.important; });
+          const fallbackMailTodos = data.rooms.gmail.todos.filter(function (t) { return !t.done; });
 
-  document.getElementById("btnSaveSettings").addEventListener("click", function () {
-    modal.querySelectorAll("[data-url-key]").forEach(function (inp) {
-      data.urls[inp.getAttribute("data-url-key")] = inp.value.trim();
-    });
-    data.googleTasksToken = document.getElementById("googleTokenInput").value.trim();
-    safeSaveData();
-    renderStatusCard();
-    closeSettingsModal();
-    showToast("Gmail · Tasks · Calendar · Keep 설정이 저장됐어요!");
-  });
+          const schedRows = activeSchedules.length > 0
+            ? activeSchedules.slice(0, 4).map(function (s) {
+                return '<div class="briefing-item"><span>' + escapeHtml(s.text) + '</span><span class="briefing-tag">캘린더</span></div>';
+              }).join("")
+            : '<div class="briefing-item"><span style="color:var(--muted);">오늘 등록된 미완료 일정이 없어요.</span></div>';
 
-  function bindSpriteFile(inputId, charId, labelId) {
-    document.getElementById(inputId).addEventListener("change", function (e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const img = new Image();
-      const objUrl = URL.createObjectURL(file);
-      img.onload = function () {
-        state.customSprites[charId] = img;
-        document.getElementById(labelId).textContent = file.name;
-        showToast(charId + " 커스텀 캐릭터가 적용됐어요!");
-      };
-      img.src = objUrl;
-    });
-  }
-  bindSpriteFile("fileUspecial", "uspecial", "uploadNameU");
-  bindSpriteFile("file4everbae", "4everbae", "uploadNameF");
+          const taskRows = importantTasks.length > 0
+            ? importantTasks.slice(0, 4).map(function (t) {
+                return '<div class="briefing-item"><span>' + escapeHtml(t.text) + '</span><span class="briefing-tag">Tasks</span></div>';
+              }).join("")
+            : '<div class="briefing-item"><span style="color:var(--muted);">미완료 할 일이 없어요.</span></div>';
 
-  document.getElementById("btnResetSprites").addEventListener("click", function () {
-    state.customSprites.uspecial = null;
-    state.customSprites["4everbae"] = null;
-    document.getElementById("uploadNameU").textContent = "기본 SD 치비 사용 중";
-    document.getElementById("uploadNameF").textContent = "기본 SD 치비 사용 중";
-    showToast("기본 SD 치비 캐릭터로 초기화됐어요.");
-  });
+          let emailRows = "";
+          if (syncedImportantMails.length > 0) {
+            emailRows = syncedImportantMails.slice(0, 4).map(function (m) {
+              return '<div class="briefing-item"><span>⭐ ' + escapeHtml(m.subject) + '</span><span class="briefing-tag">Gmail</span></div>';
+            }).join("");
+          } else if (fallbackMailTodos.length > 0) {
+            emailRows = fallbackMailTodos.slice(0, 4).map(function (m) {
+              return '<div class="briefing-item"><span>📧 ' + escapeHtml(m.text) + '</span><span class="briefing-tag">메일</span></div>';
+            }).join("");
+          } else {
+            emailRows = '<div class="briefing-item"><span style="color:var(--muted);">중요 표시된 이메일이 없어요.</span></div>';
+          }
 
-  // === Top Nav, Pins, Quick Controls & Command Bar ===
-  document.querySelectorAll(".nav-pill").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      setActiveTab(btn.dataset.tab, true);
-    });
-  });
+          hqBriefingHtml =
+            '<div class="briefing-box">' +
+              '<div class="briefing-date">' +
+                '<span>🌅 매일·매시간 자동 브리핑 (' + escapeHtml(data.dailyBriefingDate || getTodayIsoDate()) + ')</span>' +
+                '<span>' + (data.lastBriefingTime ? '업데이트 ' + escapeHtml(data.lastBriefingTime) : '정시 대기') + '</span>' +
+              '</div>' +
+              '<div style="font-size:11px; color:var(--muted);">' +
+                ((data.googleTasksToken || "").trim()
+                  ? '🟢 Google API 실시간 연동 ON (매일 &amp; 매시간 정각 자동 갱신)'
+                  : '🟡 로컬 데이터 브리핑 중 (실시간 메일·일정은 우측 [5개 방 가동]에서 토큰 입력)') +
+              '</div>' +
+              '<div class="briefing-group">' +
+                '<div class="briefing-group-title">📅 주요 캘린더 일정 (' + activeSchedules.length + '건)</div>' +
+                '<div class="briefing-list">' + schedRows + '</div>' +
+              '</div>' +
+              '<div class="briefing-group">' +
+                '<div class="briefing-group-title">✅ 중요 할 일 · Google Tasks (' + importantTasks.length + '건)</div>' +
+                '<div class="briefing-list">' + taskRows + '</div>' +
+              '</div>' +
+              '<div class="briefing-group">' +
+                '<div class="briefing-group-title">📧 중요 이메일 · Gmail</div>' +
+                '<div class="briefing-list">' + emailRows + '</div>' +
+              '</div>' +
+            '</div>';
+        }
 
-  document.querySelectorAll(".room-pin").forEach(function (pin) {
-    pin.addEventListener("click", function (e) {
-      e.stopPropagation();
-      setActiveTab(pin.dataset.pin, true);
-    });
-  });
+        let gmailInboxHtml = "";
+        if (isGmailRoom) {
+          const msgs = data.gmailMessages || [];
+          const rows = msgs.map(function (m) {
+            return (
+              '<div class="briefing-item">' +
+                '<div style="min-width:0; flex:1;">' +
+                  '<div style="font-weight:700; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(m.subject) + '</div>' +
+                  '<div style="font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(m.from) + '</div>' +
+                '</div>' +
+                '<button type="button" class="icon-btn ' + (m.important ? "starred" : "") + '" data-mail-star="' + escapeHtml(m.id) + '" title="HQ 중요 메일 표시">' + (m.important ? "⭐" : "☆") + '</button>' +
+              '</div>'
+            );
+          }).join("");
+          gmailInboxHtml =
+            '<div class="section-label"><span>📬 받은편지함 요약 (⭐ 클릭 시 HQ 브리핑 반영)</span></div>' +
+            '<div class="briefing-list">' + rows + '</div>' +
+            '<button type="button" class="secondary-cta" id="btnSyncGoogleGmail">🔄 Gmail 받은편지함 실시간 동기화</button>';
+        }
 
-  document.getElementById("btnOverviewQuick").addEventListener("click", function () {
-    setActiveTab("overview", false);
-  });
+        let extraActionHtml = "";
+        if (isTasksRoom) {
+          extraActionHtml = '<button type="button" class="secondary-cta" id="btnSyncGoogleTasks">🔄 Google Tasks 실시간 동기화</button>';
+        } else if (isScheduleRoom) {
+          extraActionHtml = '<button type="button" class="secondary-cta" id="btnSyncGoogleCalendar">🔄 Google Calendar 실시간 동기화</button>';
+        } else if (isKeepRoom) {
+          extraActionHtml = '<button type="button" class="secondary-cta" id="btnCopyToKeep">📋 메모 복사 후 Google Keep 열기 ↗</button>';
+        }
 
-  document.getElementById("btnMotionToggle").addEventListener("click", function (e) {
-    state.motionOn = !state.motionOn;
-    e.currentTarget.classList.toggle("motion-on", state.motionOn);
-    e.currentTarget.textContent = state.motionOn ? "✨ 움직임 ON" : "⏸️ 움직임 OFF";
-  });
+        statusCard.innerHTML =
+          '<span class="badge-pill">' + room.badge + '</span>' +
+          '<h2 class="card-title">' + room.icon + ' ' + room.name + '</h2>' +
+          '<p class="card-desc">' + room.desc + '</p>' +
+          hqBriefingHtml +
+          '<button type="button" class="primary-cta" id="btnPrimaryRoomCta">' + room.ctaLabel + '</button>' +
+          gmailInboxHtml +
+          extraActionHtml +
+          '<div class="section-label"><span>📝 부서 체크리스트</span><span>' + rData.todos.filter(function (t) { return !t.done; }).length + '개 남음</span></div>' +
+          '<ul class="todo-list">' + todosHtml + '</ul>' +
+          '<form class="add-row" id="addTodoForm">' +
+            '<input type="text" class="text-input" id="newTodoInput" placeholder="새 항목 추가..." autocomplete="off" />' +
+            '<button type="submit" class="small-btn">추가</button>' +
+          '</form>' +
+          '<div class="section-label"><span>🗒️ 부서 메모 (자동 저장)</span></div>' +
+          '<textarea class="memo-area" id="roomMemoArea" placeholder="메모를 남겨보세요...">' + escapeHtml(rData.memo) + '</textarea>';
 
-  document.getElementById("cmdForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    const inp = document.getElementById("cmdInput");
-    const txt = inp.value.trim();
-    if (!txt) return;
-    inp.value = "";
-    const low = txt.toLowerCase();
+        document.getElementById("btnPrimaryRoomCta").addEventListener("click", function () {
+          if (isHqRoom) {
+            refreshDailyBriefing(false);
+          } else {
+            window.open(url, "_blank", "noopener");
+          }
+        });
 
-    if (low.indexOf("hq") !== -1 || low.indexOf("지휘") !== -1 || low.indexOf("브리핑") !== -1 || low.indexOf("요약") !== -1 || low.indexOf("보고") !== -1) {
-      setActiveTab("hq", true);
-      refreshDailyBriefing();
-    } else if (low.indexOf("메일") !== -1 || low.indexOf("지메일") !== -1 || low.indexOf("gmail") !== -1 || low.indexOf("이메일") !== -1) {
-      setActiveTab("gmail", true);
-      showToast("📧 Gmail 방으로 이동했어요!");
-    } else if (low.indexOf("할일") !== -1 || low.indexOf("할 일") !== -1 || low.indexOf("태스크") !== -1 || low.indexOf("task") !== -1) {
-      setActiveTab("tasks", true);
-      showToast("✅ 할일(Google Tasks) 방으로 이동했어요!");
-    } else if (low.indexOf("일정") !== -1 || low.indexOf("캘린더") !== -1 || low.indexOf("스케줄") !== -1 || low.indexOf("calendar") !== -1) {
-      setActiveTab("schedule", true);
-      showToast("📅 일정(Google Calendar) 방으로 이동했어요!");
-    } else if (low.indexOf("keep") !== -1 || low.indexOf("킵") !== -1 || low.indexOf("메모") !== -1 || low.indexOf("노트") !== -1 || low.indexOf("아이디어") !== -1 || low.indexOf("휴게") !== -1 || low.indexOf("커피") !== -1) {
-      setActiveTab("rest", true);
-      showToast("💡 Keep(Google Keep) 방으로 이동했어요!");
-    } else {
-      showBubble("uspecial", '"' + txt + '" 바로 체크할게요! 👍', 4000);
-      setTimeout(function () {
-        showBubble("4everbae", '"' + txt + '" 내용 정리해서 보고드릴게요 ✨', 4000);
-      }, 500);
-      showToast("비서실에 지시를 전달했어요!");
-    }
-  });
+        if (isGmailRoom) {
+          document.getElementById("btnSyncGoogleGmail").addEventListener("click", function () {
+            syncGoogleGmail(false);
+          });
+          statusCard.querySelectorAll("[data-mail-star]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const mid = btn.getAttribute("data-mail-star");
+              const found = (data.gmailMessages || []).find(function (m) { return m.id === mid; });
+              if (found) {
+                found.important = !found.important;
+                safeSaveData();
+                renderStatusCard();
+                showToast(found.important ? "⭐ HQ 브리핑 중요 메일에 추가했어요!" : "중요 메일 표시를 해제했어요.");
+              }
+            });
+          });
+        }
 
-  // === Keyboard (WASD / Arrows) ===
-  window.addEventListener("keydown", function (e) {
-    const tag = (document.activeElement && document.activeElement.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA") return;
-    const k = e.key.toLowerCase();
-    if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].indexOf(k) !== -1) {
-      state.keys[k] = true;
-    }
-  });
-  window.addEventListener("keyup", function (e) {
-    state.keys[e.key.toLowerCase()] = false;
-  });
+        if (isTasksRoom) {
+          document.getElementById("btnSyncGoogleTasks").addEventListener("click", function () {
+            syncGoogleTasks(false);
+          });
+        }
 
-  // === 2.5D Isometric Canvas Engine ===
-  const stage = document.getElementById("dioramaStage");
-  const canvas = document.getElementById("dioramaCanvas");
-  const ctx = canvas.getContext("2d");
+        if (isScheduleRoom) {
+          document.getElementById("btnSyncGoogleCalendar").addEventListener("click", function () {
+            syncGoogleCalendar(false);
+          });
+        }
 
-  let CW = 600;
-  let CH = 540;
-  let originX = 300;
-  let originY = 176;
-  let tileW = 29;
-  let tileH = 15.5;
+        if (isKeepRoom) {
+          document.getElementById("btnCopyToKeep").addEventListener("click", function () {
+            const memoText = rData.memo || "";
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(memoText).catch(function () {});
+            }
+            showToast("📋 메모를 클립보드에 복사했어요! Google Keep을 엽니다.");
+            window.open(url, "_blank", "noopener");
+          });
+        }
 
-  function resizeCanvas() {
-    const rect = stage.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    CW = rect.width;
-    CH = rect.height;
-    canvas.width = Math.round(CW * dpr);
-    canvas.height = Math.round(CH * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        statusCard.querySelectorAll("[data-toggle]").forEach(function (cb) {
+          cb.addEventListener("change", function () {
+            const tid = cb.getAttribute("data-toggle");
+            const item = rData.todos.find(function (t) { return t.id === tid; });
+            if (item) {
+              item.done = cb.checked;
+              safeSaveData();
+              renderStatusCard();
+            }
+          });
+        });
 
-    originX = CW * 0.5;
-    originY = CH * 0.34;
-    tileW = Math.min(CW / 20.8, CH / 18.8);
-    tileH = tileW * 0.54;
-  }
+        statusCard.querySelectorAll("[data-del]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const tid = btn.getAttribute("data-del");
+            rData.todos = rData.todos.filter(function (t) { return t.id !== tid; });
+            safeSaveData();
+            renderStatusCard();
+          });
+        });
 
-  function iso(u, v, z) {
-    const zz = z || 0;
-    return {
-      x: originX + (u - v) * tileW,
-      y: originY + (u + v) * tileH - zz * (tileW / 28)
-    };
-  }
+        document.getElementById("addTodoForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const inp = document.getElementById("newTodoInput");
+          const val = inp.value.trim();
+          if (!val) return;
+          rData.todos.push({
+            id: "td_" + Date.now(),
+            text: val,
+            done: false
+          });
+          safeSaveData();
+          renderStatusCard();
+          showToast("✅ 항목을 추가했어요!");
+        });
 
-  function screenToIso(sx, sy) {
-    const dx = (sx - originX) / tileW;
-    const dy = (sy - originY) / tileH;
-    return {
-      u: (dx + dy) * 0.5,
-      v: (dy - dx) * 0.5
-    };
-  }
-
-  stage.addEventListener("click", function (e) {
-    const rect = stage.getBoundingClientRect();
-    const pt = screenToIso(e.clientX - rect.left, e.clientY - rect.top);
-    const cu = Math.max(1.2, Math.min(8.6, pt.u));
-    const cv = Math.max(1.2, Math.min(8.6, pt.v));
-    actors.uspecial.tu = Math.max(1.2, cu - 0.55);
-    actors.uspecial.tv = cv;
-    actors["4everbae"].tu = Math.min(8.6, cu + 0.55);
-    actors["4everbae"].tv = cv;
-    state.ripples.push({ u: cu, v: cv, r: 4, alpha: 0.9 });
-  });
-
-  function poly(pts, fill, stroke, lw) {
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-    ctx.closePath();
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
-  }
-
-  function isoBox(u, v, z, du, dv, dz, topCol, leftCol, rightCol, strokeCol) {
-    const p000 = iso(u, v, z);
-    const p100 = iso(u + du, v, z);
-    const p110 = iso(u + du, v + dv, z);
-    const p010 = iso(u, v + dv, z);
-    const p001 = iso(u, v, z + dz);
-    const p101 = iso(u + du, v, z + dz);
-    const p111 = iso(u + du, v + dv, z + dz);
-    const p011 = iso(u, v + dv, z + dz);
-
-    poly([p010, p110, p111, p011], leftCol, strokeCol, 0.8);
-    poly([p100, p110, p111, p101], rightCol, strokeCol, 0.8);
-    poly([p001, p101, p111, p011], topCol, strokeCol, 0.8);
-  }
-
-  function drawPlant(u, v, scale) {
-    const s = scale || 1;
-    const base = iso(u, v, 0);
-    ctx.fillStyle = "rgba(70, 42, 18, 0.16)";
-    ctx.beginPath();
-    ctx.ellipse(base.x, base.y + 3, 11 * s, 6 * s, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    isoBox(u - 0.25 * s, v - 0.25 * s, 0, 0.5 * s, 0.5 * s, 12 * s, "#e3d4c0", "#c2aa8e", "#a98f73");
-    const top = iso(u, v, 14 * s);
-    const leafCols = ["#4a8c52", "#5ea463", "#3b7643", "#70b472"];
-    for (let i = 0; i < 6; i++) {
-      const ang = (Math.PI * 2 * i) / 6 + 0.3;
-      ctx.fillStyle = leafCols[i % leafCols.length];
-      ctx.beginPath();
-      ctx.ellipse(top.x + Math.cos(ang) * 7 * s, top.y + Math.sin(ang) * 4 * s - 4 * s, 6.5 * s, 3.6 * s, ang, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  function drawDioramaBase() {
-    ctx.clearRect(0, 0, CW, CH);
-
-    // Drop shadow under diorama plinth
-    const c = iso(5, 5, -18);
-    ctx.fillStyle = "rgba(92, 58, 28, 0.14)";
-    ctx.beginPath();
-    ctx.ellipse(c.x, c.y + 18, tileW * 9.8, tileH * 9.6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Thick walnut floor plinth (0..9.5 x 0..9.5)
-    isoBox(0, 0, -18, 9.6, 9.6, 18, "#e6cfa9", "#9b6436", "#7a4a24", "#663c1c");
-
-    // Subtle oak plank lines on top floor
-    ctx.strokeStyle = "rgba(130, 88, 48, 0.18)";
-    ctx.lineWidth = 1;
-    for (let i = 1; i < 9.6; i += 0.8) {
-      const a = iso(i, 0.2, 0);
-      const b = iso(i, 9.4, 0);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    }
-
-    // Back Left Wall (along v = 0, u = 0..9.6)
-    isoBox(0, -0.45, 0, 9.6, 0.45, 92, "#b78252", "#9e6b3d", "#f1e1c8", "#7d4f28");
-    // Back Right Wall (along u = 0, v = 0..9.6)
-    isoBox(-0.45, 0, 0, 0.45, 9.6, 92, "#b78252", "#ead6b8", "#8d5b32", "#7d4f28");
-
-    // Corner Sunset City Windows
-    // Left wall window (u = 2.0..5.2, v = 0)
-    const lw1 = iso(1.9, 0.02, 24), lw2 = iso(5.2, 0.02, 24), lw3 = iso(5.2, 0.02, 76), lw4 = iso(1.9, 0.02, 76);
-    const lGrad = ctx.createLinearGradient(lw4.x, lw4.y, lw1.x, lw1.y);
-    lGrad.addColorStop(0, "#ffe4b5");
-    lGrad.addColorStop(0.6, "#ffcf96");
-    lGrad.addColorStop(1, "#f7b581");
-    poly([lw1, lw2, lw3, lw4], lGrad, "#8b572d", 3);
-
-    // Right wall window (u = 0, v = 1.9..5.2)
-    const rw1 = iso(0.02, 1.9, 24), rw2 = iso(0.02, 5.2, 24), rw3 = iso(0.02, 5.2, 76), rw4 = iso(0.02, 1.9, 76);
-    const rGrad = ctx.createLinearGradient(rw4.x, rw4.y, rw1.x, rw1.y);
-    rGrad.addColorStop(0, "#ffe7bc");
-    rGrad.addColorStop(0.6, "#ffd29d");
-    rGrad.addColorStop(1, "#f4b482");
-    poly([rw1, rw2, rw3, rw4], rGrad, "#8b572d", 3);
-
-    // Diagonal Warm Sunlight Beam across the floor
-    poly(
-      [iso(2.0, 0.1, 0.5), iso(5.1, 0.1, 0.5), iso(7.0, 4.2, 0.5), iso(3.6, 4.2, 0.5)],
-      "rgba(255, 244, 214, 0.25)"
-    );
-
-    // === 1. HQ AREA (Top Corner: u=1.8..4.6, v=1.2..3.6) ===
-    // HQ Rug
-    poly([iso(1.4, 1.2, 0.4), iso(4.8, 1.2, 0.4), iso(4.8, 3.8, 0.4), iso(1.4, 3.8, 0.4)], "#e6d8c3");
-    // Ergonomic Chair behind HQ Desk
-    isoBox(2.9, 1.35, 0, 0.8, 0.75, 22, "#596370", "#3f4752", "#313842");
-    // HQ Walnut Executive Desk
-    isoBox(2.1, 2.0, 0, 2.2, 1.0, 18, "#c2864f", "#8f592c", "#74441f", "#5e3616");
-    // Dual Monitors
-    isoBox(2.5, 2.2, 18, 0.65, 0.16, 13, "#2f3640", "#22272e", "#1a1e24");
-    isoBox(3.3, 2.2, 18, 0.65, 0.16, 13, "#2f3640", "#22272e", "#1a1e24");
-
-    // Tall Bookshelf on Left-Back Wall (v=5.4..8.0, u=0.1..0.9)
-    isoBox(0.1, 5.4, 0, 0.75, 2.5, 58, "#b97f4a", "#955f30", "#774922", "#5e3616");
-    // Colorful books on shelf
-    isoBox(0.25, 5.7, 36, 0.45, 0.4, 11, "#6ca372", "#508056", "#3d6342");
-    isoBox(0.25, 6.2, 36, 0.45, 0.4, 10, "#d9896c", "#b86b50", "#99533b");
-    isoBox(0.25, 6.8, 18, 0.45, 0.5, 11, "#6f97c4", "#52769e", "#3d5a7a");
-
-    // === 2. TASKS / HAL-IL AREA (Mid-Left: u=1.0..3.6, v=4.4..6.8) ===
-    // === 3. GMAIL AREA (Mid-Right: u=5.8..8.5, v=1.6..4.4) ===
-    // Gmail Mail Display Board on right wall
-    const kb1 = iso(5.6, 0.05, 28), kb2 = iso(8.4, 0.05, 28), kb3 = iso(8.4, 0.05, 62), kb4 = iso(5.6, 0.05, 62);
-    poly([kb1, kb2, kb3, kb4], "#fffdf9", "#c94a38", 2.5);
-    // Red Gmail envelope V-accent on board
-    ctx.strokeStyle = "#dc4e41";
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(kb4.x + 5, kb4.y + 6);
-    ctx.lineTo((kb4.x + kb3.x) * 0.5, (kb4.y + kb1.y) * 0.5 + 3);
-    ctx.lineTo(kb3.x - 5, kb3.y + 6);
-    ctx.stroke();
-    // Gmail Desk + Monitor
-    isoBox(6.0, 2.2, 0, 2.0, 1.0, 17, "#c98f58", "#976132", "#7c4c24", "#613918");
-    isoBox(6.5, 2.4, 17, 0.9, 0.16, 13, "#303846", "#222833", "#181d26");
-
-    // === 4. SCHEDULE / CALENDAR AREA (Lower-Right: u=6.2..8.8, v=5.4..7.8) ===
-    isoBox(6.4, 5.6, 0, 1.9, 1.0, 17, "#d6a06a", "#a46f3d", "#87582d", "#6b431e");
-    // Calendar Display Stand
-    isoBox(6.9, 5.8, 17, 0.8, 0.18, 13, "#fef3c7", "#f59e0b", "#d97706", "#92400e");
-
-    // === 5. KEEP AREA (Front-Left Cozy Corner: u=2.8..6.2, v=6.6..9.1) ===
-    // Round Cream Rug
-    const rugC = iso(4.8, 8.0, 0.3);
-    ctx.fillStyle = "#efe6d8";
-    ctx.beginPath();
-    ctx.ellipse(rugC.x, rugC.y, tileW * 2.3, tileH * 2.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Cream Lounge Sofa
-    isoBox(2.5, 6.7, 0, 2.0, 0.95, 14, "#f4eadc", "#dfd0bc", "#cbb9a2", "#b39f86");
-    isoBox(2.5, 6.7, 14, 2.0, 0.32, 12, "#ece0cf", "#d5c5af", "#bfb09b");
-    // Olive Cushion
-    isoBox(3.75, 6.95, 14, 0.5, 0.45, 6, "#8aa164", "#6e834d", "#586b3c");
-
-    // Wooden Coffee Table + Steaming Coffee Cup + Google Keep Yellow Sticky Pad
-    isoBox(4.7, 7.7, 0, 1.35, 0.9, 13, "#cd945b", "#955f30", "#7b4a21");
-    isoBox(5.45, 7.9, 13, 0.42, 0.38, 2.2, "#fde047", "#facc15", "#eab308", "#a16207");
-    const mug = iso(5.1, 8.12, 15);
-    ctx.fillStyle = "#fff";
-    ctx.beginPath(); ctx.arc(mug.x, mug.y, 4.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#6b4226";
-    ctx.beginPath(); ctx.arc(mug.x, mug.y, 2.8, 0, Math.PI * 2); ctx.fill();
-
-    // Steam particles
-    if (state.motionOn && state.tick % 18 === 0) {
-      state.steam.push({ x: mug.x + (Math.random() - 0.5) * 4, y: mug.y - 3, a: 0.65, r: 2.5 });
-    }
-    state.steam.forEach(function (p) {
-      p.y -= 0.42;
-      p.r += 0.06;
-      p.a -= 0.012;
-      if (p.a > 0) {
-        ctx.fillStyle = "rgba(255,255,255," + p.a.toFixed(2) + ")";
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        document.getElementById("roomMemoArea").addEventListener("input", function (e) {
+          rData.memo = e.target.value;
+          safeSaveData();
+        });
       }
-    });
-    state.steam = state.steam.filter(function (p) { return p.a > 0.02; });
 
-    // Olive & Mustard Beanbags
-    const bb1 = iso(3.8, 8.75, 4);
-    ctx.fillStyle = "#768d53";
-    ctx.beginPath(); ctx.ellipse(bb1.x, bb1.y, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
-    const bb2 = iso(5.85, 8.85, 4);
-    ctx.fillStyle = "#e0a23b";
-    ctx.beginPath(); ctx.ellipse(bb2.x, bb2.y, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
+      // === Diorama Floating Pins ===
+      function buildPins() {
+        pinLayer.innerHTML = "";
+        Object.keys(ROOMS).forEach(function (k) {
+          const r = ROOMS[k];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "room-pin" + (state.activeTab === k ? " active" : "");
+          btn.setAttribute("data-pin", k);
+          btn.innerHTML = r.icon + " " + r.name + (k !== "hq" ? " 🔗" : "");
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            setActiveTab(k);
+          });
+          pinLayer.appendChild(btn);
+        });
+        layoutPins();
+      }
 
-    // Potted Plants
-    drawPlant(0.8, 3.8, 0.95);
-    drawPlant(5.2, 1.0, 1.0);
-    drawPlant(8.7, 4.8, 0.9);
-    drawPlant(1.3, 8.4, 0.85);
+      function layoutPins() {
+        pinLayer.querySelectorAll(".room-pin").forEach(function (btn) {
+          const k = btn.getAttribute("data-pin");
+          const r = ROOMS[k];
+          if (!r) return;
+          const pt = iso(r.pinPos.u, r.pinPos.v, 1.35);
+          btn.style.left = pt.x + "px";
+          btn.style.top = pt.y + "px";
+        });
+      }
 
-    // Click Ripples
-    state.ripples.forEach(function (rp) {
-      const p = iso(rp.u, rp.v, 0.5);
-      rp.r += 1.4;
-      rp.alpha -= 0.032;
-      if (rp.alpha > 0) {
-        ctx.strokeStyle = "rgba(124, 73, 35, " + rp.alpha.toFixed(2) + ")";
+      function setActiveTab(tabId, silentMove) {
+        state.activeTab = tabId;
+        document.querySelectorAll(".tab-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+        });
+        pinLayer.querySelectorAll(".room-pin").forEach(function (p) {
+          p.classList.toggle("active", p.getAttribute("data-pin") === tabId);
+        });
+
+        if (ROOMS[tabId] && !silentMove) {
+          const sp = ROOMS[tabId].spots;
+          actors.uspecial.tu = sp.uspecial.u;
+          actors.uspecial.tv = sp.uspecial.v;
+          actors["4everbae"].tu = sp["4everbae"].u;
+          actors["4everbae"].tv = sp["4everbae"].v;
+          showBubble("uspecial", ROOMS[tabId].icon + " " + ROOMS[tabId].name + "으로 이동!", 2600);
+        }
+        renderStatusCard();
+      }
+
+      // === 2.5D Isometric Diorama Drawing ===
+      function drawIsoBox(u1, v1, u2, v2, z1, z2, topColor, leftColor, rightColor, strokeColor) {
+        const p000 = iso(u1, v1, z1);
+        const p100 = iso(u2, v1, z1);
+        const p110 = iso(u2, v2, z1);
+        const p010 = iso(u1, v2, z1);
+
+        const p001 = iso(u1, v1, z2);
+        const p101 = iso(u2, v1, z2);
+        const p111 = iso(u2, v2, z2);
+        const p011 = iso(u1, v2, z2);
+
+        // Left visible face (v2)
+        if (leftColor) {
+          ctx.beginPath();
+          ctx.moveTo(p010.x, p010.y);
+          ctx.lineTo(p110.x, p110.y);
+          ctx.lineTo(p111.x, p111.y);
+          ctx.lineTo(p011.x, p011.y);
+          ctx.closePath();
+          ctx.fillStyle = leftColor;
+          ctx.fill();
+          if (strokeColor) {
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        // Right visible face (u2)
+        if (rightColor) {
+          ctx.beginPath();
+          ctx.moveTo(p100.x, p100.y);
+          ctx.lineTo(p110.x, p110.y);
+          ctx.lineTo(p111.x, p111.y);
+          ctx.lineTo(p101.x, p101.y);
+          ctx.closePath();
+          ctx.fillStyle = rightColor;
+          ctx.fill();
+          if (strokeColor) {
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        // Top face (z2)
+        if (topColor) {
+          ctx.beginPath();
+          ctx.moveTo(p001.x, p001.y);
+          ctx.lineTo(p101.x, p101.y);
+          ctx.lineTo(p111.x, p111.y);
+          ctx.lineTo(p011.x, p011.y);
+          ctx.closePath();
+          ctx.fillStyle = topColor;
+          ctx.fill();
+          if (strokeColor) {
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      function drawScene() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Soft shadow under plinth
+        const cShadow = iso(5.2, 5.2, -0.35);
+        ctx.save();
+        ctx.fillStyle = "rgba(84, 52, 24, 0.14)";
+        ctx.beginPath();
+        ctx.ellipse(cShadow.x, cShadow.y + 12, W * 0.43, H * 0.24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Walnut Wood Plinth Base
+        drawIsoBox(0, 0, 10, 10, -0.45, 0, "#e9d5b7", "#8d582c", "#6c401c", "rgba(92,52,21,0.35)");
+
+        // Wood Floor Planks
+        for (let i = 0; i < 10; i++) {
+          const pA = iso(i, 0, 0);
+          const pB = iso(i, 10, 0);
+          ctx.strokeStyle = "rgba(139, 94, 52, 0.16)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+        }
+
+        // Back-Left Wall (u = -0.35..0, v = 0..10) & Back-Right Wall (u = 0..10, v = -0.35..0)
+        drawIsoBox(-0.35, -0.35, 0, 10, 0, 3.6, "#a67040", "#8d582c", "#c89664", "rgba(92,52,21,0.3)");
+        drawIsoBox(0, -0.35, 10, 0, 0, 3.6, "#a67040", "#b98452", "#6c401c", "rgba(92,52,21,0.3)");
+
+        // Corner Windows with Warm City Skyline
+        drawWindowLeft(1.2, 4.4);
+        drawWindowRight(1.2, 4.4);
+
+        // Warm Diagonal Sunlight Beam
+        const sun1 = iso(0.2, 1.2, 0.01);
+        const sun2 = iso(4.4, 1.2, 0.01);
+        const sun3 = iso(6.2, 6.2, 0.01);
+        const sun4 = iso(1.5, 6.2, 0.01);
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 244, 210, 0.28)";
+        ctx.beginPath();
+        ctx.moveTo(sun1.x, sun1.y);
+        ctx.lineTo(sun2.x, sun2.y);
+        ctx.lineTo(sun3.x, sun3.y);
+        ctx.lineTo(sun4.x, sun4.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Bookshelf (Left wall)
+        drawIsoBox(0.1, 5.2, 0.9, 7.6, 0, 2.5, "#9c6334", "#7c4a21", "#b87e4b", "rgba(70,40,15,0.3)");
+        // Colored book spines
+        const bookColors = ["#d97706", "#16a34a", "#2563eb", "#dc2626", "#7c3aed"];
+        for (let b = 0; b < 5; b++) {
+          drawIsoBox(0.82, 5.45 + b * 0.4, 0.92, 5.75 + b * 0.4, 1.4, 2.1, bookColors[b], bookColors[b], bookColors[b], null);
+        }
+
+        // 1. HQ Desk (Top-Left)
+        drawIsoBox(1.5, 1.3, 3.3, 2.5, 0, 0.85, "#b87e4b", "#8d582c", "#6c401c", "rgba(70,40,15,0.3)");
+        // HQ Monitor
+        drawIsoBox(2.0, 1.65, 2.75, 1.9, 0.85, 1.48, "#334155", "#1e293b", "#475569", null);
+        // Ergonomic Chair behind HQ desk
+        drawIsoBox(2.1, 0.75, 2.75, 1.25, 0.35, 1.15, "#5c6f46", "#455534", "#6e8455", null);
+
+        // 2. Gmail Desk (Top-Right)
+        drawIsoBox(5.5, 1.5, 7.3, 2.6, 0, 0.82, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.3)");
+        drawIsoBox(6.0, 1.8, 6.8, 2.05, 0.82, 1.42, "#dc2626", "#b91c1c", "#ef4444", null);
+
+        // 3. Tasks Station (Mid-Right)
+        drawIsoBox(7.2, 3.8, 8.8, 4.9, 0, 0.82, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.3)");
+        drawIsoBox(7.7, 4.1, 8.4, 4.35, 0.82, 1.42, "#16a34a", "#15803d", "#22c55e", null);
+
+        // 4. Schedule Calendar Station (Bottom-Right)
+        drawIsoBox(6.6, 6.6, 8.3, 7.8, 0, 0.82, "#b87e4b", "#8d582c", "#6c401c", "rgba(70,40,15,0.3)");
+        drawIsoBox(7.1, 6.9, 7.8, 7.15, 0.82, 1.42, "#2563eb", "#1d4ed8", "#3b82f6", null);
+
+        // 5. Keep Lounge (Bottom-Left: Rug + Cream Sofa + Coffee Table + Yellow Keep Note Pad + Beanbags)
+        const rugCenter = iso(3.2, 7.3, 0.02);
+        ctx.save();
+        ctx.fillStyle = "#efe3cf";
+        ctx.strokeStyle = "#d9c5a5";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(p.x, p.y, rp.r, rp.r * 0.54, 0, 0, Math.PI * 2);
+        ctx.ellipse(rugCenter.x, rugCenter.y, W * 0.14, H * 0.08, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
+        ctx.restore();
+
+        // Cream Sofa
+        drawIsoBox(1.5, 6.2, 2.4, 8.1, 0, 0.55, "#f7efe1", "#dfd0b8", "#cbb89a", "rgba(90,65,40,0.25)");
+        drawIsoBox(1.5, 6.2, 1.82, 8.1, 0.55, 1.15, "#fffaf0", "#e6d8c3", "#d4c2a6", "rgba(90,65,40,0.25)");
+
+        // Low Coffee Table + Yellow Keep Sticky Pad
+        drawIsoBox(3.1, 6.8, 4.2, 7.9, 0, 0.42, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.25)");
+        drawIsoBox(3.45, 7.1, 3.85, 7.5, 0.42, 0.48, "#facc15", "#eab308", "#ca8a04", null);
+
+        // Olive & Mustard Beanbags
+        drawBeanbag(2.6, 8.8, "#6f874c");
+        drawBeanbag(4.5, 8.6, "#dfa12c");
+
+        // Potted Plants
+        drawPlant(0.7, 0.7);
+        drawPlant(9.2, 0.7);
+        drawPlant(0.8, 9.1);
+        drawPlant(9.1, 9.1);
+
+        // Click Ripples
+        state.ripples.forEach(function (rp) {
+          const p = iso(rp.u, rp.v, 0.03);
+          ctx.save();
+          ctx.strokeStyle = "rgba(124, 74, 33, " + rp.alpha + ")";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, rp.r * 1.6, rp.r * 0.9, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Depth-sort Actors by (u + v)
+        const sortedActors = [actors.uspecial, actors["4everbae"]].sort(function (a, b) {
+          return (a.u + a.v) - (b.u + b.v);
+        });
+        sortedActors.forEach(drawActor);
       }
-    });
-    state.ripples = state.ripples.filter(function (rp) { return rp.alpha > 0.02; });
-  }
 
-  // === SD Chibi Character Renderer (uspecial & 4everbae) ===
-  function drawCharacter(a) {
-    const pos = iso(a.u, a.v, 0);
-    const bounce = a.moving ? Math.abs(Math.sin(a.walkPhase * 8)) * 6 : (state.motionOn ? Math.sin(state.tick * 0.06 + (a.id === "uspecial" ? 0 : 1.5)) * 1.4 : 0);
-    const scale = Math.max(0.75, Math.min(1.12, tileW / 27));
+      function drawWindowLeft(v1, v2) {
+        const p00 = iso(0, v1, 1.1);
+        const p10 = iso(0, v2, 1.1);
+        const p11 = iso(0, v2, 3.1);
+        const p01 = iso(0, v1, 3.1);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p00.x, p00.y);
+        ctx.lineTo(p10.x, p10.y);
+        ctx.lineTo(p11.x, p11.y);
+        ctx.lineTo(p01.x, p01.y);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(p01.x, p01.y, p00.x, p00.y);
+        grad.addColorStop(0, "#fde68a");
+        grad.addColorStop(0.6, "#fed7aa");
+        grad.addColorStop(1, "#bae6fd");
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = "#6c401c";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
 
-    ctx.save();
-    ctx.translate(pos.x, pos.y);
+      function drawWindowRight(u1, u2) {
+        const p00 = iso(u1, 0, 1.1);
+        const p10 = iso(u2, 0, 1.1);
+        const p11 = iso(u2, 0, 3.1);
+        const p01 = iso(u1, 0, 3.1);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p00.x, p00.y);
+        ctx.lineTo(p10.x, p10.y);
+        ctx.lineTo(p11.x, p11.y);
+        ctx.lineTo(p01.x, p01.y);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(p01.x, p01.y, p00.x, p00.y);
+        grad.addColorStop(0, "#fde68a");
+        grad.addColorStop(0.6, "#fed7aa");
+        grad.addColorStop(1, "#bae6fd");
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = "#6c401c";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
 
-    // Contact shadow
-    ctx.fillStyle = "rgba(52, 32, 14, 0.24)";
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 16 * scale, 7.5 * scale, 0, 0, Math.PI * 2);
-    ctx.fill();
+      function drawBeanbag(u, v, color) {
+        const p = iso(u, v, 0.25);
+        ctx.save();
+        ctx.fillStyle = "rgba(60,36,14,0.16)";
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 8, 22, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, 20, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
-    const customImg = state.customSprites[a.id];
-    if (customImg) {
-      const h = 88 * scale;
-      const w = (customImg.width / customImg.height) * h;
-      ctx.drawImage(customImg, -w / 2, -h - bounce + 5, w, h);
-    } else {
-      ctx.save();
-      ctx.translate(0, -bounce);
-      ctx.scale(scale, scale);
+      function drawPlant(u, v) {
+        const p = iso(u, v, 0.1);
+        ctx.save();
+        // Terracotta pot
+        ctx.fillStyle = "#c27048";
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, 11, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Leaves
+        ctx.fillStyle = "#5c8d3e";
+        ctx.beginPath();
+        ctx.arc(p.x - 6, p.y - 11, 7, 0, Math.PI * 2);
+        ctx.arc(p.x + 6, p.y - 11, 7, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y - 16, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
-      const leg = a.moving ? Math.sin(a.walkPhase * 8) * 3.5 : 0;
+      function drawActor(a) {
+        const pos = iso(a.u, a.v, 0);
+        const bounce = a.moving ? Math.abs(Math.sin(a.walkPhase)) * 5 : Math.sin(state.tick * 2.4 + a.walkPhase) * 1.4;
+        const customImg = state.customSprites[a.id];
 
-      if (a.id === "uspecial") {
-        // Navy trousers & brown shoes
-        ctx.fillStyle = "#3c4f6e";
-        ctx.fillRect(-8, -20 + leg * 0.4, 7, 16);
-        ctx.fillRect(1, -20 - leg * 0.4, 7, 16);
-        ctx.fillStyle = "#6c4228";
-        ctx.beginPath(); ctx.ellipse(-5, -2 + leg * 0.4, 5.5, 3, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(5, -2 - leg * 0.4, 5.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+        // Ground shadow
+        ctx.save();
+        ctx.fillStyle = "rgba(54, 34, 14, 0.22)";
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y + 2, 16, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
 
-        // Blue suit jacket + white shirt
-        ctx.fillStyle = "#6f8eb3";
-        ctx.strokeStyle = "#334155";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.roundRect(-13, -43, 26, 25, 6); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(-4, -43, 8, 22);
-
-        // Silver SW tablet
-        ctx.fillStyle = "#d4d8df";
-        ctx.strokeStyle = "#475569";
-        ctx.beginPath(); ctx.roundRect(4, -36, 13, 17, 3); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#1e293b";
-        ctx.font = "700 6.5px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("SW", 10.5, -25);
-
-        // Head
-        ctx.fillStyle = "#fde2cc";
-        ctx.strokeStyle = "#5a3c2d";
-        ctx.beginPath(); ctx.ellipse(0, -58, 17.5, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        // Eyes
-        if (a.isBlinking) {
-          ctx.strokeStyle = "#3a2218";
-          ctx.beginPath(); ctx.moveTo(-10, -57); ctx.lineTo(-4, -57); ctx.moveTo(4, -57); ctx.lineTo(10, -57); ctx.stroke();
+        if (customImg && customImg.complete && customImg.naturalWidth > 0) {
+          const ch = 64;
+          const cw = (customImg.naturalWidth / customImg.naturalHeight) * ch;
+          ctx.drawImage(customImg, pos.x - cw / 2, pos.y - ch - bounce + 4, cw, ch);
         } else {
-          ctx.fillStyle = "#3a2218";
-          ctx.beginPath(); ctx.arc(-6.8, -57, 3.2, 0, Math.PI * 2); ctx.arc(6.8, -57, 3.2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#fff";
-          ctx.beginPath(); ctx.arc(-7.8, -58.2, 1.1, 0, Math.PI * 2); ctx.arc(5.8, -58.2, 1.1, 0, Math.PI * 2); ctx.fill();
+          // Chibi Character (uspecial = Sky Blue Suit, 4everbae = Warm Cream Blazer)
+          const isSw = a.id === "uspecial";
+          const yBase = pos.y - bounce;
+
+          ctx.save();
+          // Body
+          ctx.fillStyle = isSw ? "#3b82f6" : "#f5e6d3";
+          ctx.strokeStyle = "#36281c";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(pos.x - 11, yBase - 26, 22, 22, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          // Head
+          ctx.fillStyle = "#fde6d0";
+          ctx.beginPath();
+          ctx.arc(pos.x, yBase - 38, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Hair
+          ctx.fillStyle = isSw ? "#2c1e16" : "#5c3824";
+          ctx.beginPath();
+          ctx.arc(pos.x, yBase - 41, 14.5, Math.PI, 0);
+          ctx.fill();
+
+          // Eyes
+          ctx.fillStyle = "#2b1d12";
+          if (a.blinking) {
+            ctx.fillRect(pos.x - 6, yBase - 38, 4, 1.5);
+            ctx.fillRect(pos.x + 2, yBase - 38, 4, 1.5);
+          } else {
+            ctx.beginPath();
+            ctx.arc(pos.x - 4.5, yBase - 38, 1.8, 0, Math.PI * 2);
+            ctx.arc(pos.x + 4.5, yBase - 38, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Tablet badge
+          ctx.fillStyle = isSw ? "#dbeafe" : "#fef3c7";
+          ctx.fillRect(pos.x - 7, yBase - 19, 14, 9);
+          ctx.restore();
         }
 
-        // Smile
-        ctx.strokeStyle = "#7a4d3a";
-        ctx.beginPath(); ctx.arc(0, -52, 3.4, 0.2, Math.PI - 0.2); ctx.stroke();
-
-        // Parted brown hair
-        ctx.fillStyle = "#5c3a28";
-        ctx.strokeStyle = "#361f14";
+        // Name Tag Pill
+        ctx.save();
+        ctx.font = "700 11px -apple-system, sans-serif";
+        const label = a.name + " (" + a.role + ")";
+        const tw = ctx.measureText(label).width + 12;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.94)";
+        ctx.strokeStyle = "#d9c5a5";
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.arc(0, -62, 18.8, Math.PI * 0.92, Math.PI * 2.08);
-        ctx.quadraticCurveTo(10, -60, 0, -67);
-        ctx.quadraticCurveTo(-10, -60, -18, -60);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-      } else {
-        // Back wavy hair
-        ctx.fillStyle = "#4d2e21";
-        ctx.strokeStyle = "#2b160e";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.ellipse(0, -53, 22, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.roundRect(pos.x - tw / 2, pos.y + 8, tw, 18, 9);
+        ctx.fill();
+        ctx.stroke();
 
-        // Legs & beige heels
-        ctx.fillStyle = "#fcd9bd";
-        ctx.fillRect(-6.5, -18 + leg * 0.4, 5.5, 15);
-        ctx.fillRect(1, -18 - leg * 0.4, 5.5, 15);
-        ctx.fillStyle = "#e7ceba";
-        ctx.beginPath(); ctx.ellipse(-4, -2 + leg * 0.4, 4.5, 2.7, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(4, -2 - leg * 0.4, 4.5, 2.7, 0, 0, Math.PI * 2); ctx.fill();
-
-        // Cream-beige suit skirt & blazer
-        ctx.fillStyle = "#f7e7d3";
-        ctx.strokeStyle = "#7a5b44";
-        ctx.beginPath(); ctx.roundRect(-12, -42, 24, 26, 6); ctx.fill(); ctx.stroke();
-
-        // Silver MR tablet
-        ctx.fillStyle = "#d4d8df";
-        ctx.strokeStyle = "#475569";
-        ctx.beginPath(); ctx.roundRect(3, -35, 13, 16, 3); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#1e293b";
-        ctx.font = "700 6.5px sans-serif";
+        ctx.fillStyle = "#36281c";
         ctx.textAlign = "center";
-        ctx.fillText("MR", 9.5, -24.5);
+        ctx.fillText(label, pos.x, pos.y + 20.5);
+        ctx.restore();
+      }
 
-        // Head
-        ctx.fillStyle = "#fde2cc";
-        ctx.strokeStyle = "#5a3c2d";
-        ctx.beginPath(); ctx.ellipse(0, -58, 17, 15.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      function updateBubblesDOM(now) {
+        bubbleLayer.innerHTML = "";
+        [actors.uspecial, actors["4everbae"]].forEach(function (a) {
+          if (!a.bubble || now > a.bubbleUntil) {
+            a.bubble = "";
+            return;
+          }
+          const pos = iso(a.u, a.v, 0);
+          const el = document.createElement("div");
+          el.className = "speech-bubble";
+          el.textContent = a.bubble;
+          el.style.left = pos.x + "px";
+          el.style.top = (pos.y - 62) + "px";
+          bubbleLayer.appendChild(el);
+        });
+      }
 
-        // Eyes
-        if (a.isBlinking) {
-          ctx.strokeStyle = "#3a2218";
-          ctx.beginPath(); ctx.moveTo(-10, -57); ctx.lineTo(-4, -57); ctx.moveTo(4, -57); ctx.lineTo(10, -57); ctx.stroke();
-        } else {
-          ctx.fillStyle = "#3a2218";
-          ctx.beginPath(); ctx.arc(-6.6, -57, 3.4, 0, Math.PI * 2); ctx.arc(6.6, -57, 3.4, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#fff";
-          ctx.beginPath(); ctx.arc(-7.6, -58.2, 1.2, 0, Math.PI * 2); ctx.arc(5.6, -58.2, 1.2, 0, Math.PI * 2); ctx.fill();
+      // === Animation Loop ===
+      let lastFrame = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+        state.tick += dt;
+
+        // Keyboard movement (WASD / Arrows)
+        let ku = 0;
+        let kv = 0;
+        if (state.keys["ArrowUp"] || state.keys["w"] || state.keys["W"]) { ku -= 1; kv -= 1; }
+        if (state.keys["ArrowDown"] || state.keys["s"] || state.keys["S"]) { ku += 1; kv += 1; }
+        if (state.keys["ArrowLeft"] || state.keys["a"] || state.keys["A"]) { ku -= 1; kv += 1; }
+        if (state.keys["ArrowRight"] || state.keys["d"] || state.keys["D"]) { ku += 1; kv -= 1; }
+
+        if (ku !== 0 || kv !== 0) {
+          actors.uspecial.tu = Math.max(0.8, Math.min(9.0, actors.uspecial.u + ku * 3.2 * dt));
+          actors.uspecial.tv = Math.max(0.8, Math.min(9.0, actors.uspecial.v + kv * 3.2 * dt));
+          actors["4everbae"].tu = Math.max(0.8, Math.min(9.0, actors.uspecial.tu + 0.9));
+          actors["4everbae"].tv = Math.max(0.8, Math.min(9.0, actors.uspecial.tv - 0.4));
         }
 
-        // Smile
-        ctx.strokeStyle = "#7a4d3a";
-        ctx.beginPath(); ctx.arc(0, -52, 3.2, 0.2, Math.PI - 0.2); ctx.stroke();
+        // Actor interpolation & blink
+        [actors.uspecial, actors["4everbae"]].forEach(function (a) {
+          const du = a.tu - a.u;
+          const dv = a.tv - a.v;
+          const dist = Math.hypot(du, dv);
+          if (dist > 0.04) {
+            const step = Math.min(dist, 2.8 * dt);
+            a.u += (du / dist) * step;
+            a.v += (dv / dist) * step;
+            a.moving = true;
+            a.walkPhase += dt * 11;
+          } else {
+            a.u = a.tu;
+            a.v = a.tv;
+            a.moving = false;
+          }
 
-        // Front wavy hair crown
-        ctx.fillStyle = "#543324";
-        ctx.strokeStyle = "#2b160e";
-        ctx.beginPath();
-        ctx.arc(0, -62, 18.4, Math.PI * 0.95, Math.PI * 2.05);
-        ctx.quadraticCurveTo(10, -64, 0, -68);
-        ctx.quadraticCurveTo(-10, -63, -18, -59);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+          a.blinkTimer -= dt;
+          if (a.blinkTimer <= 0) {
+            if (!a.blinking) {
+              a.blinking = true;
+              a.blinkTimer = 0.14;
+            } else {
+              a.blinking = false;
+              a.blinkTimer = 2.4 + Math.random() * 2.5;
+            }
+          }
+        });
+
+        // Ripples update
+        state.ripples = state.ripples.filter(function (rp) {
+          rp.r += dt * 28;
+          rp.alpha -= dt * 1.3;
+          return rp.alpha > 0;
+        });
+
+        drawScene();
+        updateBubblesDOM(now);
+        requestAnimationFrame(animate);
       }
-      ctx.restore();
-    }
 
-    // Name Tag
-    ctx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
-    const tagText = a.name + " · " + a.role;
-    const tw = ctx.measureText(tagText).width + 12;
-    ctx.fillStyle = "rgba(255,253,249,0.94)";
-    ctx.strokeStyle = a.id === "uspecial" ? "#4a7ab5" : "#b8824c";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.roundRect(-tw / 2, 7, tw, 17, 8.5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#352417";
-    ctx.textAlign = "center";
-    ctx.fillText(tagText, 0, 19);
-
-    // Speech Bubble
-    if (a.bubbleText && performance.now() < a.bubbleUntil) {
-      ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-      const bw = Math.min(200, ctx.measureText(a.bubbleText).width + 18);
-      const bh = 24;
-      const by = -96 * scale - bounce;
-      let bx = -bw / 2;
-      if (pos.x + bx < 8) bx = 8 - pos.x;
-      if (pos.x + bx + bw > CW - 8) bx = CW - 8 - bw - pos.x;
-
-      ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
-      ctx.strokeStyle = "rgba(124, 73, 35, 0.24)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 11); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#352417";
-      ctx.textAlign = "center";
-      ctx.fillText(a.bubbleText, bx + bw / 2, by + 15.5, bw - 12);
-    }
-
-    ctx.restore();
-  }
-
-  // === Autonomous Banter ===
-  const AUTO_LINES = {
-    uspecial: [
-      "HQ 데일리 브리핑: 오늘 일정과 중요 메일 정리 완료! 🎯",
-      "Gmail 받은편지함 새 메일 도착 여부 확인했어요 📧",
-      "Google Tasks 할 일 목록 점검 완료 ✅"
-    ],
-    "4everbae": [
-      "대표님, 오늘 주요 일정과 핵심 메일 HQ에 요약해 뒀어요 ✨",
-      "중요한 이메일에 별표(⭐)를 달아두면 HQ에 바로 떠요 📧",
-      "Keep 메모장에 새 아이디어 적어뒀어요 💡"
-    ]
-  };
-
-  setInterval(function () {
-    if (!state.motionOn) return;
-    const keys = Object.keys(ROOMS);
-    const pickRoom = ROOMS[keys[Math.floor(Math.random() * keys.length)]];
-    const who = Math.random() < 0.5 ? "uspecial" : "4everbae";
-    const a = actors[who];
-    if (a.moving) return;
-    a.tu = Math.max(1.2, Math.min(8.6, pickRoom.spots[who].u + (Math.random() - 0.5) * 0.7));
-    a.tv = Math.max(1.2, Math.min(8.6, pickRoom.spots[who].v + (Math.random() - 0.5) * 0.7));
-    if (Math.random() < 0.6) {
-      const lines = AUTO_LINES[who];
-      showBubble(who, lines[Math.floor(Math.random() * lines.length)], 3600);
-    }
-  }, 6500);
-
-  // === Main Animation Loop ===
-  let lastTs = performance.now();
-  function animate(now) {
-    const dt = Math.min(0.05, (now - lastTs) / 1000);
-    lastTs = now;
-    state.tick++;
-
-    // Keyboard steering
-    let du = 0, dv = 0;
-    if (state.keys.w || state.keys.arrowup) { du -= 1; dv -= 1; }
-    if (state.keys.s || state.keys.arrowdown) { du += 1; dv += 1; }
-    if (state.keys.a || state.keys.arrowleft) { du -= 1; dv += 1; }
-    if (state.keys.d || state.keys.arrowright) { du += 1; dv -= 1; }
-    if (du !== 0 || dv !== 0) {
-      const len = Math.hypot(du, dv);
-      du /= len; dv /= len;
-      ["uspecial", "4everbae"].forEach(function (id) {
-        const a = actors[id];
-        a.tu = Math.max(1.2, Math.min(8.6, a.u + du * a.speed * dt * 1.4));
-        a.tv = Math.max(1.2, Math.min(8.6, a.v + dv * a.speed * dt * 1.4));
+      // === Floor Click to Move ===
+      canvas.addEventListener("click", function (e) {
+        const rect = canvas.getBoundingClientRect();
+        const pt = screenToIso(e.clientX - rect.left, e.clientY - rect.top);
+        const u = Math.max(0.9, Math.min(8.8, pt.u));
+        const v = Math.max(0.9, Math.min(8.8, pt.v));
+        actors.uspecial.tu = u;
+        actors.uspecial.tv = v;
+        actors["4everbae"].tu = Math.max(0.9, Math.min(8.8, u + 0.85));
+        actors["4everbae"].tv = Math.max(0.9, Math.min(8.8, v - 0.35));
+        state.ripples.push({ u: u, v: v, r: 4, alpha: 0.9 });
       });
-    }
 
-    // Update character positions & blinking
-    Object.values(actors).forEach(function (a) {
-      const dx = a.tu - a.u;
-      const dy = a.tv - a.v;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 0.05) {
-        const step = Math.min(dist, a.speed * dt);
-        a.u += (dx / dist) * step;
-        a.v += (dy / dist) * step;
-        a.moving = true;
-        a.walkPhase += dt;
+      // === Top Tabs & Controls ===
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setActiveTab(btn.getAttribute("data-tab"));
+        });
+      });
+
+      document.getElementById("btnOverviewChip").addEventListener("click", function () {
+        setActiveTab("overview");
+      });
+
+      const btnMotionChip = document.getElementById("btnMotionChip");
+      btnMotionChip.addEventListener("click", function () {
+        state.motionOn = !state.motionOn;
+        btnMotionChip.classList.toggle("motion-on", state.motionOn);
+        btnMotionChip.textContent = state.motionOn ? "✨ 움직임 ON" : "⏸️ 움직임 OFF";
+      });
+
+      // === Command Input ===
+      document.getElementById("commandForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const input = document.getElementById("commandInput");
+        const raw = input.value.trim();
+        if (!raw) return;
+        input.value = "";
+
+        const low = raw.toLowerCase();
+        if (low.indexOf("브리핑") !== -1 || low.indexOf("hq") !== -1 || low.indexOf("요약") !== -1) {
+          setActiveTab("hq");
+          refreshDailyBriefing(false);
+        } else if (low.indexOf("메일") !== -1 || low.indexOf("gmail") !== -1 || low.indexOf("이메일") !== -1) {
+          setActiveTab("gmail");
+          showBubble("uspecial", "📧 Gmail 받은편지함으로 이동할게요!", 3000);
+        } else if (low.indexOf("할일") !== -1 || low.indexOf("태스크") !== -1 || low.indexOf("task") !== -1) {
+          setActiveTab("tasks");
+          showBubble("4everbae", "✅ Google Tasks 목록을 확인해요!", 3000);
+        } else if (low.indexOf("일정") !== -1 || low.indexOf("캘린더") !== -1 || low.indexOf("스케줄") !== -1) {
+          setActiveTab("schedule");
+          showBubble("uspecial", "📅 Google Calendar 일정을 열었어요!", 3000);
+        } else if (low.indexOf("keep") !== -1 || low.indexOf("킵") !== -1 || low.indexOf("메모") !== -1) {
+          setActiveTab("rest");
+          showBubble("4everbae", "💡 Keep 메모 라운지로 이동했어요!", 3000);
+        } else {
+          const targetRoom = ROOMS[state.activeTab] ? state.activeTab : "hq";
+          data.rooms[targetRoom].todos.push({
+            id: "cmd_" + Date.now(),
+            text: raw,
+            done: false
+          });
+          safeSaveData();
+          renderStatusCard();
+          showBubble("uspecial", "📝 '" + raw.slice(0, 14) + "' 등록 완료!", 3200);
+          showToast("✅ [" + ROOMS[targetRoom].name + "] 체크리스트에 추가했어요!");
+        }
+      });
+
+      // === Settings Modal ===
+      const settingsModal = document.getElementById("settingsModal");
+      function openSettingsModal() {
+        document.getElementById("googleTokenInput").value = data.googleTasksToken || "";
+        document.getElementById("urlOverviewInput").value = data.urls.overview || "";
+        document.getElementById("urlHqInput").value = data.urls.hq || "";
+        document.getElementById("urlGmailInput").value = data.urls.gmail || "";
+        document.getElementById("urlTasksInput").value = data.urls.tasks || "";
+        document.getElementById("urlScheduleInput").value = data.urls.schedule || "";
+        document.getElementById("urlRestInput").value = data.urls.rest || "";
+        settingsModal.classList.add("open");
+      }
+
+      document.getElementById("btnSettingsChip").addEventListener("click", openSettingsModal);
+      document.getElementById("btnCloseModal").addEventListener("click", function () {
+        settingsModal.classList.remove("open");
+      });
+      settingsModal.addEventListener("click", function (e) {
+        if (e.target === settingsModal) settingsModal.classList.remove("open");
+      });
+
+      function bindCustomSprite(inputId, actorKey) {
+        document.getElementById(inputId).addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              state.customSprites[actorKey] = img;
+              showToast("🎨 " + actorKey + " 캐릭터 이미지가 적용되었어요!");
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      bindCustomSprite("fileUspecial", "uspecial");
+      bindCustomSprite("file4everbae", "4everbae");
+
+      document.getElementById("btnSaveSettings").addEventListener("click", function () {
+        data.googleTasksToken = document.getElementById("googleTokenInput").value.trim();
+        data.urls.overview = document.getElementById("urlOverviewInput").value.trim() || GOOGLE_GMAIL_URL;
+        data.urls.hq = document.getElementById("urlHqInput").value.trim() || GOOGLE_CALENDAR_URL;
+        data.urls.gmail = document.getElementById("urlGmailInput").value.trim() || GOOGLE_GMAIL_URL;
+        data.urls.tasks = document.getElementById("urlTasksInput").value.trim() || GOOGLE_TASKS_URL;
+        data.urls.schedule = document.getElementById("urlScheduleInput").value.trim() || GOOGLE_CALENDAR_URL;
+        data.urls.rest = document.getElementById("urlRestInput").value.trim() || GOOGLE_KEEP_URL;
+        safeSaveData();
+        settingsModal.classList.remove("open");
+        renderStatusCard();
+        showToast("✅ 연동 설정이 저장되었습니다!");
+        if (data.googleTasksToken) {
+          refreshDailyBriefing(false);
+        }
+      });
+
+      // === Keyboard Events ===
+      window.addEventListener("keydown", function (e) {
+        if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA")) return;
+        state.keys[e.key] = true;
+      });
+      window.addEventListener("keyup", function (e) {
+        state.keys[e.key] = false;
+      });
+
+      // === Autonomous Banter & Daily/Hourly Auto-Briefing Scheduler ===
+      const AUTO_LINES = {
+        uspecial: [
+          "HQ 브리핑: 오늘 일정과 중요 메일 정리 완료! 🎯",
+          "Gmail 받은편지함 새 메일 도착 여부 확인했어요 📧",
+          "Google Tasks 할 일 목록 점검 완료 ✅"
+        ],
+        "4everbae": [
+          "대표님, 매시간 주요 일정과 핵심 메일 HQ에 요약해 뒀어요 ✨",
+          "중요한 이메일에 별표(⭐)를 달아두면 HQ에 바로 떠요 📧",
+          "Keep 메모장에 새 아이디어 적어뒀어요 💡"
+        ]
+      };
+
+      setInterval(function () {
+        if (!state.motionOn) return;
+        const keys = Object.keys(ROOMS);
+        const pickRoom = ROOMS[keys[Math.floor(Math.random() * keys.length)]];
+        const who = Math.random() < 0.5 ? "uspecial" : "4everbae";
+        const a = actors[who];
+        if (a.moving) return;
+        a.tu = Math.max(1.2, Math.min(8.6, pickRoom.spots[who].u + (Math.random() - 0.5) * 0.7));
+        a.tv = Math.max(1.2, Math.min(8.6, pickRoom.spots[who].v + (Math.random() - 0.5) * 0.7));
+        if (Math.random() < 0.6) {
+          const lines = AUTO_LINES[who];
+          showBubble(who, lines[Math.floor(Math.random() * lines.length)], 3600);
+        }
+      }, 6500);
+
+      // Check every 30 seconds if a new day or a new hour has started
+      setInterval(function () {
+        if (!state.hourlyAutoEnabled) return;
+        const currentSlot = getCurrentHourlySlot();
+        const todayIso = getTodayIsoDate();
+        if (data.dailyBriefingDate !== todayIso || data.lastHourlySlot !== currentSlot) {
+          refreshDailyBriefing(true);
+        }
+      }, 30000);
+
+      // === Boot ===
+      window.addEventListener("resize", resizeCanvas);
+      function init() {
+        buildPins();
+        resizeCanvas();
+        ensureDailyBriefingSnapshot();
+        setActiveTab("hq", true);
+        refreshDailyBriefing(true);
+        requestAnimationFrame(animate);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
       } else {
-        a.u = a.tu;
-        a.v = a.tv;
-        a.moving = false;
+        init();
       }
-
-      a.blinkTimer -= dt;
-      if (a.blinkTimer <= 0) {
-        a.isBlinking = !a.isBlinking;
-        a.blinkTimer = a.isBlinking ? 0.13 : (2.4 + Math.random() * 2.6);
-      }
-    });
-
-    drawDioramaBase();
-
-    // Depth-sort characters by isometric depth (u + v)
-    Object.values(actors)
-      .sort(function (a, b) { return (a.u + a.v) - (b.u + b.v); })
-      .forEach(drawCharacter);
-
-    requestAnimationFrame(animate);
-  }
-
-  window.addEventListener("resize", resizeCanvas);
-  window.onload = function () {
-    resizeCanvas();
-    ensureDailyBriefingSnapshot();
-    setActiveTab("overview", false);
-    requestAnimationFrame(animate);
-  };
-})();
-</script>
+    })();
+  </script>
 </body>
 </html>
