@@ -33,9 +33,9 @@
     }
 
     .app-wrap {
-      max-width: 1120px;
+      max-width: 1360px;
       margin: 0 auto;
-      padding: 16px 14px 36px;
+      padding: 16px 16px 36px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -82,7 +82,7 @@
     @media (min-width: 920px) {
       .top-tabs { grid-template-columns: repeat(6, 1fr); }
       .main-grid {
-        grid-template-columns: 420px 1fr;
+        grid-template-columns: 390px 1fr;
         align-items: start;
       }
     }
@@ -219,8 +219,9 @@
     .diorama-stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 1 / 1.03;
-      max-height: 600px;
+      aspect-ratio: 1.12 / 1;
+      min-height: 460px;
+      max-height: 760px;
       border-radius: 28px;
       overflow: hidden;
       background: radial-gradient(circle at 50% 24%, #fffaf1 0%, #f1e5d2 62%, #e6d4ba 100%);
@@ -612,6 +613,7 @@
         <div class="control-bar">
           <button class="pill-chip" id="btnOverviewChip">🗺️ 전체 지도</button>
           <button class="pill-chip motion-on" id="btnMotionChip">✨ 움직임 ON</button>
+          <button class="pill-chip" id="btnDownloadTopChip">💾 index.html 다운</button>
           <button class="pill-chip" id="btnSettingsChip"><span class="live-dot"></span> 5개 방 가동</button>
         </div>
 
@@ -644,50 +646,52 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">⚙️ 연동 설정 &amp; 캐릭터 커스텀</h3>
+        <h3 class="modal-title">⚙️ Google API 연동 &amp; 배포 설정</h3>
         <button class="icon-btn" id="btnCloseModal" type="button">✕</button>
       </div>
 
       <div class="field-group">
-        <label for="googleTokenInput">🔑 Google OAuth Access Token (Gmail · Tasks · Calendar 실시간 동기화용)</label>
-        <input type="password" class="text-input" id="googleTokenInput" placeholder="ya29.... (비워두면 바로가기 및 로컬 브리핑으로 작동)" />
+        <label for="googleTokenInput">🔑 Google OAuth Access Token (Gmail · Tasks · Calendar 실시간 연동)</label>
+        <input type="password" id="googleTokenInput" class="text-input" placeholder="ya29.... (OAuth Playground에서 발급)" />
+        <span style="font-size:11px; font-weight:500;">토큰 입력 후 저장하면 HQ에서 매일·매시간 Gmail, Tasks, Calendar를 자동으로 불러옵니다.</span>
       </div>
 
       <div class="field-group">
-        <label for="urlOverviewInput">🌐 전체 바로가기 URL</label>
-        <input type="url" class="text-input" id="urlOverviewInput" />
+        <label for="urlOverviewInput">🗺️ 전체 지도 빠른 실행 URL</label>
+        <input type="url" id="urlOverviewInput" class="text-input" />
       </div>
       <div class="field-group">
-        <label for="urlHqInput">🎯 HQ 바로가기 URL</label>
-        <input type="url" class="text-input" id="urlHqInput" />
+        <label for="urlHqInput">🎯 HQ 연결 URL</label>
+        <input type="url" id="urlHqInput" class="text-input" />
       </div>
       <div class="field-group">
-        <label for="urlGmailInput">📧 Gmail URL</label>
-        <input type="url" class="text-input" id="urlGmailInput" />
+        <label for="urlGmailInput">📧 Gmail 연결 URL</label>
+        <input type="url" id="urlGmailInput" class="text-input" />
       </div>
       <div class="field-group">
-        <label for="urlTasksInput">✅ Google Tasks URL</label>
-        <input type="url" class="text-input" id="urlTasksInput" />
+        <label for="urlTasksInput">✅ 할일 (Google Tasks) 연결 URL</label>
+        <input type="url" id="urlTasksInput" class="text-input" />
       </div>
       <div class="field-group">
-        <label for="urlScheduleInput">📅 Google Calendar URL</label>
-        <input type="url" class="text-input" id="urlScheduleInput" />
+        <label for="urlScheduleInput">📅 일정 (Google Calendar) 연결 URL</label>
+        <input type="url" id="urlScheduleInput" class="text-input" />
       </div>
       <div class="field-group">
-        <label for="urlRestInput">💡 Google Keep URL</label>
-        <input type="url" class="text-input" id="urlRestInput" />
+        <label for="urlRestInput">💡 Keep (Google Keep) 연결 URL</label>
+        <input type="url" id="urlRestInput" class="text-input" />
       </div>
 
       <div class="field-group">
-        <label for="fileUspecial">🧑 uspecial (SW) PNG/GIF 교체</label>
+        <label for="fileUspecial">🧑 uspecial PNG/GIF 교체</label>
         <input type="file" accept="image/png,image/gif,image/webp" id="fileUspecial" class="text-input" />
       </div>
       <div class="field-group">
-        <label for="file4everbae">👩 4everbae (MR) PNG/GIF 교체</label>
+        <label for="file4everbae">👩 4everbae PNG/GIF 교체</label>
         <input type="file" accept="image/png,image/gif,image/webp" id="file4everbae" class="text-input" />
       </div>
 
-      <button type="button" class="primary-cta" id="btnSaveSettings">설정 저장하기</button>
+      <button type="button" class="primary-cta" id="btnSaveSettings">설정 저장 및 즉시 HQ 브리핑 실행</button>
+      <button type="button" class="secondary-cta" id="btnDownloadHtmlModal">💾 GitHub Pages 배포용 index.html 다운로드</button>
     </div>
   </div>
 
@@ -903,7 +907,6 @@
         tick: 0,
         keys: {},
         ripples: [],
-        steam: [],
         hourlyAutoEnabled: true,
         customSprites: {
           uspecial: null,
@@ -915,7 +918,6 @@
         uspecial: {
           id: "uspecial",
           name: "uspecial",
-          role: "SW",
           u: 2.4,
           v: 3.1,
           tu: 2.4,
@@ -930,7 +932,6 @@
         "4everbae": {
           id: "4everbae",
           name: "4everbae",
-          role: "MR",
           u: 3.5,
           v: 2.6,
           tu: 3.5,
@@ -959,7 +960,7 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toastEl.classList.remove("show");
-        }, 2600);
+        }, 2800);
       }
 
       function showBubble(who, text, ms) {
@@ -976,6 +977,42 @@
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
+      }
+
+      // === Download Standalone index.html for GitHub Pages ===
+      function downloadIndexHtml() {
+        try {
+          const clonedDoc = document.documentElement.cloneNode(true);
+          const clonedPins = clonedDoc.querySelector("#pinLayer");
+          if (clonedPins) clonedPins.innerHTML = "";
+          const clonedBubbles = clonedDoc.querySelector("#bubbleLayer");
+          if (clonedBubbles) clonedBubbles.innerHTML = "";
+          const clonedCard = clonedDoc.querySelector("#statusCard");
+          if (clonedCard) clonedCard.innerHTML = "";
+          const clonedModal = clonedDoc.querySelector("#settingsModal");
+          if (clonedModal) clonedModal.classList.remove("open");
+          const clonedToast = clonedDoc.querySelector("#toast");
+          if (clonedToast) {
+            clonedToast.classList.remove("show");
+            clonedToast.textContent = "";
+          }
+
+          const htmlContent = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
+          const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "index.html";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1500);
+          showToast("💾 GitHub 배포용 index.html 파일 다운로드가 시작됐어요!");
+        } catch (err) {
+          showToast("다운로드 중 오류가 발생했습니다. 브라우저 우클릭 → 다른 이름으로 저장을 이용해 주세요.");
+        }
       }
 
       // === 2.5D Isometric Projection ===
@@ -996,10 +1033,10 @@
 
       function iso(u, v, z) {
         const cx = W * 0.5;
-        const cy = H * 0.355;
-        const tileW = W * 0.044;
-        const tileH = H * 0.0255;
-        const zScale = H * 0.036;
+        const cy = H * 0.34;
+        const tileW = W * 0.0485;
+        const tileH = H * 0.0285;
+        const zScale = H * 0.038;
         return {
           x: cx + (u - v) * tileW,
           y: cy + (u + v) * tileH - (z || 0) * zScale
@@ -1008,9 +1045,9 @@
 
       function screenToIso(px, py) {
         const cx = W * 0.5;
-        const cy = H * 0.355;
-        const tileW = W * 0.044;
-        const tileH = H * 0.0255;
+        const cy = H * 0.34;
+        const tileW = W * 0.0485;
+        const tileH = H * 0.0285;
         const dx = (px - cx) / tileW;
         const dy = (py - cy) / tileH;
         return {
@@ -1213,11 +1250,13 @@
               '<button type="button" class="secondary-cta" data-open-url="' + escapeHtml(data.urls.schedule) + '">📅 Calendar 열기 ↗</button>' +
               '<button type="button" class="secondary-cta" data-open-url="' + escapeHtml(data.urls.rest) + '">💡 Keep 열기 ↗</button>' +
             '</div>' +
-            '<button type="button" class="primary-cta" id="btnGoHqOverview">🎯 HQ 오늘의 브리핑 바로 보기</button>';
+            '<button type="button" class="primary-cta" id="btnGoHqOverview">🎯 HQ 오늘의 브리핑 바로 보기</button>' +
+            '<button type="button" class="secondary-cta" id="btnDownloadOverview">💾 GitHub 배포용 index.html 다운로드</button>';
 
           document.getElementById("btnGoHqOverview").addEventListener("click", function () {
             setActiveTab("hq");
           });
+          document.getElementById("btnDownloadOverview").addEventListener("click", downloadIndexHtml);
           statusCard.querySelectorAll("[data-open-url]").forEach(function (btn) {
             btn.addEventListener("click", function () {
               window.open(btn.getAttribute("data-open-url"), "_blank", "noopener");
@@ -1508,7 +1547,6 @@
         const p111 = iso(u2, v2, z2);
         const p011 = iso(u1, v2, z2);
 
-        // Left visible face (v2)
         if (leftColor) {
           ctx.beginPath();
           ctx.moveTo(p010.x, p010.y);
@@ -1525,7 +1563,6 @@
           }
         }
 
-        // Right visible face (u2)
         if (rightColor) {
           ctx.beginPath();
           ctx.moveTo(p100.x, p100.y);
@@ -1542,7 +1579,6 @@
           }
         }
 
-        // Top face (z2)
         if (topColor) {
           ctx.beginPath();
           ctx.moveTo(p001.x, p001.y);
@@ -1563,7 +1599,6 @@
       function drawScene() {
         ctx.clearRect(0, 0, W, H);
 
-        // Soft shadow under plinth
         const cShadow = iso(5.2, 5.2, -0.35);
         ctx.save();
         ctx.fillStyle = "rgba(84, 52, 24, 0.14)";
@@ -1572,10 +1607,8 @@
         ctx.fill();
         ctx.restore();
 
-        // Walnut Wood Plinth Base
         drawIsoBox(0, 0, 10, 10, -0.45, 0, "#e9d5b7", "#8d582c", "#6c401c", "rgba(92,52,21,0.35)");
 
-        // Wood Floor Planks
         for (let i = 0; i < 10; i++) {
           const pA = iso(i, 0, 0);
           const pB = iso(i, 10, 0);
@@ -1587,15 +1620,12 @@
           ctx.stroke();
         }
 
-        // Back-Left Wall (u = -0.35..0, v = 0..10) & Back-Right Wall (u = 0..10, v = -0.35..0)
         drawIsoBox(-0.35, -0.35, 0, 10, 0, 3.6, "#a67040", "#8d582c", "#c89664", "rgba(92,52,21,0.3)");
         drawIsoBox(0, -0.35, 10, 0, 0, 3.6, "#a67040", "#b98452", "#6c401c", "rgba(92,52,21,0.3)");
 
-        // Corner Windows with Warm City Skyline
         drawWindowLeft(1.2, 4.4);
         drawWindowRight(1.2, 4.4);
 
-        // Warm Diagonal Sunlight Beam
         const sun1 = iso(0.2, 1.2, 0.01);
         const sun2 = iso(4.4, 1.2, 0.01);
         const sun3 = iso(6.2, 6.2, 0.01);
@@ -1611,34 +1641,30 @@
         ctx.fill();
         ctx.restore();
 
-        // Bookshelf (Left wall)
         drawIsoBox(0.1, 5.2, 0.9, 7.6, 0, 2.5, "#9c6334", "#7c4a21", "#b87e4b", "rgba(70,40,15,0.3)");
-        // Colored book spines
         const bookColors = ["#d97706", "#16a34a", "#2563eb", "#dc2626", "#7c3aed"];
         for (let b = 0; b < 5; b++) {
           drawIsoBox(0.82, 5.45 + b * 0.4, 0.92, 5.75 + b * 0.4, 1.4, 2.1, bookColors[b], bookColors[b], bookColors[b], null);
         }
 
-        // 1. HQ Desk (Top-Left)
+        // 1. HQ Desk
         drawIsoBox(1.5, 1.3, 3.3, 2.5, 0, 0.85, "#b87e4b", "#8d582c", "#6c401c", "rgba(70,40,15,0.3)");
-        // HQ Monitor
         drawIsoBox(2.0, 1.65, 2.75, 1.9, 0.85, 1.48, "#334155", "#1e293b", "#475569", null);
-        // Ergonomic Chair behind HQ desk
         drawIsoBox(2.1, 0.75, 2.75, 1.25, 0.35, 1.15, "#5c6f46", "#455534", "#6e8455", null);
 
-        // 2. Gmail Desk (Top-Right)
+        // 2. Gmail Desk
         drawIsoBox(5.5, 1.5, 7.3, 2.6, 0, 0.82, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.3)");
         drawIsoBox(6.0, 1.8, 6.8, 2.05, 0.82, 1.42, "#dc2626", "#b91c1c", "#ef4444", null);
 
-        // 3. Tasks Station (Mid-Right)
+        // 3. Tasks Station
         drawIsoBox(7.2, 3.8, 8.8, 4.9, 0, 0.82, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.3)");
         drawIsoBox(7.7, 4.1, 8.4, 4.35, 0.82, 1.42, "#16a34a", "#15803d", "#22c55e", null);
 
-        // 4. Schedule Calendar Station (Bottom-Right)
+        // 4. Schedule Calendar Station
         drawIsoBox(6.6, 6.6, 8.3, 7.8, 0, 0.82, "#b87e4b", "#8d582c", "#6c401c", "rgba(70,40,15,0.3)");
         drawIsoBox(7.1, 6.9, 7.8, 7.15, 0.82, 1.42, "#2563eb", "#1d4ed8", "#3b82f6", null);
 
-        // 5. Keep Lounge (Bottom-Left: Rug + Cream Sofa + Coffee Table + Yellow Keep Note Pad + Beanbags)
+        // 5. Keep Lounge
         const rugCenter = iso(3.2, 7.3, 0.02);
         ctx.save();
         ctx.fillStyle = "#efe3cf";
@@ -1650,25 +1676,20 @@
         ctx.stroke();
         ctx.restore();
 
-        // Cream Sofa
         drawIsoBox(1.5, 6.2, 2.4, 8.1, 0, 0.55, "#f7efe1", "#dfd0b8", "#cbb89a", "rgba(90,65,40,0.25)");
         drawIsoBox(1.5, 6.2, 1.82, 8.1, 0.55, 1.15, "#fffaf0", "#e6d8c3", "#d4c2a6", "rgba(90,65,40,0.25)");
 
-        // Low Coffee Table + Yellow Keep Sticky Pad
         drawIsoBox(3.1, 6.8, 4.2, 7.9, 0, 0.42, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.25)");
         drawIsoBox(3.45, 7.1, 3.85, 7.5, 0.42, 0.48, "#facc15", "#eab308", "#ca8a04", null);
 
-        // Olive & Mustard Beanbags
         drawBeanbag(2.6, 8.8, "#6f874c");
         drawBeanbag(4.5, 8.6, "#dfa12c");
 
-        // Potted Plants
         drawPlant(0.7, 0.7);
         drawPlant(9.2, 0.7);
         drawPlant(0.8, 9.1);
         drawPlant(9.1, 9.1);
 
-        // Click Ripples
         state.ripples.forEach(function (rp) {
           const p = iso(rp.u, rp.v, 0.03);
           ctx.save();
@@ -1680,7 +1701,6 @@
           ctx.restore();
         });
 
-        // Depth-sort Actors by (u + v)
         const sortedActors = [actors.uspecial, actors["4everbae"]].sort(function (a, b) {
           return (a.u + a.v) - (b.u + b.v);
         });
@@ -1752,12 +1772,10 @@
       function drawPlant(u, v) {
         const p = iso(u, v, 0.1);
         ctx.save();
-        // Terracotta pot
         ctx.fillStyle = "#c27048";
         ctx.beginPath();
         ctx.ellipse(p.x, p.y, 11, 7, 0, 0, Math.PI * 2);
         ctx.fill();
-        // Leaves
         ctx.fillStyle = "#5c8d3e";
         ctx.beginPath();
         ctx.arc(p.x - 6, p.y - 11, 7, 0, Math.PI * 2);
@@ -1772,7 +1790,6 @@
         const bounce = a.moving ? Math.abs(Math.sin(a.walkPhase)) * 5 : Math.sin(state.tick * 2.4 + a.walkPhase) * 1.4;
         const customImg = state.customSprites[a.id];
 
-        // Ground shadow
         ctx.save();
         ctx.fillStyle = "rgba(54, 34, 14, 0.22)";
         ctx.beginPath();
@@ -1781,71 +1798,64 @@
         ctx.restore();
 
         if (customImg && customImg.complete && customImg.naturalWidth > 0) {
-          const ch = 64;
+          const ch = 76;
           const cw = (customImg.naturalWidth / customImg.naturalHeight) * ch;
           ctx.drawImage(customImg, pos.x - cw / 2, pos.y - ch - bounce + 4, cw, ch);
         } else {
-          // Chibi Character (uspecial = Sky Blue Suit, 4everbae = Warm Cream Blazer)
           const isSw = a.id === "uspecial";
           const yBase = pos.y - bounce;
 
           ctx.save();
-          // Body
           ctx.fillStyle = isSw ? "#3b82f6" : "#f5e6d3";
           ctx.strokeStyle = "#36281c";
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.8;
           ctx.beginPath();
-          ctx.roundRect(pos.x - 11, yBase - 26, 22, 22, 8);
+          ctx.roundRect(pos.x - 13, yBase - 30, 26, 26, 9);
           ctx.fill();
           ctx.stroke();
 
-          // Head
           ctx.fillStyle = "#fde6d0";
           ctx.beginPath();
-          ctx.arc(pos.x, yBase - 38, 14, 0, Math.PI * 2);
+          ctx.arc(pos.x, yBase - 44, 16.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
-          // Hair
           ctx.fillStyle = isSw ? "#2c1e16" : "#5c3824";
           ctx.beginPath();
-          ctx.arc(pos.x, yBase - 41, 14.5, Math.PI, 0);
+          ctx.arc(pos.x, yBase - 47, 17, Math.PI, 0);
           ctx.fill();
 
-          // Eyes
           ctx.fillStyle = "#2b1d12";
           if (a.blinking) {
-            ctx.fillRect(pos.x - 6, yBase - 38, 4, 1.5);
-            ctx.fillRect(pos.x + 2, yBase - 38, 4, 1.5);
+            ctx.fillRect(pos.x - 7, yBase - 44, 4.5, 1.8);
+            ctx.fillRect(pos.x + 2.5, yBase - 44, 4.5, 1.8);
           } else {
             ctx.beginPath();
-            ctx.arc(pos.x - 4.5, yBase - 38, 1.8, 0, Math.PI * 2);
-            ctx.arc(pos.x + 4.5, yBase - 38, 1.8, 0, Math.PI * 2);
+            ctx.arc(pos.x - 5.2, yBase - 44, 2.1, 0, Math.PI * 2);
+            ctx.arc(pos.x + 5.2, yBase - 44, 2.1, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          // Tablet badge
           ctx.fillStyle = isSw ? "#dbeafe" : "#fef3c7";
-          ctx.fillRect(pos.x - 7, yBase - 19, 14, 9);
+          ctx.fillRect(pos.x - 8, yBase - 22, 16, 10);
           ctx.restore();
         }
 
-        // Name Tag Pill
         ctx.save();
-        ctx.font = "700 11px -apple-system, sans-serif";
-        const label = a.name + " (" + a.role + ")";
-        const tw = ctx.measureText(label).width + 12;
-        ctx.fillStyle = "rgba(255, 253, 249, 0.94)";
+        ctx.font = "700 12px -apple-system, sans-serif";
+        const label = a.name;
+        const tw = ctx.measureText(label).width + 16;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.95)";
         ctx.strokeStyle = "#d9c5a5";
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.roundRect(pos.x - tw / 2, pos.y + 8, tw, 18, 9);
+        ctx.roundRect(pos.x - tw / 2, pos.y + 8, tw, 20, 10);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = "#36281c";
         ctx.textAlign = "center";
-        ctx.fillText(label, pos.x, pos.y + 20.5);
+        ctx.fillText(label, pos.x, pos.y + 22);
         ctx.restore();
       }
 
@@ -1861,7 +1871,7 @@
           el.className = "speech-bubble";
           el.textContent = a.bubble;
           el.style.left = pos.x + "px";
-          el.style.top = (pos.y - 62) + "px";
+          el.style.top = (pos.y - 72) + "px";
           bubbleLayer.appendChild(el);
         });
       }
@@ -1873,7 +1883,6 @@
         lastFrame = now;
         state.tick += dt;
 
-        // Keyboard movement (WASD / Arrows)
         let ku = 0;
         let kv = 0;
         if (state.keys["ArrowUp"] || state.keys["w"] || state.keys["W"]) { ku -= 1; kv -= 1; }
@@ -1888,7 +1897,6 @@
           actors["4everbae"].tv = Math.max(0.8, Math.min(9.0, actors.uspecial.tv - 0.4));
         }
 
-        // Actor interpolation & blink
         [actors.uspecial, actors["4everbae"]].forEach(function (a) {
           const du = a.tu - a.u;
           const dv = a.tv - a.v;
@@ -1917,7 +1925,6 @@
           }
         });
 
-        // Ripples update
         state.ripples = state.ripples.filter(function (rp) {
           rp.r += dt * 28;
           rp.alpha -= dt * 1.3;
@@ -1959,6 +1966,9 @@
         btnMotionChip.classList.toggle("motion-on", state.motionOn);
         btnMotionChip.textContent = state.motionOn ? "✨ 움직임 ON" : "⏸️ 움직임 OFF";
       });
+
+      document.getElementById("btnDownloadTopChip").addEventListener("click", downloadIndexHtml);
+      document.getElementById("btnDownloadHtmlModal").addEventListener("click", downloadIndexHtml);
 
       // === Command Input ===
       document.getElementById("commandForm").addEventListener("submit", function (e) {
@@ -2093,7 +2103,6 @@
         }
       }, 6500);
 
-      // Check every 30 seconds if a new day or a new hour has started
       setInterval(function () {
         if (!state.hourlyAutoEnabled) return;
         const currentSlot = getCurrentHourlySlot();
