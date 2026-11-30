@@ -791,6 +791,7 @@
         },
         gasWebAppUrl: "",
         gasSecretKey: "",
+        lastSyncError: "",
         gmailMessages: [
           { id: "m1", subject: "[중요] 주간 자동화 스프린트 일정 확정 안내", from: "team@workspace.com", important: true },
           { id: "m2", subject: "[긴급] 신규 파트너십 제안서 회신 요청", from: "partner@client.co.kr", important: true },
@@ -863,6 +864,7 @@
             urls: urls,
             gasWebAppUrl: typeof parsed.gasWebAppUrl === "string" ? parsed.gasWebAppUrl : "",
             gasSecretKey: typeof parsed.gasSecretKey === "string" ? parsed.gasSecretKey : "",
+            lastSyncError: typeof parsed.lastSyncError === "string" ? parsed.lastSyncError : "",
             gmailMessages: Array.isArray(parsed.gmailMessages) ? parsed.gmailMessages : fallback.gmailMessages,
             dailyBriefingDate: typeof parsed.dailyBriefingDate === "string" ? parsed.dailyBriefingDate : "",
             lastHourlySlot: typeof parsed.lastHourlySlot === "string" ? parsed.lastHourlySlot : "",
@@ -1149,26 +1151,17 @@
       }
 
       function gasErrorToast(err, label) {
+        showToast("⚠️ " + label + " 동기화 실패: " + gasErrorText(err));
+      }
+
+      function gasErrorText(err) {
         const msg = String((err && err.message) || err || "");
         const name = String((err && err.name) || "");
-        if (msg === "not_configured") {
-          showToast("⚙️ " + gasHintText());
-          openSettingsModal();
-          return;
-        }
-        if (msg === "unauthorized") {
-          showToast("🔒 비밀 키가 올바르지 않아요. [5개 방 가동] 설정의 비밀 키를 확인해 주세요.");
-          return;
-        }
-        if (msg === "invalid_json") {
-          showToast("⚠️ " + label + " 응답을 읽지 못했어요. 웹앱 배포 설정(실행 주체: 나, 액세스: 모든 사용자)을 확인해 주세요.");
-          return;
-        }
-        if (name === "AbortError" || msg === "AbortError" || msg.indexOf("aborted") !== -1) {
-          showToast("⏱️ " + label + " 응답이 늦어요. 잠시 후 다시 시도해 주세요.");
-          return;
-        }
-        showToast("⚠️ " + label + " 동기화 실패: " + msg);
+        if (msg === "not_configured") return "웹앱 URL·비밀 키가 설정되지 않았어요.";
+        if (msg === "unauthorized") return "비밀 키가 올바르지 않아요.";
+        if (msg === "invalid_json") return "웹앱 응답을 읽지 못했어요(배포 권한 확인).";
+        if (name === "AbortError" || msg === "AbortError" || msg.indexOf("aborted") !== -1) return "응답 시간 초과.";
+        return msg;
       }
 
       function pad2(n) {
@@ -1257,11 +1250,13 @@
         try {
           const payload = await callGas("gmail");
           applyGasPayload(payload);
+          data.lastSyncError = "";
           safeSaveData();
           renderStatusCard();
           if (!silent) showToast("📧 Gmail 받은편지함 " + (data.gmailMessages || []).length + "건을 동기화했어요!");
           return true;
         } catch (err) {
+          data.lastSyncError = gasErrorText(err);
           if (!silent) gasErrorToast(err, "Gmail");
           return false;
         }
@@ -1279,6 +1274,7 @@
         try {
           const payload = await callGas("tasks");
           applyGasPayload(payload);
+          data.lastSyncError = "";
           safeSaveData();
           renderStatusCard();
           if (!silent) {
@@ -1287,6 +1283,7 @@
           }
           return true;
         } catch (err) {
+          data.lastSyncError = gasErrorText(err);
           if (!silent) gasErrorToast(err, "Google Tasks");
           return false;
         }
@@ -1304,11 +1301,13 @@
         try {
           const payload = await callGas("calendar");
           applyGasPayload(payload);
+          data.lastSyncError = "";
           safeSaveData();
           renderStatusCard();
           if (!silent) showToast("📅 Google Calendar 일정 " + data.rooms.schedule.todos.length + "건을 불러왔어요!");
           return true;
         } catch (err) {
+          data.lastSyncError = gasErrorText(err);
           if (!silent) gasErrorToast(err, "Google Calendar");
           return false;
         }
@@ -1334,6 +1333,7 @@
             // action: "all" 한 번으로 세 가지를 동시에 갱신 (호출 1회)
             const payload = await callGas("all");
             applyGasPayload(payload);
+            data.lastSyncError = "";
             if (!isAutoTrigger) {
               if (payload.notes && payload.notes.tasks) showToast("ℹ️ " + payload.notes.tasks);
               if (payload.notes && (payload.notes.gmail || payload.notes.calendar)) {
@@ -1341,7 +1341,9 @@
               }
             }
           } catch (err) {
-            if (!isAutoTrigger) gasErrorToast(err, "브리핑");
+            data.lastSyncError = gasErrorText(err);
+            gasErrorToast(err, "브리핑");
+            if (!isAutoTrigger && (String((err && err.message) || "") === "not_configured")) openSettingsModal();
           }
         }
 
@@ -1360,8 +1362,8 @@
           : (data.rooms.gmail.todos.find(function (t) { return !t.done; }) || {}).text || "중요 메일 없음";
 
         if (!isAutoTrigger) {
-          showToast("🎯 [" + data.lastBriefingTime + "] HQ 브리핑이 업데이트됐어요!");
-        } else {
+          if (!data.lastSyncError) showToast("🎯 [" + data.lastBriefingTime + "] HQ 브리핑이 업데이트됐어요!");
+        } else if (!data.lastSyncError) {
           showToast("⏰ [" + data.lastBriefingTime + "] 정시 HQ 자동 브리핑 완료!");
         }
 
@@ -1469,7 +1471,9 @@
               '</div>' +
               '<div style="font-size:11px; color:var(--muted);">' +
                 (hasGasConfig()
-                  ? '🟢 Apps Script 연동 ON (만료 없이 매일 &amp; 매시간 정각 자동 갱신)'
+                  ? (data.lastSyncError
+                      ? '🔴 Apps Script 연동 · 마지막 동기화 실패: ' + escapeHtml(data.lastSyncError)
+                      : '🟢 Apps Script 연동 ON (만료 없이 매일 &amp; 매시간 정각 자동 갱신)')
                   : '🟡 로컬 데이터 브리핑 중 (실시간 메일·일정은 우측 [5개 방 가동]에서 웹앱 URL·비밀 키 입력)') +
               '</div>' +
               '<div class="briefing-group">' +
