@@ -914,6 +914,15 @@
         }
       };
 
+      // 같은 폴더(GitHub Pages 등)에 uspecial.png / 4everbae.png 파일이 있으면 자동 로드
+      ["uspecial", "4everbae"].forEach(function (key) {
+        const img = new Image();
+        img.onload = function () {
+          state.customSprites[key] = img;
+        };
+        img.src = "./" + key + ".png";
+      });
+
       const actors = {
         uspecial: {
           id: "uspecial",
@@ -1787,57 +1796,385 @@
 
       function drawActor(a) {
         const pos = iso(a.u, a.v, 0);
-        const bounce = a.moving ? Math.abs(Math.sin(a.walkPhase)) * 5 : Math.sin(state.tick * 2.4 + a.walkPhase) * 1.4;
+        const bounce = a.moving ? Math.abs(Math.sin(a.walkPhase)) * 4.5 : Math.sin(state.tick * 2.4 + a.walkPhase) * 1.1;
+        const tilt = a.moving ? Math.sin(a.walkPhase) * 0.05 : Math.sin(state.tick * 1.8 + a.walkPhase) * 0.015;
         const customImg = state.customSprites[a.id];
 
         ctx.save();
         ctx.fillStyle = "rgba(54, 34, 14, 0.22)";
         ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y + 2, 16, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(pos.x, pos.y + 2, 14.5, 6.8, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         if (customImg && customImg.complete && customImg.naturalWidth > 0) {
-          const ch = 76;
+          const ch = 83;
           const cw = (customImg.naturalWidth / customImg.naturalHeight) * ch;
-          ctx.drawImage(customImg, pos.x - cw / 2, pos.y - ch - bounce + 4, cw, ch);
+          ctx.save();
+          ctx.translate(pos.x, pos.y - bounce + 4);
+          ctx.rotate(tilt);
+          ctx.drawImage(customImg, -cw / 2, -ch, cw, ch);
+          ctx.restore();
         } else {
+          // 올려주신 uspecial.png & 4everbae.png 정장 치비 일러스트 정밀 벡터 렌더링 (20% 축소 비율)
           const isSw = a.id === "uspecial";
           const yBase = pos.y - bounce;
+          const phase = a.moving ? a.walkPhase : state.tick * 2.6 + a.walkPhase;
+          const legStep = a.moving ? Math.sin(phase) * 3.2 : 0;
+          const waveAngle = a.moving ? Math.sin(phase) * 0.14 : Math.sin(state.tick * 3.2) * 0.09;
 
           ctx.save();
-          ctx.fillStyle = isSw ? "#3b82f6" : "#f5e6d3";
-          ctx.strokeStyle = "#36281c";
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.roundRect(pos.x - 13, yBase - 30, 26, 26, 9);
-          ctx.fill();
-          ctx.stroke();
+          ctx.translate(pos.x, yBase);
+          ctx.scale(0.94, 0.94);
+          ctx.rotate(tilt);
 
-          ctx.fillStyle = "#fde6d0";
-          ctx.beginPath();
-          ctx.arc(pos.x, yBase - 44, 16.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = isSw ? "#2c1e16" : "#5c3824";
-          ctx.beginPath();
-          ctx.arc(pos.x, yBase - 47, 17, Math.PI, 0);
-          ctx.fill();
-
-          ctx.fillStyle = "#2b1d12";
-          if (a.blinking) {
-            ctx.fillRect(pos.x - 7, yBase - 44, 4.5, 1.8);
-            ctx.fillRect(pos.x + 2.5, yBase - 44, 4.5, 1.8);
-          } else {
+          if (isSw) {
+            /* === uspecial (슬레이트 블루 정장 & 화이트 셔츠 & 태블릿 & 손 흔들기) === */
+            // 구두 & 슬랙스 다리
+            ctx.fillStyle = "#5c3824";
+            ctx.strokeStyle = "#2b1d12";
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.arc(pos.x - 5.2, yBase - 44, 2.1, 0, Math.PI * 2);
-            ctx.arc(pos.x + 5.2, yBase - 44, 2.1, 0, Math.PI * 2);
+            ctx.ellipse(-5.5, -2 + legStep * 0.6, 4.4, 2.6, -0.1, 0, Math.PI * 2);
             ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(5.5, -2 - legStep * 0.6, 4.4, 2.6, 0.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 네이비 슬랙스
+            ctx.fillStyle = "#46566e";
+            ctx.beginPath();
+            ctx.roundRect(-9.5, -21, 8, 18 + legStep * 0.5, 3);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.roundRect(1.5, -21, 8, 18 - legStep * 0.5, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            // 화이트 이너 셔츠
+            ctx.fillStyle = "#faf7f2";
+            ctx.beginPath();
+            ctx.roundRect(-10.5, -39, 21, 20, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // 슬레이트 블루 자켓 몸통 & 라펠
+            ctx.fillStyle = "#6c84a3";
+            ctx.beginPath();
+            ctx.moveTo(-12, -38);
+            ctx.lineTo(-4, -38);
+            ctx.lineTo(-1, -23);
+            ctx.lineTo(-13.5, -20);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(12, -38);
+            ctx.lineTo(4, -38);
+            ctx.lineTo(1, -23);
+            ctx.lineTo(13.5, -20);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 왼쪽 팔 (손 흔드는 포즈)
+            ctx.save();
+            ctx.translate(-12, -35);
+            ctx.rotate(-0.35 + waveAngle);
+            ctx.fillStyle = "#6c84a3";
+            ctx.beginPath();
+            ctx.roundRect(-11, -3, 12, 6.5, 3);
+            ctx.fill();
+            ctx.stroke();
+            // 손바닥
+            ctx.fillStyle = "#fde6d0";
+            ctx.beginPath();
+            ctx.arc(-13, 0, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // 오른쪽 팔 & 회색 태블릿 PC
+            ctx.fillStyle = "#6c84a3";
+            ctx.beginPath();
+            ctx.roundRect(10, -36, 6.5, 14, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(6, -28);
+            ctx.rotate(-0.22);
+            ctx.fillStyle = "#cbd5e1";
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.roundRect(-7, -9, 13, 17, 2.5);
+            ctx.fill();
+            ctx.stroke();
+            // 태블릿 엠블럼 포인트
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.arc(-0.5, -0.5, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 얼굴 (치비 비율)
+            ctx.fillStyle = "#fde6d0";
+            ctx.strokeStyle = "#3b281c";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(0, -54, 17.5, 16, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 발그레 볼
+            ctx.fillStyle = "rgba(244, 143, 156, 0.35)";
+            ctx.beginPath();
+            ctx.ellipse(-10, -50, 3.6, 2, 0, 0, Math.PI * 2);
+            ctx.ellipse(10, -50, 3.6, 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 가르마 다크 브라운 헤어
+            ctx.fillStyle = "#4a3020";
+            ctx.beginPath();
+            ctx.moveTo(-18, -53);
+            ctx.quadraticCurveTo(-19, -73, -1, -72);
+            ctx.quadraticCurveTo(0, -63, -4, -58);
+            ctx.quadraticCurveTo(-12, -62, -16, -50);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(18, -53);
+            ctx.quadraticCurveTo(19, -73, 1, -72);
+            ctx.quadraticCurveTo(0, -63, 4, -58);
+            ctx.quadraticCurveTo(12, -62, 16, -50);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 눈 & 눈썹 & 미소
+            ctx.strokeStyle = "#3b281c";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(-6.5, -58, 3.2, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(6.5, -58, 3.2, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+
+            if (a.blinking) {
+              ctx.beginPath();
+              ctx.moveTo(-9, -53);
+              ctx.lineTo(-4, -53);
+              ctx.moveTo(4, -53);
+              ctx.lineTo(9, -53);
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = "#2b1910";
+              ctx.beginPath();
+              ctx.arc(-6.5, -53, 2.7, 0, Math.PI * 2);
+              ctx.arc(6.5, -53, 2.7, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = "#ffffff";
+              ctx.beginPath();
+              ctx.arc(-7.3, -53.9, 1.05, 0, Math.PI * 2);
+              ctx.arc(5.7, -53.9, 1.05, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.strokeStyle = "#7c4a32";
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(0, -47.5, 2.6, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+          } else {
+            /* === 4everbae (아이보리 베이지 투피스 정장 & 펜 & 태블릿 & 웨이브 롱헤어) === */
+            // 뒤쪽 웨이브 헤어 볼륨
+            ctx.fillStyle = "#462c1d";
+            ctx.strokeStyle = "#2b1910";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(-14, -44, 7.5, 13, 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(14, -44, 7.5, 13, -0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 베이지 하이힐 & 다리
+            ctx.fillStyle = "#f4d5bc";
+            ctx.strokeStyle = "#3b281c";
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.roundRect(-5.5, -13, 4.3, 10 + legStep * 0.4, 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.roundRect(1.2, -13, 4.3, 10 - legStep * 0.4, 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#e6cbb2";
+            ctx.beginPath();
+            ctx.ellipse(-4, -2 + legStep * 0.4, 3.6, 2.2, -0.15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(4, -2 - legStep * 0.4, 3.6, 2.2, 0.15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 아이보리 H라인 스커트
+            ctx.fillStyle = "#f5e8d7";
+            ctx.beginPath();
+            ctx.roundRect(-9.5, -24, 19, 13, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            // 아이보리 자켓 & 블라우스
+            ctx.fillStyle = "#fffaf2";
+            ctx.beginPath();
+            ctx.roundRect(-10.5, -39, 21, 17, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#f3e3ce";
+            ctx.beginPath();
+            ctx.moveTo(-11.5, -38);
+            ctx.lineTo(-3.5, -38);
+            ctx.lineTo(-1, -23);
+            ctx.lineTo(-12.5, -22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(11.5, -38);
+            ctx.lineTo(3.5, -38);
+            ctx.lineTo(1, -23);
+            ctx.lineTo(12.5, -22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 왼쪽 팔 & 검은 펜을 든 포즈
+            ctx.save();
+            ctx.translate(-11, -35);
+            ctx.rotate(-0.25 + waveAngle * 0.8);
+            ctx.fillStyle = "#f3e3ce";
+            ctx.beginPath();
+            ctx.roundRect(-10, -3, 11, 6, 3);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#fde6d0";
+            ctx.beginPath();
+            ctx.arc(-11.5, 0, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            // 스타일러스 펜
+            ctx.strokeStyle = "#1e293b";
+            ctx.lineWidth = 2.1;
+            ctx.beginPath();
+            ctx.moveTo(-11, 2);
+            ctx.lineTo(-15.5, -7.5);
+            ctx.stroke();
+            ctx.restore();
+
+            // 오른쪽 팔 & 회색 태블릿 PC
+            ctx.save();
+            ctx.translate(6.5, -28);
+            ctx.rotate(-0.22);
+            ctx.fillStyle = "#cbd5e1";
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.roundRect(-6.5, -8.5, 12.5, 16, 2.5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.arc(-0.2, -0.5, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 얼굴
+            ctx.fillStyle = "#fde6d0";
+            ctx.strokeStyle = "#3b281c";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(0, -54, 17, 15.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 발그레 볼
+            ctx.fillStyle = "rgba(244, 143, 156, 0.38)";
+            ctx.beginPath();
+            ctx.ellipse(-9.5, -50, 3.4, 1.9, 0, 0, Math.PI * 2);
+            ctx.ellipse(9.5, -50, 3.4, 1.9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 앞머리 웨이브 헤어
+            ctx.fillStyle = "#462c1d";
+            ctx.beginPath();
+            ctx.moveTo(-17.5, -50);
+            ctx.quadraticCurveTo(-19, -72, 2, -71);
+            ctx.quadraticCurveTo(-5, -62, -13, -52);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(17.5, -50);
+            ctx.quadraticCurveTo(19, -72, 1, -71);
+            ctx.quadraticCurveTo(7, -62, 13, -52);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 큰 눈 & 눈썹 & 미소
+            ctx.strokeStyle = "#3b281c";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(-6, -58, 3, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(6, -58, 3, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+
+            if (a.blinking) {
+              ctx.beginPath();
+              ctx.moveTo(-8.5, -53);
+              ctx.lineTo(-3.5, -53);
+              ctx.moveTo(3.5, -53);
+              ctx.lineTo(8.5, -53);
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = "#2b1910";
+              ctx.beginPath();
+              ctx.arc(-6, -53, 2.8, 0, Math.PI * 2);
+              ctx.arc(6, -53, 2.8, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = "#ffffff";
+              ctx.beginPath();
+              ctx.arc(-6.8, -53.9, 1.1, 0, Math.PI * 2);
+              ctx.arc(5.2, -53.9, 1.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.strokeStyle = "#7c4a32";
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(0, -47.5, 2.4, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
           }
 
-          ctx.fillStyle = isSw ? "#dbeafe" : "#fef3c7";
-          ctx.fillRect(pos.x - 8, yBase - 22, 16, 10);
           ctx.restore();
         }
 
@@ -1871,7 +2208,7 @@
           el.className = "speech-bubble";
           el.textContent = a.bubble;
           el.style.left = pos.x + "px";
-          el.style.top = (pos.y - 72) + "px";
+          el.style.top = (pos.y - 60) + "px";
           bubbleLayer.appendChild(el);
         });
       }
