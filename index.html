@@ -2,276 +2,48 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
     :root {
       --bg: #f6efe4;
       --card: #fffdf9;
-      --card-soft: #f2e8d9;
       --wood: #7c4a21;
       --wood-dark: #5c3415;
-      --wood-light: #b68456;
       --gold: #f5e6c8;
       --gold-border: #e1c799;
       --text: #36281c;
       --muted: #7b6855;
-      --green: #16a34a;
       --border: #e6d8c3;
       --shadow: 0 10px 26px rgba(74, 46, 20, 0.08);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       line-height: 1.5;
-    }
-
-    .app-wrap {
-      max-width: 1520px;
-      margin: 0 auto;
-      padding: 16px 16px 36px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .top-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .tab-btn {
-      appearance: none;
-      border: 1.5px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 10px 10px;
-      font-size: 13.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(74, 46, 20, 0.04);
-      transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
-    }
-
-    .tab-btn:active { transform: scale(0.97); }
-    .tab-btn.active {
-      background: var(--wood);
-      color: #fffaf3;
-      border-color: var(--wood);
-      box-shadow: 0 6px 14px rgba(124, 74, 33, 0.25);
-    }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-
-    @media (min-width: 920px) {
-      .top-tabs { grid-template-columns: repeat(6, 1fr); }
-      .main-grid {
-        grid-template-columns: 390px 1fr;
-        align-items: start;
-      }
-    }
-
-    .status-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 26px;
-      padding: 20px 18px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .badge-pill {
-      align-self: flex-start;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--gold);
-      border: 1px solid var(--gold-border);
-      color: #6b441e;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #2b1d12;
-    }
-
-    .card-desc {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-
-    .primary-cta {
-      appearance: none;
-      width: 100%;
-      border: none;
-      border-radius: 18px;
-      background: var(--wood);
-      color: #fffaf2;
-      padding: 13px 16px;
-      font-size: 14.5px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(124, 74, 33, 0.25);
-      transition: background 0.16s ease, transform 0.14s ease;
-    }
-
-    .primary-cta:hover { background: var(--wood-dark); }
-    .primary-cta:active { transform: scale(0.985); }
-
-    .secondary-cta {
-      appearance: none;
-      width: 100%;
-      border: 1.5px solid var(--gold-border);
-      border-radius: 15px;
-      background: #fbf3e4;
-      color: #5c3818;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: background 0.16s ease, transform 0.14s ease;
-    }
-
-    .secondary-cta:hover { background: #f4e6cc; }
-    .secondary-cta:active { transform: scale(0.985); }
-
-    .quick-links-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .pantry-preset-box {
-      background: #fbf5ea;
-      border: 1.5px solid #e6d3b3;
-      border-radius: 18px;
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .pantry-preset-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
-
-    .preset-btn {
-      appearance: none;
-      border: 1.5px solid #dec398;
-      background: #fffdf9;
-      color: #4a2e16;
-      border-radius: 13px;
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .preset-btn:hover {
-      background: #f5e6c8;
-      border-color: #c79e63;
-    }
-
-    .preset-btn:active {
-      transform: scale(0.96);
-    }
-
-    .control-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .pill-chip {
-      appearance: none;
-      border: 1.5px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 8px 13px;
-      font-size: 12.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(74, 46, 20, 0.04);
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-
-    .pill-chip:active { transform: scale(0.96); }
-    .pill-chip.motion-on {
-      background: #fbf0d9;
-      border-color: #e4c78e;
-      color: #6b4719;
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      display: inline-block;
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
     }
 
     .diorama-stage {
       position: relative;
       width: 100%;
       aspect-ratio: 1.15 / 1;
-      min-height: 540px;
-      max-height: 880px;
-      border-radius: 28px;
+      min-height: 430px;
+      max-height: 680px;
+      border-radius: 26px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 22%, #fffcf5 0%, #f5e8d3 55%, #e6d1b3 100%);
+      background: radial-gradient(circle at 50% 24%, #fffaf1 0%, #f1e5d2 62%, #e6d4ba 100%);
       border: 1.5px solid var(--border);
       box-shadow: var(--shadow);
       user-select: none;
-      touch-action: manipulation;
     }
 
     #officeCanvas {
@@ -287,32 +59,29 @@
       pointer-events: none;
     }
 
-    /* 구역 이름표(핀) 텍스트 크기 축소 */
     .room-pin {
       position: absolute;
       transform: translate(-50%, -50%);
       pointer-events: auto;
-      appearance: none;
       border: 1.5px solid #eadcc6;
       background: rgba(255, 253, 249, 0.96);
       color: #2f2116;
       border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 10.5px;
+      padding: 6px 12px;
+      font-size: 12px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       gap: 4px;
       white-space: nowrap;
-      box-shadow: 0 5px 12px rgba(58, 35, 14, 0.15);
+      box-shadow: 0 6px 14px rgba(58, 35, 14, 0.16);
       cursor: pointer;
-      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
       z-index: 5;
     }
 
     .room-pin:hover {
-      transform: translate(-50%, -54%) scale(1.04);
-      background: #fff;
+      transform: translate(-50%, -55%) scale(1.04);
     }
 
     .room-pin.active {
@@ -329,291 +98,18 @@
       color: #362516;
       border-radius: 14px;
       padding: 5px 10px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       white-space: nowrap;
       box-shadow: 0 5px 12px rgba(60, 36, 14, 0.14);
       z-index: 6;
-      animation: popIn 0.2s ease-out;
     }
 
-    .speech-bubble::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      bottom: -6px;
-      transform: translateX(-50%);
-      border-width: 6px 5px 0;
-      border-style: solid;
-      border-color: rgba(255, 253, 248, 0.97) transparent transparent;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translate(-50%, -90%) scale(0.92); }
-      to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
-    }
-
-    /* HQ Daily & Hourly Briefing Box */
-    .briefing-box {
-      background: #fbf5ea;
-      border: 1.5px solid #e6d3b3;
-      border-radius: 18px;
-      padding: 12px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .briefing-date {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #7c4a21;
-      border-bottom: 1px dashed #e0cbb0;
-      padding-bottom: 6px;
-    }
-
-    .briefing-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .briefing-group-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: #4a3320;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .briefing-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .briefing-item {
-      font-size: 12.5px;
-      color: #36281c;
-      background: #fffdf9;
-      border: 1px solid #eadcc6;
-      border-radius: 10px;
-      padding: 6px 9px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .briefing-tag {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #f5e6c8;
-      color: #6b441e;
-      white-space: nowrap;
-    }
-
-    /* Checklist & Memo inside Room View */
-    .section-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: #6e553f;
-      margin-top: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .todo-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .todo-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #fbf7f0;
-      border: 1px solid #eadcc6;
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 13px;
-    }
-
-    .todo-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .todo-left input[type="checkbox"] {
-      accent-color: var(--wood);
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .todo-text {
-      word-break: break-word;
-    }
-
-    .todo-text.done {
-      text-decoration: line-through;
-      color: #9b8876;
-    }
-
-    .icon-btn {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: #9b8876;
-      font-size: 14px;
-      cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 8px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn:hover { background: #efe2cf; color: var(--wood-dark); }
-    .icon-btn.starred { color: #d97706; }
-
-    .add-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    .text-input {
-      flex: 1;
-      min-width: 0;
-      border: 1.5px solid var(--border);
-      background: #fbf7f0;
-      border-radius: 12px;
-      padding: 8px 11px;
-      font-size: 13px;
-      color: var(--text);
-      outline: none;
-    }
-
-    .text-input:focus { border-color: var(--wood-light); background: #fff; }
-
-    .small-btn {
-      appearance: none;
-      border: none;
-      background: var(--wood);
-      color: #fffaf2;
-      border-radius: 12px;
-      padding: 8px 13px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .memo-area {
-      width: 100%;
-      min-height: 76px;
-      resize: vertical;
-      border: 1.5px solid var(--border);
-      background: #fbf7f0;
-      border-radius: 14px;
-      padding: 9px 11px;
-      font-family: inherit;
-      font-size: 13px;
-      color: var(--text);
-      outline: none;
-    }
-
-    .memo-area:focus { border-color: var(--wood-light); background: #fff; }
-
-    .command-bar {
-      display: flex;
-      gap: 6px;
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 8px;
-      box-shadow: 0 4px 12px rgba(74, 46, 20, 0.05);
-    }
-
-    .footer-note {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      padding: 4px 10px 0;
-      line-height: 1.55;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(38, 24, 12, 0.48);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      width: 100%;
-      max-width: 460px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 20px 44px rgba(38, 24, 12, 0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-title {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .toast {
+    .toast-box {
       position: fixed;
       left: 50%;
-      bottom: 22px;
-      transform: translateX(-50%) translateY(16px);
+      bottom: 20px;
+      transform: translateX(-50%) translateY(14px);
       background: #2f2116;
       color: #fffaf2;
       padding: 9px 16px;
@@ -623,44 +119,46 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 60;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
-      white-space: nowrap;
+      z-index: 70;
       max-width: 92vw;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .toast.show {
+    .toast-box.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-  <div class="app-wrap">
-    <!-- 상단 6개 탭 -->
-    <nav class="top-tabs" aria-label="부서 이동 탭">
-      <button class="tab-btn" data-tab="overview">🗺️ 전체 지도</button>
-      <button class="tab-btn active" data-tab="hq">🎯 HQ</button>
-      <button class="tab-btn" data-tab="gmail">📧 Gmail</button>
-      <button class="tab-btn" data-tab="tasks">✅ 할일</button>
-      <button class="tab-btn" data-tab="schedule">📅 일정</button>
-      <button class="tab-btn" data-tab="rest">💡 Keep</button>
+  <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3.5">
+    <!-- 상단 부서 탭 -->
+    <nav class="grid grid-cols-3 md:grid-cols-6 gap-2" aria-label="부서 이동 탭">
+      <button type="button" class="tab-btn rounded-full border border-[#e6d8c3] bg-[#fffdf9] px-3 py-2.5 text-sm font-bold text-[#36281c] shadow-sm transition" data-tab="overview">🗺️ 전체 지도</button>
+      <button type="button" class="tab-btn rounded-full border border-[#7c4a21] bg-[#7c4a21] px-3 py-2.5 text-sm font-bold text-[#fffaf2] shadow-sm transition" data-tab="hq">🎯 HQ</button>
+      <button type="button" class="tab-btn rounded-full border border-[#e6d8c3] bg-[#fffdf9] px-3 py-2.5 text-sm font-bold text-[#36281c] shadow-sm transition" data-tab="gmail">📧 Gmail</button>
+      <button type="button" class="tab-btn rounded-full border border-[#e6d8c3] bg-[#fffdf9] px-3 py-2.5 text-sm font-bold text-[#36281c] shadow-sm transition" data-tab="tasks">✅ 할일</button>
+      <button type="button" class="tab-btn rounded-full border border-[#e6d8c3] bg-[#fffdf9] px-3 py-2.5 text-sm font-bold text-[#36281c] shadow-sm transition" data-tab="schedule">📅 일정</button>
+      <button type="button" class="tab-btn rounded-full border border-[#e6d8c3] bg-[#fffdf9] px-3 py-2.5 text-sm font-bold text-[#36281c] shadow-sm transition" data-tab="pantry">☕ 탕비실</button>
     </nav>
 
-    <div class="main-grid">
-      <!-- 좌측/상단 상태 및 부서 상세 카드 -->
-      <section class="status-card" id="statusCard"></section>
+    <div class="grid grid-cols-1 lg:grid-cols-[390px_1fr] gap-4 items-start">
+      <!-- 좌측 상태 및 부서 카드 -->
+      <section class="bg-[#fffdf9] border border-[#e6d8c3] rounded-3xl p-4 sm:p-5 shadow-md flex flex-col gap-3" id="statusCard"></section>
 
-      <!-- 우측/하단 2.5D 아이소메트릭 디오라마 영역 -->
-      <section style="display:flex; flex-direction:column; gap:10px;">
-        <div class="control-bar">
-          <button class="pill-chip" id="btnOverviewChip">🗺️ 전체 지도</button>
-          <button class="pill-chip motion-on" id="btnMotionChip">✨ 움직임 ON</button>
-          <button class="pill-chip motion-on" id="btnHourlyChip">⏰ 매시간 자동 ON</button>
-          <button class="pill-chip" id="btnDownloadHtmlChip" style="background:#f3e5cc; border-color:#d8b882; color:#5c3415;">💾 index.html 다운</button>
-          <button class="pill-chip" id="btnSettingsChip"><span class="live-dot"></span> 5개 방 가동</button>
+      <!-- 우측 디오라마 및 명령 입력 -->
+      <section class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <button type="button" id="btnOverviewChip" class="rounded-full border border-[#e6d8c3] bg-[#fffdf9] px-3.5 py-2 text-xs font-bold text-[#36281c] shadow-sm cursor-pointer">🗺️ 전체 지도</button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="btnHourlyToggle" class="rounded-full border border-[#e4c78e] bg-[#fbf0d9] px-3.5 py-2 text-xs font-bold text-[#6b4719] shadow-sm cursor-pointer">⏰ 매시간 자동 ON</button>
+            <button type="button" id="btnMotionChip" class="rounded-full border border-[#e4c78e] bg-[#fbf0d9] px-3.5 py-2 text-xs font-bold text-[#6b4719] shadow-sm cursor-pointer">✨ 움직임 ON</button>
+            <button type="button" id="btnSettingsChip" class="rounded-full border border-[#e6d8c3] bg-[#fffdf9] px-3.5 py-2 text-xs font-bold text-[#36281c] shadow-sm cursor-pointer inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-green-600 inline-block"></span> 5개 방 가동
+            </button>
+          </div>
         </div>
 
         <div class="diorama-stage" id="dioramaStage">
@@ -669,420 +167,344 @@
           <div class="bubble-layer" id="bubbleLayer"></div>
         </div>
 
-        <!-- 빠른 지시 입력 바 -->
-        <form class="command-bar" id="commandForm">
+        <form id="commandForm" class="flex gap-2 bg-[#fffdf9] border border-[#e6d8c3] rounded-2xl p-2 shadow-sm">
           <input
             type="text"
-            class="text-input"
             id="commandInput"
-            placeholder="지시 입력 (예: 오늘 브리핑해줘, 메일 확인, 일정 정리, 탕비실 커피)"
+            placeholder="지시 입력 (예: 오늘 브리핑해줘, 메일 확인, 일정 정리, 할일 추가)"
             autocomplete="off"
+            class="flex-1 min-w-0 rounded-xl border border-[#e6d8c3] bg-[#fbf7f0] px-3 py-2 text-sm text-[#36281c] outline-none focus:border-[#b68456] focus:bg-white"
           />
-          <button type="submit" class="small-btn">전달</button>
+          <button type="submit" class="rounded-xl bg-[#7c4a21] hover:bg-[#5c3415] px-4 py-2 text-xs font-extrabold text-[#fffaf2] cursor-pointer whitespace-nowrap">전달</button>
         </form>
       </section>
     </div>
-
-    <footer class="footer-note">
-      체크 표시와 메모, 직접 추가한 할 일은 이 브라우저에 저장돼요. HQ에서는 매일 수신하는 영어문장 5개와 오늘의 일정·할 일·기본 받은편지함 브리핑을 자동으로 업데이트합니다.
-    </footer>
   </div>
 
-  <!-- 설정 및 커스텀 캐릭터 모달 -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title">⚙️ Google 연동 &amp; 캐릭터 커스텀</h3>
-        <button class="icon-btn" id="btnCloseModal" type="button">✕</button>
+  <!-- Google 원클릭 로그인 & 연동 설정 모달 -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/45 hidden items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl bg-[#fffdf9] border border-[#e6d8c3] p-5 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-[#2b1d12]">⚙️ Google 연동 &amp; 비서실 설정</h3>
+        <button type="button" id="btnCloseModal" class="rounded-lg px-2 py-1 text-sm font-bold text-[#7b6855] hover:bg-[#f2e8d9] cursor-pointer">✕</button>
       </div>
 
-      <div class="field-group">
-        <label for="googleClientIdInput">🌐 Google OAuth Client ID (원클릭 로그인 연동용 · 권장)</label>
-        <input type="text" id="googleClientIdInput" class="text-input" placeholder="1234567890-xxxx.apps.googleusercontent.com" />
-        <button type="button" class="secondary-cta" id="btnGoogleOAuthLogin" style="margin-top:4px;">🔐 Google 계정으로 바로 로그인 &amp; 연동하기</button>
-        <span style="font-size:11px; font-weight:500;">Client ID를 입력하고 위 버튼을 누르면 만료된 토큰을 직접 복사할 필요 없이 팝업 로그인으로 Gmail·일정·Tasks가 즉시 연동됩니다.</span>
+      <div class="flex flex-col gap-1.5">
+        <label for="googleClientIdInput" class="text-xs font-bold text-[#6e553f]">🌐 Google OAuth Client ID (원클릭 로그인용 · 1회 저장)</label>
+        <input
+          type="text"
+          id="googleClientIdInput"
+          placeholder="예: 1234567890-xxx.apps.googleusercontent.com"
+          autocomplete="off"
+          class="rounded-xl border border-[#e6d8c3] bg-[#fbf7f0] px-3 py-2 text-xs text-[#36281c] outline-none focus:border-[#b68456]"
+        />
+        <button type="button" id="btnGooglePopupLogin" class="rounded-xl border border-[#e1c799] bg-[#fbf3e4] hover:bg-[#f4e6cc] px-3.5 py-2.5 text-xs font-extrabold text-[#5c3818] cursor-pointer">
+          🔐 Google 계정으로 바로 로그인 &amp; 연동하기
+        </button>
       </div>
 
-      <div class="field-group">
-        <label for="googleTokenInput">🔑 Google API OAuth Access Token (직접 입력 시 · 유효시간 1시간)</label>
-        <input type="password" id="googleTokenInput" class="text-input" placeholder="ya29.a0... (OAuth Playground 등에서 발급받은 토큰)" />
-        <span id="tokenStatusHint" style="font-size:11px; font-weight:600; color:#7c4a21;"></span>
+      <div class="flex flex-col gap-1">
+        <label for="googleTokenInput" class="text-xs font-bold text-[#6e553f]">🔑 Google API OAuth Access Token (수동 입력도 가능)</label>
+        <input
+          type="password"
+          id="googleTokenInput"
+          placeholder="ya29.a0..."
+          autocomplete="off"
+          class="rounded-xl border border-[#e6d8c3] bg-[#fbf7f0] px-3 py-2 text-xs text-[#36281c] outline-none focus:border-[#b68456]"
+        />
+        <span class="text-[11px] text-[#7b6855]">로그인 성공 시 토큰이 자동 저장됩니다. (Gmail·Calendar·Tasks 읽기 권한 필요)</span>
       </div>
 
-      <div class="field-group">
-        <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; color:#36281c; font-size:12.5px;">
-          <span>⏰ 매시간 자동 동기화 (일정·할일 매시간 / 메일 하루 3회)</span>
-          <input type="checkbox" id="hourlyAutoToggle" checked style="width:16px; height:16px; accent-color:#7c4a21;" />
+      <div class="grid grid-cols-1 gap-2 pt-1">
+        <label class="text-xs font-bold text-[#6e553f]">
+          📧 Gmail URL
+          <input type="text" id="urlGmailInput" class="mt-1 w-full rounded-xl border border-[#e6d8c3] bg-[#fbf7f0] px-3 py-1.5 text-xs font-normal text-[#36281c]" />
         </label>
-        <span style="font-size:11px; font-weight:500;">일정·할일은 매시간 갱신되고, 메일은 08:00·13:00·18:00 하루 3번만 확인해요.</span>
+        <label class="text-xs font-bold text-[#6e553f]">
+          ✅ Tasks URL
+          <input type="text" id="urlTasksInput" class="mt-1 w-full rounded-xl border border-[#e6d8c3] bg-[#fbf7f0] px-3 py-1.5 text-xs font-normal text-[#36281c]" />
+        </label>
+        <label class="text-xs font-bold text-[#6e553f]">
+          📅 Calendar URL
+          <input type="text" id="urlScheduleInput" class="mt-1 w-full rounded-xl border border-[#e6d8c3] bg-[#fbf7f0] px-3 py-1.5 text-xs font-normal text-[#36281c]" />
+        </label>
       </div>
 
-      <div class="field-group">
-        <label for="fileUspecial">🧑 uspecial PNG/GIF 교체</label>
-        <input type="file" accept="image/png,image/gif,image/webp" id="fileUspecial" class="text-input" />
-      </div>
-      <div class="field-group">
-        <label for="file4everbae">👩 4everbae PNG/GIF 교체</label>
-        <input type="file" accept="image/png,image/gif,image/webp" id="file4everbae" class="text-input" />
-      </div>
-
-      <div class="field-group">
-        <label for="urlOverviewInput">🗺️ 전체 지도 기본 열기 URL</label>
-        <input type="url" id="urlOverviewInput" class="text-input" />
-      </div>
-      <div class="field-group">
-        <label for="urlHqInput">🎯 HQ 브리핑 기준 URL</label>
-        <input type="url" id="urlHqInput" class="text-input" />
-      </div>
-      <div class="field-group">
-        <label for="urlGmailInput">📧 Gmail 방 이동 URL</label>
-        <input type="url" id="urlGmailInput" class="text-input" />
-      </div>
-      <div class="field-group">
-        <label for="urlTasksInput">✅ 할일 (Google Tasks) 방 이동 URL</label>
-        <input type="url" id="urlTasksInput" class="text-input" />
-      </div>
-      <div class="field-group">
-        <label for="urlScheduleInput">📅 일정 (Google Calendar) 방 이동 URL</label>
-        <input type="url" id="urlScheduleInput" class="text-input" />
-      </div>
-      <div class="field-group">
-        <label for="urlRestInput">💡 Keep (Google Keep) 방 이동 URL</label>
-        <input type="url" id="urlRestInput" class="text-input" />
-      </div>
-
-      <button type="button" class="primary-cta" id="btnSaveSettings">설정 저장하기</button>
+      <button type="button" id="btnSaveSettings" class="w-full rounded-2xl bg-[#7c4a21] hover:bg-[#5c3415] py-3 text-sm font-extrabold text-[#fffaf2] cursor-pointer">
+        설정 저장하기
+      </button>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div id="toast" class="toast-box"></div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "uspecial_4everbae_secretariat_v11";
+      const STORAGE_KEY = "uspecial_4everbae_secretariat_v7";
       const GOOGLE_GMAIL_URL = "https://mail.google.com/";
       const GOOGLE_TASKS_URL = "https://tasks.google.com/";
       const GOOGLE_CALENDAR_URL = "https://calendar.google.com/";
-      const GOOGLE_KEEP_URL = "https://keep.google.com/";
 
-      // Google Drive「민병철 생활영어 핵심 회화 표현 200선」(1~200번)
-      const MIN_BYUNG_CHUL_200 = [
-        // 제 1권 (1~50)
-        "WHAT DO YOU DO FOR A LIVING?",
-        "WHERE CAN I WASH MY HANDS?",
-        "WHAT DO YOU THINK OF MY NEW CAR?",
-        "THAT'S A RIP OFF.",
-        "I ENJOYED IT VERY MUCH.",
-        "HOW ARE YOU DOING?",
-        "HE'S ON THE PHONE.",
-        "HOW CAN I GET IN TOUCH WITH YOU?",
-        "ARE YOU FREE TOMORROW?",
-        "HAVE YOU WORKED THERE LONG?",
-        "HE JUST STEPPED OUT.",
-        "ARE YOU MARRIED?",
-        "HAVE YOU MET JUDY?",
-        "HOW MUCH DO I OWE YOU?",
-        "WHAT'S THE WEATHER LIKE TODAY?",
-        "WHAT'S YOUR FAVORITE KOREAN FOOD?",
-        "WHERE ARE YOU HEADED?",
-        "I HEAR YOU'RE GOING TO L.A.",
-        "HOW DO YOU WANT THE BEEF?",
-        "HOW DO I GET TO THE POST OFFICE FROM HERE?",
-        "I TOSSED AND TURNED ALL NIGHT.",
-        "WHAT DO YOU DO FOR RELAXATION?",
-        "IT'S A SMALL WORLD.",
-        "I ENVY YOU.",
-        "I THOUGHT SO, TOO.",
-        "I HAVE TO GET RID OF MY CAR.",
-        "HELP YOURSELF, PLEASE.",
-        "I'LL SHOW YOU.",
-        "THE SOONER THE BETTER.",
-        "WHEN IS THE MOST CONVENIENT TIME FOR YOU?",
-        "I'M SORRY TO HEAR THAT.",
-        "WHERE ARE YOU FROM?",
-        "HAVE YOU EVER TRIED KOREAN FOOD?",
-        "I WISH TO DISCUSS SOMETHING PERSONAL.",
-        "I'M SORRY I'M LATE FOR WORK.",
-        "WOULD YOU LIKE TO JOIN ME?",
-        "HOW OFTEN DO YOU EAT OUT?",
-        "SHE NEVER SHOWED UP.",
-        "LUNCH IS ON ME.",
-        "MAY I SEE YOUR DRIVER'S LICENSE, PLEASE?",
-        "IS THIS SEAT TAKEN?",
-        "ALL I HAVE TO DO IS STUDY ENGLISH.",
-        "WOULD YOU CARE FOR A CUP OF COFFEE?",
-        "I'M ON MY WAY.",
-        "NOT THAT I KNOW OF.",
-        "I CAN'T THINK OF IT OFF HAND.",
-        "SHE TURNS ME OFF.",
-        "DO YOU WANT ME TO TURN IT DOWN?",
-        "DO YOU HAVE ANY PARTICULAR RESTAURANT IN MIND?",
-        "MAY I HAVE TEN TWENTY CENT STAMPS, PLEASE?",
-        // 제 2권 (51~100)
-        "ONCE IN A LIFETIME.",
-        "FIRST COME FIRST SERVED.",
-        "CAN YOU SAVE MY PLACE, PLEASE?",
-        "CAN YOU KEEP AN EYE ON MY BAG?",
-        "LET'S KEEP IN TOUCH.",
-        "I DON'T HAVE THE VAGUEST IDEA.",
-        "DO YOU HAVE CHANGE FOR A DOLLAR?",
-        "THAT'S A STEAL.",
-        "LET'S CALL IT A DAY.",
-        "I'M BEING HELPED.",
-        "I COULDN'T HELP IT.",
-        "SOMETHING'S COME UP.",
-        "I GOOFED UP.",
-        "LET'S GET TO THE POINT.",
-        "KEEP THAT IN MIND.",
-        "THAT WAS A CLOSE CALL.",
-        "BUMPER TO BUMPER.",
-        "CHANCES ARE SLIM.",
-        "FAR FROM IT.",
-        "I'M BEHIND IN MY WORK.",
-        "NOT ON YOUR LIFE!",
-        "IT'S A PAIN IN THE NECK.",
-        "OFF THE TOP OF MY HEAD.",
-        "I'M RETURNING MR. BROWN'S CALL.",
-        "IT'S ON THE TIP OF MY TONGUE.",
-        "MY MOUTH IS WATERING.",
-        "CAN YOU GIVE ME A RAINCHECK ON THAT?",
-        "WHAT DO YOU RECOMMEND?",
-        "I ACHE ALL OVER.",
-        "I HAVE A RUNNY NOSE.",
-        "IT'S OUT OF THE QUESTION.",
-        "SUIT YOURSELF.",
-        "BE MY GUEST.",
-        "I CAN'T PINPOINT IT.",
-        "GIVE ME SOME FEEDBACK.",
-        "COME TO THINK OF IT, I FORGOT TO BRING MY WALLET.",
-        "I HAVE TO BRUSH UP ON MY ENGLISH.",
-        "THIS MILK HAS GONE BAD.",
-        "IT DOESN'T MAKE ANY DIFFERENCE.",
-        "I'M FED UP WITH HIM.",
-        "YOU CAN COUNT ON US.",
-        "I'D LIKE A REFUND.",
-        "IT DOESN'T WORK.",
-        "IT'S BETTER THAN NOTHING.",
-        "SOMEONE'S BREAKING INTO MY APARTMENT.",
-        "THINK NOTHING OF IT.",
-        "THE SAME TO YOU.",
-        "I CAN'T STAND IT.",
-        "I'M NOT MYSELF TODAY.",
-        "WE'LL HAVE TO WAIT AND SEE.",
-        // 제 3권 (101~150)
-        "HERE OR TO GO?",
-        "I WAS LOCKED OUT OF MY CAR.",
-        "FILL HER UP.",
-        "I'LL PICK YOU UP AT FIVE.",
-        "I KNOW / I SEE.",
-        "CASH OR CHARGE?",
-        "IT DRIVES ME CRAZY.",
-        "I'M MAD ABOUT ELVIS.",
-        "HOW DO I ADDRESS YOU?",
-        "I'M THROUGH WITH YOU.",
-        "WHAT WAS YOUR NAME AGAIN?",
-        "I'M OFF TOMORROW.",
-        "HE'S GONE FOR THE DAY.",
-        "TAKE YOUR TIME.",
-        "I'M BROKE.",
-        "ONE AT A TIME, PLEASE.",
-        "WILL YOU TRANSFER THIS CALL TO MR. BROWN'S OFFICE?",
-        "I'D LIKE TO BILL TO A THIRD NUMBER.",
-        "WILL YOU GIVE ME CREDIT FOR THE CALL?",
-        "THIS PHONE IS OUT OF ORDER.",
-        "DIRECTORY ASSISTANCE.",
-        "I COULDN'T GET THROUGH.",
-        "I'LL GET BACK TO YOU IN A FEW MINUTES.",
-        "WHEN ARE YOU DUE?",
-        "IT'S UP TO YOU.",
-        "I WASN'T BORN YESTERDAY.",
-        "WHAT'S ON YOUR MIND?",
-        "I'M JUST BROWSING.",
-        "I GOT SICK AND TIRED OF HOTELS.",
-        "I'M DYING FOR A COKE.",
-        "SAME HERE.",
-        "LET'S TAKE A BREAK.",
-        "SO FAR SO GOOD.",
-        "SOMEONE BROKE INTO MY TRUNK.",
-        "ARE YOU GOING TO THE STATES FOR GOOD?",
-        "WE'RE IN THE SAME BOAT.",
-        "DO YOU HAVE ANY OPENINGS?",
-        "DROP ME OFF AT SEARS.",
-        "I HOPE YOU SAVED ROOM FOR DESSERT.",
-        "I'D LIKE TO ASK FOR A RAISE.",
-        "GIVE ME A BALL PARK FIGURE.",
-        "DON'T MENTION IT.",
-        "YOUR TIE LOOKS GOOD ON YOU.",
-        "MAY I ASK YOU A QUESTION POINT-BLANK?",
-        "THE KITCHEN SINK IS CLOGGED UP.",
-        "HE'S TIED UP.",
-        "DOES IT RING A BELL?",
-        "I DON'T WANT TO TAKE ANY CHANCES.",
-        "I'LL HAVE MY FINGERS CROSSED.",
-        "I CAN'T EXPRESS MYSELF VERY WELL IN ENGLISH.",
-        // 제 4권 (151~200)
-        "COULD YOU PAGE MR. FIELDS, PLEASE?",
-        "IT'S A PIECE OF CAKE.",
-        "I'M WORKING ON IT.",
-        "YOU DID A GOOD JOB.",
-        "I CAN'T COME UP WITH IT.",
-        "DROP ME A LINE.",
-        "ARE YOU PULLING MY LEG?",
-        "SOONER OR LATER.",
-        "I'LL KEEP MY EARS OPEN.",
-        "IT SLIPPED MY MIND.",
-        "LET'S GO DUTCH.",
-        "HE'S GONE OUT OF BUSINESS.",
-        "IT ISN'T MUCH.",
-        "NECK AND NECK.",
-        "HE'S IN CONFERENCE NOW.",
-        "I'M FEELING UNDER THE WEATHER.",
-        "DON'T GET ME WRONG.",
-        "HOW LATE ARE YOU OPEN?",
-        "I'M UNDER A LOT OF PRESSURE.",
-        "FIVE MORE HOURS TO GO.",
-        "I FEEL THE SAME WAY.",
-        "A FIFTY-FIFTY CHANCE.",
-        "SHE STOOD ME UP.",
-        "WHO'S IN CHARGE?",
-        "THERE'S A CALL FOR YOU.",
-        "WILL YOU ACCEPT THE CHARGE?",
-        "WHAT'S THIS REGARDING?",
-        "MAY I SEE YOUR BOARDING PASS, PLEASE?",
-        "WHAT'S THE PURPOSE OF YOUR VISIT?",
-        "TAKE ME TO THE HILTON HOTEL, PLEASE.",
-        "DO YOU HAVE A SINGLE ROOM AVAILABLE?",
-        "CAN YOU GIVE ME A WAKE-UP CALL AT SIX?",
-        "COULD YOU SUGGEST SOME INTERESTING PLACES TO VISIT?",
-        "CAN YOU BREAK A TWENTY DOLLAR BILL?",
-        "YOU HAVE TO PAY IN ADVANCE.",
-        "CAN YOU GIVE ME A HAND?",
-        "STICK AROUND.",
-        "I LIKE THE SOAPS.",
-        "I'M AN AVERAGE PLAYER.",
-        "WE HAVE THIRTY MINUTES TO KILL.",
-        "WHATEVER YOU SAY.",
-        "IT'LL COME TO ME.",
-        "I'M JUST ABOUT TO LEAVE.",
-        "YOU NAME IT.",
-        "IF I WERE IN YOUR SHOES.",
-        "SHE'S A BORN SINGER.",
-        "I'LL PLAY IT BY EAR.",
-        "YOU SHOULD TAKE ADVANTAGE OF IT.",
-        "HOW LONG DID IT LAST?",
-        "LET'S TALK OVER COFFEE."
+      // 민병철 생활영어 핵심 회화 표현 200선 (번호 없이 깔끔하게 구성)
+      const MIN_ENGLISH_200 = [
+        ["WHAT DO YOU DO FOR A LIVING?", "직업이 무엇인가요?"],
+        ["WHERE CAN I WASH MY HANDS?", "화장실이 어디인가요?"],
+        ["WHAT DO YOU THINK OF MY NEW CAR?", "새로 산 제 차를 어떻게 생각하십니까?"],
+        ["THAT'S A RIP OFF.", "바가지 썼다."],
+        ["I ENJOYED IT VERY MUCH.", "정말 즐거웠습니다."],
+        ["HOW ARE YOU DOING?", "안녕하세요?"],
+        ["HE'S ON THE PHONE.", "전화 받고 계십니다."],
+        ["HOW CAN I GET IN TOUCH WITH YOU?", "어떻게 연락할 수 있나요?"],
+        ["ARE YOU FREE TOMORROW?", "내일 시간이 있으세요?"],
+        ["HAVE YOU WORKED THERE LONG?", "거기서 근무하신 지가 오래됐습니까?"],
+        ["HE JUST STEPPED OUT.", "방금 나가셨습니다."],
+        ["ARE YOU MARRIED?", "결혼하셨습니까?"],
+        ["HAVE YOU MET JUDY?", "쥬디와 인사를 나눴나요?"],
+        ["HOW MUCH DO I OWE YOU?", "얼마입니까?"],
+        ["WHAT'S THE WEATHER LIKE TODAY?", "오늘 날씨가 어떻습니까?"],
+        ["WHAT'S YOUR FAVORITE KOREAN FOOD?", "가장 좋아하는 한국음식은?"],
+        ["WHERE ARE YOU HEADED?", "어디 가십니까?"],
+        ["I HEAR YOU'RE GOING TO L.A.", "L.A.에 가신다면서요."],
+        ["HOW DO YOU WANT THE BEEF?", "소고기를 어떻게 조리해 드릴까요?"],
+        ["HOW DO I GET TO THE POST OFFICE FROM HERE?", "여기서 우체국을 가려면 어떻게 가야 됩니까?"],
+        ["I TOSSED AND TURNED ALL NIGHT.", "엎치락뒤치락하다 한잠도 못 잤습니다."],
+        ["WHAT DO YOU DO FOR RELAXATION?", "여가를 어떻게 보내세요?"],
+        ["IT'S A SMALL WORLD.", "세상 참 좁군요."],
+        ["I ENVY YOU.", "당신이 부럽습니다."],
+        ["I THOUGHT SO, TOO.", "저도 그렇게 생각했습니다."],
+        ["I HAVE TO GET RID OF MY CAR.", "내 차를 처분해야 되겠습니다."],
+        ["HELP YOURSELF, PLEASE.", "많이 드십시오."],
+        ["I'LL SHOW YOU.", "제가 가르쳐 드리겠습니다."],
+        ["THE SOONER THE BETTER.", "빠르면 빠를수록 좋습니다."],
+        ["WHEN IS THE MOST CONVENIENT TIME FOR YOU?", "언제가 가장 편한 시간이십니까?"],
+        ["I'M SORRY TO HEAR THAT.", "그것 참 안됐군요."],
+        ["WHERE ARE YOU FROM?", "고향이 어디십니까?"],
+        ["HAVE YOU EVER TRIED KOREAN FOOD?", "한국 음식을 드셔보신 적이 있나요?"],
+        ["I WISH TO DISCUSS SOMETHING PERSONAL.", "개인적인 문제를 상의하고 싶습니다."],
+        ["I'M SORRY I'M LATE FOR WORK.", "출근에 늦어서 죄송합니다."],
+        ["WOULD YOU LIKE TO JOIN ME?", "함께 가시겠어요?"],
+        ["HOW OFTEN DO YOU EAT OUT?", "얼마나 자주 외식을 하십니까?"],
+        ["SHE NEVER SHOWED UP.", "그녀는 나타나지 않았습니다."],
+        ["LUNCH IS ON ME.", "점심은 제가 내겠습니다."],
+        ["MAY I SEE YOUR DRIVER'S LICENSE, PLEASE?", "운전면허증 좀 보여주시겠습니까?"],
+        ["IS THIS SEAT TAKEN?", "이 자리가 비어 있습니까?"],
+        ["ALL I HAVE TO DO IS STUDY ENGLISH.", "영어 공부만 하면 됩니다."],
+        ["WOULD YOU CARE FOR A CUP OF COFFEE?", "커피 한잔 드시겠습니까?"],
+        ["I'M ON MY WAY.", "지금 가는 중입니다."],
+        ["NOT THAT I KNOW OF.", "제가 아는 바로는 아닙니다."],
+        ["I CAN'T THINK OF IT OFF HAND.", "생각이 얼른 떠오르지 않습니다."],
+        ["SHE TURNS ME OFF.", "그녀를 보면 정이 안 갑니다."],
+        ["DO YOU WANT ME TO TURN IT DOWN?", "소리를 낮출까요?"],
+        ["DO YOU HAVE ANY PARTICULAR RESTAURANT IN MIND?", "특별히 염두에 둔 식당이라도 있으세요?"],
+        ["MAY I HAVE TEN TWENTY CENT STAMPS, PLEASE?", "20센트짜리 우표 10장 주십시오."],
+        ["ONCE IN A LIFETIME.", "일생에 한 번 있는."],
+        ["FIRST COME FIRST SERVED.", "선착순."],
+        ["CAN YOU SAVE MY PLACE, PLEASE?", "제 자리 좀 맡아주시겠어요?"],
+        ["CAN YOU KEEP AN EYE ON MY BAG?", "제 가방 좀 봐주시겠습니까?"],
+        ["LET'S KEEP IN TOUCH.", "계속 연락하고 지냅시다."],
+        ["I DON'T HAVE THE VAGUEST IDEA.", "전혀 감이 안 잡히는군요."],
+        ["DO YOU HAVE CHANGE FOR A DOLLAR?", "1달러짜리를 바꿀 잔돈이 있으세요?"],
+        ["THAT'S A STEAL.", "완전 횡재군요."],
+        ["LET'S CALL IT A DAY.", "오늘은 이만 마칩시다."],
+        ["I'M BEING HELPED.", "이미 다른 분이 도와주고 계십니다."],
+        ["I COULDN'T HELP IT.", "어쩔 수가 없었습니다."],
+        ["SOMETHING'S COME UP.", "급한 일이 생겼습니다."],
+        ["I GOOFED UP.", "실수를 저질렀습니다."],
+        ["LET'S GET TO THE POINT.", "본론으로 들어갑시다."],
+        ["KEEP THAT IN MIND.", "잊지 말고 명심하세요."],
+        ["THAT WAS A CLOSE CALL.", "하마터면 큰일 날 뻔했습니다."],
+        ["BUMPER TO BUMPER.", "범퍼를 맞댈 만큼 극심한 정체."],
+        ["CHANCES ARE SLIM.", "가능성이 희박합니다."],
+        ["FAR FROM IT.", "전혀 그렇지 않습니다."],
+        ["I'M BEHIND IN MY WORK.", "일이 밀려 있습니다."],
+        ["NOT ON YOUR LIFE!", "어림도 없는 소리!"],
+        ["IT'S A PAIN IN THE NECK.", "정말 성가시고 골치 아픈 일입니다."],
+        ["OFF THE TOP OF MY HEAD.", "지금 당장 떠오르는 생각으로는."],
+        ["I'M RETURNING MR. BROWN'S CALL.", "브라운 씨 연락을 받고 다시 전화드리는 중입니다."],
+        ["IT'S ON THE TIP OF MY TONGUE.", "혀끝에서 맴도는데 기억이 잘 안 납니다."],
+        ["MY MOUTH IS WATERING.", "군침이 도는군요."],
+        ["CAN YOU GIVE ME A RAINCHECK ON THAT?", "다음 기회로 미룰 수 없을까요?"],
+        ["WHAT DO YOU RECOMMEND?", "어떤 음식을 권하시겠어요?"],
+        ["I ACHE ALL OVER.", "온몸이 쑤시고 몸살이 났습니다."],
+        ["I HAVE A RUNNY NOSE.", "콧물이 납니다."],
+        ["IT'S OUT OF THE QUESTION.", "말도 안 됩니다."],
+        ["SUIT YOURSELF.", "마음대로 하십시오."],
+        ["BE MY GUEST.", "사양 말고 편히 하세요."],
+        ["I CAN'T PINPOINT IT.", "딱 꼬집어 말하기 어렵군요."],
+        ["GIVE ME SOME FEEDBACK.", "조언을 부탁드립니다."],
+        ["COME TO THINK OF IT, I FORGOT TO BRING MY WALLET.", "생각해보니 지갑을 안 가져왔군요."],
+        ["I HAVE TO BRUSH UP ON MY ENGLISH.", "영어를 다시 복습해야 합니다."],
+        ["THIS MILK HAS GONE BAD.", "이 우유가 상했습니다."],
+        ["IT DOESN'T MAKE ANY DIFFERENCE.", "어느 쪽이든 아무 상관없습니다."],
+        ["I'M FED UP WITH HIM.", "그 사람에게는 진절머리가 납니다."],
+        ["YOU CAN COUNT ON US.", "저희를 믿으셔도 됩니다."],
+        ["I'D LIKE A REFUND.", "환불해 주시기 바랍니다."],
+        ["IT DOESN'T WORK.", "고장입니다."],
+        ["IT'S BETTER THAN NOTHING.", "아예 없는 것보다는 낫습니다."],
+        ["SOMEONE'S BREAKING INTO MY APARTMENT.", "누군가 아파트를 부수고 침입하고 있습니다."],
+        ["THINK NOTHING OF IT.", "부담 갖지 마세요."],
+        ["THE SAME TO YOU.", "당신에게도 마찬가지입니다."],
+        ["I CAN'T STAND IT.", "더는 참을 수가 없습니다."],
+        ["I'M NOT MYSELF TODAY.", "오늘 제정신이 아닙니다."],
+        ["WE'LL HAVE TO WAIT AND SEE.", "두고 보아야지요."],
+        ["HERE OR TO GO?", "여기서 드실 건가요, 포장해 가실 건가요?"],
+        ["I WAS LOCKED OUT OF MY CAR.", "차 문이 안으로 잠겨 들어갈 수가 없었습니다."],
+        ["FILL HER UP.", "기름 가득 채워주세요."],
+        ["I'LL PICK YOU UP AT FIVE.", "5시에 차로 모시러 가겠습니다."],
+        ["I KNOW / I SEE.", "이미 앎 vs 이제 이해함."],
+        ["CASH OR CHARGE?", "현금인가요, 카드 결제인가요?"],
+        ["IT DRIVES ME CRAZY.", "정말 미치겠군요."],
+        ["I'M MAD ABOUT ELVIS.", "엘비스를 무척이나 좋아합니다."],
+        ["HOW DO I ADDRESS YOU?", "당신을 뭐라고 부르면 될까요?"],
+        ["I'M THROUGH WITH YOU.", "당신과는 절교입니다."],
+        ["WHAT WAS YOUR NAME AGAIN?", "성함이 뭐라고 그러셨지요?"],
+        ["I'M OFF TOMORROW.", "내일은 제가 쉬는 날입니다."],
+        ["HE'S GONE FOR THE DAY.", "그분은 오늘 퇴근하셨습니다."],
+        ["TAKE YOUR TIME.", "천천히 하십시오."],
+        ["I'M BROKE.", "저는 빈털터리입니다."],
+        ["ONE AT A TIME, PLEASE.", "한 번에 하나씩 해주세요."],
+        ["WILL YOU TRANSFER THIS CALL TO MR. BROWN'S OFFICE?", "이 전화를 브라운 씨 사무실로 돌려주시겠습니까?"],
+        ["I'D LIKE TO BILL TO A THIRD NUMBER.", "제3의 번호로 통화료를 청구해 주십시오."],
+        ["WILL YOU GIVE ME CREDIT FOR THE CALL?", "그 전화의 잘못된 요금을 공제해 주시겠습니까?"],
+        ["THIS PHONE IS OUT OF ORDER.", "이 전화기가 고장입니다."],
+        ["DIRECTORY ASSISTANCE.", "전화번호 안내 서비스."],
+        ["I COULDN'T GET THROUGH.", "통화가 연결되지 않았습니다."],
+        ["I'LL GET BACK TO YOU IN A FEW MINUTES.", "잠시 후에 다시 연락드리겠습니다."],
+        ["WHEN ARE YOU DUE?", "언제가 출산 예정일인가요?"],
+        ["IT'S UP TO YOU.", "당신에게 달려 있습니다."],
+        ["I WASN'T BORN YESTERDAY.", "세상 물정에 어두운 사람이 아닙니다."],
+        ["WHAT'S ON YOUR MIND?", "무슨 생각을 하고 계신가요?"],
+        ["I'M JUST BROWSING.", "그냥 둘러보는 중입니다."],
+        ["I GOT SICK AND TIRED OF HOTELS.", "호텔 생활에 진절머리가 났습니다."],
+        ["I'M DYING FOR A COKE.", "콜라가 너무 마시고 싶습니다."],
+        ["SAME HERE.", "저도 같은 것으로 하겠습니다."],
+        ["LET'S TAKE A BREAK.", "잠깐 쉽시다."],
+        ["SO FAR SO GOOD.", "아직까지는 좋습니다."],
+        ["SOMEONE BROKE INTO MY TRUNK.", "누군가가 내 차의 트렁크를 털어갔습니다."],
+        ["ARE YOU GOING TO THE STATES FOR GOOD?", "미국으로 영구히 가십니까?"],
+        ["WE'RE IN THE SAME BOAT.", "같은 처지이군요."],
+        ["DO YOU HAVE ANY OPENINGS?", "일자리가 있습니까?"],
+        ["DROP ME OFF AT SEARS.", "시어즈 백화점에서 내려주십시오."],
+        ["I HOPE YOU SAVED ROOM FOR DESSERT.", "디저트 드실 배는 남겨두셨길 바랍니다."],
+        ["I'D LIKE TO ASK FOR A RAISE.", "급료를 좀 올려주셨으면 합니다."],
+        ["GIVE ME A BALL PARK FIGURE.", "대략적인 어림 숫자를 알려주십시오."],
+        ["DON'T MENTION IT.", "별말씀을요."],
+        ["YOUR TIE LOOKS GOOD ON YOU.", "넥타이가 참 잘 어울리십니다."],
+        ["MAY I ASK YOU A QUESTION POINT-BLANK?", "단도직입적으로 질문해도 되겠습니까?"],
+        ["THE KITCHEN SINK IS CLOGGED UP.", "부엌 싱크대가 막혔습니다."],
+        ["HE'S TIED UP.", "그는 다른 일에 매여 몹시 바쁩니다."],
+        ["DOES IT RING A BELL?", "생각나는 게 있으세요?"],
+        ["I DON'T WANT TO TAKE ANY CHANCES.", "위험부담을 안고 싶지 않습니다."],
+        ["I'LL HAVE MY FINGERS CROSSED.", "행운을 빌겠습니다."],
+        ["I CAN'T EXPRESS MYSELF VERY WELL IN ENGLISH.", "영어로 제 의사를 충분히 표현할 수가 없습니다."],
+        ["COULD YOU PAGE MR. FIELDS, PLEASE?", "필즈 씨를 방송으로 불러주시겠습니까?"],
+        ["IT'S A PIECE OF CAKE.", "누워서 떡 먹기지요."],
+        ["I'M WORKING ON IT.", "현재 처리 중입니다."],
+        ["YOU DID A GOOD JOB.", "훌륭하게 잘 해냈습니다."],
+        ["I CAN'T COME UP WITH IT.", "마련할 수가 없습니다."],
+        ["DROP ME A LINE.", "몇 자 간단히 적어 소식 전해주세요."],
+        ["ARE YOU PULLING MY LEG?", "지금 저 놀리시는 건가요?"],
+        ["SOONER OR LATER.", "조만간에."],
+        ["I'LL KEEP MY EARS OPEN.", "귀를 기울이고 잘 듣고 다니겠습니다."],
+        ["IT SLIPPED MY MIND.", "깜빡 잊었습니다."],
+        ["LET'S GO DUTCH.", "각자 부담합시다."],
+        ["HE'S GONE OUT OF BUSINESS.", "그분은 사업을 접고 문을 닫았습니다."],
+        ["IT ISN'T MUCH.", "대단한 것은 못 됩니다만."],
+        ["NECK AND NECK.", "막상막하."],
+        ["HE'S IN CONFERENCE NOW.", "그분은 지금 회의 중이십니다."],
+        ["I'M FEELING UNDER THE WEATHER.", "몸 컨디션이 좋지 않습니다."],
+        ["DON'T GET ME WRONG.", "오해하지 마십시오."],
+        ["HOW LATE ARE YOU OPEN?", "몇 시까지 영업합니까?"],
+        ["I'M UNDER A LOT OF PRESSURE.", "많은 압박에 시달리고 있습니다."],
+        ["FIVE MORE HOURS TO GO.", "앞으로 5시간 더 가셔야 합니다."],
+        ["I FEEL THE SAME WAY.", "저도 동감입니다."],
+        ["A FIFTY-FIFTY CHANCE.", "반반의 확률입니다."],
+        ["SHE STOOD ME UP.", "그녀가 저를 바람맞혔습니다."],
+        ["WHO'S IN CHARGE?", "책임자가 누구입니까?"],
+        ["THERE'S A CALL FOR YOU.", "전화 왔습니다."],
+        ["WILL YOU ACCEPT THE CHARGE?", "통화 요금을 부담하시겠습니까?"],
+        ["WHAT'S THIS REGARDING?", "무슨 용건으로 전화하셨습니까?"],
+        ["MAY I SEE YOUR BOARDING PASS, PLEASE?", "탑승권을 보여주시겠습니까?"],
+        ["WHAT'S THE PURPOSE OF YOUR VISIT?", "방문 목적은 무엇입니까?"],
+        ["TAKE ME TO THE HILTON HOTEL, PLEASE.", "힐튼 호텔로 가주십시오."],
+        ["DO YOU HAVE A SINGLE ROOM AVAILABLE?", "1인용 싱글룸 빈방이 있습니까?"],
+        ["CAN YOU GIVE ME A WAKE-UP CALL AT SIX?", "내일 아침 6시에 모닝콜을 해주시겠습니까?"],
+        ["COULD YOU SUGGEST SOME INTERESTING PLACES TO VISIT?", "관광할 만한 곳을 몇 군데 소개해 주시겠습니까?"],
+        ["CAN YOU BREAK A TWENTY DOLLAR BILL?", "20달러짜리 지폐를 잔돈으로 바꿔주실 수 있습니까?"],
+        ["YOU HAVE TO PAY IN ADVANCE.", "미리 선불로 지불하셔야 합니다."],
+        ["CAN YOU GIVE ME A HAND?", "손 좀 보태주시겠어요?"],
+        ["STICK AROUND.", "멀리 가지 말고 주변에 계세요."],
+        ["I LIKE THE SOAPS.", "저는 연속극을 좋아합니다."],
+        ["I'M AN AVERAGE PLAYER.", "실력은 보통 수준입니다."],
+        ["WE HAVE THIRTY MINUTES TO KILL.", "30분 정도 시간을 때워야 합니다."],
+        ["WHATEVER YOU SAY.", "원하시는 대로 하십시오."],
+        ["IT'LL COME TO ME.", "곧 생각이 떠오를 것입니다."],
+        ["I'M JUST ABOUT TO LEAVE.", "막 떠나려던 참입니다."],
+        ["YOU NAME IT.", "말씀만 하십시오."],
+        ["IF I WERE IN YOUR SHOES.", "만약 제가 당신의 입장이라면."],
+        ["SHE'S A BORN SINGER.", "그녀는 타고난 가수입니다."],
+        ["I'LL PLAY IT BY EAR.", "상황을 봐가며 임기응변으로 대처하겠습니다."],
+        ["YOU SHOULD TAKE ADVANTAGE OF IT.", "그 기회를 잘 이용하셔야 합니다."],
+        ["HOW LONG DID IT LAST?", "얼마나 오래 걸렸습니까?"],
+        ["LET'S TALK OVER COFFEE.", "커피 한잔하면서 이야기합시다."]
       ];
 
-      const DAILY_KANA_SETS = [
-        { hira: "あ(아)", kata: "ア(아)" }, { hira: "い(이)", kata: "イ(이)" }, { hira: "う(우)", kata: "ウ(우)" }, { hira: "え(에)", kata: "エ(에)" }, { hira: "お(오)", kata: "オ(오)" },
-        { hira: "か(카)", kata: "カ(카)" }, { hira: "き(키)", kata: "キ(키)" }, { hira: "く(쿠)", kata: "ク(쿠)" }, { hira: "け(케)", kata: "ケ(케)" }, { hira: "こ(코)", kata: "コ(코)" },
-        { hira: "さ(사)", kata: "サ(사)" }, { hira: "し(시)", kata: "シ(시)" }, { hira: "す(스)", kata: "ス(스)" }, { hira: "せ(세)", kata: "セ(세)" }, { hira: "そ(소)", kata: "ソ(소)" },
-        { hira: "た(타)", kata: "タ(타)" }, { hira: "ち(치)", kata: "チ(치)" }, { hira: "つ(츠)", kata: "ツ(츠)" }, { hira: "て(테)", kata: "テ(테)" }, { hira: "と(토)", kata: "ト(토)" },
-        { hira: "な(나)", kata: "ナ(나)" }, { hira: "に(니)", kata: "ニ(니)" }, { hira: "ぬ(누)", kata: "ヌ(누)" }, { hira: "ね(네)", kata: "ネ(네)" }, { hira: "の(노)", kata: "ノ(노)" },
-        { hira: "は(하)", kata: "ハ(하)" }, { hira: "ひ(히)", kata: "ヒ(히)" }, { hira: "ふ(후)", kata: "フ(후)" }, { hira: "へ(헤)", kata: "ヘ(헤)" }, { hira: "ほ(호)", kata: "ホ(호)" },
-        { hira: "ま(마)", kata: "マ(마)" }, { hira: "み(미)", kata: "ミ(미)" }, { hira: "む(무)", kata: "ム(무)" }, { hira: "め(메)", kata: "メ(메)" }, { hira: "も(모)", kata: "モ(모)" },
-        { hira: "や(야)", kata: "ヤ(야)" }, { hira: "ゆ(유)", kata: "ユ(유)" }, { hira: "よ(요)", kata: "ヨ(요)" },
-        { hira: "ら(라)", kata: "ラ(라)" }, { hira: "り(리)", kata: "リ(리)" }, { hira: "る(루)", kata: "ル(루)" }, { hira: "れ(레)", kata: "レ(레)" }, { hira: "ろ(로)", kata: "ロ(로)" },
-        { hira: "わ(와)", kata: "ワ(와)" }, { hira: "を(오)", kata: "ヲ(오)" }, { hira: "ん(응)", kata: "ン(응)" }
+      const HIRAGANA_POOL = [
+        ["あ (a)", "아"], ["い (i)", "이"], ["う (u)", "우"], ["え (e)", "에"], ["お (o)", "오"],
+        ["か (ka)", "카"], ["き (ki)", "키"], ["く (ku)", "쿠"], ["け (ke)", "케"], ["こ (ko)", "코"],
+        ["さ (sa)", "사"], ["し (shi)", "시"], ["す (su)", "스"], ["せ (se)", "세"], ["そ (so)", "소"],
+        ["た (ta)", "타"], ["ち (chi)", "치"], ["つ (tsu)", "츠"], ["て (te)", "테"], ["と (to)", "토"],
+        ["な (na)", "나"], ["に (ni)", "니"], ["ぬ (nu)", "누"], ["ね (ne)", "네"], ["の (no)", "노"],
+        ["は (ha)", "하"], ["ひ (hi)", "히"], ["ふ (fu)", "후"], ["へ (he)", "헤"], ["ほ (ho)", "호"],
+        ["ま (ma)", "마"], ["み (mi)", "미"], ["む (mu)", "무"], ["め (me)", "메"], ["も (mo)", "모"],
+        ["や (ya)", "야"], ["ゆ (yu)", "유"], ["よ (yo)", "요"],
+        ["ら (ra)", "라"], ["り (ri)", "리"], ["る (ru)", "루"], ["れ (re)", "레"], ["ろ (ro)", "로"],
+        ["わ (wa)", "와"], ["を (wo)", "오"], ["ん (n)", "응"]
       ];
 
-      function getDateDayIndex(isoDate) {
-        const parts = String(isoDate || getTodayIsoDate()).split("-");
-        if (parts.length !== 3) return 0;
-        const utcDays = Math.floor(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])) / 86400000);
-        return Math.abs(utcDays);
-      }
+      const KATAKANA_POOL = [
+        ["ア (a)", "아"], ["イ (i)", "이"], ["ウ (u)", "우"], ["エ (e)", "에"], ["オ (o)", "오"],
+        ["カ (ka)", "카"], ["キ (ki)", "키"], ["ク (ku)", "쿠"], ["ケ (ke)", "케"], ["コ (ko)", "코"],
+        ["サ (sa)", "사"], ["シ (shi)", "시"], ["ス (su)", "스"], ["セ (se)", "세"], ["ソ (so)", "소"],
+        ["タ (ta)", "타"], ["チ (chi)", "치"], ["ツ (tsu)", "츠"], ["テ (te)", "테"], ["ト (to)", "토"],
+        ["ナ (na)", "나"], ["ニ (ni)", "니"], ["ヌ (nu)", "누"], ["ネ (ne)", "네"], ["ノ (no)", "노"],
+        ["ハ (ha)", "하"], ["ヒ (hi)", "히"], ["フ (fu)", "후"], ["ヘ (he)", "헤"], ["ホ (ho)", "호"],
+        ["マ (ma)", "마"], ["ミ (mi)", "미"], ["ム (mu)", "무"], ["メ (me)", "메"], ["モ (mo)", "모"],
+        ["ヤ (ya)", "야"], ["ユ (yu)", "유"], ["ヨ (yo)", "요"],
+        ["ラ (ra)", "라"], ["リ (ri)", "리"], ["ル (ru)", "루"], ["レ (re)", "레"], ["ロ (ro)", "로"],
+        ["ワ (wa)", "와"], ["ヲ (wo)", "오"], ["ン (n)", "응"]
+      ];
 
-      function pickDailyRandomKana(seedNum, count) {
-        const pool = DAILY_KANA_SETS.slice();
-        let s = (seedNum * 1664525 + 1013904223) >>> 0;
-        for (let i = pool.length - 1; i > 0; i--) {
-          s = (s * 1664525 + 1013904223) >>> 0;
-          const j = s % (i + 1);
-          const tmp = pool[i];
-          pool[i] = pool[j];
-          pool[j] = tmp;
-        }
-        return pool.slice(0, count);
-      }
-
-      function buildDailyEnglishTodos(isoDate, setOffset) {
-        const daySeed = getDateDayIndex(isoDate) + (setOffset || 0);
-        const totalSets = Math.floor(MIN_BYUNG_CHUL_200.length / 5);
-        const setIdx = daySeed % totalSets;
-        const startNo = setIdx * 5;
-        const engTodos = [];
-        for (let i = 0; i < 5; i++) {
-          const itemNo = startNo + i + 1;
-          engTodos.push({
-            id: "hq_mbc_" + isoDate + "_" + (setOffset || 0) + "_" + itemNo,
-            text: MIN_BYUNG_CHUL_200[startNo + i],
-            done: false,
-            isDailyEnglish: true,
-            isMbc200: true
-          });
-        }
-
-        const hiraPicks = pickDailyRandomKana(daySeed + 17, 5);
-        const kataPicks = pickDailyRandomKana(daySeed + 91, 5);
-        const kanaTodos = [
-          {
-            id: "hq_kana_hira_" + isoDate + "_" + (setOffset || 0),
-            text: hiraPicks.map(function (k) { return k.hira; }).join(" · "),
-            done: false,
-            isDailyEnglish: true,
-            isDailyKana: true
-          },
-          {
-            id: "hq_kana_kata_" + isoDate + "_" + (setOffset || 0),
-            text: kataPicks.map(function (k) { return k.kata; }).join(" · "),
-            done: false,
-            isDailyEnglish: true,
-            isDailyKana: true
-          }
-        ];
-
-        return engTodos.concat(kanaTodos);
-      }
+      const PANTRY_PRESETS = [
+        { label: "☕ 아이스 아메리카노", bubble: "시원한 아이스 아메리카노 한 잔!" },
+        { label: "🥛 따뜻한 라떼", bubble: "포근한 따뜻한 라떼로 리프레시!" },
+        { label: "🍵 허브티", bubble: "향긋한 허브티 한 잔 마실까요?" },
+        { label: "🍫 초코 디저트", bubble: "달콤한 초코 디저트로 당 충전!" }
+      ];
 
       const ROOMS = {
         hq: {
           id: "hq",
           icon: "🎯",
           name: "HQ",
-          badge: "🎯 HQ · 아늑한 미니 오피스 브리핑",
-          desc: "매일 수신하는 영어문장 5개와 업데이트되는 Gmail 기본 받은편지함 · Google Tasks · 캘린더를 바탕으로 오늘의 중요한 일들을 정리해 드려요.",
-          ctaLabel: "🔄 오늘의 Gmail·Tasks·캘린더 통합 브리핑",
-          pinPos: { u: 1.5, v: 1.4, z: 2.35 },
+          badge: "🎯 HQ · 통합 브리핑 & 학습 센터",
+          desc: "일정·할일은 매시간, 메일은 08·13·18시에 확인하며 오늘의 영어·일본어 5개 암기 세트를 제공합니다.",
+          pinPos: { u: 2.3, v: 2.2 },
           spots: {
-            uspecial: { u: 1.65, v: 2.95 },
-            "4everbae": { u: 3.1, v: 2.85 }
+            uspecial: { u: 2.2, v: 3.1 },
+            "4everbae": { u: 3.4, v: 2.5 }
           }
         },
         gmail: {
           id: "gmail",
           icon: "📧",
           name: "Gmail",
-          badge: "📧 Gmail · 이메일 브리핑실",
-          desc: "스팸·프로모션·소셜 탭을 제외한 순수 기본 받은편지함 메일만 선별해 HQ 데일리 브리핑에 자동 반영해요.",
-          ctaLabel: "📧 내 Google Gmail 열기 ↗",
-          pinPos: { u: 6.2, v: 2.1, z: 1.55 },
+          badge: "📧 Gmail · 받은편지함 브리핑실",
+          desc: "받은편지함(INBOX)에 있는 메일만 선별해 표시하고 HQ 브리핑에 반영합니다.",
+          pinPos: { u: 6.3, v: 2.5 },
           spots: {
-            uspecial: { u: 5.5, v: 3.4 },
-            "4everbae": { u: 6.9, v: 3.1 }
-          }
-        },
-        pantry: {
-          id: "pantry",
-          icon: "☕",
-          name: "탕비실",
-          badge: "☕ 탕비실 · 에스프레소 & 디저트 바",
-          desc: "향긋한 스페셜티 커피와 디저트로 에너지를 충전하는 VIP 탕비실이에요.",
-          ctaLabel: "🎯 HQ 브리핑으로 복귀",
-          pinPos: { u: 9.8, v: 1.8, z: 1.85 },
-          spots: {
-            uspecial: { u: 9.1, v: 2.7 },
-            "4everbae": { u: 10.3, v: 2.9 }
+            uspecial: { u: 5.8, v: 3.3 },
+            "4everbae": { u: 7.0, v: 2.9 }
           }
         },
         tasks: {
@@ -1090,12 +512,11 @@
           icon: "✅",
           name: "할일",
           badge: "✅ 할일 · Google Tasks 연동실",
-          desc: "Google Tasks와 연동해 오늘 처리할 핵심 실행 항목을 체크하고 관리해요.",
-          ctaLabel: "✅ Google Tasks 열기 ↗",
-          pinPos: { u: 9.8, v: 5.4, z: 1.55 },
+          desc: "Google Tasks와 연동해 오늘 처리할 핵심 실행 항목을 관리합니다.",
+          pinPos: { u: 7.8, v: 4.5 },
           spots: {
-            uspecial: { u: 8.6, v: 5.8 },
-            "4everbae": { u: 9.7, v: 6.2 }
+            uspecial: { u: 7.2, v: 5.2 },
+            "4everbae": { u: 8.1, v: 4.9 }
           }
         },
         schedule: {
@@ -1103,28 +524,71 @@
           icon: "📅",
           name: "일정",
           badge: "📅 일정 · Google Calendar 연동실",
-          desc: "Google Calendar와 연동해 오늘과 이번 주 주요 미팅·마감 일정을 한눈에 점검해요.",
-          ctaLabel: "📅 Google Calendar 열기 ↗",
-          pinPos: { u: 9.2, v: 8.9, z: 1.55 },
+          desc: "오늘 일정을 중심으로 Google Calendar 미팅·마감을 확인합니다.",
+          pinPos: { u: 7.2, v: 7.2 },
           spots: {
-            uspecial: { u: 8.0, v: 9.2 },
-            "4everbae": { u: 9.2, v: 9.6 }
+            uspecial: { u: 6.4, v: 7.4 },
+            "4everbae": { u: 7.6, v: 6.9 }
           }
         },
-        rest: {
-          id: "rest",
-          icon: "💡",
-          name: "Keep",
-          badge: "💡 Keep · Google Keep 메모 라운지",
-          desc: "빠른 아이디어와 회의 메모를 적고 원클릭 복사해 Google Keep으로 바로 옮길 수 있어요.",
-          ctaLabel: "💡 Google Keep 열기 ↗",
-          pinPos: { u: 3.6, v: 8.8, z: 1.35 },
+        pantry: {
+          id: "pantry",
+          icon: "☕",
+          name: "탕비실",
+          badge: "☕ 탕비실 · 리프레시 & 4가지 루틴",
+          desc: "음료 프리셋과 수분·스트레칭·오전 10분·퇴근 마무리 4가지 루틴을 원클릭으로 실행합니다.",
+          pinPos: { u: 2.8, v: 7.3 },
           spots: {
-            uspecial: { u: 2.9, v: 8.2 },
-            "4everbae": { u: 4.5, v: 8.9 }
+            uspecial: { u: 2.4, v: 6.8 },
+            "4everbae": { u: 3.7, v: 7.5 }
           }
         }
       };
+
+      function pickRandomFive(pool) {
+        const copy = pool.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy.slice(0, 5);
+      }
+
+      function getTodayIsoDate() {
+        const now = new Date();
+        return (
+          now.getFullYear() +
+          "-" +
+          String(now.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(now.getDate()).padStart(2, "0")
+        );
+      }
+
+      function getTodayStartIso() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).toISOString();
+      }
+
+      function getCurrentHourlySlot() {
+        const now = new Date();
+        return getTodayIsoDate() + " " + String(now.getHours()).padStart(2, "0") + ":00";
+      }
+
+      function getMailSlotIfScheduled() {
+        const h = new Date().getHours();
+        if (h === 8 || h === 13 || h === 18) {
+          return getTodayIsoDate() + " #" + h;
+        }
+        return "";
+      }
+
+      function formatTimeHHMM(d) {
+        const dt = d || new Date();
+        return String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0");
+      }
 
       const defaultData = {
         urls: {
@@ -1133,97 +597,63 @@
           gmail: GOOGLE_GMAIL_URL,
           tasks: GOOGLE_TASKS_URL,
           schedule: GOOGLE_CALENDAR_URL,
-          rest: GOOGLE_KEEP_URL
+          pantry: GOOGLE_CALENDAR_URL
         },
         googleClientId: "",
         googleTasksToken: "",
-        googleTokenExpiresAt: 0,
+        tokenExpired: false,
         gmailMessages: [
-          { id: "m1", subject: "[중요] 주간 자동화 스프린트 일정 확정 안내", from: "team@workspace.com", important: true },
-          { id: "m2", subject: "[긴급] 신규 파트너십 제안서 회신 요청", from: "partner@client.co.kr", important: true },
-          { id: "m3", subject: "오전 디자인 시안 검토 및 피드백 공유", from: "design@studio.kr", important: false }
+          { id: "m1", subject: "[중요] 주간 자동화 스프린트 일정 확정 안내", from: "team@workspace.com", important: true, labelIds: ["INBOX"] },
+          { id: "m2", subject: "[긴급] 신규 파트너십 제안서 회신 요청", from: "partner@client.co.kr", important: true, labelIds: ["INBOX"] },
+          { id: "m3", subject: "Google Workspace 보안 업데이트 요약", from: "no-reply@google.com", important: false, labelIds: ["INBOX"] }
         ],
         dailyBriefingDate: "",
-        englishSetOffset: 0,
+        englishOffset: 0,
+        dailyHiragana: [],
+        dailyKatakana: [],
         lastHourlySlot: "",
+        lastMailSlot: "",
         lastBriefingTime: "",
+        routinesDone: {
+          water: false,
+          stretch: false,
+          morning10: false,
+          wrapup: false
+        },
         rooms: {
           hq: {
-            todos: buildDailyEnglishTodos(getTodayIsoDate(), 0),
-            memo: "매일 새로운 영어문장 5개가 자동 수신되며, Gmail 기본 받은편지함·Tasks·캘린더 요약이 실시간 반영됩니다."
+            todos: [
+              { id: "hq1", text: "[중요] 오전 주요 이메일 및 캘린더 브리핑 점검", done: false },
+              { id: "hq2", text: "uspecial & 4everbae 오늘 핵심 우선순위 3가지 확정", done: false }
+            ],
+            memo: "일정·할일은 매시간, 메일은 08·13·18시에 확인하고 영어·일본어 5개씩 학습합니다."
           },
           gmail: {
             todos: [
-              { id: "gm1", text: "[중요] 클라이언트 제안서 회신 메일 발송", done: false },
-              { id: "gm2", text: "기본 받은편지함 주요 메일 확인 완료", done: false }
+              { id: "gm1", text: "[중요] 받은편지함 중요 메일 확인 및 회신", done: false }
             ],
-            memo: "스팸·프로모션·소셜 메일은 자동으로 제외되고 기본 받은편지함 메일만 HQ에 표시됩니다."
+            memo: "받은편지함(INBOX)에 있는 메일만 표시됩니다."
           },
           tasks: {
             todos: [
-              { id: "tk1", text: "[중요] 오늘 마감 핵심 태스크 1순위 처리", done: false },
-              { id: "tk2", text: "Google Tasks 완료 항목 정리", done: false }
+              { id: "tk1", text: "[중요] 오늘 마감 핵심 태스크 1순위 처리", done: false }
             ],
             memo: "중요·긴급·마감 키워드가 들어간 할 일은 HQ에 우선 브리핑됩니다."
           },
           schedule: {
             todos: [
-              { id: "sc1", text: "[10:00] uspecial & 4everbae 오피스 주간 싱크", done: false },
-              { id: "sc2", text: "[15:00] 프로젝트 진행 현황 및 일정 점검", done: false }
+              { id: "sc1", text: "[10:00] uspecial & 4everbae 주간 싱크", done: false }
             ],
-            memo: "Google Calendar 연동을 켜면 다가오는 실제 일정이 자동으로 채워집니다."
+            memo: "오늘 00:00 기준 일정을 불러옵니다."
           },
-          rest: {
+          pantry: {
             todos: [
-              { id: "kp1", text: "다음 주 자동화 워크플로우 개선 아이디어 메모", done: false }
+              { id: "pn1", text: "물 한 잔 마시고 목·어깨 스트레칭하기", done: false }
             ],
-            memo: "빠른 메모를 적어두고 아래 버튼으로 Google Keep에 바로 붙여넣으세요."
+            memo: "탕비실에서 음료 프리셋과 4가지 루틴을 즐겨보세요."
           }
         }
       };
-
-      function getTodayIsoDate() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const d = String(now.getDate()).padStart(2, "0");
-        return y + "-" + m + "-" + d;
-      }
-
-      function getCurrentHourlySlot() {
-        const now = new Date();
-        return getTodayIsoDate() + " " + String(now.getHours()).padStart(2, "0") + ":00";
-      }
-
-      const GMAIL_CHECK_HOURS = [8, 13, 18];
-
-      function getCurrentGmailSlot() {
-        const now = new Date();
-        const hr = now.getHours();
-        let activeSlotHour = -1;
-        for (let i = 0; i < GMAIL_CHECK_HOURS.length; i++) {
-          if (hr >= GMAIL_CHECK_HOURS[i]) {
-            activeSlotHour = GMAIL_CHECK_HOURS[i];
-          }
-        }
-        if (activeSlotHour === -1) return "";
-        return getTodayIsoDate() + " #" + activeSlotHour;
-      }
-
-      function formatTimeHHMM(dateObj) {
-        const d = dateObj || new Date();
-        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-      }
-
-      function isNonPrimaryMail(subject, from, labelIds) {
-        const labels = Array.isArray(labelIds) ? labelIds : [];
-        if (labels.length > 0 && labels.indexOf("INBOX") === -1) return true;
-        const blockedLabels = ["SPAM", "TRASH", "CATEGORY_PROMOTIONS", "CATEGORY_SOCIAL"];
-        for (let i = 0; i < blockedLabels.length; i++) {
-          if (labels.indexOf(blockedLabels[i]) !== -1) return true;
-        }
-        return false;
-      }
 
       function safeLoadData() {
         const fallback = JSON.parse(JSON.stringify(defaultData));
@@ -1232,157 +662,86 @@
           if (!raw) return fallback;
           const parsed = JSON.parse(raw);
           const urls = Object.assign({}, fallback.urls, parsed.urls || {});
-          if (!urls.overview || !urls.overview.trim()) urls.overview = GOOGLE_GMAIL_URL;
-          if (!urls.hq || !urls.hq.trim()) urls.hq = GOOGLE_CALENDAR_URL;
-          if (!urls.gmail || !urls.gmail.trim()) urls.gmail = GOOGLE_GMAIL_URL;
-          if (!urls.tasks || !urls.tasks.trim()) urls.tasks = GOOGLE_TASKS_URL;
-          if (!urls.schedule || !urls.schedule.trim()) urls.schedule = GOOGLE_CALENDAR_URL;
-          if (!urls.rest || !urls.rest.trim()) urls.rest = GOOGLE_KEEP_URL;
-
-          const editableRoomKeys = ["hq", "gmail", "tasks", "schedule", "rest"];
           const rooms = {};
-          editableRoomKeys.forEach(function (k) {
+          Object.keys(ROOMS).forEach(function (k) {
             const savedRoom = (parsed.rooms && parsed.rooms[k]) || {};
             rooms[k] = {
               todos: Array.isArray(savedRoom.todos) ? savedRoom.todos : fallback.rooms[k].todos,
               memo: typeof savedRoom.memo === "string" ? savedRoom.memo : fallback.rooms[k].memo
             };
           });
-
-          const rawMails = Array.isArray(parsed.gmailMessages) && parsed.gmailMessages.length > 0
-            ? parsed.gmailMessages
-            : fallback.gmailMessages;
-          const filteredMails = rawMails.filter(function (m) {
-            return !isNonPrimaryMail(m.subject, m.from, m.labelIds);
-          });
-
           return {
             urls: urls,
             googleClientId: typeof parsed.googleClientId === "string" ? parsed.googleClientId : "",
             googleTasksToken: typeof parsed.googleTasksToken === "string" ? parsed.googleTasksToken : "",
-            googleTokenExpiresAt: typeof parsed.googleTokenExpiresAt === "number" ? parsed.googleTokenExpiresAt : 0,
-            gmailMessages: filteredMails.length > 0 ? filteredMails : fallback.gmailMessages,
-          dailyBriefingDate: "",
-          englishSetOffset: 0,
-          lastHourlySlot: "",
-          lastGmailSlot: "",
-          lastBriefingTime: "",
-          rooms: rooms
+            tokenExpired: Boolean(parsed.tokenExpired),
+            gmailMessages: Array.isArray(parsed.gmailMessages) ? parsed.gmailMessages : fallback.gmailMessages,
+            dailyBriefingDate: typeof parsed.dailyBriefingDate === "string" ? parsed.dailyBriefingDate : "",
+            englishOffset: typeof parsed.englishOffset === "number" ? parsed.englishOffset : 0,
+            dailyHiragana: Array.isArray(parsed.dailyHiragana) && parsed.dailyHiragana.length > 0 ? parsed.dailyHiragana : pickRandomFive(HIRAGANA_POOL),
+            dailyKatakana: Array.isArray(parsed.dailyKatakana) && parsed.dailyKatakana.length > 0 ? parsed.dailyKatakana : pickRandomFive(KATAKANA_POOL),
+            lastHourlySlot: typeof parsed.lastHourlySlot === "string" ? parsed.lastHourlySlot : "",
+            lastMailSlot: typeof parsed.lastMailSlot === "string" ? parsed.lastMailSlot : "",
+            lastBriefingTime: typeof parsed.lastBriefingTime === "string" ? parsed.lastBriefingTime : "",
+            routinesDone: Object.assign({}, fallback.routinesDone, parsed.routinesDone || {}),
+            rooms: rooms
           };
         } catch (e) {
           return fallback;
         }
       }
 
+      let data = safeLoadData();
+
       function safeSaveData() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         } catch (e) {
-          // Ignore storage restrictions
+          // Ignore storage error
         }
       }
 
-      let data = safeLoadData();
-
-      function ensureDailyBriefingSnapshot(forceRotate) {
+      function ensureDailyLearningSet() {
         const todayIso = getTodayIsoDate();
-        const existingHq = Array.isArray(data.rooms.hq.todos) ? data.rooms.hq.todos : [];
-        const hasTodayEnglish = existingHq.some(function (t) {
-          return t.isMbc200 === true;
-        });
-        const hasTodayKana = existingHq.some(function (t) {
-          return t.isDailyKana === true && String(t.text || "").indexOf("[히라가나 암기") === -1;
-        });
-
-        if (forceRotate) {
-          data.englishSetOffset = (data.englishSetOffset || 0) + 1;
-        } else if (data.dailyBriefingDate && data.dailyBriefingDate !== todayIso) {
-          data.englishSetOffset = 0;
-        }
-
-        if (forceRotate || data.dailyBriefingDate !== todayIso || !hasTodayEnglish || !hasTodayKana) {
+        if (data.dailyBriefingDate !== todayIso) {
+          if (data.dailyBriefingDate) {
+            data.englishOffset = (data.englishOffset + 5) % MIN_ENGLISH_200.length;
+          }
           data.dailyBriefingDate = todayIso;
-          const customUserTodos = existingHq.filter(function (t) {
-            return !t.isDailyEnglish &&
-              !t.isDailyKana &&
-              String(t.text || "").indexOf("[오늘의 영어") !== 0 &&
-              String(t.text || "").indexOf("[히라가나 암기") !== 0 &&
-              String(t.text || "").indexOf("[카타카나 암기") !== 0 &&
-              t.id !== "hq1" &&
-              t.id !== "hq2";
-          });
-          const newFiveEnglish = buildDailyEnglishTodos(todayIso, data.englishSetOffset || 0);
-          data.rooms.hq.todos = newFiveEnglish.concat(customUserTodos);
+          data.dailyHiragana = pickRandomFive(HIRAGANA_POOL);
+          data.dailyKatakana = pickRandomFive(KATAKANA_POOL);
+          data.routinesDone = { water: false, stretch: false, morning10: false, wrapup: false };
           safeSaveData();
         } else {
-          // 기존에 저장된 문장 번호(#1, #2 등)가 있다면 즉시 제거
-          let cleaned = false;
-          data.rooms.hq.todos.forEach(function (t) {
-            if (t.isMbc200 && /^#\d+\s+/.test(t.text)) {
-              t.text = t.text.replace(/^#\d+\s+/, "");
-              cleaned = true;
-            }
-          });
-          if (cleaned) safeSaveData();
+          if (!Array.isArray(data.dailyHiragana) || data.dailyHiragana.length === 0) {
+            data.dailyHiragana = pickRandomFive(HIRAGANA_POOL);
+          }
+          if (!Array.isArray(data.dailyKatakana) || data.dailyKatakana.length === 0) {
+            data.dailyKatakana = pickRandomFive(KATAKANA_POOL);
+          }
         }
+      }
+
+      function getTodayEnglishFive() {
+        const start = ((data.englishOffset % MIN_ENGLISH_200.length) + MIN_ENGLISH_200.length) % MIN_ENGLISH_200.length;
+        const out = [];
+        for (let i = 0; i < 5; i++) {
+          out.push(MIN_ENGLISH_200[(start + i) % MIN_ENGLISH_200.length]);
+        }
+        return out;
       }
 
       const state = {
         activeTab: "hq",
         motionOn: true,
+        hourlyAutoOn: true,
         tick: 0,
-        keys: {},
-        ripples: [],
-        hourlyAutoEnabled: true,
-        customSprites: {
-          uspecial: null,
-          "4everbae": null
-        }
+        ripples: []
       };
 
-      (function preloadDefaultCharacterImages() {
-        const imgUspecial = new Image();
-        imgUspecial.onload = function () {
-          if (!state.customSprites.uspecial) state.customSprites.uspecial = imgUspecial;
-        };
-        imgUspecial.src = "uspecial.png";
-
-        const img4everbae = new Image();
-        img4everbae.onload = function () {
-          if (!state.customSprites["4everbae"]) state.customSprites["4everbae"] = img4everbae;
-        };
-        img4everbae.src = "4everbae.png";
-      })();
-
       const actors = {
-        uspecial: {
-          id: "uspecial",
-          name: "uspecial",
-          u: 1.65,
-          v: 2.95,
-          tu: 1.65,
-          tv: 2.95,
-          moving: false,
-          walkPhase: 0,
-          blinkTimer: 2.4,
-          blinking: false,
-          bubble: "",
-          bubbleUntil: 0
-        },
-        "4everbae": {
-          id: "4everbae",
-          name: "4everbae",
-          u: 3.1,
-          v: 2.85,
-          tu: 3.1,
-          tv: 2.85,
-          moving: false,
-          walkPhase: 1.2,
-          blinkTimer: 3.1,
-          blinking: false,
-          bubble: "",
-          bubbleUntil: 0
-        }
+        uspecial: { id: "uspecial", name: "uspecial", u: 2.2, v: 3.1, tu: 2.2, tv: 3.1, moving: false, walkPhase: 0, bubble: "", bubbleUntil: 0 },
+        "4everbae": { id: "4everbae", name: "4everbae", u: 3.4, v: 2.5, tu: 3.4, tv: 2.5, moving: false, walkPhase: 1.2, bubble: "", bubbleUntil: 0 }
       };
 
       const stage = document.getElementById("dioramaStage");
@@ -1400,7 +759,7 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toastEl.classList.remove("show");
-        }, 2600);
+        }, 2800);
       }
 
       function showBubble(who, text, ms) {
@@ -1408,19 +767,6 @@
         if (!a) return;
         a.bubble = text;
         a.bubbleUntil = performance.now() + (ms || 3600);
-      }
-
-      function moveToPantryWithPreset(presetLabel) {
-        const sp = ROOMS.pantry.spots;
-        actors.uspecial.tu = sp.uspecial.u;
-        actors.uspecial.tv = sp.uspecial.v;
-        actors["4everbae"].tu = sp["4everbae"].u;
-        actors["4everbae"].tv = sp["4everbae"].v;
-
-        const itemText = presetLabel || "☕ 탕비실 리프레시";
-        showBubble("uspecial", itemText + " 준비 완료!", 3600);
-        showBubble("4everbae", "사랑해", 4200);
-        showToast(itemText + " · 4everbae: \"사랑해\"");
       }
 
       function escapeHtml(str) {
@@ -1432,70 +778,65 @@
           .replace(/'/g, "&#39;");
       }
 
-      // === 2.5D Isometric Projection (12x12 Large Studio Grid) ===
-      let W = 680;
-      let H = 640;
-
-      function resizeCanvas() {
-        const rect = stage.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = rect.width;
-        H = rect.height;
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        layoutPins();
+      function markTokenExpired(msg) {
+        data.tokenExpired = true;
+        safeSaveData();
+        renderStatusCard();
+        showToast(msg || "🔴 Google 토큰이 만료되었습니다. [5개 방 가동]에서 다시 로그인해 주세요.");
       }
 
-      function iso(u, v, z) {
-        const cx = W * 0.5;
-        const cy = H * 0.305;
-        const tileW = W * 0.0415;
-        const tileH = H * 0.0245;
-        const zScale = H * 0.036;
-        return {
-          x: cx + (u - v) * tileW,
-          y: cy + (u + v) * tileH - (z || 0) * zScale
-        };
+      function loadGoogleGisScript() {
+        return new Promise(function (resolve, reject) {
+          if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+            resolve(window.google.accounts.oauth2);
+            return;
+          }
+          const existing = document.getElementById("googleGisScript");
+          if (existing) {
+            existing.addEventListener("load", function () {
+              if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+                resolve(window.google.accounts.oauth2);
+              } else {
+                reject(new Error("GIS_INIT_FAILED"));
+              }
+            });
+            existing.addEventListener("error", function () {
+              reject(new Error("GIS_LOAD_FAILED"));
+            });
+            return;
+          }
+          const s = document.createElement("script");
+          s.id = "googleGisScript";
+          s.src = "https://accounts.google.com/gsi/client";
+          s.async = true;
+          s.defer = true;
+          s.onload = function () {
+            if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+              resolve(window.google.accounts.oauth2);
+            } else {
+              reject(new Error("GIS_INIT_FAILED"));
+            }
+          };
+          s.onerror = function () {
+            reject(new Error("GIS_LOAD_FAILED"));
+          };
+          document.head.appendChild(s);
+        });
       }
 
-      function screenToIso(px, py) {
-        const cx = W * 0.5;
-        const cy = H * 0.305;
-        const tileW = W * 0.0415;
-        const tileH = H * 0.0245;
-        const dx = (px - cx) / tileW;
-        const dy = (py - cy) / tileH;
-        return {
-          u: (dx + dy) * 0.5,
-          v: (dy - dx) * 0.5
-        };
-      }
-
-      // === Google APIs Sync (Primary Inbox Only) ===
-      function hasValidGoogleToken() {
-        const token = (data.googleTasksToken || "").trim();
-        if (!token) return false;
-        if (data.googleTokenExpiresAt && Date.now() > data.googleTokenExpiresAt) {
-          return false;
-        }
-        return true;
-      }
-
-      function requestGoogleOAuthPopup(afterSyncCallback) {
-        const clientId = (data.googleClientId || "").trim();
+      async function loginWithGooglePopup(clientIdOverride) {
+        const clientId = (typeof clientIdOverride === "string" ? clientIdOverride : data.googleClientId || "").trim();
         if (!clientId) {
-          showToast("먼저 [5개 방 가동] 설정에서 Google OAuth Client ID를 입력하거나 Access Token을 넣어주세요.");
+          showToast("먼저 Google OAuth Client ID를 입력해 주세요!");
           openSettingsModal();
           return;
         }
-        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-          showToast("Google 로그인 스크립트를 불러오는 중입니다. 잠시 후 다시 눌러주세요.");
-          return;
-        }
+        data.googleClientId = clientId;
+        safeSaveData();
+        showToast("🔐 Google 로그인 팝업을 여는 중입니다...");
         try {
-          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          const oauth2 = await loadGoogleGisScript();
+          const tokenClient = oauth2.initTokenClient({
             client_id: clientId,
             scope: [
               "https://www.googleapis.com/auth/gmail.readonly",
@@ -1503,187 +844,156 @@
               "https://www.googleapis.com/auth/tasks.readonly"
             ].join(" "),
             callback: function (resp) {
-              if (resp && resp.access_token) {
+              if (!resp || resp.error) {
+                showToast("Google 로그인 오류 (" + ((resp && resp.error) || "취소됨") + ")");
+                return;
+              }
+              if (resp.access_token) {
                 data.googleTasksToken = resp.access_token;
-                const expiresSec = Number(resp.expires_in) || 3500;
-                data.googleTokenExpiresAt = Date.now() + (expiresSec - 60) * 1000;
+                data.tokenExpired = false;
+                const inp = document.getElementById("googleTokenInput");
+                if (inp) inp.value = resp.access_token;
                 safeSaveData();
-                updateTokenStatusHint();
-                showToast("✅ Google 계정 인증 완료! Gmail·일정·Tasks를 동기화합니다.");
-                if (typeof afterSyncCallback === "function") {
-                  afterSyncCallback();
-                } else {
-                  refreshDailyBriefing(false);
-                }
-              } else {
-                showToast("Google 인증이 취소되었거나 토큰을 받지 못했습니다.");
+                document.getElementById("settingsModal").classList.add("hidden");
+                document.getElementById("settingsModal").classList.remove("flex");
+                showToast("✅ Google 계정 인증 완료! 동기화를 시작합니다.");
+                runScheduledSync({ forceMail: true });
               }
             }
           });
           tokenClient.requestAccessToken({ prompt: "consent" });
-        } catch (err) {
-          showToast("Google 로그인 호출 오류: Client ID 및 승인된 자바스크립트 원본 주소를 확인해 주세요.");
+        } catch (e) {
+          showToast("Google 로그인 스크립트를 불러오지 못했습니다.");
         }
       }
 
-      function handleGoogleApiHttpError(status, serviceLabel, silent) {
-        if (status === 401) {
-          data.googleTokenExpiresAt = Date.now() - 1000;
-          safeSaveData();
-          if (!silent) {
-            showToast("🔑 Google 토큰이 만료(1시간 경과)되었습니다! 다시 로그인하거나 새 토큰을 입력해 주세요.");
-            openSettingsModal();
-          }
-        } else if (status === 403) {
-          if (!silent) {
-            showToast("🚫 " + serviceLabel + " API 권한(Scope)이 없습니다. Gmail·Calendar·Tasks 권한을 모두 체크해 주세요.");
-            openSettingsModal();
-          }
-        } else if (!silent) {
-          showToast(serviceLabel + " 동기화 오류 (HTTP " + status + ")");
-        }
-      }
-
+      // 무조건 받은편지함(INBOX)에 있는 메일만 표시 (프로모션·소셜·스팸·휴지통 제외)
       async function syncGoogleGmail(silent) {
         const token = (data.googleTasksToken || "").trim();
-        if (!token || !hasValidGoogleToken()) {
+        if (!token) {
           if (!silent) {
-            if ((data.googleClientId || "").trim()) {
-              requestGoogleOAuthPopup(function () { syncGoogleGmail(false); });
-            } else {
-              showToast("🔑 토큰이 없거나 만료되었습니다. [5개 방 가동]에서 Google 로그인 또는 새 토큰을 입력해 주세요.");
-              openSettingsModal();
-            }
+            showToast("먼저 [5개 방 가동]에서 Google 로그인 또는 토큰을 설정해 주세요.");
+            openSettingsModal();
           }
           return false;
         }
-        if (!silent) showToast("🔄 Gmail 받은편지함 메일을 불러오는 중...");
+        if (!silent) showToast("🔄 Gmail 받은편지함 메일을 확인하는 중...");
         try {
-          const inboxQuery = "in:inbox -in:spam -in:trash -category:promotions -category:social";
-          const apiUrl = "https://gmail.googleapis.com/gmail/v1/users/me/messages?labelIds=INBOX&maxResults=15&q=" + encodeURIComponent(inboxQuery);
-          const listRes = await fetch(apiUrl, {
+          const q = encodeURIComponent("in:inbox -in:spam -in:trash -category:promotions -category:social");
+          const listRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?labelIds=INBOX&maxResults=6&q=" + q, {
             headers: { Authorization: "Bearer " + token }
           });
-          if (!listRes.ok) {
-            handleGoogleApiHttpError(listRes.status, "Gmail", silent);
+          if (listRes.status === 401) {
+            markTokenExpired("🔴 Google 토큰이 만료되었습니다(401). 다시 로그인해 주세요.");
             return false;
           }
+          if (listRes.status === 403) {
+            markTokenExpired("🟠 Gmail API 권한(403)을 확인해 주세요.");
+            return false;
+          }
+          if (!listRes.ok) throw new Error("HTTP " + listRes.status);
           const listJson = await listRes.json();
           const rawIds = Array.isArray(listJson.messages) ? listJson.messages : [];
           const fetched = [];
           for (let i = 0; i < rawIds.length; i++) {
             const msgId = rawIds[i].id;
-            const mRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + encodeURIComponent(msgId) + "?format=metadata&metadataHeaders=Subject&metadataHeaders=From", {
-              headers: { Authorization: "Bearer " + token }
-            });
+            const mRes = await fetch(
+              "https://gmail.googleapis.com/gmail/v1/users/me/messages/" + encodeURIComponent(msgId) + "?format=metadata&metadataHeaders=Subject&metadataHeaders=From",
+              { headers: { Authorization: "Bearer " + token } }
+            );
             if (!mRes.ok) continue;
             const mJson = await mRes.json();
             const labels = Array.isArray(mJson.labelIds) ? mJson.labelIds : [];
+            if (labels.indexOf("INBOX") === -1) continue;
             const headers = (mJson.payload && mJson.payload.headers) || [];
             const subjObj = headers.find(function (h) { return h.name === "Subject"; });
             const fromObj = headers.find(function (h) { return h.name === "From"; });
-            const subjText = (subjObj && subjObj.value) || "(제목 없음)";
-            const fromText = (fromObj && fromObj.value) || "알 수 없는 발신자";
-
-            if (isNonPrimaryMail(subjText, fromText, labels)) {
-              continue;
-            }
-
             fetched.push({
               id: msgId,
-              subject: subjText,
-              from: fromText,
-              labelIds: labels,
-              important: labels.indexOf("STARRED") !== -1 || labels.indexOf("IMPORTANT") !== -1
+              subject: (subjObj && subjObj.value) || "(제목 없음)",
+              from: (fromObj && fromObj.value) || "알 수 없는 발신자",
+              important: labels.indexOf("STARRED") !== -1 || labels.indexOf("IMPORTANT") !== -1,
+              labelIds: labels
             });
-            if (fetched.length >= 6) break;
           }
+          data.tokenExpired = false;
           data.gmailMessages = fetched;
           safeSaveData();
           renderStatusCard();
-          if (!silent) {
-            showToast(fetched.length > 0
-              ? "📧 받은편지함 메일 " + fetched.length + "건을 동기화했어요!"
-              : "받은편지함에 새 메일이 없어요.");
-          }
+          if (!silent) showToast("📧 받은편지함 메일 " + fetched.length + "건을 반영했어요!");
           return true;
         } catch (err) {
-          if (!silent) showToast("Gmail 네트워크 오류: 인터넷 연결 또는 Google API 설정을 확인해 주세요.");
+          if (!silent) showToast("Gmail 동기화 실패: 권한 또는 네트워크를 확인해 주세요.");
           return false;
         }
       }
 
       async function syncGoogleTasks(silent) {
         const token = (data.googleTasksToken || "").trim();
-        if (!token || !hasValidGoogleToken()) {
+        if (!token) {
           if (!silent) {
-            if ((data.googleClientId || "").trim()) {
-              requestGoogleOAuthPopup(function () { syncGoogleTasks(false); });
-            } else {
-              showToast("🔑 토큰이 없거나 만료되었습니다. [5개 방 가동]에서 Google 로그인 또는 새 토큰을 입력해 주세요.");
-              openSettingsModal();
-            }
+            showToast("먼저 [5개 방 가동]에서 Google 로그인 또는 토큰을 설정해 주세요.");
+            openSettingsModal();
           }
           return false;
         }
-        if (!silent) showToast("🔄 Google Tasks 목록을 불러오는 중...");
         try {
           const res = await fetch("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?showCompleted=true&maxResults=20", {
             headers: { Authorization: "Bearer " + token }
           });
-          if (!res.ok) {
-            handleGoogleApiHttpError(res.status, "Google Tasks", silent);
+          if (res.status === 401) {
+            markTokenExpired("🔴 Google 토큰이 만료되었습니다(401). 다시 로그인해 주세요.");
             return false;
           }
+          if (res.status === 403) {
+            markTokenExpired("🟠 Google Tasks API 권한(403)을 확인해 주세요.");
+            return false;
+          }
+          if (!res.ok) throw new Error("HTTP " + res.status);
           const json = await res.json();
           const items = Array.isArray(json.items) ? json.items : [];
+          data.tokenExpired = false;
           data.rooms.tasks.todos = items
             .filter(function (it) { return it.title && it.title.trim(); })
             .map(function (it) {
-              return {
-                id: "gt_" + it.id,
-                text: it.title.trim(),
-                done: it.status === "completed"
-              };
+              return { id: "gt_" + it.id, text: it.title.trim(), done: it.status === "completed" };
             });
           safeSaveData();
           renderStatusCard();
-          if (!silent) showToast("✅ Google Tasks " + data.rooms.tasks.todos.length + "건을 동기화했어요!");
+          if (!silent) showToast("✅ Google Tasks " + data.rooms.tasks.todos.length + "건을 반영했어요!");
           return true;
         } catch (err) {
-          if (!silent) showToast("Google Tasks 네트워크 오류를 확인해 주세요.");
+          if (!silent) showToast("Google Tasks 동기화 실패");
           return false;
         }
       }
 
       async function syncGoogleCalendar(silent) {
         const token = (data.googleTasksToken || "").trim();
-        if (!token || !hasValidGoogleToken()) {
+        if (!token) {
           if (!silent) {
-            if ((data.googleClientId || "").trim()) {
-              requestGoogleOAuthPopup(function () { syncGoogleCalendar(false); });
-            } else {
-              showToast("🔑 토큰이 없거나 만료되었습니다. [5개 방 가동]에서 Google 로그인 또는 새 토큰을 입력해 주세요.");
-              openSettingsModal();
-            }
+            showToast("먼저 [5개 방 가동]에서 Google 로그인 또는 토큰을 설정해 주세요.");
+            openSettingsModal();
           }
           return false;
         }
-        if (!silent) showToast("🔄 Google Calendar 일정을 불러오는 중...");
         try {
-          const startOfToday = new Date();
-          startOfToday.setHours(0, 0, 0, 0);
-          const timeMin = startOfToday.toISOString();
-          const url = "https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=15&timeMin=" + encodeURIComponent(timeMin);
+          const url = "https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=20&timeMin=" + encodeURIComponent(getTodayStartIso());
           const res = await fetch(url, {
             headers: { Authorization: "Bearer " + token }
           });
-          if (!res.ok) {
-            handleGoogleApiHttpError(res.status, "Google Calendar", silent);
+          if (res.status === 401) {
+            markTokenExpired("🔴 Google 토큰이 만료되었습니다(401). 다시 로그인해 주세요.");
             return false;
           }
+          if (res.status === 403) {
+            markTokenExpired("🟠 Google Calendar API 권한(403)을 확인해 주세요.");
+            return false;
+          }
+          if (!res.ok) throw new Error("HTTP " + res.status);
           const json = await res.json();
           const items = Array.isArray(json.items) ? json.items : [];
+          data.tokenExpired = false;
           data.rooms.schedule.todos = items.map(function (ev) {
             const rawStart = (ev.start && (ev.start.dateTime || ev.start.date)) || "";
             const shortDate = rawStart ? rawStart.slice(5, 16).replace("T", " ") : "";
@@ -1695,103 +1005,72 @@
           });
           safeSaveData();
           renderStatusCard();
-          if (!silent) showToast("📅 Google Calendar 일정 " + data.rooms.schedule.todos.length + "건을 불러왔어요!");
+          if (!silent) showToast("📅 Google Calendar 일정 " + data.rooms.schedule.todos.length + "건을 반영했어요!");
           return true;
         } catch (err) {
-          if (!silent) showToast("Google Calendar 네트워크 오류를 확인해 주세요.");
+          if (!silent) showToast("Google Calendar 동기화 실패");
           return false;
         }
       }
 
-      function isImportantTaskText(text) {
-        const s = String(text || "").toLowerCase();
-        return ["중요", "긴급", "급함", "마감", "핵심", "필수", "발표", "보고", "미팅", "회의", "결제", "승인", "important", "urgent", "due"]
-          .some(function (kw) { return s.indexOf(kw) !== -1; });
-      }
+      // 일정·할일은 매시간, 메일은 08·13·18시 (또는 수동/강제 시 즉시)
+      async function runScheduledSync(opts) {
+        ensureDailyLearningSet();
+        const options = opts || {};
+        const hourlySlot = getCurrentHourlySlot();
+        const mailSlot = getMailSlotIfScheduled();
+        const hasToken = Boolean((data.googleTasksToken || "").trim());
 
-      // === HQ Daily & Hourly Briefing Refresh ===
-      async function refreshDailyBriefing(isAutoTrigger) {
-        ensureDailyBriefingSnapshot(false);
-        const nowSlot = getCurrentHourlySlot();
-        const nowGmailSlot = getCurrentGmailSlot();
-        const shouldCheckGmail = !isAutoTrigger || (nowGmailSlot && data.lastGmailSlot !== nowGmailSlot);
+        const needCalTask = Boolean(options.forceCalTask) || (state.hourlyAutoOn && data.lastHourlySlot !== hourlySlot);
+        const needMail = Boolean(options.forceMail) || (state.hourlyAutoOn && mailSlot && data.lastMailSlot !== mailSlot);
 
-        data.lastHourlySlot = nowSlot;
-        if (shouldCheckGmail && nowGmailSlot) {
-          data.lastGmailSlot = nowGmailSlot;
+        if (hasToken) {
+          const jobs = [];
+          if (needCalTask) {
+            jobs.push(syncGoogleCalendar(true));
+            jobs.push(syncGoogleTasks(true));
+            data.lastHourlySlot = hourlySlot;
+          }
+          if (needMail) {
+            jobs.push(syncGoogleGmail(true));
+            if (mailSlot) data.lastMailSlot = mailSlot;
+          }
+          if (jobs.length > 0) {
+            await Promise.all(jobs);
+          }
         }
+
         data.lastBriefingTime = formatTimeHHMM(new Date());
-
-        const token = (data.googleTasksToken || "").trim();
-        if (token && hasValidGoogleToken()) {
-          if (!isAutoTrigger) {
-            showToast("🔄 오늘의 영어 5문장 및 Gmail 기본 받은편지함·Tasks·캘린더를 동기화합니다...");
-          }
-          const syncTasksList = [
-            syncGoogleCalendar(true),
-            syncGoogleTasks(true)
-          ];
-          if (shouldCheckGmail) {
-            syncTasksList.push(syncGoogleGmail(true));
-          }
-          await Promise.all(syncTasksList);
-        } else if (!isAutoTrigger) {
-          if ((data.googleClientId || "").trim()) {
-            requestGoogleOAuthPopup();
-            return;
-          } else if (token) {
-            showToast("🔑 기존 Google 토큰이 만료(1시간 경과)되었습니다. 새 토큰을 입력하거나 Client ID로 로그인해 주세요.");
-            openSettingsModal();
-          }
-        }
-
         safeSaveData();
         renderStatusCard();
 
-        const schedList = data.rooms.schedule.todos.filter(function (t) { return !t.done; });
-        const inboxMails = (data.gmailMessages || []).filter(function (m) {
-          return !isNonPrimaryMail(m.subject, m.from, m.labelIds);
-        });
-        const mailCount = inboxMails.length;
-
-        const firstSched = schedList[0] ? schedList[0].text : "예정 일정 없음";
-        const firstMail = inboxMails[0] ? inboxMails[0].subject : "기본 받은편지함 메일 없음";
-
-        if (!isAutoTrigger) {
-          showToast("🎯 [" + data.lastBriefingTime + "] HQ 브리핑 & 오늘의 영어 5문장이 업데이트됐어요!");
-        } else {
-          showToast("⏰ [" + data.lastBriefingTime + "] 정시 HQ 자동 브리핑 완료!");
+        if (!options.silent) {
+          showToast("🎯 [" + data.lastBriefingTime + "] HQ 브리핑이 업데이트됐어요!");
         }
-
-        showBubble("uspecial", "⏰ " + data.lastBriefingTime + " 브리핑: 일정 " + schedList.length + " · 기본메일 " + mailCount + "건!", 5200);
-        setTimeout(function () {
-          showBubble("4everbae", "핵심: " + firstSched.slice(0, 14) + " / " + firstMail.slice(0, 14), 5200);
-        }, 650);
       }
 
-      // === UI Rendering ===
       function renderStatusCard() {
+        ensureDailyLearningSet();
         const tab = state.activeTab;
 
         if (tab === "overview") {
-          const totalTodos = ["hq", "gmail", "tasks", "schedule", "rest"].reduce(function (acc, k) {
-            return acc + data.rooms[k].todos.filter(function (t) { return !t.done; }).length;
+          const rem = Object.keys(ROOMS).reduce(function (sum, k) {
+            return sum + data.rooms[k].todos.filter(function (t) { return !t.done; }).length;
           }, 0);
           statusCard.innerHTML =
-            '<span class="badge-pill">👑 uspecial &amp; 4everbae VIP 스튜디오 비서실</span>' +
-            '<h2 class="card-title">확장된 VIP 스튜디오 &amp; 탕비실</h2>' +
-            '<p class="card-desc">글래스 칸막이로 분리된 HQ·Gmail·탕비실·할일·일정·Keep 라운지를 자유롭게 오가며 <strong>' + totalTodos + '건</strong>의 할 일을 처리해요.</p>' +
-            '<div class="quick-links-grid">' +
-              '<button type="button" class="secondary-cta" data-open-url="' + escapeHtml(data.urls.gmail) + '">📧 Gmail 열기 ↗</button>' +
-              '<button type="button" class="secondary-cta" data-open-url="' + escapeHtml(data.urls.tasks) + '">✅ Tasks 열기 ↗</button>' +
-              '<button type="button" class="secondary-cta" data-open-url="' + escapeHtml(data.urls.schedule) + '">📅 Calendar 열기 ↗</button>' +
-              '<button type="button" class="secondary-cta" data-open-url="' + escapeHtml(data.urls.rest) + '">💡 Keep 열기 ↗</button>' +
+            '<span class="inline-flex self-start rounded-full bg-[#f5e6c8] border border-[#e1c799] px-3 py-1 text-xs font-extrabold text-[#6b441e]">👑 uspecial &amp; 4everbae 합동 비서실</span>' +
+            '<h2 class="text-xl font-extrabold text-[#2b1d12]">5개 방이 대기 중이에요</h2>' +
+            '<p class="text-xs text-[#7b6855]">남은 할 일 <strong>' + rem + '건</strong> · 방 핀이나 상단 탭을 눌러 이동해 보세요.</p>' +
+            '<div class="grid grid-cols-2 gap-2">' +
+              '<button type="button" data-open-url="' + escapeHtml(data.urls.gmail) + '" class="rounded-xl border border-[#e1c799] bg-[#fbf3e4] py-2 text-xs font-extrabold text-[#5c3818] cursor-pointer">📧 Gmail 열기 ↗</button>' +
+              '<button type="button" data-open-url="' + escapeHtml(data.urls.tasks) + '" class="rounded-xl border border-[#e1c799] bg-[#fbf3e4] py-2 text-xs font-extrabold text-[#5c3818] cursor-pointer">✅ Tasks 열기 ↗</button>' +
+              '<button type="button" data-open-url="' + escapeHtml(data.urls.schedule) + '" class="rounded-xl border border-[#e1c799] bg-[#fbf3e4] py-2 text-xs font-extrabold text-[#5c3818] cursor-pointer">📅 Calendar 열기 ↗</button>' +
+              '<button type="button" id="btnGoPantry" class="rounded-xl border border-[#e1c799] bg-[#fbf3e4] py-2 text-xs font-extrabold text-[#5c3818] cursor-pointer">☕ 탕비실 이동</button>' +
             '</div>' +
-            '<button type="button" class="primary-cta" id="btnGoHqOverview">🎯 HQ 오늘의 브리핑 바로 보기</button>';
+            '<button type="button" id="btnGoHq" class="w-full rounded-2xl bg-[#7c4a21] py-3 text-sm font-extrabold text-[#fffaf2] cursor-pointer">🎯 HQ 브리핑 보기</button>';
 
-          document.getElementById("btnGoHqOverview").addEventListener("click", function () {
-            setActiveTab("hq");
-          });
+          document.getElementById("btnGoHq").addEventListener("click", function () { setActiveTab("hq"); });
+          document.getElementById("btnGoPantry").addEventListener("click", function () { setActiveTab("pantry"); });
           statusCard.querySelectorAll("[data-open-url]").forEach(function (btn) {
             btn.addEventListener("click", function () {
               window.open(btn.getAttribute("data-open-url"), "_blank", "noopener");
@@ -1800,223 +1079,202 @@
           return;
         }
 
-        const room = ROOMS[tab] || ROOMS.hq;
-        const rData = data.rooms[tab] || data.rooms.hq;
-        const url = data.urls[tab] || GOOGLE_GMAIL_URL;
-        const isHqRoom = tab === "hq";
-        const isGmailRoom = tab === "gmail";
-        const isTasksRoom = tab === "tasks";
-        const isScheduleRoom = tab === "schedule";
-        const isKeepRoom = tab === "rest";
+        const room = ROOMS[tab];
+        const rData = data.rooms[tab];
+        const isHq = tab === "hq";
+        const isGmail = tab === "gmail";
+        const isTasks = tab === "tasks";
+        const isSchedule = tab === "schedule";
+        const isPantry = tab === "pantry";
 
-        const todosHtml = rData.todos.map(function (item) {
-          return (
-            '<li class="todo-item">' +
-              '<label class="todo-left">' +
-                '<input type="checkbox" data-toggle="' + escapeHtml(item.id) + '" ' + (item.done ? "checked" : "") + ' />' +
-                '<span class="todo-text ' + (item.done ? "done" : "") + '">' + escapeHtml(item.text) + '</span>' +
-              '</label>' +
-              '<button type="button" class="icon-btn" data-del="' + escapeHtml(item.id) + '" title="삭제">✕</button>' +
-            '</li>'
-          );
-        }).join("");
-
-        let hqBriefingHtml = "";
-        if (isHqRoom) {
-          ensureDailyBriefingSnapshot(false);
-          const activeSchedules = data.rooms.schedule.todos.filter(function (t) { return !t.done; });
-          const allActiveTasks = data.rooms.tasks.todos.filter(function (t) { return !t.done; });
-          const priorityTasks = allActiveTasks.filter(function (t) { return isImportantTaskText(t.text); });
-          const importantTasks = priorityTasks.length > 0 ? priorityTasks : allActiveTasks;
-
+        let hqExtraHtml = "";
+        if (isHq) {
+          const engList = getTodayEnglishFive();
+          const hiraList = data.dailyHiragana || [];
+          const kataList = data.dailyKatakana || [];
           const inboxMails = (data.gmailMessages || []).filter(function (m) {
-            return !isNonPrimaryMail(m.subject, m.from, m.labelIds);
+            return !Array.isArray(m.labelIds) || m.labelIds.indexOf("INBOX") !== -1;
           });
-          const fallbackMailTodos = data.rooms.gmail.todos.filter(function (t) {
-            return !t.done && !isNonPrimaryMail(t.text, "", []);
-          });
+          const schedItems = data.rooms.schedule.todos.filter(function (t) { return !t.done; });
+          const taskItems = data.rooms.tasks.todos.filter(function (t) { return !t.done; });
 
-          const schedRows = activeSchedules.length > 0
-            ? activeSchedules.slice(0, 4).map(function (s) {
-                return '<div class="briefing-item"><span>' + escapeHtml(s.text) + '</span><span class="briefing-tag">캘린더</span></div>';
-              }).join("")
-            : '<div class="briefing-item"><span style="color:var(--muted);">오늘 등록된 미완료 일정이 없어요.</span></div>';
-
-          const taskRows = importantTasks.length > 0
-            ? importantTasks.slice(0, 4).map(function (t) {
-                return '<div class="briefing-item"><span>' + escapeHtml(t.text) + '</span><span class="briefing-tag">Tasks</span></div>';
-              }).join("")
-            : '<div class="briefing-item"><span style="color:var(--muted);">미완료 할 일이 없어요.</span></div>';
-
-          let emailRows = "";
-          if (inboxMails.length > 0) {
-            emailRows = inboxMails.slice(0, 5).map(function (m) {
-              const starMark = m.important ? "⭐ " : "📩 ";
-              return '<div class="briefing-item"><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + starMark + escapeHtml(m.subject) + '</span><span class="briefing-tag">기본편지함</span></div>';
-            }).join("");
-          } else if (fallbackMailTodos.length > 0) {
-            emailRows = fallbackMailTodos.slice(0, 5).map(function (m) {
-              return '<div class="briefing-item"><span>📩 ' + escapeHtml(m.text) + '</span><span class="briefing-tag">기본편지함</span></div>';
-            }).join("");
-          } else {
-            emailRows = '<div class="briefing-item"><span style="color:var(--muted);">기본 받은편지함에 표시할 메일이 없어요.</span></div>';
-          }
-
-          hqBriefingHtml =
-            '<div class="briefing-box">' +
-              '<div class="briefing-date">' +
-                '<span>🌅 매일·매시간 자동 브리핑 (' + escapeHtml(data.dailyBriefingDate || getTodayIsoDate()) + ')</span>' +
-                '<span>' + (data.lastBriefingTime ? '업데이트 ' + escapeHtml(data.lastBriefingTime) : '정시 대기') + '</span>' +
+          hqExtraHtml =
+            '<div class="rounded-2xl bg-[#fbf5ea] border border-[#e6d3b3] p-3 flex flex-col gap-2.5">' +
+              '<div class="flex items-center justify-between text-[11px] font-extrabold text-[#7c4a21] border-b border-dashed border-[#e0cbb0] pb-1.5">' +
+                '<span>🌅 ' + escapeHtml(data.dailyBriefingDate) + ' 브리핑</span>' +
+                '<span>' + (data.lastBriefingTime ? '갱신 ' + escapeHtml(data.lastBriefingTime) : '대기') + '</span>' +
               '</div>' +
-              '<div style="font-size:11px; color:var(--muted);">' +
-                (hasValidGoogleToken()
-                  ? '🟢 Google API 실시간 연동 ON (일정·할일 매시간 / 메일 하루 3회)'
+              '<div class="text-[11px] text-[#7b6855]">' +
+                (data.tokenExpired
+                  ? '🔴 Google 토큰 만료됨 — [5개 방 가동]에서 재로그인해 주세요.'
                   : ((data.googleTasksToken || "").trim()
-                      ? '🔴 Google 토큰 만료됨 — 우측 [5개 방 가동]에서 재로그인 또는 새 토큰 입력 필요'
-                      : '🟡 로컬 데이터 브리핑 중 · 일정·할일 매시간 / 메일 08·13·18시 확인')) +
+                    ? '🟢 일정·할일 매시간 / 메일 08·13·18시 동기화'
+                    : '🟡 로컬 데이터 브리핑 중 ([5개 방 가동]에서 로그인 가능)')) +
               '</div>' +
-              '<div class="briefing-group">' +
-                '<div class="briefing-group-title">📅 주요 캘린더 일정 (' + activeSchedules.length + '건)</div>' +
-                '<div class="briefing-list">' + schedRows + '</div>' +
+              '<div class="text-xs font-bold text-[#36281c]">📅 일정 ' + schedItems.length + '건 · ✅ 할일 ' + taskItems.length + '건 · 📧 받은편지함 ' + inboxMails.length + '건</div>' +
+              '<div class="border-t border-[#eadcc6] pt-2 flex flex-col gap-1">' +
+                '<div class="flex items-center justify-between">' +
+                  '<span class="text-xs font-extrabold text-[#4a3320]">📘 민병철 생활영어 오늘 5문장</span>' +
+                  '<button type="button" id="btnNextEnglish5" class="rounded-full bg-[#f5e6c8] px-2.5 py-0.5 text-[11px] font-extrabold text-[#6b441e] cursor-pointer">🔄 다음 5문장</button>' +
+                '</div>' +
+                engList.map(function (pair) {
+                  return '<div class="rounded-xl bg-[#fffdf9] border border-[#eadcc6] px-2.5 py-1.5 text-xs"><div class="font-extrabold text-[#2b1d12]">' + escapeHtml(pair[0]) + '</div><div class="text-[11px] text-[#7b6855]">' + escapeHtml(pair[1]) + '</div></div>';
+                }).join("") +
               '</div>' +
-              '<div class="briefing-group">' +
-                '<div class="briefing-group-title">✅ 중요 할 일 · Google Tasks (' + importantTasks.length + '건)</div>' +
-                '<div class="briefing-list">' + taskRows + '</div>' +
+              '<div class="border-t border-[#eadcc6] pt-2 grid grid-cols-2 gap-2">' +
+                '<div class="flex flex-col gap-1">' +
+                  '<span class="text-[11px] font-extrabold text-[#4a3320]">🇯🇵 히라가나 5개</span>' +
+                  hiraList.map(function (c) {
+                    return '<div class="rounded-lg bg-[#fffdf9] border border-[#eadcc6] px-2 py-1 text-[11px] flex justify-between"><span class="font-bold">' + escapeHtml(c[0]) + '</span><span class="text-[#7b6855]">' + escapeHtml(c[1]) + '</span></div>';
+                  }).join("") +
+                '</div>' +
+                '<div class="flex flex-col gap-1">' +
+                  '<span class="text-[11px] font-extrabold text-[#4a3320]">🇯🇵 카타카나 5개</span>' +
+                  kataList.map(function (c) {
+                    return '<div class="rounded-lg bg-[#fffdf9] border border-[#eadcc6] px-2 py-1 text-[11px] flex justify-between"><span class="font-bold">' + escapeHtml(c[0]) + '</span><span class="text-[#7b6855]">' + escapeHtml(c[1]) + '</span></div>';
+                  }).join("") +
+                '</div>' +
               '</div>' +
-              '<div class="briefing-group">' +
-                '<div class="briefing-group-title">📧 중요 이메일 · Gmail 기본 받은편지함 (' + (inboxMails.length || fallbackMailTodos.length) + '건)</div>' +
-                '<div class="briefing-list">' + emailRows + '</div>' +
+            '</div>' +
+            '<button type="button" id="btnRefreshNow" class="w-full rounded-2xl bg-[#7c4a21] hover:bg-[#5c3415] py-2.5 text-xs font-extrabold text-[#fffaf2] cursor-pointer">🔄 지금 일정·할일·메일 즉시 확인</button>';
+        }
+
+        let gmailHtml = "";
+        if (isGmail) {
+          const inboxOnly = (data.gmailMessages || []).filter(function (m) {
+            return !Array.isArray(m.labelIds) || m.labelIds.indexOf("INBOX") !== -1;
+          });
+          gmailHtml =
+            '<div class="flex flex-col gap-1.5">' +
+              '<div class="text-xs font-extrabold text-[#6e553f]">📬 받은편지함(INBOX) 메일 (' + inboxOnly.length + '건)</div>' +
+              (inboxOnly.length > 0
+                ? inboxOnly.map(function (m) {
+                    return '<div class="rounded-xl bg-[#fbf7f0] border border-[#eadcc6] px-3 py-2 text-xs"><div class="font-bold text-[#2b1d12] truncate">' + escapeHtml(m.subject) + '</div><div class="text-[11px] text-[#7b6855] truncate">' + escapeHtml(m.from) + '</div></div>';
+                  }).join("")
+                : '<div class="rounded-xl bg-[#fbf7f0] border border-[#eadcc6] px-3 py-2 text-xs text-[#7b6855]">받은편지함에 표시할 메일이 없습니다.</div>') +
+              '<button type="button" id="btnSyncMailNow" class="w-full rounded-xl border border-[#e1c799] bg-[#fbf3e4] py-2 text-xs font-extrabold text-[#5c3818] cursor-pointer">🔄 받은편지함 바로 동기화</button>' +
+            '</div>';
+        }
+
+        let pantryHtml = "";
+        if (isPantry) {
+          const rd = data.routinesDone || {};
+          pantryHtml =
+            '<div class="rounded-2xl bg-[#fbf5ea] border border-[#e6d3b3] p-3 flex flex-col gap-2.5">' +
+              '<div class="text-xs font-extrabold text-[#4a3320]">🥤 음료·간식 프리셋</div>' +
+              '<div class="grid grid-cols-2 gap-1.5">' +
+                PANTRY_PRESETS.map(function (p, idx) {
+                  return '<button type="button" data-pantry-preset="' + idx + '" class="rounded-xl border border-[#e1c799] bg-[#fffdf9] hover:bg-[#f5e6c8] px-2.5 py-2 text-xs font-bold text-[#36281c] cursor-pointer text-left">' + escapeHtml(p.label) + '</button>';
+                }).join("") +
+              '</div>' +
+              '<div class="border-t border-[#eadcc6] pt-2 text-xs font-extrabold text-[#4a3320]">🌿 4가지 데일리 루틴</div>' +
+              '<div class="grid grid-cols-2 gap-1.5">' +
+                '<button type="button" data-routine="water" class="rounded-xl border px-2.5 py-2 text-xs font-bold cursor-pointer ' + (rd.water ? 'bg-[#7c4a21] text-[#fffaf2] border-[#7c4a21]' : 'bg-[#fffdf9] text-[#36281c] border-[#e1c799]') + '">💧 수분 섭취 ' + (rd.water ? '✓' : '') + '</button>' +
+                '<button type="button" data-routine="stretch" class="rounded-xl border px-2.5 py-2 text-xs font-bold cursor-pointer ' + (rd.stretch ? 'bg-[#7c4a21] text-[#fffaf2] border-[#7c4a21]' : 'bg-[#fffdf9] text-[#36281c] border-[#e1c799]') + '">🙆 스트레칭 ' + (rd.stretch ? '✓' : '') + '</button>' +
+                '<button type="button" data-routine="morning10" class="rounded-xl border px-2.5 py-2 text-xs font-bold cursor-pointer ' + (rd.morning10 ? 'bg-[#7c4a21] text-[#fffaf2] border-[#7c4a21]' : 'bg-[#fffdf9] text-[#36281c] border-[#e1c799]') + '">🌅 오전 10분 ' + (rd.morning10 ? '✓' : '') + '</button>' +
+                '<button type="button" data-routine="wrapup" class="rounded-xl border px-2.5 py-2 text-xs font-bold cursor-pointer ' + (rd.wrapup ? 'bg-[#7c4a21] text-[#fffaf2] border-[#7c4a21]' : 'bg-[#fffdf9] text-[#36281c] border-[#e1c799]') + '">🌙 퇴근 마무리 ' + (rd.wrapup ? '✓' : '') + '</button>' +
               '</div>' +
             '</div>';
         }
 
-        let gmailInboxHtml = "";
-        if (isGmailRoom) {
-          const msgs = (data.gmailMessages || []).filter(function (m) {
-            return !isNonPrimaryMail(m.subject, m.from, m.labelIds);
-          });
-          const rows = msgs.map(function (m) {
-            return (
-              '<div class="briefing-item">' +
-                '<div style="min-width:0; flex:1;">' +
-                  '<div style="font-weight:700; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(m.subject) + '</div>' +
-                  '<div style="font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(m.from) + '</div>' +
-                '</div>' +
-                '<button type="button" class="icon-btn ' + (m.important ? "starred" : "") + '" data-mail-star="' + escapeHtml(m.id) + '" title="중요 메일 표시">' + (m.important ? "⭐" : "☆") + '</button>' +
-              '</div>'
-            );
-          }).join("");
-          gmailInboxHtml =
-            '<div class="section-label"><span>📬 기본 받은편지함 요약 (스팸·프로모션·소셜 제외)</span></div>' +
-            '<div class="briefing-list">' + rows + '</div>' +
-            '<button type="button" class="secondary-cta" id="btnSyncGoogleGmail">🔄 Gmail 기본 받은편지함 실시간 동기화</button>';
-        }
-
-        let extraActionHtml = "";
-        if (isTasksRoom) {
-          extraActionHtml = '<button type="button" class="secondary-cta" id="btnSyncGoogleTasks">🔄 Google Tasks 실시간 동기화</button>';
-        } else if (isScheduleRoom) {
-          extraActionHtml = '<button type="button" class="secondary-cta" id="btnSyncGoogleCalendar">🔄 Google Calendar 실시간 동기화</button>';
-        } else if (isKeepRoom) {
-          extraActionHtml = '<button type="button" class="secondary-cta" id="btnCopyToKeep">📋 메모 복사 후 Google Keep 열기 ↗</button>';
-        }
-
-        const checklistHeader = isHqRoom
-          ? '<div class="section-label"><span>🗣️ 민병철 생활영어 200선 (매일 5문장) · 히라가나 &amp; 카타카나</span><div style="display:flex; align-items:center; gap:6px;"><button type="button" class="icon-btn" id="btnRefreshEnglishSet" style="font-size:11px; font-weight:800; background:#f5e6c8; color:#6b441e; padding:2px 8px;">🔄 다음 5문장</button><span>' + rData.todos.filter(function (t) { return !t.done; }).length + '개 남음</span></div></div>'
-          : '<div class="section-label"><span>📝 부서 체크리스트</span><span>' + rData.todos.filter(function (t) { return !t.done; }).length + '개 남음</span></div>';
+        const todosHtml = rData.todos.map(function (t) {
+          return (
+            '<li class="flex items-center justify-between gap-2 rounded-xl bg-[#fbf7f0] border border-[#eadcc6] px-3 py-2 text-xs">' +
+              '<label class="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">' +
+                '<input type="checkbox" data-toggle="' + escapeHtml(t.id) + '" ' + (t.done ? "checked" : "") + ' class="accent-[#7c4a21] cursor-pointer" />' +
+                '<span class="' + (t.done ? "line-through text-[#9b8876]" : "text-[#36281c]") + ' break-words">' + escapeHtml(t.text) + '</span>' +
+              '</label>' +
+              '<button type="button" data-del="' + escapeHtml(t.id) + '" class="text-[#9b8876] hover:text-[#5c3415] px-1 cursor-pointer">✕</button>' +
+            '</li>'
+          );
+        }).join("");
 
         statusCard.innerHTML =
-          '<span class="badge-pill">' + room.badge + '</span>' +
-          '<h2 class="card-title">' + room.icon + ' ' + room.name + '</h2>' +
-          '<p class="card-desc">' + room.desc + '</p>' +
-          hqBriefingHtml +
-          '<div class="pantry-preset-box">' +
-            '<div class="briefing-group-title">☕ 탕비실 음료·간식 프리셋 (원클릭 이동)</div>' +
-            '<div class="pantry-preset-grid">' +
-              '<button type="button" class="preset-btn" data-pantry-preset="🧊 아이스 아메리카노">🧊 아이스 아메리카노</button>' +
-              '<button type="button" class="preset-btn" data-pantry-preset="🥛 따뜻한 라떼">🥛 따뜻한 라떼</button>' +
-              '<button type="button" class="preset-btn" data-pantry-preset="🌿 허브티">🌿 허브티</button>' +
-              '<button type="button" class="preset-btn" data-pantry-preset="🍫 초코 디저트">🍫 초코 디저트</button>' +
-            '</div>' +
-          '</div>' +
-          '<button type="button" class="primary-cta" id="btnPrimaryRoomCta">' + room.ctaLabel + '</button>' +
-          gmailInboxHtml +
-          extraActionHtml +
-          checklistHeader +
-          '<ul class="todo-list">' + todosHtml + '</ul>' +
-          '<form class="add-row" id="addTodoForm">' +
-            '<input type="text" class="text-input" id="newTodoInput" placeholder="새 항목 추가..." autocomplete="off" />' +
-            '<button type="submit" class="small-btn">추가</button>' +
+          '<span class="inline-flex self-start rounded-full bg-[#f5e6c8] border border-[#e1c799] px-3 py-1 text-xs font-extrabold text-[#6b441e]">' + room.badge + '</span>' +
+          '<h2 class="text-xl font-extrabold text-[#2b1d12]">' + room.icon + ' ' + room.name + '</h2>' +
+          '<p class="text-xs text-[#7b6855]">' + room.desc + '</p>' +
+          hqExtraHtml +
+          gmailHtml +
+          pantryHtml +
+          (isTasks ? '<button type="button" id="btnSyncTasksNow" class="w-full rounded-xl border border-[#e1c799] bg-[#fbf3e4] py-2 text-xs font-extrabold text-[#5c3818] cursor-pointer">🔄 Google Tasks 바로 동기화</button>' : '') +
+          (isSchedule ? '<button type="button" id="btnSyncCalNow" class="w-full rounded-xl border border-[#e1c799] bg-[#fbf3e4] py-2 text-xs font-extrabold text-[#5c3818] cursor-pointer">🔄 Google Calendar 바로 동기화</button>' : '') +
+          '<div class="flex items-center justify-between text-xs font-extrabold text-[#6e553f]"><span>📝 체크리스트</span><span>' + rData.todos.filter(function (t) { return !t.done; }).length + '개 남음</span></div>' +
+          '<ul class="flex flex-col gap-1.5">' + todosHtml + '</ul>' +
+          '<form id="addTodoForm" class="flex gap-1.5">' +
+            '<input type="text" id="newTodoInput" placeholder="새 항목 추가..." autocomplete="off" class="flex-1 min-w-0 rounded-xl border border-[#e6d8c3] bg-[#fbf7f0] px-3 py-2 text-xs outline-none focus:border-[#b68456]" />' +
+            '<button type="submit" class="rounded-xl bg-[#7c4a21] px-3 py-2 text-xs font-extrabold text-[#fffaf2] cursor-pointer">추가</button>' +
           '</form>' +
-          '<div class="section-label"><span>🗒️ 부서 메모 (자동 저장)</span></div>' +
-          '<textarea class="memo-area" id="roomMemoArea" placeholder="메모를 남겨보세요...">' + escapeHtml(rData.memo) + '</textarea>';
+          '<textarea id="roomMemoArea" placeholder="메모를 남겨보세요..." class="w-full min-h-[70px] rounded-2xl border border-[#e6d8c3] bg-[#fbf7f0] p-2.5 text-xs text-[#36281c] outline-none focus:border-[#b68456]">' + escapeHtml(rData.memo) + '</textarea>';
 
-        statusCard.querySelectorAll("[data-pantry-preset]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            moveToPantryWithPreset(btn.getAttribute("data-pantry-preset"));
+        const btnNextEng = document.getElementById("btnNextEnglish5");
+        if (btnNextEng) {
+          btnNextEng.addEventListener("click", function () {
+            data.englishOffset = (data.englishOffset + 5) % MIN_ENGLISH_200.length;
+            data.dailyHiragana = pickRandomFive(HIRAGANA_POOL);
+            data.dailyKatakana = pickRandomFive(KATAKANA_POOL);
+            safeSaveData();
+            renderStatusCard();
+            showToast("📘 다음 민병철 생활영어 5문장 & 일본어 세트로 넘겼어요!");
           });
-        });
-
-        document.getElementById("btnPrimaryRoomCta").addEventListener("click", function () {
-          if (isHqRoom) {
-            refreshDailyBriefing(false);
-          } else {
-            window.open(url, "_blank", "noopener");
-          }
-        });
-
-        if (isHqRoom) {
-          const btnRefreshEng = document.getElementById("btnRefreshEnglishSet");
-          if (btnRefreshEng) {
-            btnRefreshEng.addEventListener("click", function () {
-              ensureDailyBriefingSnapshot(true);
-              renderStatusCard();
-              showToast("🗣️ 민병철 생활영어 200선 다음 5문장 & 히라가나·카타카나 세트로 업데이트했어요!");
-              showBubble("4everbae", "🗣️ 민병철 생활영어 200선 다음 5문장을 준비했어요!", 3600);
-            });
-          }
         }
 
-        if (isGmailRoom) {
-          document.getElementById("btnSyncGoogleGmail").addEventListener("click", function () {
+        const btnRefreshNow = document.getElementById("btnRefreshNow");
+        if (btnRefreshNow) {
+          btnRefreshNow.addEventListener("click", function () {
+            runScheduledSync({ forceCalTask: true, forceMail: true, silent: false });
+          });
+        }
+
+        const btnSyncMailNow = document.getElementById("btnSyncMailNow");
+        if (btnSyncMailNow) {
+          btnSyncMailNow.addEventListener("click", function () {
             syncGoogleGmail(false);
           });
-          statusCard.querySelectorAll("[data-mail-star]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              const mid = btn.getAttribute("data-mail-star");
-              const found = (data.gmailMessages || []).find(function (m) { return m.id === mid; });
-              if (found) {
-                found.important = !found.important;
-                safeSaveData();
-                renderStatusCard();
-                showToast(found.important ? "⭐ 중요 메일로 별표 표시했어요!" : "별표 표시를 해제했어요.");
-              }
-            });
-          });
         }
 
-        if (isTasksRoom) {
-          document.getElementById("btnSyncGoogleTasks").addEventListener("click", function () {
+        const btnSyncTasksNow = document.getElementById("btnSyncTasksNow");
+        if (btnSyncTasksNow) {
+          btnSyncTasksNow.addEventListener("click", function () {
             syncGoogleTasks(false);
           });
         }
 
-        if (isScheduleRoom) {
-          document.getElementById("btnSyncGoogleCalendar").addEventListener("click", function () {
+        const btnSyncCalNow = document.getElementById("btnSyncCalNow");
+        if (btnSyncCalNow) {
+          btnSyncCalNow.addEventListener("click", function () {
             syncGoogleCalendar(false);
           });
         }
 
-        if (isKeepRoom) {
-          document.getElementById("btnCopyToKeep").addEventListener("click", function () {
-            const memoText = rData.memo || "";
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(memoText).catch(function () {});
-            }
-            showToast("📋 메모를 클립보드에 복사했어요! Google Keep을 엽니다.");
-            window.open(url, "_blank", "noopener");
+        statusCard.querySelectorAll("[data-pantry-preset]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const idx = Number(btn.getAttribute("data-pantry-preset"));
+            const preset = PANTRY_PRESETS[idx];
+            if (!preset) return;
+            actors["4everbae"].tu = ROOMS.pantry.spots["4everbae"].u;
+            actors["4everbae"].tv = ROOMS.pantry.spots["4everbae"].v;
+            showBubble("4everbae", "사랑해", 3800);
+            showBubble("uspecial", preset.bubble, 3200);
+            showToast(preset.label + " · 4everbae: 사랑해");
           });
-        }
+        });
+
+        const routineMessages = {
+          water: "💧 물 한 잔 마시기 완료!",
+          stretch: "🙆 눈·목·어깨 스트레칭 완료!",
+          morning10: "🌅 오전 10분 시작 루틴 체크!",
+          wrapup: "🌙 퇴근 마무리 정리 루틴 체크!"
+        };
+        statusCard.querySelectorAll("[data-routine]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const key = btn.getAttribute("data-routine");
+            data.routinesDone[key] = !data.routinesDone[key];
+            safeSaveData();
+            renderStatusCard();
+            showBubble("uspecial", routineMessages[key] || "루틴 체크 완료!", 3000);
+            showToast(routineMessages[key] || "루틴이 업데이트되었어요!");
+          });
+        });
 
         statusCard.querySelectorAll("[data-toggle]").forEach(function (cb) {
           cb.addEventListener("change", function () {
@@ -2044,14 +1302,9 @@
           const inp = document.getElementById("newTodoInput");
           const val = inp.value.trim();
           if (!val) return;
-          rData.todos.push({
-            id: "td_" + Date.now(),
-            text: val,
-            done: false
-          });
+          rData.todos.push({ id: "td_" + Date.now(), text: val, done: false });
           safeSaveData();
           renderStatusCard();
-          showToast("✅ 항목을 추가했어요!");
         });
 
         document.getElementById("roomMemoArea").addEventListener("input", function (e) {
@@ -2060,72 +1313,52 @@
         });
       }
 
-      // === Diorama Floating Pins ===
-      function buildPins() {
-        pinLayer.innerHTML = "";
-        Object.keys(ROOMS).forEach(function (k) {
-          const r = ROOMS[k];
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "room-pin" + (state.activeTab === k ? " active" : "");
-          btn.setAttribute("data-pin", k);
-          btn.innerHTML = r.icon + " " + r.name + (k !== "hq" && k !== "pantry" ? " 🔗" : "");
-          btn.addEventListener("click", function (e) {
-            e.stopPropagation();
-            if (k === "pantry") {
-              moveToPantryWithPreset("☕ 탕비실 티타임");
-              return;
-            }
-            setActiveTab(k);
-          });
-          pinLayer.appendChild(btn);
-        });
+      // === 2.5D Isometric Canvas ===
+      let W = 600;
+      let H = 560;
+
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = rect.width;
+        H = rect.height;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         layoutPins();
       }
 
-      function layoutPins() {
-        pinLayer.querySelectorAll(".room-pin").forEach(function (btn) {
-          const k = btn.getAttribute("data-pin");
-          const r = ROOMS[k];
-          if (!r) return;
-          const pz = typeof r.pinPos.z === "number" ? r.pinPos.z : 1.55;
-          const pt = iso(r.pinPos.u, r.pinPos.v, pz);
-          btn.style.left = pt.x + "px";
-          btn.style.top = pt.y + "px";
-        });
+      function iso(u, v, z) {
+        const cx = W * 0.5;
+        const cy = H * 0.34;
+        const tileW = W * 0.0485;
+        const tileH = H * 0.0285;
+        const zScale = H * 0.038;
+        return {
+          x: cx + (u - v) * tileW,
+          y: cy + (u + v) * tileH - (z || 0) * zScale
+        };
       }
 
-      function setActiveTab(tabId, silentMove) {
-        state.activeTab = tabId;
-        document.querySelectorAll(".tab-btn").forEach(function (b) {
-          b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
-        });
-        pinLayer.querySelectorAll(".room-pin").forEach(function (p) {
-          p.classList.toggle("active", p.getAttribute("data-pin") === tabId);
-        });
-
-        if (ROOMS[tabId] && !silentMove) {
-          const sp = ROOMS[tabId].spots;
-          actors.uspecial.tu = sp.uspecial.u;
-          actors.uspecial.tv = sp.uspecial.v;
-          actors["4everbae"].tu = sp["4everbae"].u;
-          actors["4everbae"].tv = sp["4everbae"].v;
-          showBubble("uspecial", ROOMS[tabId].icon + " " + ROOMS[tabId].name + "으로 이동!", 2600);
-        }
-        renderStatusCard();
+      function screenToIso(px, py) {
+        const cx = W * 0.5;
+        const cy = H * 0.34;
+        const tileW = W * 0.0485;
+        const tileH = H * 0.0285;
+        const dx = (px - cx) / tileW;
+        const dy = (py - cy) / tileH;
+        return { u: (dx + dy) * 0.5, v: (dy - dx) * 0.5 };
       }
 
-      // === 2.5D Isometric Diorama Drawing ===
-      function drawIsoBox(u1, v1, u2, v2, z1, z2, topColor, leftColor, rightColor, strokeColor) {
-        const p000 = iso(u1, v1, z1);
-        const p100 = iso(u2, v1, z1);
-        const p110 = iso(u2, v2, z1);
+      function drawIsoBox(u1, v1, u2, v2, z1, z2, topColor, leftColor, rightColor) {
         const p010 = iso(u1, v2, z1);
-
-        const p001 = iso(u1, v1, z2);
-        const p101 = iso(u2, v1, z2);
+        const p110 = iso(u2, v2, z1);
         const p111 = iso(u2, v2, z2);
         const p011 = iso(u1, v2, z2);
+        const p100 = iso(u2, v1, z1);
+        const p101 = iso(u2, v1, z2);
+        const p001 = iso(u1, v1, z2);
 
         if (leftColor) {
           ctx.beginPath();
@@ -2136,13 +1369,7 @@
           ctx.closePath();
           ctx.fillStyle = leftColor;
           ctx.fill();
-          if (strokeColor) {
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
         }
-
         if (rightColor) {
           ctx.beginPath();
           ctx.moveTo(p100.x, p100.y);
@@ -2152,13 +1379,7 @@
           ctx.closePath();
           ctx.fillStyle = rightColor;
           ctx.fill();
-          if (strokeColor) {
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
         }
-
         if (topColor) {
           ctx.beginPath();
           ctx.moveTo(p001.x, p001.y);
@@ -2168,854 +1389,139 @@
           ctx.closePath();
           ctx.fillStyle = topColor;
           ctx.fill();
-          if (strokeColor) {
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
         }
       }
 
-      // 반투명 글래스 & 우드 파티션(칸막이) 헬퍼
-      function drawPartitionWall(u1, v1, u2, v2, height) {
-        const h = height || 1.65;
-        // 하단 원목 베이스
-        drawIsoBox(u1, v1, u2, v2, 0, 0.55, "#c58e58", "#8d582c", "#6c401c", "rgba(70,40,15,0.28)");
-        // 상단 반투명 아쿠아 유리 패널
-        drawIsoBox(
-          u1, v1, u2, v2, 0.55, h,
-          "rgba(224, 247, 250, 0.72)",
-          "rgba(186, 230, 253, 0.46)",
-          "rgba(147, 197, 253, 0.42)",
-          "rgba(217, 179, 130, 0.85)"
-        );
-        // 최상단 골드·우드 몰딩 캡
-        drawIsoBox(u1, v1, u2, v2, h, h + 0.08, "#e6c280", "#b8864b", "#8d582c", null);
+      function drawFlowerPot(u, v, flowerType) {
+        const p = iso(u, v, 0.1);
+        ctx.save();
+        ctx.fillStyle = "#c27048";
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, 11, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#5c8d3e";
+        ctx.beginPath();
+        ctx.arc(p.x - 6, p.y - 10, 6.5, 0, Math.PI * 2);
+        ctx.arc(p.x + 6, p.y - 10, 6.5, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y - 14, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (flowerType === "rose") {
+          ctx.fillStyle = "#e11d48";
+          ctx.beginPath();
+          ctx.arc(p.x - 5, p.y - 14, 3.5, 0, Math.PI * 2);
+          ctx.arc(p.x + 5, p.y - 13, 3.5, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y - 18, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#facc15";
+          ctx.beginPath();
+          ctx.arc(p.x - 4, p.y - 15, 3, 0, Math.PI * 2);
+          ctx.arc(p.x + 5, p.y - 15, 3, 0, Math.PI * 2);
+          ctx.arc(p.x + 1, p.y - 19, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawActor(a) {
+        const pos = iso(a.u, a.v, 0);
+        const bounce = a.moving ? Math.abs(Math.sin(a.walkPhase)) * 5 : Math.sin(state.tick * 2.4 + a.walkPhase) * 1.3;
+        const isSw = a.id === "uspecial";
+        const yBase = pos.y - bounce;
+
+        ctx.save();
+        ctx.fillStyle = "rgba(54, 34, 14, 0.2)";
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y + 2, 15, 7.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = isSw ? "#3b82f6" : "#f5e6d3";
+        ctx.strokeStyle = "#36281c";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(pos.x - 12, yBase - 28, 24, 24, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde6d0";
+        ctx.beginPath();
+        ctx.arc(pos.x, yBase - 41, 15.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isSw ? "#2c1e16" : "#5c3824";
+        ctx.beginPath();
+        ctx.arc(pos.x, yBase - 44, 16, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = "#2b1d12";
+        ctx.beginPath();
+        ctx.arc(pos.x - 5, yBase - 41, 2, 0, Math.PI * 2);
+        ctx.arc(pos.x + 5, yBase - 41, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = "700 11.5px Inter, sans-serif";
+        const tw = ctx.measureText(a.name).width + 14;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.95)";
+        ctx.strokeStyle = "#d9c5a5";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(pos.x - tw / 2, pos.y + 8, tw, 19, 9.5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#36281c";
+        ctx.textAlign = "center";
+        ctx.fillText(a.name, pos.x, pos.y + 21);
+        ctx.restore();
       }
 
       function drawScene() {
         ctx.clearRect(0, 0, W, H);
+        drawIsoBox(0, 0, 10, 10, -0.45, 0, "#e9d5b7", "#8d582c", "#6c401c");
+        drawIsoBox(-0.35, -0.35, 0, 10, 0, 3.5, "#a67040", "#8d582c", "#c89664");
+        drawIsoBox(0, -0.35, 10, 0, 0, 3.5, "#a67040", "#b98452", "#6c401c");
 
-        // 전체 바닥 아래 은은한 그림자
-        const cShadow = iso(6.2, 6.2, -0.4);
-        ctx.save();
-        ctx.fillStyle = "rgba(84, 52, 24, 0.16)";
-        ctx.beginPath();
-        ctx.ellipse(cShadow.x, cShadow.y + 16, W * 0.46, H * 0.26, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        // HQ 데스크 & 4인용 회의 협탁
+        drawIsoBox(1.5, 1.3, 3.3, 2.5, 0, 0.85, "#b87e4b", "#8d582c", "#6c401c");
+        drawIsoBox(2.0, 1.65, 2.75, 1.9, 0.85, 1.48, "#334155", "#1e293b", "#475569");
+        drawIsoBox(3.4, 3.4, 5.4, 5.2, 0, 0.62, "#c8925e", "#9a6334", "#764822");
 
-        // 12x12 대리석·월넛 플린스 베이스
-        drawIsoBox(0, 0, 12, 12, -0.5, 0, "#ebd8ba", "#8d582c", "#6c401c", "rgba(92,52,21,0.35)");
+        // Gmail · Tasks · Calendar 스테이션
+        drawIsoBox(5.5, 1.5, 7.3, 2.6, 0, 0.82, "#c68e59", "#966032", "#754720");
+        drawIsoBox(7.2, 3.8, 8.8, 4.9, 0, 0.82, "#c68e59", "#966032", "#754720");
+        drawIsoBox(6.6, 6.6, 8.3, 7.8, 0, 0.82, "#b87e4b", "#8d582c", "#6c401c");
 
-        // 탕비실 영역(u: 8.2..12, v: 0..4.2) 타일 바닥 하이라이트
-        drawIsoBox(8.2, 0.05, 11.95, 4.2, 0, 0.015, "#f7f3eb", null, null, "rgba(180, 155, 125, 0.22)");
+        // 탕비실 테이블
+        drawIsoBox(2.0, 6.5, 3.8, 8.0, 0, 0.65, "#d59f6b", "#9e6738", "#794b24");
 
-        // 원목 마루 바닥 패턴
-        for (let i = 1; i < 12; i++) {
-          const pA = iso(i, 0, 0);
-          const pB = iso(i, 12, 0);
-          ctx.strokeStyle = "rgba(139, 94, 52, 0.14)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(pA.x, pA.y);
-          ctx.lineTo(pB.x, pB.y);
-          ctx.stroke();
+        // 장미 화분 3개 & 프리지아 화분 3개
+        drawFlowerPot(0.7, 0.7, "rose");
+        drawFlowerPot(9.2, 0.7, "rose");
+        drawFlowerPot(0.8, 9.1, "rose");
+        drawFlowerPot(9.1, 9.1, "freesia");
+        drawFlowerPot(4.8, 0.6, "freesia");
+        drawFlowerPot(5.2, 9.2, "freesia");
 
-          const pC = iso(0, i, 0);
-          const pD = iso(12, i, 0);
-          ctx.beginPath();
-          ctx.moveTo(pC.x, pC.y);
-          ctx.lineTo(pD.x, pD.y);
-          ctx.stroke();
-        }
-
-        // 좌측 & 우측 대형 파노라마 벽면 (높이 4.1)
-        drawIsoBox(-0.4, -0.4, 0, 12, 0, 4.1, "#a67040", "#8d582c", "#c89664", "rgba(92,52,21,0.3)");
-        drawIsoBox(0, -0.4, 12, 0, 0, 4.1, "#a67040", "#b98452", "#6c401c", "rgba(92,52,21,0.3)");
-
-        // 화려한 파노라마 통창 & 스카이라인
-        drawWindowLeft(1.0, 5.2);
-        drawWindowRight(1.0, 6.8);
-
-        // 우측 벽면 VIP 네온 슬로건 보드 (탕비실 뒤)
-        drawIsoBox(8.6, 0.02, 11.3, 0.12, 2.0, 3.2, "#312e81", "#1e1b4b", "#4338ca", "#f59e0b");
-        const neonPos = iso(9.95, 0.14, 2.55);
-        ctx.save();
-        ctx.font = "800 10px -apple-system, sans-serif";
-        ctx.fillStyle = "#fde68a";
-        ctx.textAlign = "center";
-        ctx.fillText("✨ VIP STUDIO", neonPos.x, neonPos.y);
-        ctx.restore();
-
-        // 따뜻한 대각선 햇살 & 천장 펜던트 조명 빛망울
-        const sun1 = iso(0.2, 1.0, 0.01);
-        const sun2 = iso(5.2, 1.0, 0.01);
-        const sun3 = iso(7.5, 7.5, 0.01);
-        const sun4 = iso(1.5, 7.5, 0.01);
-        ctx.save();
-        ctx.fillStyle = "rgba(255, 244, 206, 0.30)";
-        ctx.beginPath();
-        ctx.moveTo(sun1.x, sun1.y);
-        ctx.lineTo(sun2.x, sun2.y);
-        ctx.lineTo(sun3.x, sun3.y);
-        ctx.lineTo(sun4.x, sun4.y);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        // 좌측 대형 라이브러리 책장 & 트로피 장식장
-        drawIsoBox(0.1, 6.4, 0.95, 9.2, 0, 2.9, "#9c6334", "#7c4a21", "#b87e4b", "rgba(70,40,15,0.3)");
-        const bookColors = ["#f59e0b", "#10b981", "#3b82f6", "#ef4444", "#8b5cf6", "#ec4899"];
-        for (let b = 0; b < 6; b++) {
-          drawIsoBox(0.86, 6.6 + b * 0.4, 0.97, 6.9 + b * 0.4, 1.65, 2.4, bookColors[b], bookColors[b], bookColors[b], null);
-        }
-        // 트로피 장식
-        const trophyPos = iso(0.55, 7.8, 2.98);
-        ctx.save();
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath();
-        ctx.arc(trophyPos.x, trophyPos.y - 6, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillRect(trophyPos.x - 3, trophyPos.y - 1, 6, 5);
-        ctx.restore();
-
-        // === 1. HQ 존 (4인용 원목 회의 협탁 + 브리핑 티테이블 & 의자 4개) ===
-        const hqRug = iso(2.4, 2.25, 0.02);
-        ctx.save();
-        ctx.fillStyle = "#f4e7d3";
-        ctx.strokeStyle = "#d5be9c";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.ellipse(hqRug.x, hqRug.y, W * 0.105, H * 0.06, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        // 4인용 협탁 사방 패브릭 라운지 의자 4개 (위쪽 2개는 테이블 뒤에 배치)
-        drawVelvetChair(1.9, 1.32, "#64748b", 0.95);
-        drawVelvetChair(2.9, 1.32, "#7c4a21", 0.95);
-
-        // 확장된 4인용 원목 회의용 협탁
-        drawIsoBox(1.65, 1.55, 3.15, 2.85, 0, 0.5, "#d2a16e", "#9e6b3b", "#7c4f27", "rgba(70,40,15,0.28)");
-        // 협탁 위 브리핑 태블릿 & 메모 패드 & 찻잔 2잔
-        drawIsoBox(1.88, 1.78, 2.32, 2.18, 0.5, 0.55, "#e2e8f0", "#64748b", "#94a3b8", null);
-        drawIsoBox(2.55, 1.82, 2.9, 2.14, 0.5, 0.55, "#fef08a", "#eab308", "#ca8a04", null);
-        [iso(2.15, 2.48, 0.55), iso(2.68, 2.45, 0.55)].forEach(function (hqCup) {
-          ctx.save();
-          ctx.fillStyle = "#ffffff";
-          ctx.strokeStyle = "#b87e4b";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.arc(hqCup.x, hqCup.y, 3.6, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        });
-
-        // 4인용 협탁 앞쪽/양옆 의자 2개
-        drawVelvetChair(1.4, 2.35, "#7c4a21", 0.95);
-        drawVelvetChair(3.35, 2.35, "#64748b", 0.95);
-
-        // 좌측 벽면 미니 2단 선반 & 파일 바인더
-        drawIsoBox(0.12, 1.35, 0.65, 3.1, 1.75, 1.88, "#b87e4b", "#8d582c", "#6c401c", "rgba(70,40,15,0.25)");
-        drawIsoBox(0.22, 1.55, 0.58, 1.85, 1.88, 2.35, "#3b82f6", "#2563eb", "#60a5fa", null);
-        drawIsoBox(0.22, 1.92, 0.58, 2.22, 1.88, 2.35, "#10b981", "#059669", "#34d399", null);
-        drawIsoBox(0.22, 2.29, 0.58, 2.59, 1.88, 2.35, "#f59e0b", "#d97706", "#fbbf24", null);
-
-        // === [칸막이 1] HQ 존 <-> Gmail 존 사이 아담한 우드 & 글래스 파티션 ===
-        drawPartitionWall(3.85, 0.35, 3.98, 3.35, 1.35);
-
-        // === 2. Gmail 존 (Top-Center) ===
-        drawIsoBox(5.2, 1.5, 7.2, 2.7, 0, 0.85, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.3)");
-        drawIsoBox(5.8, 1.85, 6.65, 2.1, 0.85, 1.48, "#dc2626", "#b91c1c", "#f87171", null);
-
-        // === [칸막이 2] Gmail 존 <-> 탕비실 사이 플랜터 파티션 ===
-        drawPartitionWall(7.95, 0.3, 8.1, 3.9, 1.75);
-
-        // === 3. ☕ 탕비실 (Pantry Zone, 원래 사이즈) ===
-        drawIsoBox(8.5, 0.5, 11.6, 1.45, 0, 1.02, "#fffaf2", "#9c6638", "#7c4d25", "rgba(70,40,15,0.28)");
-        drawIsoBox(10.75, 1.45, 11.6, 3.4, 0, 1.02, "#fffaf2", "#9c6638", "#7c4d25", "rgba(70,40,15,0.28)");
-        // 에스프레소 커피머신
-        drawIsoBox(8.85, 0.7, 9.6, 1.25, 1.02, 1.75, "#e2e8f0", "#64748b", "#94a3b8", "rgba(30,41,59,0.3)");
-        drawIsoBox(9.0, 0.8, 9.45, 1.15, 1.62, 1.8, "#ef4444", "#dc2626", "#f87171", null);
-        // 정수기 & 미니 냉장고
-        drawIsoBox(10.9, 0.65, 11.5, 1.3, 1.02, 2.12, "#f8fafc", "#cbd5e1", "#94a3b8", "rgba(51,65,85,0.25)");
-        // 디저트 케이크 스탠드
-        const cakePos = iso(10.15, 1.0, 1.12);
-        ctx.save();
-        ctx.fillStyle = "#fde68a";
-        ctx.strokeStyle = "#d97706";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.ellipse(cakePos.x, cakePos.y, 11, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#f472b6";
-        ctx.beginPath();
-        ctx.arc(cakePos.x, cakePos.y - 4, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        // 바 스툴 의자 2개
-        drawBarStool(9.1, 2.1, 1);
-        drawBarStool(10.15, 2.3, 1);
-
-        // 커피머신 스팀 애니메이션
-        const steamBase = iso(9.22, 0.98, 1.85);
-        ctx.save();
-        for (let s = 0; s < 3; s++) {
-          const prog = ((state.tick * 0.9 + s * 0.33) % 1);
-          ctx.strokeStyle = "rgba(255, 255, 255, " + (0.75 * (1 - prog)) + ")";
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.arc(steamBase.x + Math.sin(prog * 6 + s) * 3, steamBase.y - prog * 18, 3.2, 0, Math.PI);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // === [칸막이 3] 탕비실 <-> Tasks 존 사이 낮은 우드 파티션 ===
-        drawPartitionWall(8.3, 4.15, 11.5, 4.3, 1.45);
-
-        // === 4. Tasks(할일) 스테이션 (Mid-Right, 원래 사이즈) ===
-        drawIsoBox(8.8, 4.8, 10.8, 6.0, 0, 0.9, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.3)");
-        drawIsoBox(9.4, 5.15, 10.2, 5.4, 0.9, 1.52, "#16a34a", "#15803d", "#4ade80", null);
-
-        // === 5. 중앙 VIP 라운드 회의 테이블 (화려한 골드 림 + 벨벳 체어 4개) ===
-        const vipTbl = iso(5.6, 5.7, 0.55);
-        drawVelvetChair(4.55, 5.2, "#be185d");
-        drawVelvetChair(6.65, 5.2, "#1d4ed8");
-        drawVelvetChair(4.55, 6.3, "#047857");
-        drawVelvetChair(6.65, 6.3, "#b45309");
-        ctx.save();
-        ctx.fillStyle = "rgba(70, 40, 15, 0.22)";
-        ctx.beginPath();
-        ctx.ellipse(vipTbl.x, vipTbl.y + 14, 34, 19, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fffaf0";
-        ctx.strokeStyle = "#d4af37";
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.ellipse(vipTbl.x, vipTbl.y, 34, 19, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#f43f5e";
-        ctx.beginPath();
-        ctx.arc(vipTbl.x - 4, vipTbl.y - 3, 4, 0, Math.PI * 2);
-        ctx.fillStyle = "#fbbf24";
-        ctx.arc(vipTbl.x + 4, vipTbl.y - 2, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // === [칸막이 4] 중앙 회의존 <-> Keep 라운지 & 일정존 사이 칸막이 ===
-        drawPartitionWall(1.4, 6.6, 4.6, 6.75, 1.45);
-        drawPartitionWall(7.35, 7.1, 7.5, 10.6, 1.45);
-
-        // === 6. Schedule Calendar(일정) 스테이션 (Bottom-Right, 원래 사이즈) ===
-        drawIsoBox(8.2, 8.2, 10.3, 9.6, 0, 0.9, "#b87e4b", "#8d582c", "#6c401c", "rgba(70,40,15,0.3)");
-        drawIsoBox(8.8, 8.55, 9.65, 8.85, 0.9, 1.52, "#2563eb", "#1d4ed8", "#60a5fa", null);
-
-        // === 7. Keep 메모 라운지 (Bottom-Left, 원래 사이즈) ===
-        const rugCenter = iso(3.4, 8.9, 0.02);
-        ctx.save();
-        ctx.fillStyle = "#efe3cf";
-        ctx.strokeStyle = "#d9c5a5";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(rugCenter.x, rugCenter.y, W * 0.145, H * 0.082, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        drawIsoBox(1.6, 7.5, 2.6, 9.7, 0, 0.6, "#f7efe1", "#dfd0b8", "#cbb89a", "rgba(90,65,40,0.25)");
-        drawIsoBox(1.6, 7.5, 1.95, 9.7, 0.6, 1.25, "#fffaf0", "#e6d8c3", "#d4c2a6", "rgba(90,65,40,0.25)");
-
-        drawIsoBox(3.4, 8.2, 4.7, 9.5, 0, 0.48, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.25)");
-        drawIsoBox(3.8, 8.55, 4.3, 9.05, 0.48, 0.55, "#facc15", "#eab308", "#ca8a04", null);
-
-        drawBeanbag(2.7, 10.6, "#6f874c", 1);
-        drawBeanbag(4.9, 10.4, "#dfa12c", 1);
-
-        // 화분 장식 (절반은 붉은 장미 화분, 절반은 노란 프리지아 화분)
-        drawPlant(0.7, 0.7, "rose");
-        drawPlant(4.3, 3.6, "freesia");
-        drawPlant(8.2, 3.8, "rose");
-        drawPlant(11.3, 4.6, "freesia");
-        drawPlant(0.8, 11.1, "rose");
-        drawPlant(11.1, 11.1, "freesia");
-
-        // 천장 펜던트 조명 빛망울 연출
-        [iso(2.4, 2.2, 3.6), iso(5.6, 5.7, 3.8), iso(9.8, 2.0, 3.6)].forEach(function (lp) {
-          ctx.save();
-          const rad = ctx.createRadialGradient(lp.x, lp.y, 2, lp.x, lp.y, 32);
-          rad.addColorStop(0, "rgba(255, 250, 210, 0.85)");
-          rad.addColorStop(0.5, "rgba(253, 224, 71, 0.25)");
-          rad.addColorStop(1, "rgba(253, 224, 71, 0)");
-          ctx.fillStyle = rad;
-          ctx.beginPath();
-          ctx.arc(lp.x, lp.y, 32, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath();
-          ctx.arc(lp.x, lp.y, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
-
-        // Click Ripples
         state.ripples.forEach(function (rp) {
           const p = iso(rp.u, rp.v, 0.03);
           ctx.save();
           ctx.strokeStyle = "rgba(124, 74, 33, " + rp.alpha + ")";
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.ellipse(p.x, p.y, rp.r * 1.6, rp.r * 0.9, 0, 0, Math.PI * 2);
+          ctx.ellipse(p.x, p.y, rp.r * 1.5, rp.r * 0.85, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         });
 
-        // Depth-sort Actors by (u + v)
-        const sortedActors = [actors.uspecial, actors["4everbae"]].sort(function (a, b) {
-          return (a.u + a.v) - (b.u + b.v);
-        });
-        sortedActors.forEach(drawActor);
+        [actors.uspecial, actors["4everbae"]]
+          .sort(function (a, b) { return (a.u + a.v) - (b.u + b.v); })
+          .forEach(drawActor);
       }
 
-      function drawBarStool(u, v, scale) {
-        const s = scale || 1;
-        const p = iso(u, v, 0.42 * s);
-        ctx.save();
-        ctx.strokeStyle = "#7c4a21";
-        ctx.lineWidth = 2.4 * s;
-        ctx.beginPath();
-        ctx.moveTo(p.x - 5 * s, p.y + 2 * s);
-        ctx.lineTo(p.x - 7 * s, p.y + 15 * s);
-        ctx.moveTo(p.x + 5 * s, p.y + 2 * s);
-        ctx.lineTo(p.x + 7 * s, p.y + 15 * s);
-        ctx.stroke();
-        ctx.fillStyle = "#f59e0b";
-        ctx.strokeStyle = "#b45309";
-        ctx.lineWidth = 1.5 * s;
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y, 10 * s, 5.8 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawVelvetChair(u, v, color, scale) {
-        const s = scale || 1;
-        const p = iso(u, v, 0.32 * s);
-        ctx.save();
-        ctx.fillStyle = "rgba(60,36,14,0.18)";
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y + 10 * s, 12 * s, 6.5 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = color;
-        ctx.strokeStyle = "#36281c";
-        ctx.lineWidth = 1.4 * s;
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y, 11 * s, 6.5 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.roundRect(p.x - 9 * s, p.y - 12 * s, 18 * s, 11 * s, 5 * s);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawWindowLeft(v1, v2) {
-        const p00 = iso(0, v1, 1.15);
-        const p10 = iso(0, v2, 1.15);
-        const p11 = iso(0, v2, 3.45);
-        const p01 = iso(0, v1, 3.45);
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(p00.x, p00.y);
-        ctx.lineTo(p10.x, p10.y);
-        ctx.lineTo(p11.x, p11.y);
-        ctx.lineTo(p01.x, p01.y);
-        ctx.closePath();
-        const grad = ctx.createLinearGradient(p01.x, p01.y, p00.x, p00.y);
-        grad.addColorStop(0, "#fef08a");
-        grad.addColorStop(0.55, "#fed7aa");
-        grad.addColorStop(1, "#bae6fd");
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.strokeStyle = "#6c401c";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawWindowRight(u1, u2) {
-        const p00 = iso(u1, 0, 1.15);
-        const p10 = iso(u2, 0, 1.15);
-        const p11 = iso(u2, 0, 3.45);
-        const p01 = iso(u1, 0, 3.45);
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(p00.x, p00.y);
-        ctx.lineTo(p10.x, p10.y);
-        ctx.lineTo(p11.x, p11.y);
-        ctx.lineTo(p01.x, p01.y);
-        ctx.closePath();
-        const grad = ctx.createLinearGradient(p01.x, p01.y, p00.x, p00.y);
-        grad.addColorStop(0, "#fef08a");
-        grad.addColorStop(0.55, "#fed7aa");
-        grad.addColorStop(1, "#bae6fd");
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.strokeStyle = "#6c401c";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawBeanbag(u, v, color, scale) {
-        const s = scale || 1;
-        const p = iso(u, v, 0.25 * s);
-        ctx.save();
-        ctx.fillStyle = "rgba(60,36,14,0.16)";
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y + 8 * s, 22 * s, 12 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y, 20 * s, 14 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawPlant(u, v, flowerType) {
-        const p = iso(u, v, 0.1);
-        ctx.save();
-        // 테라코타 화분
-        ctx.fillStyle = "#c27048";
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y, 11, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#8d4928";
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-
-        // 풍성한 초록 잎사귀 베이스
-        ctx.fillStyle = "#4d7c2f";
-        ctx.beginPath();
-        ctx.arc(p.x - 6, p.y - 10, 7.2, 0, Math.PI * 2);
-        ctx.arc(p.x + 6, p.y - 10, 7.2, 0, Math.PI * 2);
-        ctx.arc(p.x, p.y - 14, 8.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        const blossoms = [
-          { dx: -5.8, dy: -11, r: 3.3 },
-          { dx: 5.8, dy: -11, r: 3.3 },
-          { dx: 0, dy: -16.8, r: 3.6 },
-          { dx: -2.8, dy: -8.5, r: 3.0 },
-          { dx: 3.0, dy: -8.5, r: 3.0 }
-        ];
-
-        if (flowerType === "freesia") {
-          // 노란 프리지아 화분
-          blossoms.forEach(function (fr) {
-            ctx.fillStyle = "#facc15";
-            ctx.beginPath();
-            ctx.arc(p.x + fr.dx, p.y + fr.dy, fr.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#ca8a04";
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-            ctx.fillStyle = "#ea580c";
-            ctx.beginPath();
-            ctx.arc(p.x + fr.dx, p.y + fr.dy, 1.1, 0, Math.PI * 2);
-            ctx.fill();
-          });
-        } else {
-          // 붉은 장미 화분
-          blossoms.forEach(function (rs) {
-            ctx.fillStyle = "#dc2626";
-            ctx.beginPath();
-            ctx.arc(p.x + rs.dx, p.y + rs.dy, rs.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#991b1b";
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-            ctx.strokeStyle = "#fca5a5";
-            ctx.lineWidth = 0.8;
-            ctx.beginPath();
-            ctx.arc(p.x + rs.dx, p.y + rs.dy, rs.r * 0.45, 0.2, 2.5);
-            ctx.stroke();
-          });
-        }
-
-        ctx.restore();
-      }
-
-      // === Chibi Executive Characters (uspecial.png & 4everbae.png Design, 20% Reduced) ===
-      function drawActor(a) {
-        const pos = iso(a.u, a.v, 0);
-        const bounce = a.moving
-          ? Math.abs(Math.sin(a.walkPhase)) * 5.2
-          : Math.sin(state.tick * 2.4 + a.walkPhase) * 1.4;
-        const legSwing = a.moving ? Math.sin(a.walkPhase) * 2.6 : 0;
-        const customImg = state.customSprites[a.id];
-
-        ctx.save();
-        ctx.fillStyle = "rgba(54, 34, 14, 0.22)";
-        ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y + 2, 14, 6.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        if (customImg && customImg.complete && customImg.naturalWidth > 0) {
-          const ch = 83;
-          const cw = (customImg.naturalWidth / customImg.naturalHeight) * ch;
-          ctx.drawImage(customImg, pos.x - cw / 2, pos.y - ch - bounce + 5, cw, ch);
-        } else if (a.id === "uspecial") {
-          ctx.save();
-          ctx.translate(pos.x, pos.y - bounce);
-          ctx.scale(0.94, 0.94);
-
-          ctx.fillStyle = "#6b4226";
-          ctx.strokeStyle = "#362214";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.ellipse(-4.5, -2.5 + legSwing * 0.5, 4.3, 2.5, -0.1, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.ellipse(4.5, -2.5 - legSwing * 0.5, 4.3, 2.5, 0.1, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#3b4c63";
-          ctx.strokeStyle = "#243040";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.roundRect(-7.5, -18 + legSwing * 0.4, 6.2, 15, 2.5);
-          ctx.fill();
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.roundRect(1.3, -18 - legSwing * 0.4, 6.2, 15, 2.5);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#f8fafc";
-          ctx.beginPath();
-          ctx.roundRect(-7, -34, 14, 17, 3);
-          ctx.fill();
-
-          ctx.fillStyle = "#6c85a3";
-          ctx.strokeStyle = "#364659";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.roundRect(-10.5, -35, 21, 19, 5);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.moveTo(0, -34);
-          ctx.lineTo(-3.8, -22);
-          ctx.lineTo(3.8, -22);
-          ctx.closePath();
-          ctx.fill();
-
-          const waveAng = Math.sin(state.tick * 4.5) * 0.2;
-          ctx.save();
-          ctx.translate(-10.5, -31);
-          ctx.rotate(-0.55 + waveAng);
-          ctx.fillStyle = "#6c85a3";
-          ctx.strokeStyle = "#364659";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.roundRect(-3.5, -13, 6.2, 13, 3);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#fde2cc";
-          ctx.beginPath();
-          ctx.arc(-0.4, -15, 3.6, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-
-          ctx.fillStyle = "#6c85a3";
-          ctx.strokeStyle = "#364659";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.roundRect(7.5, -32, 6, 13, 3);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.save();
-          ctx.translate(4.5, -24);
-          ctx.rotate(-0.22);
-          ctx.fillStyle = "#cbd5e1";
-          ctx.strokeStyle = "#475569";
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.roundRect(-6, -8, 12, 15, 2.5);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-
-          ctx.fillStyle = "#fde2cc";
-          ctx.strokeStyle = "#8c5a3c";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(-16.5, -49, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(16.5, -49, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#fde2cc";
-          ctx.strokeStyle = "#7c4d32";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.ellipse(0, -50, 16.5, 15.2, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#563422";
-          ctx.strokeStyle = "#361e12";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(-17.5, -49);
-          ctx.bezierCurveTo(-19, -64, -6, -69, 0, -64);
-          ctx.bezierCurveTo(6, -69, 19, -64, 17.5, -49);
-          ctx.bezierCurveTo(15, -56, 6, -59, 0, -56);
-          ctx.bezierCurveTo(-6, -59, -15, -56, -17.5, -49);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.strokeStyle = "#9c6b4e";
-          ctx.lineWidth = 0.9;
-          ctx.beginPath();
-          ctx.arc(-6, -61, 4, 0.2, 1.3);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(6, -61, 4, 1.8, 2.9);
-          ctx.stroke();
-
-          ctx.fillStyle = "rgba(244, 143, 156, 0.38)";
-          ctx.beginPath();
-          ctx.ellipse(-9.5, -45.5, 3.2, 1.8, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.ellipse(9.5, -45.5, 3.2, 1.8, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = "#3b2214";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(-9, -54.5);
-          ctx.lineTo(-4, -55);
-          ctx.moveTo(4, -55);
-          ctx.lineTo(9, -54.5);
-          ctx.stroke();
-
-          if (a.blinking) {
-            ctx.fillStyle = "#2b190e";
-            ctx.fillRect(-8.8, -50.2, 5, 1.8);
-            ctx.fillRect(3.8, -50.2, 5, 1.8);
-          } else {
-            ctx.fillStyle = "#2b190e";
-            ctx.beginPath();
-            ctx.arc(-6.2, -49.8, 2.7, 0, Math.PI * 2);
-            ctx.arc(6.2, -49.8, 2.7, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.arc(-7.1, -50.8, 1.0, 0, Math.PI * 2);
-            ctx.arc(5.3, -50.8, 1.0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          ctx.strokeStyle = "#7c4d32";
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.arc(0, -43.2, 2.8, 0.15 * Math.PI, 0.85 * Math.PI);
-          ctx.stroke();
-
-          ctx.restore();
-        } else {
-          ctx.save();
-          ctx.translate(pos.x, pos.y - bounce);
-          ctx.scale(0.94, 0.94);
-
-          ctx.fillStyle = "#4a2c1a";
-          ctx.strokeStyle = "#2e1a0e";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.ellipse(-14, -44, 6.5, 12, -0.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.ellipse(14, -44, 6.5, 12, 0.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#f7d4bc";
-          ctx.fillRect(-5.2, -13, 4.2, 9);
-          ctx.fillRect(1.0, -13, 4.2, 9);
-          ctx.fillStyle = "#e8d5c0";
-          ctx.strokeStyle = "#7c5c43";
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.ellipse(-3.5, -2.5 + legSwing * 0.4, 3.8, 2.3, -0.1, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.ellipse(3.5, -2.5 - legSwing * 0.4, 3.8, 2.3, 0.1, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#f5eadc";
-          ctx.strokeStyle = "#8c7258";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.roundRect(-8.5, -22, 17, 10, 3);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#faf3e8";
-          ctx.strokeStyle = "#8c7258";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.roundRect(-10, -35, 20, 16, 5);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.save();
-          ctx.translate(-10, -31);
-          ctx.rotate(-0.65);
-          ctx.fillStyle = "#faf3e8";
-          ctx.strokeStyle = "#8c7258";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.roundRect(-3, -12, 5.5, 12, 2.8);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#fde2cc";
-          ctx.beginPath();
-          ctx.arc(-0.2, -13.5, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.strokeStyle = "#1e293b";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(0, -13);
-          ctx.lineTo(-3, -21);
-          ctx.stroke();
-          ctx.restore();
-
-          ctx.fillStyle = "#faf3e8";
-          ctx.strokeStyle = "#8c7258";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.roundRect(7, -32, 5.5, 12, 2.8);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.save();
-          ctx.translate(4.5, -24);
-          ctx.rotate(-0.2);
-          ctx.fillStyle = "#cbd5e1";
-          ctx.strokeStyle = "#475569";
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.roundRect(-5.5, -7.5, 11, 14, 2.3);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-
-          ctx.fillStyle = "#fde2cc";
-          ctx.strokeStyle = "#7c4d32";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.ellipse(0, -50, 16, 14.8, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#563422";
-          ctx.strokeStyle = "#361e12";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(-17.5, -45);
-          ctx.bezierCurveTo(-20, -62, -7, -69, 1, -64);
-          ctx.bezierCurveTo(8, -69, 20, -61, 17.5, -45);
-          ctx.bezierCurveTo(15, -54, 7, -58, 1, -55);
-          ctx.bezierCurveTo(-6, -58, -15, -54, -17.5, -45);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "rgba(244, 143, 156, 0.42)";
-          ctx.beginPath();
-          ctx.ellipse(-9, -45.5, 3.2, 1.8, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.ellipse(9, -45.5, 3.2, 1.8, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = "#3b2214";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(-8.5, -54.5);
-          ctx.lineTo(-3.8, -54.8);
-          ctx.moveTo(3.8, -54.8);
-          ctx.lineTo(8.5, -54.5);
-          ctx.stroke();
-
-          if (a.blinking) {
-            ctx.fillStyle = "#2b190e";
-            ctx.fillRect(-8.5, -50.2, 4.8, 1.8);
-            ctx.fillRect(3.7, -50.2, 4.8, 1.8);
-          } else {
-            ctx.fillStyle = "#2b190e";
-            ctx.beginPath();
-            ctx.arc(-6, -49.8, 2.7, 0, Math.PI * 2);
-            ctx.arc(6, -49.8, 2.7, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.arc(-6.9, -50.8, 1.0, 0, Math.PI * 2);
-            ctx.arc(5.1, -50.8, 1.0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          ctx.strokeStyle = "#7c4d32";
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.arc(0, -43.2, 2.6, 0.15 * Math.PI, 0.85 * Math.PI);
-          ctx.stroke();
-
-          ctx.restore();
-        }
-
-        ctx.save();
-        ctx.font = "700 11px -apple-system, sans-serif";
-        const label = a.name;
-        const tw = ctx.measureText(label).width + 14;
-        ctx.fillStyle = "rgba(255, 253, 249, 0.95)";
-        ctx.strokeStyle = "#d9c5a5";
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.roundRect(pos.x - tw / 2, pos.y + 7, tw, 18, 9);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#36281c";
-        ctx.textAlign = "center";
-        ctx.fillText(label, pos.x, pos.y + 19.5);
-        ctx.restore();
-      }
-
-      function updateBubblesDOM(now) {
+      function updateBubbles(now) {
         bubbleLayer.innerHTML = "";
         [actors.uspecial, actors["4everbae"]].forEach(function (a) {
           if (!a.bubble || now > a.bubbleUntil) {
@@ -3027,38 +1533,81 @@
           el.className = "speech-bubble";
           el.textContent = a.bubble;
           el.style.left = pos.x + "px";
-          el.style.top = (pos.y - 74) + "px";
+          el.style.top = (pos.y - 68) + "px";
           bubbleLayer.appendChild(el);
         });
       }
 
-      // === Animation Loop ===
+      function buildPins() {
+        pinLayer.innerHTML = "";
+        Object.keys(ROOMS).forEach(function (k) {
+          const r = ROOMS[k];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "room-pin" + (state.activeTab === k ? " active" : "");
+          btn.setAttribute("data-pin", k);
+          btn.textContent = r.icon + " " + r.name;
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            setActiveTab(k);
+          });
+          pinLayer.appendChild(btn);
+        });
+        layoutPins();
+      }
+
+      function layoutPins() {
+        pinLayer.querySelectorAll(".room-pin").forEach(function (btn) {
+          const r = ROOMS[btn.getAttribute("data-pin")];
+          if (!r) return;
+          const pt = iso(r.pinPos.u, r.pinPos.v, 1.3);
+          btn.style.left = pt.x + "px";
+          btn.style.top = pt.y + "px";
+        });
+      }
+
+      function setActiveTab(tabId, silentMove) {
+        state.activeTab = tabId;
+        document.querySelectorAll(".tab-btn").forEach(function (b) {
+          const isAct = b.getAttribute("data-tab") === tabId;
+          b.classList.toggle("bg-[#7c4a21]", isAct);
+          b.classList.toggle("text-[#fffaf2]", isAct);
+          b.classList.toggle("border-[#7c4a21]", isAct);
+          b.classList.toggle("bg-[#fffdf9]", !isAct);
+          b.classList.toggle("text-[#36281c]", !isAct);
+          b.classList.toggle("border-[#e6d8c3]", !isAct);
+        });
+        pinLayer.querySelectorAll(".room-pin").forEach(function (p) {
+          p.classList.toggle("active", p.getAttribute("data-pin") === tabId);
+        });
+
+        if (ROOMS[tabId] && !silentMove) {
+          const sp = ROOMS[tabId].spots;
+          actors.uspecial.tu = sp.uspecial.u;
+          actors.uspecial.tv = sp.uspecial.v;
+          actors["4everbae"].tu = sp["4everbae"].u;
+          actors["4everbae"].tv = sp["4everbae"].v;
+          if (tabId === "pantry") {
+            showBubble("4everbae", "사랑해", 3600);
+          } else {
+            showBubble("uspecial", ROOMS[tabId].icon + " " + ROOMS[tabId].name + " 이동!", 2400);
+          }
+        }
+        renderStatusCard();
+      }
+
       let lastFrame = performance.now();
       function animate(now) {
         const dt = Math.min(0.05, (now - lastFrame) / 1000);
         lastFrame = now;
         state.tick += dt;
 
-        let ku = 0;
-        let kv = 0;
-        if (state.keys["ArrowUp"] || state.keys["w"] || state.keys["W"]) { ku -= 1; kv -= 1; }
-        if (state.keys["ArrowDown"] || state.keys["s"] || state.keys["S"]) { ku += 1; kv += 1; }
-        if (state.keys["ArrowLeft"] || state.keys["a"] || state.keys["A"]) { ku -= 1; kv += 1; }
-        if (state.keys["ArrowRight"] || state.keys["d"] || state.keys["D"]) { ku += 1; kv -= 1; }
-
-        if (ku !== 0 || kv !== 0) {
-          actors.uspecial.tu = Math.max(0.9, Math.min(10.8, actors.uspecial.u + ku * 3.4 * dt));
-          actors.uspecial.tv = Math.max(0.9, Math.min(10.8, actors.uspecial.v + kv * 3.4 * dt));
-          actors["4everbae"].tu = Math.max(0.9, Math.min(10.8, actors.uspecial.tu + 0.95));
-          actors["4everbae"].tv = Math.max(0.9, Math.min(10.8, actors.uspecial.tv - 0.4));
-        }
-
         [actors.uspecial, actors["4everbae"]].forEach(function (a) {
           const du = a.tu - a.u;
           const dv = a.tv - a.v;
           const dist = Math.hypot(du, dv);
           if (dist > 0.04) {
-            const step = Math.min(dist, 3.0 * dt);
+            const step = Math.min(dist, 2.8 * dt);
             a.u += (du / dist) * step;
             a.v += (dv / dist) * step;
             a.moving = true;
@@ -3068,44 +1617,31 @@
             a.v = a.tv;
             a.moving = false;
           }
-
-          a.blinkTimer -= dt;
-          if (a.blinkTimer <= 0) {
-            if (!a.blinking) {
-              a.blinking = true;
-              a.blinkTimer = 0.14;
-            } else {
-              a.blinking = false;
-              a.blinkTimer = 2.4 + Math.random() * 2.5;
-            }
-          }
         });
 
         state.ripples = state.ripples.filter(function (rp) {
-          rp.r += dt * 28;
+          rp.r += dt * 26;
           rp.alpha -= dt * 1.3;
           return rp.alpha > 0;
         });
 
         drawScene();
-        updateBubblesDOM(now);
+        updateBubbles(now);
         requestAnimationFrame(animate);
       }
 
-      // === Floor Click to Move ===
       canvas.addEventListener("click", function (e) {
         const rect = canvas.getBoundingClientRect();
         const pt = screenToIso(e.clientX - rect.left, e.clientY - rect.top);
-        const u = Math.max(1.0, Math.min(10.8, pt.u));
-        const v = Math.max(1.0, Math.min(10.8, pt.v));
+        const u = Math.max(0.9, Math.min(8.8, pt.u));
+        const v = Math.max(0.9, Math.min(8.8, pt.v));
         actors.uspecial.tu = u;
         actors.uspecial.tv = v;
-        actors["4everbae"].tu = Math.max(1.0, Math.min(10.8, u + 0.9));
-        actors["4everbae"].tv = Math.max(1.0, Math.min(10.8, v - 0.35));
+        actors["4everbae"].tu = Math.max(0.9, Math.min(8.8, u + 0.8));
+        actors["4everbae"].tv = Math.max(0.9, Math.min(8.8, v - 0.3));
         state.ripples.push({ u: u, v: v, r: 4, alpha: 0.9 });
       });
 
-      // === Top Tabs & Controls ===
       document.querySelectorAll(".tab-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           setActiveTab(btn.getAttribute("data-tab"));
@@ -3116,26 +1652,17 @@
         setActiveTab("overview");
       });
 
+      const btnHourlyToggle = document.getElementById("btnHourlyToggle");
+      btnHourlyToggle.addEventListener("click", function () {
+        state.hourlyAutoOn = !state.hourlyAutoOn;
+        btnHourlyToggle.textContent = state.hourlyAutoOn ? "⏰ 매시간 자동 ON" : "⏰ 매시간 자동 OFF";
+        showToast(state.hourlyAutoOn ? "매시간 자동 동기화가 켜졌습니다." : "매시간 자동 동기화가 꺼졌습니다.");
+      });
+
       const btnMotionChip = document.getElementById("btnMotionChip");
       btnMotionChip.addEventListener("click", function () {
         state.motionOn = !state.motionOn;
-        btnMotionChip.classList.toggle("motion-on", state.motionOn);
         btnMotionChip.textContent = state.motionOn ? "✨ 움직임 ON" : "⏸️ 움직임 OFF";
-      });
-
-      const btnHourlyChip = document.getElementById("btnHourlyChip");
-      function syncHourlyToggleUI() {
-        btnHourlyChip.classList.toggle("motion-on", state.hourlyAutoEnabled);
-        btnHourlyChip.textContent = state.hourlyAutoEnabled ? "⏰ 매시간 자동 ON" : "⏰ 매시간 자동 OFF";
-        const cb = document.getElementById("hourlyAutoToggle");
-        if (cb) cb.checked = state.hourlyAutoEnabled;
-      }
-      btnHourlyChip.addEventListener("click", function () {
-        state.hourlyAutoEnabled = !state.hourlyAutoEnabled;
-        syncHourlyToggleUI();
-        showToast(state.hourlyAutoEnabled
-          ? "⏰ 매시간 자동 동기화 ON (일정·할일 매시간 / 메일 하루 3회)"
-          : "⏸️ 매시간 자동 동기화를 껐어요.");
       });
 
       document.getElementById("commandForm").addEventListener("submit", function (e) {
@@ -3146,196 +1673,100 @@
         input.value = "";
 
         const low = raw.toLowerCase();
-        if (low.indexOf("브리핑") !== -1 || low.indexOf("hq") !== -1 || low.indexOf("요약") !== -1) {
+        if (low.indexOf("브리핑") !== -1 || low.indexOf("hq") !== -1) {
           setActiveTab("hq");
-          refreshDailyBriefing(false);
-        } else if (low.indexOf("메일") !== -1 || low.indexOf("gmail") !== -1 || low.indexOf("이메일") !== -1) {
+          runScheduledSync({ forceCalTask: true, forceMail: true, silent: false });
+        } else if (low.indexOf("메일") !== -1 || low.indexOf("gmail") !== -1) {
           setActiveTab("gmail");
-          showBubble("uspecial", "📧 Gmail 받은편지함으로 이동할게요!", 3000);
-        } else if (low.indexOf("할일") !== -1 || low.indexOf("태스크") !== -1 || low.indexOf("task") !== -1) {
+          syncGoogleGmail(false);
+        } else if (low.indexOf("할일") !== -1 || low.indexOf("task") !== -1) {
           setActiveTab("tasks");
-          showBubble("4everbae", "✅ Google Tasks 목록을 확인해요!", 3000);
-        } else if (low.indexOf("일정") !== -1 || low.indexOf("캘린더") !== -1 || low.indexOf("스케줄") !== -1) {
+          syncGoogleTasks(false);
+        } else if (low.indexOf("일정") !== -1 || low.indexOf("캘린더") !== -1) {
           setActiveTab("schedule");
-          showBubble("uspecial", "📅 Google Calendar 일정을 열었어요!", 3000);
-        } else if (low.indexOf("keep") !== -1 || low.indexOf("킵") !== -1 || low.indexOf("메모") !== -1) {
-          setActiveTab("rest");
-          showBubble("4everbae", "💡 Keep 메모 라운지로 이동했어요!", 3000);
-        } else if (low.indexOf("탕비실") !== -1 || low.indexOf("커피") !== -1 || low.indexOf("디저트") !== -1) {
-          const sp = ROOMS.pantry.spots;
-          actors.uspecial.tu = sp.uspecial.u;
-          actors.uspecial.tv = sp.uspecial.v;
-          actors["4everbae"].tu = sp["4everbae"].u;
-          actors["4everbae"].tv = sp["4everbae"].v;
-          showBubble("uspecial", "☕ 탕비실 커피 타임!", 3200);
-        } else if (low.indexOf("탕비실") !== -1 || low.indexOf("커피") !== -1 || low.indexOf("디저트") !== -1 || low.indexOf("아메리카노") !== -1 || low.indexOf("라떼") !== -1 || low.indexOf("허브티") !== -1 || low.indexOf("초코") !== -1) {
-          moveToPantryWithPreset(raw);
+          syncGoogleCalendar(false);
+        } else if (low.indexOf("탕비실") !== -1 || low.indexOf("커피") !== -1) {
+          setActiveTab("pantry");
         } else {
-          const targetRoom = ROOMS[state.activeTab] && state.activeTab !== "pantry" ? state.activeTab : "hq";
-          data.rooms[targetRoom].todos.push({
-            id: "cmd_" + Date.now(),
-            text: raw,
-            done: false
-          });
+          const target = ROOMS[state.activeTab] ? state.activeTab : "hq";
+          data.rooms[target].todos.push({ id: "cmd_" + Date.now(), text: raw, done: false });
           safeSaveData();
           renderStatusCard();
-          showBubble("uspecial", "📝 '" + raw.slice(0, 14) + "' 등록 완료!", 3200);
-          showToast("✅ [" + ROOMS[targetRoom].name + "] 체크리스트에 추가했어요!");
+          showToast("✅ [" + ROOMS[target].name + "]에 추가했어요!");
         }
       });
 
-      // === Settings Modal ===
       const settingsModal = document.getElementById("settingsModal");
-      function updateTokenStatusHint() {
-        const hintEl = document.getElementById("tokenStatusHint");
-        if (!hintEl) return;
-        const tok = (data.googleTasksToken || "").trim();
-        if (!tok) {
-          hintEl.textContent = "⚪ 현재 연결된 토큰이 없습니다.";
-          hintEl.style.color = "#7b6855";
-        } else if (hasValidGoogleToken()) {
-          const remainMin = data.googleTokenExpiresAt
-            ? Math.max(1, Math.round((data.googleTokenExpiresAt - Date.now()) / 60000))
-            : 60;
-          hintEl.textContent = "🟢 토큰 유효함 (약 " + remainMin + "분 남음)";
-          hintEl.style.color = "#16a34a";
-        } else {
-          hintEl.textContent = "🔴 기존 토큰이 만료되었습니다. 위 Google 로그인 버튼으로 갱신하거나 새 토큰을 입력하세요.";
-          hintEl.style.color = "#dc2626";
-        }
-      }
-
       function openSettingsModal() {
         document.getElementById("googleClientIdInput").value = data.googleClientId || "";
         document.getElementById("googleTokenInput").value = data.googleTasksToken || "";
-        document.getElementById("hourlyAutoToggle").checked = state.hourlyAutoEnabled;
-        document.getElementById("urlOverviewInput").value = data.urls.overview || "";
-        document.getElementById("urlHqInput").value = data.urls.hq || "";
-        document.getElementById("urlGmailInput").value = data.urls.gmail || "";
-        document.getElementById("urlTasksInput").value = data.urls.tasks || "";
-        document.getElementById("urlScheduleInput").value = data.urls.schedule || "";
-        document.getElementById("urlRestInput").value = data.urls.rest || "";
-        updateTokenStatusHint();
-        settingsModal.classList.add("open");
+        document.getElementById("urlGmailInput").value = data.urls.gmail || GOOGLE_GMAIL_URL;
+        document.getElementById("urlTasksInput").value = data.urls.tasks || GOOGLE_TASKS_URL;
+        document.getElementById("urlScheduleInput").value = data.urls.schedule || GOOGLE_CALENDAR_URL;
+        settingsModal.classList.remove("hidden");
+        settingsModal.classList.add("flex");
       }
-
-      document.getElementById("btnGoogleOAuthLogin").addEventListener("click", function () {
-        data.googleClientId = document.getElementById("googleClientIdInput").value.trim();
-        safeSaveData();
-        requestGoogleOAuthPopup(function () {
-          settingsModal.classList.remove("open");
-          refreshDailyBriefing(false);
-        });
-      });
 
       document.getElementById("btnSettingsChip").addEventListener("click", openSettingsModal);
       document.getElementById("btnCloseModal").addEventListener("click", function () {
-        settingsModal.classList.remove("open");
+        settingsModal.classList.add("hidden");
+        settingsModal.classList.remove("flex");
       });
       settingsModal.addEventListener("click", function (e) {
-        if (e.target === settingsModal) settingsModal.classList.remove("open");
+        if (e.target === settingsModal) {
+          settingsModal.classList.add("hidden");
+          settingsModal.classList.remove("flex");
+        }
       });
 
-      function bindCustomSprite(inputId, actorKey) {
-        document.getElementById(inputId).addEventListener("change", function (e) {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function (ev) {
-            const img = new Image();
-            img.onload = function () {
-              state.customSprites[actorKey] = img;
-              showToast("🎨 " + actorKey + " 캐릭터 이미지가 적용되었어요!");
-            };
-            img.src = ev.target.result;
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-      bindCustomSprite("fileUspecial", "uspecial");
-      bindCustomSprite("file4everbae", "4everbae");
+      document.getElementById("btnGooglePopupLogin").addEventListener("click", function () {
+        loginWithGooglePopup(document.getElementById("googleClientIdInput").value.trim());
+      });
 
       document.getElementById("btnSaveSettings").addEventListener("click", function () {
         data.googleClientId = document.getElementById("googleClientIdInput").value.trim();
-        state.hourlyAutoEnabled = Boolean(document.getElementById("hourlyAutoToggle").checked);
-        syncHourlyToggleUI();
-        const newTok = document.getElementById("googleTokenInput").value.trim();
-        if (newTok && newTok !== data.googleTasksToken) {
-          data.googleTokenExpiresAt = Date.now() + 55 * 60 * 1000;
-        } else if (!newTok) {
-          data.googleTokenExpiresAt = 0;
+        const prevToken = (data.googleTasksToken || "").trim();
+        data.googleTasksToken = document.getElementById("googleTokenInput").value.trim();
+        if (data.googleTasksToken && data.googleTasksToken !== prevToken) {
+          data.tokenExpired = false;
         }
-        data.googleTasksToken = newTok;
-        data.urls.overview = document.getElementById("urlOverviewInput").value.trim() || GOOGLE_GMAIL_URL;
-        data.urls.hq = document.getElementById("urlHqInput").value.trim() || GOOGLE_CALENDAR_URL;
         data.urls.gmail = document.getElementById("urlGmailInput").value.trim() || GOOGLE_GMAIL_URL;
         data.urls.tasks = document.getElementById("urlTasksInput").value.trim() || GOOGLE_TASKS_URL;
         data.urls.schedule = document.getElementById("urlScheduleInput").value.trim() || GOOGLE_CALENDAR_URL;
-        data.urls.rest = document.getElementById("urlRestInput").value.trim() || GOOGLE_KEEP_URL;
         safeSaveData();
-        settingsModal.classList.remove("open");
+        settingsModal.classList.add("hidden");
+        settingsModal.classList.remove("flex");
         renderStatusCard();
-        showToast("✅ 연동 설정이 저장되었습니다!");
+        showToast("✅ 설정이 저장되었습니다!");
         if (data.googleTasksToken) {
-          refreshDailyBriefing(false);
+          runScheduledSync({ forceCalTask: true, forceMail: true, silent: true });
         }
       });
-
-      // === Keyboard Events ===
-      window.addEventListener("keydown", function (e) {
-        if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA")) return;
-        state.keys[e.key] = true;
-      });
-      window.addEventListener("keyup", function (e) {
-        state.keys[e.key] = false;
-      });
-
-      // === Autonomous Banter & Daily/Hourly Auto-Briefing Scheduler ===
-      const AUTO_LINES = {
-        uspecial: [
-          "HQ 브리핑: 오늘의 영어 5문장과 일정 정리 완료! 🎯",
-          "Gmail 기본 받은편지함 새 메일 도착 여부 확인했어요 📧",
-          "탕비실 에스프레소 향이 참 좋네요 ☕"
-        ],
-        "4everbae": [
-          "대표님, 오늘 수신한 영어문장 5개를 HQ에 올려두었어요 🗣️",
-          "스팸과 프로모션은 걸러내고 기본 받은편지함만 요약했어요 📧",
-          "글래스 칸막이 덕분에 각 부서 집중도가 훨씬 높아졌어요 ✨"
-        ]
-      };
 
       setInterval(function () {
         if (!state.motionOn) return;
         const keys = Object.keys(ROOMS);
-        const pickRoom = ROOMS[keys[Math.floor(Math.random() * keys.length)]];
+        const r = ROOMS[keys[Math.floor(Math.random() * keys.length)]];
         const who = Math.random() < 0.5 ? "uspecial" : "4everbae";
         const a = actors[who];
         if (a.moving) return;
-        a.tu = Math.max(1.2, Math.min(10.6, pickRoom.spots[who].u + (Math.random() - 0.5) * 0.7));
-        a.tv = Math.max(1.2, Math.min(10.6, pickRoom.spots[who].v + (Math.random() - 0.5) * 0.7));
-        if (Math.random() < 0.6) {
-          const lines = AUTO_LINES[who];
-          showBubble(who, lines[Math.floor(Math.random() * lines.length)], 3600);
-        }
+        a.tu = Math.max(1.2, Math.min(8.6, r.spots[who].u + (Math.random() - 0.5) * 0.6));
+        a.tv = Math.max(1.2, Math.min(8.6, r.spots[who].v + (Math.random() - 0.5) * 0.6));
       }, 6500);
 
       setInterval(function () {
-        if (!state.hourlyAutoEnabled) return;
-        const currentSlot = getCurrentHourlySlot();
-        const todayIso = getTodayIsoDate();
-        if (data.dailyBriefingDate !== todayIso || data.lastHourlySlot !== currentSlot) {
-          refreshDailyBriefing(true);
-        }
+        if (!state.hourlyAutoOn) return;
+        runScheduledSync({ silent: true });
       }, 30000);
 
-      // === Boot ===
       window.addEventListener("resize", resizeCanvas);
+
       function init() {
+        ensureDailyLearningSet();
         buildPins();
         resizeCanvas();
-        ensureDailyBriefingSnapshot(false);
         setActiveTab("hq", true);
-        refreshDailyBriefing(true);
+        runScheduledSync({ silent: true });
         requestAnimationFrame(animate);
       }
 
