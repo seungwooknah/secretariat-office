@@ -706,49 +706,212 @@
       const GOOGLE_CALENDAR_URL = "https://calendar.google.com/";
       const GOOGLE_KEEP_URL = "https://keep.google.com/";
 
-      const DAILY_ENGLISH_SETS = [
-        [
-          { en: "Let's touch base later today to finalize the schedule.", ko: "오늘 오후에 다시 연락해서 일정을 최종 확정합시다." },
-          { en: "Could you walk me through the key takeaways from the meeting?", ko: "회의의 핵심 요약 내용을 차근차근 설명해 주실 수 있나요?" },
-          { en: "We are right on track to meet this week's deadline.", ko: "이번 주 마감 기한을 맞추는 데 차질 없이 순조롭게 진행 중입니다." },
-          { en: "I'll keep you posted as soon as I hear back from the client.", ko: "고객사로부터 회신이 오는 대로 바로 진행 상황을 공유드리겠습니다." },
-          { en: "Let's grab a quick coffee before diving into the next task.", ko: "다음 업무에 들어가기 전에 잠깐 커피 한잔하고 시작하죠." }
-        ],
-        [
-          { en: "Thank you for bringing this to my attention so promptly.", ko: "이 사안을 이렇게 신속하게 알려주셔서 감사합니다." },
-          { en: "Let's prioritize the high-impact tasks first this morning.", ko: "오늘 오전에는 파급력이 큰 핵심 업무부터 우선순위로 처리합시다." },
-          { en: "I've attached the updated proposal for your review.", ko: "검토하실 수 있도록 업데이트된 제안서를 첨부했습니다." },
-          { en: "Could we push back our 2 PM call by thirty minutes?", ko: "오후 2시 통화 일정을 30분만 뒤로 미룰 수 있을까요?" },
-          { en: "Everything looks solid on my end—let's move forward.", ko: "제 쪽에서는 모두 문제없어 보입니다. 그대로 진행합시다." }
-        ],
-        [
-          { en: "Just following up on the email I sent earlier this week.", ko: "이번 주 초에 보내드린 이메일 관련하여 후속 확인차 연락드립니다." },
-          { en: "Let's make sure we're all on the same page before the launch.", ko: "출시 전에 우리 모두가 같은 방향으로 이해하고 있는지 확실히 합시다." },
-          { en: "That's a great point—let's factor that into our plan.", ko: "정말 좋은 지적입니다. 그 부분을 우리 계획에 반영합시다." },
-          { en: "I'll wrap up the summary report by the end of the day.", ko: "오늘 업무 종료 전까지 요약 보고서를 마무리하겠습니다." },
-          { en: "Feel free to reach out anytime if you need a second pair of eyes.", ko: "추가 검토가 필요하시면 언제든 편하게 연락해 주세요." }
-        ],
-        [
-          { en: "We need to streamline this workflow to save time.", ko: "시간을 절약하기 위해 이 업무 흐름을 좀 더 간소화할 필요가 있습니다." },
-          { en: "Let's circle back on this topic once we have more data.", ko: "데이터가 조금 더 확보되면 이 주제를 다시 논의해 봅시다." },
-          { en: "I appreciate your flexibility with the sudden schedule change.", ko: "갑작스러운 일정 변경에도 유연하게 대처해 주셔서 감사드립니다." },
-          { en: "Could you double-check the numbers before we send this out?", ko: "이 자료를 발송하기 전에 수치를 한 번 더 확인해 주시겠어요?" },
-          { en: "Great job team—our hard work really paid off!", ko: "팀원 모두 수고 많으셨습니다. 우리의 노력이 정말 결실을 맺었네요!" }
-        ],
-        [
-          { en: "Let's kick off the briefing with today's top three priorities.", ko: "오늘의 최우선 과제 세 가지로 브리핑을 시작하겠습니다." },
-          { en: "I'm currently swamped, so let's reconvene tomorrow morning.", ko: "지금 업무가 너무 몰려 있어서 내일 오전에 다시 모여서 논의합시다." },
-          { en: "Please let me know if this time slot works on your end.", ko: "이 시간대가 그쪽 일정에도 괜찮으신지 알려주시기 바랍니다." },
-          { en: "We've made significant progress on the automation setup.", ko: "자동화 시스템 구축에 있어 상당한 진전을 이루었습니다." },
-          { en: "Let's call it a day and recharge for tomorrow.", ko: "오늘은 이만 마무리하고 내일을 위해 재충전합시다." }
-        ],
-        [
-          { en: "Can you give me a quick heads-up before the client arrives?", ko: "고객이 도착하기 전에 미리 살짝 귀띔해 주실 수 있나요?" },
-          { en: "Let's brainstorm a few fresh angles for next week's pitch.", ko: "다음 주 발표를 위해 참신한 접근법을 몇 가지 브레인스토밍해 봅시다." },
-          { en: "I'll take care of the follow-up items right after this call.", ko: "이 통화가 끝나는 대로 후속 조치 사항들을 바로 처리하겠습니다." },
-          { en: "It's crucial that we keep the momentum going this quarter.", ko: "이번 분기에도 이 상승세를 계속 이어가는 것이 매우 중요합니다." },
-          { en: "Thanks for stepping in and helping out on short notice.", ko: "촉박한 요청에도 기꺼이 나서서 도와주셔서 정말 감사합니다." }
-        ]
+      // Google Drive「민병철 생활영어 핵심 회화 표현 200선」(1~200번)
+      const MIN_BYUNG_CHUL_200 = [
+        // 제 1권 (1~50)
+        "WHAT DO YOU DO FOR A LIVING?",
+        "WHERE CAN I WASH MY HANDS?",
+        "WHAT DO YOU THINK OF MY NEW CAR?",
+        "THAT'S A RIP OFF.",
+        "I ENJOYED IT VERY MUCH.",
+        "HOW ARE YOU DOING?",
+        "HE'S ON THE PHONE.",
+        "HOW CAN I GET IN TOUCH WITH YOU?",
+        "ARE YOU FREE TOMORROW?",
+        "HAVE YOU WORKED THERE LONG?",
+        "HE JUST STEPPED OUT.",
+        "ARE YOU MARRIED?",
+        "HAVE YOU MET JUDY?",
+        "HOW MUCH DO I OWE YOU?",
+        "WHAT'S THE WEATHER LIKE TODAY?",
+        "WHAT'S YOUR FAVORITE KOREAN FOOD?",
+        "WHERE ARE YOU HEADED?",
+        "I HEAR YOU'RE GOING TO L.A.",
+        "HOW DO YOU WANT THE BEEF?",
+        "HOW DO I GET TO THE POST OFFICE FROM HERE?",
+        "I TOSSED AND TURNED ALL NIGHT.",
+        "WHAT DO YOU DO FOR RELAXATION?",
+        "IT'S A SMALL WORLD.",
+        "I ENVY YOU.",
+        "I THOUGHT SO, TOO.",
+        "I HAVE TO GET RID OF MY CAR.",
+        "HELP YOURSELF, PLEASE.",
+        "I'LL SHOW YOU.",
+        "THE SOONER THE BETTER.",
+        "WHEN IS THE MOST CONVENIENT TIME FOR YOU?",
+        "I'M SORRY TO HEAR THAT.",
+        "WHERE ARE YOU FROM?",
+        "HAVE YOU EVER TRIED KOREAN FOOD?",
+        "I WISH TO DISCUSS SOMETHING PERSONAL.",
+        "I'M SORRY I'M LATE FOR WORK.",
+        "WOULD YOU LIKE TO JOIN ME?",
+        "HOW OFTEN DO YOU EAT OUT?",
+        "SHE NEVER SHOWED UP.",
+        "LUNCH IS ON ME.",
+        "MAY I SEE YOUR DRIVER'S LICENSE, PLEASE?",
+        "IS THIS SEAT TAKEN?",
+        "ALL I HAVE TO DO IS STUDY ENGLISH.",
+        "WOULD YOU CARE FOR A CUP OF COFFEE?",
+        "I'M ON MY WAY.",
+        "NOT THAT I KNOW OF.",
+        "I CAN'T THINK OF IT OFF HAND.",
+        "SHE TURNS ME OFF.",
+        "DO YOU WANT ME TO TURN IT DOWN?",
+        "DO YOU HAVE ANY PARTICULAR RESTAURANT IN MIND?",
+        "MAY I HAVE TEN TWENTY CENT STAMPS, PLEASE?",
+        // 제 2권 (51~100)
+        "ONCE IN A LIFETIME.",
+        "FIRST COME FIRST SERVED.",
+        "CAN YOU SAVE MY PLACE, PLEASE?",
+        "CAN YOU KEEP AN EYE ON MY BAG?",
+        "LET'S KEEP IN TOUCH.",
+        "I DON'T HAVE THE VAGUEST IDEA.",
+        "DO YOU HAVE CHANGE FOR A DOLLAR?",
+        "THAT'S A STEAL.",
+        "LET'S CALL IT A DAY.",
+        "I'M BEING HELPED.",
+        "I COULDN'T HELP IT.",
+        "SOMETHING'S COME UP.",
+        "I GOOFED UP.",
+        "LET'S GET TO THE POINT.",
+        "KEEP THAT IN MIND.",
+        "THAT WAS A CLOSE CALL.",
+        "BUMPER TO BUMPER.",
+        "CHANCES ARE SLIM.",
+        "FAR FROM IT.",
+        "I'M BEHIND IN MY WORK.",
+        "NOT ON YOUR LIFE!",
+        "IT'S A PAIN IN THE NECK.",
+        "OFF THE TOP OF MY HEAD.",
+        "I'M RETURNING MR. BROWN'S CALL.",
+        "IT'S ON THE TIP OF MY TONGUE.",
+        "MY MOUTH IS WATERING.",
+        "CAN YOU GIVE ME A RAINCHECK ON THAT?",
+        "WHAT DO YOU RECOMMEND?",
+        "I ACHE ALL OVER.",
+        "I HAVE A RUNNY NOSE.",
+        "IT'S OUT OF THE QUESTION.",
+        "SUIT YOURSELF.",
+        "BE MY GUEST.",
+        "I CAN'T PINPOINT IT.",
+        "GIVE ME SOME FEEDBACK.",
+        "COME TO THINK OF IT, I FORGOT TO BRING MY WALLET.",
+        "I HAVE TO BRUSH UP ON MY ENGLISH.",
+        "THIS MILK HAS GONE BAD.",
+        "IT DOESN'T MAKE ANY DIFFERENCE.",
+        "I'M FED UP WITH HIM.",
+        "YOU CAN COUNT ON US.",
+        "I'D LIKE A REFUND.",
+        "IT DOESN'T WORK.",
+        "IT'S BETTER THAN NOTHING.",
+        "SOMEONE'S BREAKING INTO MY APARTMENT.",
+        "THINK NOTHING OF IT.",
+        "THE SAME TO YOU.",
+        "I CAN'T STAND IT.",
+        "I'M NOT MYSELF TODAY.",
+        "WE'LL HAVE TO WAIT AND SEE.",
+        // 제 3권 (101~150)
+        "HERE OR TO GO?",
+        "I WAS LOCKED OUT OF MY CAR.",
+        "FILL HER UP.",
+        "I'LL PICK YOU UP AT FIVE.",
+        "I KNOW / I SEE.",
+        "CASH OR CHARGE?",
+        "IT DRIVES ME CRAZY.",
+        "I'M MAD ABOUT ELVIS.",
+        "HOW DO I ADDRESS YOU?",
+        "I'M THROUGH WITH YOU.",
+        "WHAT WAS YOUR NAME AGAIN?",
+        "I'M OFF TOMORROW.",
+        "HE'S GONE FOR THE DAY.",
+        "TAKE YOUR TIME.",
+        "I'M BROKE.",
+        "ONE AT A TIME, PLEASE.",
+        "WILL YOU TRANSFER THIS CALL TO MR. BROWN'S OFFICE?",
+        "I'D LIKE TO BILL TO A THIRD NUMBER.",
+        "WILL YOU GIVE ME CREDIT FOR THE CALL?",
+        "THIS PHONE IS OUT OF ORDER.",
+        "DIRECTORY ASSISTANCE.",
+        "I COULDN'T GET THROUGH.",
+        "I'LL GET BACK TO YOU IN A FEW MINUTES.",
+        "WHEN ARE YOU DUE?",
+        "IT'S UP TO YOU.",
+        "I WASN'T BORN YESTERDAY.",
+        "WHAT'S ON YOUR MIND?",
+        "I'M JUST BROWSING.",
+        "I GOT SICK AND TIRED OF HOTELS.",
+        "I'M DYING FOR A COKE.",
+        "SAME HERE.",
+        "LET'S TAKE A BREAK.",
+        "SO FAR SO GOOD.",
+        "SOMEONE BROKE INTO MY TRUNK.",
+        "ARE YOU GOING TO THE STATES FOR GOOD?",
+        "WE'RE IN THE SAME BOAT.",
+        "DO YOU HAVE ANY OPENINGS?",
+        "DROP ME OFF AT SEARS.",
+        "I HOPE YOU SAVED ROOM FOR DESSERT.",
+        "I'D LIKE TO ASK FOR A RAISE.",
+        "GIVE ME A BALL PARK FIGURE.",
+        "DON'T MENTION IT.",
+        "YOUR TIE LOOKS GOOD ON YOU.",
+        "MAY I ASK YOU A QUESTION POINT-BLANK?",
+        "THE KITCHEN SINK IS CLOGGED UP.",
+        "HE'S TIED UP.",
+        "DOES IT RING A BELL?",
+        "I DON'T WANT TO TAKE ANY CHANCES.",
+        "I'LL HAVE MY FINGERS CROSSED.",
+        "I CAN'T EXPRESS MYSELF VERY WELL IN ENGLISH.",
+        // 제 4권 (151~200)
+        "COULD YOU PAGE MR. FIELDS, PLEASE?",
+        "IT'S A PIECE OF CAKE.",
+        "I'M WORKING ON IT.",
+        "YOU DID A GOOD JOB.",
+        "I CAN'T COME UP WITH IT.",
+        "DROP ME A LINE.",
+        "ARE YOU PULLING MY LEG?",
+        "SOONER OR LATER.",
+        "I'LL KEEP MY EARS OPEN.",
+        "IT SLIPPED MY MIND.",
+        "LET'S GO DUTCH.",
+        "HE'S GONE OUT OF BUSINESS.",
+        "IT ISN'T MUCH.",
+        "NECK AND NECK.",
+        "HE'S IN CONFERENCE NOW.",
+        "I'M FEELING UNDER THE WEATHER.",
+        "DON'T GET ME WRONG.",
+        "HOW LATE ARE YOU OPEN?",
+        "I'M UNDER A LOT OF PRESSURE.",
+        "FIVE MORE HOURS TO GO.",
+        "I FEEL THE SAME WAY.",
+        "A FIFTY-FIFTY CHANCE.",
+        "SHE STOOD ME UP.",
+        "WHO'S IN CHARGE?",
+        "THERE'S A CALL FOR YOU.",
+        "WILL YOU ACCEPT THE CHARGE?",
+        "WHAT'S THIS REGARDING?",
+        "MAY I SEE YOUR BOARDING PASS, PLEASE?",
+        "WHAT'S THE PURPOSE OF YOUR VISIT?",
+        "TAKE ME TO THE HILTON HOTEL, PLEASE.",
+        "DO YOU HAVE A SINGLE ROOM AVAILABLE?",
+        "CAN YOU GIVE ME A WAKE-UP CALL AT SIX?",
+        "COULD YOU SUGGEST SOME INTERESTING PLACES TO VISIT?",
+        "CAN YOU BREAK A TWENTY DOLLAR BILL?",
+        "YOU HAVE TO PAY IN ADVANCE.",
+        "CAN YOU GIVE ME A HAND?",
+        "STICK AROUND.",
+        "I LIKE THE SOAPS.",
+        "I'M AN AVERAGE PLAYER.",
+        "WE HAVE THIRTY MINUTES TO KILL.",
+        "WHATEVER YOU SAY.",
+        "IT'LL COME TO ME.",
+        "I'M JUST ABOUT TO LEAVE.",
+        "YOU NAME IT.",
+        "IF I WERE IN YOUR SHOES.",
+        "SHE'S A BORN SINGER.",
+        "I'LL PLAY IT BY EAR.",
+        "YOU SHOULD TAKE ADVANTAGE OF IT.",
+        "HOW LONG DID IT LAST?",
+        "LET'S TALK OVER COFFEE."
       ];
 
       const DAILY_KANA_SETS = [
@@ -786,16 +949,20 @@
 
       function buildDailyEnglishTodos(isoDate, setOffset) {
         const daySeed = getDateDayIndex(isoDate) + (setOffset || 0);
-        const idx = daySeed % DAILY_ENGLISH_SETS.length;
-        const list = DAILY_ENGLISH_SETS[idx];
-        const engTodos = list.map(function (item, i) {
-          return {
-            id: "hq_en_" + isoDate + "_" + (setOffset || 0) + "_" + (i + 1),
-            text: item.en,
+        const totalSets = Math.floor(MIN_BYUNG_CHUL_200.length / 5);
+        const setIdx = daySeed % totalSets;
+        const startNo = setIdx * 5;
+        const engTodos = [];
+        for (let i = 0; i < 5; i++) {
+          const itemNo = startNo + i + 1;
+          engTodos.push({
+            id: "hq_mbc_" + isoDate + "_" + (setOffset || 0) + "_" + itemNo,
+            text: MIN_BYUNG_CHUL_200[startNo + i],
             done: false,
-            isDailyEnglish: true
-          };
-        });
+            isDailyEnglish: true,
+            isMbc200: true
+          });
+        }
 
         const hiraPicks = pickDailyRandomKana(daySeed + 17, 5);
         const kataPicks = pickDailyRandomKana(daySeed + 91, 5);
@@ -975,17 +1142,11 @@
       function isNonPrimaryMail(subject, from, labelIds) {
         const labels = Array.isArray(labelIds) ? labelIds : [];
         if (labels.length > 0 && labels.indexOf("INBOX") === -1) return true;
-        const blockedLabels = ["SPAM", "TRASH", "CATEGORY_PROMOTIONS", "CATEGORY_SOCIAL", "CATEGORY_UPDATES", "CATEGORY_FORUMS"];
+        const blockedLabels = ["SPAM", "TRASH", "CATEGORY_PROMOTIONS", "CATEGORY_SOCIAL"];
         for (let i = 0; i < blockedLabels.length; i++) {
           if (labels.indexOf(blockedLabels[i]) !== -1) return true;
         }
-        const combined = (String(subject || "") + " " + String(from || "")).toLowerCase();
-        const spamPromoWords = [
-          "spam", "스팸", "(광고)", "[광고]", "프로모션", "promotion", "promotions",
-          "수신거부", "unsubscribe", "newsletter", "뉴스레터", "특가", "할인쿠폰",
-          "facebook", "instagram", "linkedin", "twitter", "x.com", "youtube", "tiktok", "소셜"
-        ];
-        return spamPromoWords.some(function (w) { return combined.indexOf(w) !== -1; });
+        return false;
       }
 
       function safeLoadData() {
@@ -1048,7 +1209,7 @@
         const todayIso = getTodayIsoDate();
         const existingHq = Array.isArray(data.rooms.hq.todos) ? data.rooms.hq.todos : [];
         const hasTodayEnglish = existingHq.some(function (t) {
-          return t.isDailyEnglish === true && !t.isDailyKana && String(t.text || "").indexOf("[오늘의 영어") === -1;
+          return t.isMbc200 === true;
         });
         const hasTodayKana = existingHq.some(function (t) {
           return t.isDailyKana === true && String(t.text || "").indexOf("[히라가나 암기") === -1;
@@ -1074,6 +1235,16 @@
           const newFiveEnglish = buildDailyEnglishTodos(todayIso, data.englishSetOffset || 0);
           data.rooms.hq.todos = newFiveEnglish.concat(customUserTodos);
           safeSaveData();
+        } else {
+          // 기존에 저장된 문장 번호(#1, #2 등)가 있다면 즉시 제거
+          let cleaned = false;
+          data.rooms.hq.todos.forEach(function (t) {
+            if (t.isMbc200 && /^#\d+\s+/.test(t.text)) {
+              t.text = t.text.replace(/^#\d+\s+/, "");
+              cleaned = true;
+            }
+          });
+          if (cleaned) safeSaveData();
         }
       }
 
@@ -1220,10 +1391,10 @@
           }
           return false;
         }
-        if (!silent) showToast("🔄 Gmail 기본 받은편지함 메일을 불러오는 중...");
+        if (!silent) showToast("🔄 Gmail 받은편지함 메일을 불러오는 중...");
         try {
-          const primaryQuery = "in:inbox category:primary -in:spam -in:trash -category:promotions -category:social -category:updates -category:forums";
-          const apiUrl = "https://gmail.googleapis.com/gmail/v1/users/me/messages?labelIds=INBOX&maxResults=10&q=" + encodeURIComponent(primaryQuery);
+          const inboxQuery = "in:inbox -in:spam -in:trash -category:promotions -category:social";
+          const apiUrl = "https://gmail.googleapis.com/gmail/v1/users/me/messages?labelIds=INBOX&maxResults=15&q=" + encodeURIComponent(inboxQuery);
           const listRes = await fetch(apiUrl, {
             headers: { Authorization: "Bearer " + token }
           });
@@ -1263,8 +1434,8 @@
           renderStatusCard();
           if (!silent) {
             showToast(fetched.length > 0
-              ? "📧 기본 받은편지함 메일 " + fetched.length + "건을 동기화했어요!"
-              : "기본 받은편지함에 새 메일이 없어요.");
+              ? "📧 받은편지함 메일 " + fetched.length + "건을 동기화했어요!"
+              : "받은편지함에 새 메일이 없어요.");
           }
           return true;
         } catch (err) {
@@ -1546,7 +1717,7 @@
         }
 
         const checklistHeader = isHqRoom
-          ? '<div class="section-label"><span>🗣️ 매일 영어 5문장 · 히라가나 &amp; 카타카나 암기</span><div style="display:flex; align-items:center; gap:6px;"><button type="button" class="icon-btn" id="btnRefreshEnglishSet" style="font-size:11px; font-weight:800; background:#f5e6c8; color:#6b441e; padding:2px 8px;">🔄 새 세트 받기</button><span>' + rData.todos.filter(function (t) { return !t.done; }).length + '개 남음</span></div></div>'
+          ? '<div class="section-label"><span>🗣️ 민병철 생활영어 200선 (매일 5문장) · 히라가나 &amp; 카타카나</span><div style="display:flex; align-items:center; gap:6px;"><button type="button" class="icon-btn" id="btnRefreshEnglishSet" style="font-size:11px; font-weight:800; background:#f5e6c8; color:#6b441e; padding:2px 8px;">🔄 다음 5문장</button><span>' + rData.todos.filter(function (t) { return !t.done; }).length + '개 남음</span></div></div>'
           : '<div class="section-label"><span>📝 부서 체크리스트</span><span>' + rData.todos.filter(function (t) { return !t.done; }).length + '개 남음</span></div>';
 
         statusCard.innerHTML =
@@ -1580,8 +1751,8 @@
             btnRefreshEng.addEventListener("click", function () {
               ensureDailyBriefingSnapshot(true);
               renderStatusCard();
-              showToast("🗣️ 다음 일차 영어 5문장 & 히라가나·카타카나 세트로 업데이트했어요!");
-              showBubble("4everbae", "🗣️ 새로운 영어 5문장과 히라가나·카타카나 암기 세트가 도착했어요!", 3600);
+              showToast("🗣️ 민병철 생활영어 200선 다음 5문장 & 히라가나·카타카나 세트로 업데이트했어요!");
+              showBubble("4everbae", "🗣️ 민병철 생활영어 200선 다음 5문장을 준비했어요!", 3600);
             });
           }
         }
@@ -1884,42 +2055,54 @@
         drawIsoBox(0.1, 6.4, 0.95, 9.2, 0, 2.9, "#9c6334", "#7c4a21", "#b87e4b", "rgba(70,40,15,0.3)");
         const bookColors = ["#f59e0b", "#10b981", "#3b82f6", "#ef4444", "#8b5cf6", "#ec4899"];
         for (let b = 0; b < 6; b++) {
-          drawIsoBox(0.86, 6.65 + b * 0.4, 0.97, 6.95 + b * 0.4, 1.65, 2.45, bookColors[b], bookColors[b], bookColors[b], null);
+          drawIsoBox(0.86, 6.6 + b * 0.4, 0.97, 6.9 + b * 0.4, 1.65, 2.4, bookColors[b], bookColors[b], bookColors[b], null);
         }
-        // 트로피 골드 오브제
-        drawIsoBox(0.35, 7.3, 0.85, 8.2, 2.9, 3.35, "#fbbf24", "#d97706", "#f59e0b", null);
+        // 트로피 장식
+        const trophyPos = iso(0.55, 7.8, 2.98);
+        ctx.save();
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(trophyPos.x, trophyPos.y - 6, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(trophyPos.x - 3, trophyPos.y - 1, 6, 5);
+        ctx.restore();
 
-        // === 1. HQ 존 (회의용 협탁 + 브리핑 티테이블 & 의자 2개, 원래 사이즈) ===
-        const hqRug = iso(2.4, 2.2, 0.02);
+        // === 1. HQ 존 (4인용 원목 회의 협탁 + 브리핑 티테이블 & 의자 4개) ===
+        const hqRug = iso(2.4, 2.25, 0.02);
         ctx.save();
         ctx.fillStyle = "#f4e7d3";
         ctx.strokeStyle = "#d5be9c";
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.ellipse(hqRug.x, hqRug.y, W * 0.085, H * 0.048, 0, 0, Math.PI * 2);
+        ctx.ellipse(hqRug.x, hqRug.y, W * 0.105, H * 0.06, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.restore();
 
-        // 협탁 양옆 패브릭 라운지 의자 2개
-        drawVelvetChair(1.6, 2.0, "#64748b", 1);
-        drawVelvetChair(3.15, 2.0, "#7c4a21", 1);
+        // 4인용 협탁 사방 패브릭 라운지 의자 4개 (위쪽 2개는 테이블 뒤에 배치)
+        drawVelvetChair(1.9, 1.32, "#64748b", 0.95);
+        drawVelvetChair(2.9, 1.32, "#7c4a21", 0.95);
 
-        // 원목 회의용 협탁
-        drawIsoBox(1.95, 1.65, 2.85, 2.45, 0, 0.48, "#d2a16e", "#9e6b3b", "#7c4f27", "rgba(70,40,15,0.28)");
-        // 협탁 위 브리핑 태블릿 & 메모 패드 & 찻잔
-        drawIsoBox(2.08, 1.8, 2.42, 2.12, 0.48, 0.53, "#e2e8f0", "#64748b", "#94a3b8", null);
-        drawIsoBox(2.5, 1.84, 2.74, 2.08, 0.48, 0.53, "#fef08a", "#eab308", "#ca8a04", null);
-        const hqCup = iso(2.38, 2.28, 0.53);
-        ctx.save();
-        ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = "#b87e4b";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(hqCup.x, hqCup.y, 3.6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
+        // 확장된 4인용 원목 회의용 협탁
+        drawIsoBox(1.65, 1.55, 3.15, 2.85, 0, 0.5, "#d2a16e", "#9e6b3b", "#7c4f27", "rgba(70,40,15,0.28)");
+        // 협탁 위 브리핑 태블릿 & 메모 패드 & 찻잔 2잔
+        drawIsoBox(1.88, 1.78, 2.32, 2.18, 0.5, 0.55, "#e2e8f0", "#64748b", "#94a3b8", null);
+        drawIsoBox(2.55, 1.82, 2.9, 2.14, 0.5, 0.55, "#fef08a", "#eab308", "#ca8a04", null);
+        [iso(2.15, 2.48, 0.55), iso(2.68, 2.45, 0.55)].forEach(function (hqCup) {
+          ctx.save();
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "#b87e4b";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(hqCup.x, hqCup.y, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 4인용 협탁 앞쪽/양옆 의자 2개
+        drawVelvetChair(1.4, 2.35, "#7c4a21", 0.95);
+        drawVelvetChair(3.35, 2.35, "#64748b", 0.95);
 
         // 좌측 벽면 미니 2단 선반 & 파일 바인더
         drawIsoBox(0.12, 1.35, 0.65, 3.1, 1.75, 1.88, "#b87e4b", "#8d582c", "#6c401c", "rgba(70,40,15,0.25)");
@@ -2039,13 +2222,13 @@
         drawBeanbag(2.7, 10.6, "#6f874c", 1);
         drawBeanbag(4.9, 10.4, "#dfa12c", 1);
 
-        // 화분 장식
-        drawPlant(0.7, 0.7);
-        drawPlant(4.3, 3.6);
-        drawPlant(8.2, 3.8);
-        drawPlant(11.3, 4.6);
-        drawPlant(0.8, 11.1);
-        drawPlant(11.1, 11.1);
+        // 화분 장식 (절반은 붉은 장미 화분, 절반은 노란 프리지아 화분)
+        drawPlant(0.7, 0.7, "rose");
+        drawPlant(4.3, 3.6, "freesia");
+        drawPlant(8.2, 3.8, "rose");
+        drawPlant(11.3, 4.6, "freesia");
+        drawPlant(0.8, 11.1, "rose");
+        drawPlant(11.1, 11.1, "freesia");
 
         // 천장 펜던트 조명 빛망울 연출
         [iso(2.4, 2.2, 3.6), iso(5.6, 5.7, 3.8), iso(9.8, 2.0, 3.6)].forEach(function (lp) {
@@ -2191,19 +2374,67 @@
         ctx.restore();
       }
 
-      function drawPlant(u, v) {
+      function drawPlant(u, v, flowerType) {
         const p = iso(u, v, 0.1);
         ctx.save();
+        // 테라코타 화분
         ctx.fillStyle = "#c27048";
         ctx.beginPath();
         ctx.ellipse(p.x, p.y, 11, 7, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#5c8d3e";
+        ctx.strokeStyle = "#8d4928";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        // 풍성한 초록 잎사귀 베이스
+        ctx.fillStyle = "#4d7c2f";
         ctx.beginPath();
-        ctx.arc(p.x - 6, p.y - 11, 7, 0, Math.PI * 2);
-        ctx.arc(p.x + 6, p.y - 11, 7, 0, Math.PI * 2);
-        ctx.arc(p.x, p.y - 16, 8, 0, Math.PI * 2);
+        ctx.arc(p.x - 6, p.y - 10, 7.2, 0, Math.PI * 2);
+        ctx.arc(p.x + 6, p.y - 10, 7.2, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y - 14, 8.2, 0, Math.PI * 2);
         ctx.fill();
+
+        const blossoms = [
+          { dx: -5.8, dy: -11, r: 3.3 },
+          { dx: 5.8, dy: -11, r: 3.3 },
+          { dx: 0, dy: -16.8, r: 3.6 },
+          { dx: -2.8, dy: -8.5, r: 3.0 },
+          { dx: 3.0, dy: -8.5, r: 3.0 }
+        ];
+
+        if (flowerType === "freesia") {
+          // 노란 프리지아 화분
+          blossoms.forEach(function (fr) {
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc(p.x + fr.dx, p.y + fr.dy, fr.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#ca8a04";
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+            ctx.fillStyle = "#ea580c";
+            ctx.beginPath();
+            ctx.arc(p.x + fr.dx, p.y + fr.dy, 1.1, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else {
+          // 붉은 장미 화분
+          blossoms.forEach(function (rs) {
+            ctx.fillStyle = "#dc2626";
+            ctx.beginPath();
+            ctx.arc(p.x + rs.dx, p.y + rs.dy, rs.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#991b1b";
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+            ctx.strokeStyle = "#fca5a5";
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.arc(p.x + rs.dx, p.y + rs.dy, rs.r * 0.45, 0.2, 2.5);
+            ctx.stroke();
+          });
+        }
+
         ctx.restore();
       }
 
