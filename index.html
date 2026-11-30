@@ -1733,6 +1733,9 @@
         data.urls.gmail = document.getElementById("urlGmailInput").value.trim() || GOOGLE_GMAIL_URL;
         data.urls.tasks = document.getElementById("urlTasksInput").value.trim() || GOOGLE_TASKS_URL;
         data.urls.schedule = document.getElementById("urlScheduleInput").value.trim() || GOOGLE_CALENDAR_URL;
+        data.urls.overview = data.urls.gmail;
+        data.urls.hq = data.urls.schedule;
+        data.urls.pantry = data.urls.schedule;
         safeSaveData();
         settingsModal.classList.add("hidden");
         settingsModal.classList.remove("flex");
