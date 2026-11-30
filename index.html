@@ -176,6 +176,48 @@
       gap: 8px;
     }
 
+    .pantry-preset-box {
+      background: #fbf5ea;
+      border: 1.5px solid #e6d3b3;
+      border-radius: 18px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pantry-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1.5px solid #dec398;
+      background: #fffdf9;
+      color: #4a2e16;
+      border-radius: 13px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: #f5e6c8;
+      border-color: #c79e63;
+    }
+
+    .preset-btn:active {
+      transform: scale(0.96);
+    }
+
     .control-bar {
       display: flex;
       align-items: center;
@@ -1368,6 +1410,19 @@
         a.bubbleUntil = performance.now() + (ms || 3600);
       }
 
+      function moveToPantryWithPreset(presetLabel) {
+        const sp = ROOMS.pantry.spots;
+        actors.uspecial.tu = sp.uspecial.u;
+        actors.uspecial.tv = sp.uspecial.v;
+        actors["4everbae"].tu = sp["4everbae"].u;
+        actors["4everbae"].tv = sp["4everbae"].v;
+
+        const itemText = presetLabel || "☕ 탕비실 리프레시";
+        showBubble("uspecial", itemText + " 준비 완료!", 3600);
+        showBubble("4everbae", "사랑해", 4200);
+        showToast(itemText + " · 4everbae: \"사랑해\"");
+      }
+
       function escapeHtml(str) {
         return String(str || "")
           .replace(/&/g, "&amp;")
@@ -1875,6 +1930,15 @@
           '<h2 class="card-title">' + room.icon + ' ' + room.name + '</h2>' +
           '<p class="card-desc">' + room.desc + '</p>' +
           hqBriefingHtml +
+          '<div class="pantry-preset-box">' +
+            '<div class="briefing-group-title">☕ 탕비실 음료·간식 프리셋 (원클릭 이동)</div>' +
+            '<div class="pantry-preset-grid">' +
+              '<button type="button" class="preset-btn" data-pantry-preset="🧊 아이스 아메리카노">🧊 아이스 아메리카노</button>' +
+              '<button type="button" class="preset-btn" data-pantry-preset="🥛 따뜻한 라떼">🥛 따뜻한 라떼</button>' +
+              '<button type="button" class="preset-btn" data-pantry-preset="🌿 허브티">🌿 허브티</button>' +
+              '<button type="button" class="preset-btn" data-pantry-preset="🍫 초코 디저트">🍫 초코 디저트</button>' +
+            '</div>' +
+          '</div>' +
           '<button type="button" class="primary-cta" id="btnPrimaryRoomCta">' + room.ctaLabel + '</button>' +
           gmailInboxHtml +
           extraActionHtml +
@@ -1886,6 +1950,12 @@
           '</form>' +
           '<div class="section-label"><span>🗒️ 부서 메모 (자동 저장)</span></div>' +
           '<textarea class="memo-area" id="roomMemoArea" placeholder="메모를 남겨보세요...">' + escapeHtml(rData.memo) + '</textarea>';
+
+        statusCard.querySelectorAll("[data-pantry-preset]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            moveToPantryWithPreset(btn.getAttribute("data-pantry-preset"));
+          });
+        });
 
         document.getElementById("btnPrimaryRoomCta").addEventListener("click", function () {
           if (isHqRoom) {
@@ -2003,14 +2073,7 @@
           btn.addEventListener("click", function (e) {
             e.stopPropagation();
             if (k === "pantry") {
-              const sp = ROOMS.pantry.spots;
-              actors.uspecial.tu = sp.uspecial.u;
-              actors.uspecial.tv = sp.uspecial.v;
-              actors["4everbae"].tu = sp["4everbae"].u;
-              actors["4everbae"].tv = sp["4everbae"].v;
-              showBubble("uspecial", "☕ 탕비실에서 에스프레소 한 잔!", 3200);
-              showBubble("4everbae", "🍰 디저트랑 라떼 잠깐 즐길게요~", 3200);
-              showToast("☕ 탕비실로 이동했습니다!");
+              moveToPantryWithPreset("☕ 탕비실 티타임");
               return;
             }
             setActiveTab(k);
@@ -3105,8 +3168,8 @@
           actors["4everbae"].tu = sp["4everbae"].u;
           actors["4everbae"].tv = sp["4everbae"].v;
           showBubble("uspecial", "☕ 탕비실 커피 타임!", 3200);
-          showBubble("4everbae", "🍰 디저트 챙겨갈게요!", 3200);
-          showToast("☕ 탕비실로 이동했습니다!");
+        } else if (low.indexOf("탕비실") !== -1 || low.indexOf("커피") !== -1 || low.indexOf("디저트") !== -1 || low.indexOf("아메리카노") !== -1 || low.indexOf("라떼") !== -1 || low.indexOf("허브티") !== -1 || low.indexOf("초코") !== -1) {
+          moveToPantryWithPreset(raw);
         } else {
           const targetRoom = ROOMS[state.activeTab] && state.activeTab !== "pantry" ? state.activeTab : "hq";
           data.rooms[targetRoom].todos.push({
