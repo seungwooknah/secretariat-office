@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #f6efe4;
@@ -653,9 +654,16 @@
       </div>
 
       <div class="field-group">
-        <label for="googleTokenInput">🔑 Google API OAuth Access Token (Gmail · Tasks · Calendar 통합 연동)</label>
-        <input type="password" id="googleTokenInput" class="text-input" placeholder="ya29.a0... (비워두면 로컬 데이터로 동작)" />
-        <span style="font-size:11px; font-weight:500;">입력 시 기본 받은편지함(스팸·프로모션·소셜 제외) · Tasks · Calendar를 실시간 동기화합니다.</span>
+        <label for="googleClientIdInput">🌐 Google OAuth Client ID (원클릭 로그인 연동용 · 권장)</label>
+        <input type="text" id="googleClientIdInput" class="text-input" placeholder="1234567890-xxxx.apps.googleusercontent.com" />
+        <button type="button" class="secondary-cta" id="btnGoogleOAuthLogin" style="margin-top:4px;">🔐 Google 계정으로 바로 로그인 &amp; 연동하기</button>
+        <span style="font-size:11px; font-weight:500;">Client ID를 입력하고 위 버튼을 누르면 만료된 토큰을 직접 복사할 필요 없이 팝업 로그인으로 Gmail·일정·Tasks가 즉시 연동됩니다.</span>
+      </div>
+
+      <div class="field-group">
+        <label for="googleTokenInput">🔑 Google API OAuth Access Token (직접 입력 시 · 유효시간 1시간)</label>
+        <input type="password" id="googleTokenInput" class="text-input" placeholder="ya29.a0... (OAuth Playground 등에서 발급받은 토큰)" />
+        <span id="tokenStatusHint" style="font-size:11px; font-weight:600; color:#7c4a21;"></span>
       </div>
 
       <div class="field-group">
@@ -1076,7 +1084,9 @@
           schedule: GOOGLE_CALENDAR_URL,
           rest: GOOGLE_KEEP_URL
         },
+        googleClientId: "",
         googleTasksToken: "",
+        googleTokenExpiresAt: 0,
         gmailMessages: [
           { id: "m1", subject: "[중요] 주간 자동화 스프린트 일정 확정 안내", from: "team@workspace.com", important: true },
           { id: "m2", subject: "[긴급] 신규 파트너십 제안서 회신 요청", from: "partner@client.co.kr", important: true },
@@ -1182,7 +1192,9 @@
 
           return {
             urls: urls,
+            googleClientId: typeof parsed.googleClientId === "string" ? parsed.googleClientId : "",
             googleTasksToken: typeof parsed.googleTasksToken === "string" ? parsed.googleTasksToken : "",
+            googleTokenExpiresAt: typeof parsed.googleTokenExpiresAt === "number" ? parsed.googleTokenExpiresAt : 0,
             gmailMessages: filteredMails.length > 0 ? filteredMails : fallback.gmailMessages,
             dailyBriefingDate: typeof parsed.dailyBriefingDate === "string" ? parsed.dailyBriefingDate : "",
             englishSetOffset: typeof parsed.englishSetOffset === "number" ? parsed.englishSetOffset : 0,
@@ -1382,12 +1394,86 @@
       }
 
       // === Google APIs Sync (Primary Inbox Only) ===
+      function hasValidGoogleToken() {
+        const token = (data.googleTasksToken || "").trim();
+        if (!token) return false;
+        if (data.googleTokenExpiresAt && Date.now() > data.googleTokenExpiresAt) {
+          return false;
+        }
+        return true;
+      }
+
+      function requestGoogleOAuthPopup(afterSyncCallback) {
+        const clientId = (data.googleClientId || "").trim();
+        if (!clientId) {
+          showToast("먼저 [5개 방 가동] 설정에서 Google OAuth Client ID를 입력하거나 Access Token을 넣어주세요.");
+          openSettingsModal();
+          return;
+        }
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          showToast("Google 로그인 스크립트를 불러오는 중입니다. 잠시 후 다시 눌러주세요.");
+          return;
+        }
+        try {
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: [
+              "https://www.googleapis.com/auth/gmail.readonly",
+              "https://www.googleapis.com/auth/calendar.readonly",
+              "https://www.googleapis.com/auth/tasks.readonly"
+            ].join(" "),
+            callback: function (resp) {
+              if (resp && resp.access_token) {
+                data.googleTasksToken = resp.access_token;
+                const expiresSec = Number(resp.expires_in) || 3500;
+                data.googleTokenExpiresAt = Date.now() + (expiresSec - 60) * 1000;
+                safeSaveData();
+                updateTokenStatusHint();
+                showToast("✅ Google 계정 인증 완료! Gmail·일정·Tasks를 동기화합니다.");
+                if (typeof afterSyncCallback === "function") {
+                  afterSyncCallback();
+                } else {
+                  refreshDailyBriefing(false);
+                }
+              } else {
+                showToast("Google 인증이 취소되었거나 토큰을 받지 못했습니다.");
+              }
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: "consent" });
+        } catch (err) {
+          showToast("Google 로그인 호출 오류: Client ID 및 승인된 자바스크립트 원본 주소를 확인해 주세요.");
+        }
+      }
+
+      function handleGoogleApiHttpError(status, serviceLabel, silent) {
+        if (status === 401) {
+          data.googleTokenExpiresAt = Date.now() - 1000;
+          safeSaveData();
+          if (!silent) {
+            showToast("🔑 Google 토큰이 만료(1시간 경과)되었습니다! 다시 로그인하거나 새 토큰을 입력해 주세요.");
+            openSettingsModal();
+          }
+        } else if (status === 403) {
+          if (!silent) {
+            showToast("🚫 " + serviceLabel + " API 권한(Scope)이 없습니다. Gmail·Calendar·Tasks 권한을 모두 체크해 주세요.");
+            openSettingsModal();
+          }
+        } else if (!silent) {
+          showToast(serviceLabel + " 동기화 오류 (HTTP " + status + ")");
+        }
+      }
+
       async function syncGoogleGmail(silent) {
         const token = (data.googleTasksToken || "").trim();
-        if (!token) {
+        if (!token || !hasValidGoogleToken()) {
           if (!silent) {
-            showToast("실시간 Gmail 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
-            openSettingsModal();
+            if ((data.googleClientId || "").trim()) {
+              requestGoogleOAuthPopup(function () { syncGoogleGmail(false); });
+            } else {
+              showToast("🔑 토큰이 없거나 만료되었습니다. [5개 방 가동]에서 Google 로그인 또는 새 토큰을 입력해 주세요.");
+              openSettingsModal();
+            }
           }
           return false;
         }
@@ -1398,7 +1484,10 @@
           const listRes = await fetch(apiUrl, {
             headers: { Authorization: "Bearer " + token }
           });
-          if (!listRes.ok) throw new Error("HTTP " + listRes.status);
+          if (!listRes.ok) {
+            handleGoogleApiHttpError(listRes.status, "Gmail", silent);
+            return false;
+          }
           const listJson = await listRes.json();
           const rawIds = Array.isArray(listJson.messages) ? listJson.messages : [];
           const fetched = [];
@@ -1439,17 +1528,21 @@
           }
           return true;
         } catch (err) {
-          if (!silent) showToast("Gmail 동기화 실패: Gmail API 권한 및 토큰을 확인해 주세요.");
+          if (!silent) showToast("Gmail 네트워크 오류: 인터넷 연결 또는 Google API 설정을 확인해 주세요.");
           return false;
         }
       }
 
       async function syncGoogleTasks(silent) {
         const token = (data.googleTasksToken || "").trim();
-        if (!token) {
+        if (!token || !hasValidGoogleToken()) {
           if (!silent) {
-            showToast("실시간 Tasks 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
-            openSettingsModal();
+            if ((data.googleClientId || "").trim()) {
+              requestGoogleOAuthPopup(function () { syncGoogleTasks(false); });
+            } else {
+              showToast("🔑 토큰이 없거나 만료되었습니다. [5개 방 가동]에서 Google 로그인 또는 새 토큰을 입력해 주세요.");
+              openSettingsModal();
+            }
           }
           return false;
         }
@@ -1458,7 +1551,10 @@
           const res = await fetch("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?showCompleted=true&maxResults=20", {
             headers: { Authorization: "Bearer " + token }
           });
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          if (!res.ok) {
+            handleGoogleApiHttpError(res.status, "Google Tasks", silent);
+            return false;
+          }
           const json = await res.json();
           const items = Array.isArray(json.items) ? json.items : [];
           data.rooms.tasks.todos = items
@@ -1475,28 +1571,37 @@
           if (!silent) showToast("✅ Google Tasks " + data.rooms.tasks.todos.length + "건을 동기화했어요!");
           return true;
         } catch (err) {
-          if (!silent) showToast("Google Tasks 동기화 실패: 토큰 만료 여부를 확인해 주세요.");
+          if (!silent) showToast("Google Tasks 네트워크 오류를 확인해 주세요.");
           return false;
         }
       }
 
       async function syncGoogleCalendar(silent) {
         const token = (data.googleTasksToken || "").trim();
-        if (!token) {
+        if (!token || !hasValidGoogleToken()) {
           if (!silent) {
-            showToast("실시간 캘린더 동기화는 [5개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
-            openSettingsModal();
+            if ((data.googleClientId || "").trim()) {
+              requestGoogleOAuthPopup(function () { syncGoogleCalendar(false); });
+            } else {
+              showToast("🔑 토큰이 없거나 만료되었습니다. [5개 방 가동]에서 Google 로그인 또는 새 토큰을 입력해 주세요.");
+              openSettingsModal();
+            }
           }
           return false;
         }
         if (!silent) showToast("🔄 Google Calendar 일정을 불러오는 중...");
         try {
-          const timeMin = new Date().toISOString();
+          const startOfToday = new Date();
+          startOfToday.setHours(0, 0, 0, 0);
+          const timeMin = startOfToday.toISOString();
           const url = "https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=15&timeMin=" + encodeURIComponent(timeMin);
           const res = await fetch(url, {
             headers: { Authorization: "Bearer " + token }
           });
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          if (!res.ok) {
+            handleGoogleApiHttpError(res.status, "Google Calendar", silent);
+            return false;
+          }
           const json = await res.json();
           const items = Array.isArray(json.items) ? json.items : [];
           data.rooms.schedule.todos = items.map(function (ev) {
@@ -1513,7 +1618,7 @@
           if (!silent) showToast("📅 Google Calendar 일정 " + data.rooms.schedule.todos.length + "건을 불러왔어요!");
           return true;
         } catch (err) {
-          if (!silent) showToast("Google Calendar 동기화 실패: 토큰 권한을 확인해 주세요.");
+          if (!silent) showToast("Google Calendar 네트워크 오류를 확인해 주세요.");
           return false;
         }
       }
@@ -1531,7 +1636,7 @@
         data.lastBriefingTime = formatTimeHHMM(new Date());
 
         const token = (data.googleTasksToken || "").trim();
-        if (token) {
+        if (token && hasValidGoogleToken()) {
           if (!isAutoTrigger) {
             showToast("🔄 오늘의 영어 5문장 및 Gmail 기본 받은편지함·Tasks·캘린더를 동기화합니다...");
           }
@@ -1540,6 +1645,14 @@
             syncGoogleTasks(true),
             syncGoogleGmail(true)
           ]);
+        } else if (!isAutoTrigger) {
+          if ((data.googleClientId || "").trim()) {
+            requestGoogleOAuthPopup();
+            return;
+          } else if (token) {
+            showToast("🔑 기존 Google 토큰이 만료(1시간 경과)되었습니다. 새 토큰을 입력하거나 Client ID로 로그인해 주세요.");
+            openSettingsModal();
+          }
         }
 
         safeSaveData();
@@ -1666,9 +1779,11 @@
                 '<span>' + (data.lastBriefingTime ? '업데이트 ' + escapeHtml(data.lastBriefingTime) : '정시 대기') + '</span>' +
               '</div>' +
               '<div style="font-size:11px; color:var(--muted);">' +
-                ((data.googleTasksToken || "").trim()
+                (hasValidGoogleToken()
                   ? '🟢 Google API 실시간 연동 ON (스팸·프로모션·소셜 자동 차단)'
-                  : '🟡 로컬 데이터 브리핑 중 (실시간 메일·일정은 우측 [5개 방 가동]에서 토큰 입력)') +
+                  : ((data.googleTasksToken || "").trim()
+                      ? '🔴 Google 토큰 만료됨 — 우측 [5개 방 가동]에서 재로그인 또는 새 토큰 입력 필요'
+                      : '🟡 로컬 데이터 브리핑 중 (실시간 메일·일정은 우측 [5개 방 가동]에서 연결)')) +
               '</div>' +
               '<div class="briefing-group">' +
                 '<div class="briefing-group-title">📅 주요 캘린더 일정 (' + activeSchedules.length + '건)</div>' +
@@ -2978,7 +3093,27 @@
 
       // === Settings Modal ===
       const settingsModal = document.getElementById("settingsModal");
+      function updateTokenStatusHint() {
+        const hintEl = document.getElementById("tokenStatusHint");
+        if (!hintEl) return;
+        const tok = (data.googleTasksToken || "").trim();
+        if (!tok) {
+          hintEl.textContent = "⚪ 현재 연결된 토큰이 없습니다.";
+          hintEl.style.color = "#7b6855";
+        } else if (hasValidGoogleToken()) {
+          const remainMin = data.googleTokenExpiresAt
+            ? Math.max(1, Math.round((data.googleTokenExpiresAt - Date.now()) / 60000))
+            : 60;
+          hintEl.textContent = "🟢 토큰 유효함 (약 " + remainMin + "분 남음)";
+          hintEl.style.color = "#16a34a";
+        } else {
+          hintEl.textContent = "🔴 기존 토큰이 만료되었습니다. 위 Google 로그인 버튼으로 갱신하거나 새 토큰을 입력하세요.";
+          hintEl.style.color = "#dc2626";
+        }
+      }
+
       function openSettingsModal() {
+        document.getElementById("googleClientIdInput").value = data.googleClientId || "";
         document.getElementById("googleTokenInput").value = data.googleTasksToken || "";
         document.getElementById("urlOverviewInput").value = data.urls.overview || "";
         document.getElementById("urlHqInput").value = data.urls.hq || "";
@@ -2986,8 +3121,18 @@
         document.getElementById("urlTasksInput").value = data.urls.tasks || "";
         document.getElementById("urlScheduleInput").value = data.urls.schedule || "";
         document.getElementById("urlRestInput").value = data.urls.rest || "";
+        updateTokenStatusHint();
         settingsModal.classList.add("open");
       }
+
+      document.getElementById("btnGoogleOAuthLogin").addEventListener("click", function () {
+        data.googleClientId = document.getElementById("googleClientIdInput").value.trim();
+        safeSaveData();
+        requestGoogleOAuthPopup(function () {
+          settingsModal.classList.remove("open");
+          refreshDailyBriefing(false);
+        });
+      });
 
       document.getElementById("btnSettingsChip").addEventListener("click", openSettingsModal);
       document.getElementById("btnCloseModal").addEventListener("click", function () {
@@ -3017,7 +3162,14 @@
       bindCustomSprite("file4everbae", "4everbae");
 
       document.getElementById("btnSaveSettings").addEventListener("click", function () {
-        data.googleTasksToken = document.getElementById("googleTokenInput").value.trim();
+        data.googleClientId = document.getElementById("googleClientIdInput").value.trim();
+        const newTok = document.getElementById("googleTokenInput").value.trim();
+        if (newTok && newTok !== data.googleTasksToken) {
+          data.googleTokenExpiresAt = Date.now() + 55 * 60 * 1000;
+        } else if (!newTok) {
+          data.googleTokenExpiresAt = 0;
+        }
+        data.googleTasksToken = newTok;
         data.urls.overview = document.getElementById("urlOverviewInput").value.trim() || GOOGLE_GMAIL_URL;
         data.urls.hq = document.getElementById("urlHqInput").value.trim() || GOOGLE_CALENDAR_URL;
         data.urls.gmail = document.getElementById("urlGmailInput").value.trim() || GOOGLE_GMAIL_URL;
