@@ -616,6 +616,7 @@
         <div class="control-bar">
           <button class="pill-chip" id="btnOverviewChip">🗺️ 전체 지도</button>
           <button class="pill-chip motion-on" id="btnMotionChip">✨ 움직임 ON</button>
+          <button class="pill-chip motion-on" id="btnHourlyChip">⏰ 매시간 자동 ON</button>
           <button class="pill-chip" id="btnDownloadHtmlChip" style="background:#f3e5cc; border-color:#d8b882; color:#5c3415;">💾 index.html 다운</button>
           <button class="pill-chip" id="btnSettingsChip"><span class="live-dot"></span> 5개 방 가동</button>
         </div>
@@ -664,6 +665,14 @@
         <label for="googleTokenInput">🔑 Google API OAuth Access Token (직접 입력 시 · 유효시간 1시간)</label>
         <input type="password" id="googleTokenInput" class="text-input" placeholder="ya29.a0... (OAuth Playground 등에서 발급받은 토큰)" />
         <span id="tokenStatusHint" style="font-size:11px; font-weight:600; color:#7c4a21;"></span>
+      </div>
+
+      <div class="field-group">
+        <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; color:#36281c; font-size:12.5px;">
+          <span>⏰ 매시간 자동 동기화 (일정·할일 매시간 / 메일 하루 3회)</span>
+          <input type="checkbox" id="hourlyAutoToggle" checked style="width:16px; height:16px; accent-color:#7c4a21;" />
+        </label>
+        <span style="font-size:11px; font-weight:500;">일정·할일은 매시간 갱신되고, 메일은 08:00·13:00·18:00 하루 3번만 확인해요.</span>
       </div>
 
       <div class="field-group">
@@ -1144,6 +1153,21 @@
         return getTodayIsoDate() + " " + String(now.getHours()).padStart(2, "0") + ":00";
       }
 
+      const GMAIL_CHECK_HOURS = [8, 13, 18];
+
+      function getCurrentGmailSlot() {
+        const now = new Date();
+        const hr = now.getHours();
+        let activeSlotHour = -1;
+        for (let i = 0; i < GMAIL_CHECK_HOURS.length; i++) {
+          if (hr >= GMAIL_CHECK_HOURS[i]) {
+            activeSlotHour = GMAIL_CHECK_HOURS[i];
+          }
+        }
+        if (activeSlotHour === -1) return "";
+        return getTodayIsoDate() + " #" + activeSlotHour;
+      }
+
       function formatTimeHHMM(dateObj) {
         const d = dateObj || new Date();
         return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
@@ -1196,11 +1220,12 @@
             googleTasksToken: typeof parsed.googleTasksToken === "string" ? parsed.googleTasksToken : "",
             googleTokenExpiresAt: typeof parsed.googleTokenExpiresAt === "number" ? parsed.googleTokenExpiresAt : 0,
             gmailMessages: filteredMails.length > 0 ? filteredMails : fallback.gmailMessages,
-            dailyBriefingDate: typeof parsed.dailyBriefingDate === "string" ? parsed.dailyBriefingDate : "",
-            englishSetOffset: typeof parsed.englishSetOffset === "number" ? parsed.englishSetOffset : 0,
-            lastHourlySlot: typeof parsed.lastHourlySlot === "string" ? parsed.lastHourlySlot : "",
-            lastBriefingTime: typeof parsed.lastBriefingTime === "string" ? parsed.lastBriefingTime : "",
-            rooms: rooms
+          dailyBriefingDate: "",
+          englishSetOffset: 0,
+          lastHourlySlot: "",
+          lastGmailSlot: "",
+          lastBriefingTime: "",
+          rooms: rooms
           };
         } catch (e) {
           return fallback;
@@ -1632,7 +1657,14 @@
       // === HQ Daily & Hourly Briefing Refresh ===
       async function refreshDailyBriefing(isAutoTrigger) {
         ensureDailyBriefingSnapshot(false);
-        data.lastHourlySlot = getCurrentHourlySlot();
+        const nowSlot = getCurrentHourlySlot();
+        const nowGmailSlot = getCurrentGmailSlot();
+        const shouldCheckGmail = !isAutoTrigger || (nowGmailSlot && data.lastGmailSlot !== nowGmailSlot);
+
+        data.lastHourlySlot = nowSlot;
+        if (shouldCheckGmail && nowGmailSlot) {
+          data.lastGmailSlot = nowGmailSlot;
+        }
         data.lastBriefingTime = formatTimeHHMM(new Date());
 
         const token = (data.googleTasksToken || "").trim();
@@ -1640,11 +1672,14 @@
           if (!isAutoTrigger) {
             showToast("🔄 오늘의 영어 5문장 및 Gmail 기본 받은편지함·Tasks·캘린더를 동기화합니다...");
           }
-          await Promise.all([
+          const syncTasksList = [
             syncGoogleCalendar(true),
-            syncGoogleTasks(true),
-            syncGoogleGmail(true)
-          ]);
+            syncGoogleTasks(true)
+          ];
+          if (shouldCheckGmail) {
+            syncTasksList.push(syncGoogleGmail(true));
+          }
+          await Promise.all(syncTasksList);
         } else if (!isAutoTrigger) {
           if ((data.googleClientId || "").trim()) {
             requestGoogleOAuthPopup();
@@ -1780,10 +1815,10 @@
               '</div>' +
               '<div style="font-size:11px; color:var(--muted);">' +
                 (hasValidGoogleToken()
-                  ? '🟢 Google API 실시간 연동 ON (스팸·프로모션·소셜 자동 차단)'
+                  ? '🟢 Google API 실시간 연동 ON (일정·할일 매시간 / 메일 하루 3회)'
                   : ((data.googleTasksToken || "").trim()
                       ? '🔴 Google 토큰 만료됨 — 우측 [5개 방 가동]에서 재로그인 또는 새 토큰 입력 필요'
-                      : '🟡 로컬 데이터 브리핑 중 (실시간 메일·일정은 우측 [5개 방 가동]에서 연결)')) +
+                      : '🟡 로컬 데이터 브리핑 중 · 일정·할일 매시간 / 메일 08·13·18시 확인')) +
               '</div>' +
               '<div class="briefing-group">' +
                 '<div class="briefing-group-title">📅 주요 캘린더 일정 (' + activeSchedules.length + '건)</div>' +
@@ -3025,27 +3060,21 @@
         btnMotionChip.textContent = state.motionOn ? "✨ 움직임 ON" : "⏸️ 움직임 OFF";
       });
 
-      function triggerDownloadIndexHtml() {
-        try {
-          const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-          const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "index.html";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-          showToast("💾 index.html 파일 다운로드가 시작되었습니다!");
-        } catch (err) {
-          showToast("다운로드 중 오류가 발생했습니다. 우측 상단 다운로드 아이콘을 이용해 주세요.");
-        }
+      const btnHourlyChip = document.getElementById("btnHourlyChip");
+      function syncHourlyToggleUI() {
+        btnHourlyChip.classList.toggle("motion-on", state.hourlyAutoEnabled);
+        btnHourlyChip.textContent = state.hourlyAutoEnabled ? "⏰ 매시간 자동 ON" : "⏰ 매시간 자동 OFF";
+        const cb = document.getElementById("hourlyAutoToggle");
+        if (cb) cb.checked = state.hourlyAutoEnabled;
       }
+      btnHourlyChip.addEventListener("click", function () {
+        state.hourlyAutoEnabled = !state.hourlyAutoEnabled;
+        syncHourlyToggleUI();
+        showToast(state.hourlyAutoEnabled
+          ? "⏰ 매시간 자동 동기화 ON (일정·할일 매시간 / 메일 하루 3회)"
+          : "⏸️ 매시간 자동 동기화를 껐어요.");
+      });
 
-      document.getElementById("btnDownloadHtmlChip").addEventListener("click", triggerDownloadIndexHtml);
-
-      // === Command Input ===
       document.getElementById("commandForm").addEventListener("submit", function (e) {
         e.preventDefault();
         const input = document.getElementById("commandInput");
@@ -3057,17 +3086,9 @@
         if (low.indexOf("브리핑") !== -1 || low.indexOf("hq") !== -1 || low.indexOf("요약") !== -1) {
           setActiveTab("hq");
           refreshDailyBriefing(false);
-        } else if (low.indexOf("탕비실") !== -1 || low.indexOf("커피") !== -1 || low.indexOf("차") !== -1) {
-          const sp = ROOMS.pantry.spots;
-          actors.uspecial.tu = sp.uspecial.u;
-          actors.uspecial.tv = sp.uspecial.v;
-          actors["4everbae"].tu = sp["4everbae"].u;
-          actors["4everbae"].tv = sp["4everbae"].v;
-          showBubble("uspecial", "☕ 탕비실에서 커피 한 잔 내릴게요!", 3200);
-          showBubble("4everbae", "🍰 디저트랑 함께 잠깐 쉬어요~", 3200);
         } else if (low.indexOf("메일") !== -1 || low.indexOf("gmail") !== -1 || low.indexOf("이메일") !== -1) {
           setActiveTab("gmail");
-          showBubble("uspecial", "📧 Gmail 기본 받은편지함으로 이동할게요!", 3000);
+          showBubble("uspecial", "📧 Gmail 받은편지함으로 이동할게요!", 3000);
         } else if (low.indexOf("할일") !== -1 || low.indexOf("태스크") !== -1 || low.indexOf("task") !== -1) {
           setActiveTab("tasks");
           showBubble("4everbae", "✅ Google Tasks 목록을 확인해요!", 3000);
@@ -3077,6 +3098,15 @@
         } else if (low.indexOf("keep") !== -1 || low.indexOf("킵") !== -1 || low.indexOf("메모") !== -1) {
           setActiveTab("rest");
           showBubble("4everbae", "💡 Keep 메모 라운지로 이동했어요!", 3000);
+        } else if (low.indexOf("탕비실") !== -1 || low.indexOf("커피") !== -1 || low.indexOf("디저트") !== -1) {
+          const sp = ROOMS.pantry.spots;
+          actors.uspecial.tu = sp.uspecial.u;
+          actors.uspecial.tv = sp.uspecial.v;
+          actors["4everbae"].tu = sp["4everbae"].u;
+          actors["4everbae"].tv = sp["4everbae"].v;
+          showBubble("uspecial", "☕ 탕비실 커피 타임!", 3200);
+          showBubble("4everbae", "🍰 디저트 챙겨갈게요!", 3200);
+          showToast("☕ 탕비실로 이동했습니다!");
         } else {
           const targetRoom = ROOMS[state.activeTab] && state.activeTab !== "pantry" ? state.activeTab : "hq";
           data.rooms[targetRoom].todos.push({
@@ -3115,6 +3145,7 @@
       function openSettingsModal() {
         document.getElementById("googleClientIdInput").value = data.googleClientId || "";
         document.getElementById("googleTokenInput").value = data.googleTasksToken || "";
+        document.getElementById("hourlyAutoToggle").checked = state.hourlyAutoEnabled;
         document.getElementById("urlOverviewInput").value = data.urls.overview || "";
         document.getElementById("urlHqInput").value = data.urls.hq || "";
         document.getElementById("urlGmailInput").value = data.urls.gmail || "";
@@ -3163,6 +3194,8 @@
 
       document.getElementById("btnSaveSettings").addEventListener("click", function () {
         data.googleClientId = document.getElementById("googleClientIdInput").value.trim();
+        state.hourlyAutoEnabled = Boolean(document.getElementById("hourlyAutoToggle").checked);
+        syncHourlyToggleUI();
         const newTok = document.getElementById("googleTokenInput").value.trim();
         if (newTok && newTok !== data.googleTasksToken) {
           data.googleTokenExpiresAt = Date.now() + 55 * 60 * 1000;
