@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #f6efe4;
@@ -633,8 +634,15 @@
       </div>
 
       <div class="field-group">
-        <label for="googleTokenInput">🔑 Google OAuth 액세스 토큰 (선택)</label>
-        <input type="password" id="googleTokenInput" class="text-input" placeholder="ya29... 입력 시 실시간 메일·일정·할일 연동" />
+        <label for="googleClientIdInput">🌐 Google OAuth Client ID (최초 1회 등록 · 매시간 토큰 복사 불필요)</label>
+        <input type="text" id="googleClientIdInput" class="text-input" placeholder="xxxx-xxxx.apps.googleusercontent.com" />
+        <button type="button" class="primary-cta" id="btnGoogleOneClickLogin" style="margin-top:4px;">🔐 Google 계정으로 원클릭 로그인 &amp; 연동</button>
+        <span style="font-size:11px; color:var(--muted); font-weight:500;">Client ID를 한 번 저장하면 이후엔 버튼 클릭 한 번으로 Gmail·일정·할일이 연동됩니다.</span>
+      </div>
+
+      <div class="field-group">
+        <label for="googleTokenInput">🔑 (선택) 임시 액세스 토큰 직접 입력</label>
+        <input type="password" id="googleTokenInput" class="text-input" placeholder="ya29... 직접 입력 시 사용" />
       </div>
 
       <div class="field-group">
@@ -655,6 +663,15 @@
   <script>
     (function () {
       const STORAGE_KEY = "uspecial_4everbae_secretariat_v6";
+      const SPRITE_STORAGE_KEYS = {
+        uspecial: "uspecial_4everbae_sprite_uspecial",
+        "4everbae": "uspecial_4everbae_sprite_4everbae"
+      };
+      const GOOGLE_SCOPES = [
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly",
+        "https://www.googleapis.com/auth/tasks.readonly"
+      ].join(" ");
       const GOOGLE_GMAIL_URL = "https://mail.google.com/";
       const GOOGLE_TASKS_URL = "https://tasks.google.com/";
       const GOOGLE_CALENDAR_URL = "https://calendar.google.com/";
@@ -757,7 +774,9 @@
           schedule: GOOGLE_CALENDAR_URL,
           rest: GOOGLE_KEEP_URL
         },
+        googleClientId: "",
         googleTasksToken: "",
+        tokenExpiresAt: 0,
         gmailMessages: [
           { id: "m1", subject: "[중요] 주간 자동화 스프린트 일정 확정 안내", from: "team@workspace.com", important: true },
           { id: "m2", subject: "[긴급] 신규 파트너십 제안서 회신 요청", from: "partner@client.co.kr", important: true },
@@ -828,7 +847,9 @@
           });
           return {
             urls: urls,
+            googleClientId: typeof parsed.googleClientId === "string" ? parsed.googleClientId : "",
             googleTasksToken: typeof parsed.googleTasksToken === "string" ? parsed.googleTasksToken : "",
+            tokenExpiresAt: typeof parsed.tokenExpiresAt === "number" ? parsed.tokenExpiresAt : 0,
             gmailMessages: Array.isArray(parsed.gmailMessages) && parsed.gmailMessages.length > 0 ? parsed.gmailMessages : fallback.gmailMessages,
             dailyBriefingDate: typeof parsed.dailyBriefingDate === "string" ? parsed.dailyBriefingDate : "",
             lastHourlySlot: typeof parsed.lastHourlySlot === "string" ? parsed.lastHourlySlot : "",
@@ -884,24 +905,18 @@
         }
       };
 
-      // 남자 캐릭터(./uspecial.png)와 여자 캐릭터(./4everbae.png) 파일 기본 로드 + 저장된 커스텀 스프라이트 지원
-      const SPRITE_STORAGE_KEYS = {
-        uspecial: "uspecial_custom_sprite_v1",
-        "4everbae": "4everbae_custom_sprite_v1"
-      };
-
-      function applySpriteSource(actorKey, src, isFallback) {
+      function applySpriteSource(actorKey, src, candidateList) {
         const img = new Image();
         img.onload = function () {
-          state.customSprites[actorKey] = img;
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            state.customSprites[actorKey] = img;
+          }
         };
         img.onerror = function () {
-          if (!isFallback) {
-            const defaultFile = actorKey === "uspecial" ? "./uspecial.png" : "./4everbae.png";
-            if (src !== defaultFile) {
-              applySpriteSource(actorKey, defaultFile, true);
-              return;
-            }
+          if (Array.isArray(candidateList) && candidateList.length > 0) {
+            const nextSrc = candidateList.shift();
+            applySpriteSource(actorKey, nextSrc, candidateList);
+            return;
           }
           state.customSprites[actorKey] = null;
         };
@@ -909,16 +924,22 @@
       }
 
       function loadCharacterSprites() {
-        const defaultFiles = {
-          uspecial: "./uspecial.png",
-          "4everbae": "./4everbae.png"
+        const candidatesMap = {
+          uspecial: ["uspecial.png", "./uspecial.png", "assets/uspecial.png", "images/uspecial.png"],
+          "4everbae": ["4everbae.png", "./4everbae.png", "assets/4everbae.png", "images/4everbae.png"]
         };
-        Object.keys(defaultFiles).forEach(function (key) {
+        Object.keys(candidatesMap).forEach(function (key) {
           let savedDataUrl = "";
           try {
             savedDataUrl = localStorage.getItem(SPRITE_STORAGE_KEYS[key]) || "";
           } catch (e) {}
-          applySpriteSource(key, savedDataUrl || defaultFiles[key], !savedDataUrl);
+          const list = candidatesMap[key].slice();
+          if (savedDataUrl) {
+            applySpriteSource(key, savedDataUrl, list);
+          } else {
+            const first = list.shift();
+            applySpriteSource(key, first, list);
+          }
         });
       }
       loadCharacterSprites();
@@ -990,7 +1011,7 @@
 
       // === 2.5D Isometric Projection ===
       let W = 600;
-      let H = 560;
+      let H = 618;
 
       function resizeCanvas() {
         const rect = stage.getBoundingClientRect();
@@ -1029,13 +1050,63 @@
         };
       }
 
+      // === Google One-Click OAuth Popup (No hourly manual token paste) ===
+      let gisTokenClient = null;
+      let gisConfiguredClientId = "";
+
+      function isTokenValid() {
+        if (!(data.googleTasksToken || "").trim()) return false;
+        if (data.tokenExpiresAt && Date.now() > data.tokenExpiresAt - 60000) return false;
+        return true;
+      }
+
+      function requestGooglePopupAuth(silentPrompt) {
+        const clientId = (data.googleClientId || "").trim();
+        if (!clientId) {
+          if (!silentPrompt) {
+            showToast("먼저 Google OAuth Client ID(...apps.googleusercontent.com)를 입력해 주세요.");
+            openSettingsModal();
+          }
+          return;
+        }
+        if (!(window.google && window.google.accounts && window.google.accounts.oauth2)) {
+          if (!silentPrompt) {
+            showToast("Google 로그인 모듈을 불러오는 중입니다. 잠시 후 다시 눌러주세요.");
+          }
+          return;
+        }
+        if (!gisTokenClient || gisConfiguredClientId !== clientId) {
+          gisTokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: GOOGLE_SCOPES,
+            callback: function (resp) {
+              if (resp && resp.access_token) {
+                data.googleTasksToken = resp.access_token;
+                const expiresSec = Number(resp.expires_in) || 3500;
+                data.tokenExpiresAt = Date.now() + expiresSec * 1000;
+                safeSaveData();
+                settingsModal.classList.remove("open");
+                showToast("✅ Google 계정 연결 완료! 메일·일정·할일을 동기화합니다.");
+                refreshDailyBriefing(false);
+              }
+            }
+          });
+          gisConfiguredClientId = clientId;
+        }
+        gisTokenClient.requestAccessToken({ prompt: silentPrompt ? "" : "consent" });
+      }
+
       // === Google APIs Sync (Optional via OAuth Token) ===
       async function syncGoogleGmail(silent) {
         const token = (data.googleTasksToken || "").trim();
         if (!token) {
           if (!silent) {
-            showToast("실시간 Gmail 동기화는 [6개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
-            openSettingsModal();
+            if ((data.googleClientId || "").trim()) {
+              requestGooglePopupAuth(false);
+            } else {
+              showToast("실시간 Gmail 동기화는 [6개 방 가동]에서 Google 원클릭 로그인을 연결하면 사용할 수 있어요.");
+              openSettingsModal();
+            }
           }
           return false;
         }
@@ -1083,8 +1154,12 @@
         const token = (data.googleTasksToken || "").trim();
         if (!token) {
           if (!silent) {
-            showToast("실시간 Tasks 동기화는 [6개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
-            openSettingsModal();
+            if ((data.googleClientId || "").trim()) {
+              requestGooglePopupAuth(false);
+            } else {
+              showToast("실시간 Tasks 동기화는 [6개 방 가동]에서 Google 원클릭 로그인을 연결하면 사용할 수 있어요.");
+              openSettingsModal();
+            }
           }
           return false;
         }
@@ -1115,8 +1190,12 @@
         const token = (data.googleTasksToken || "").trim();
         if (!token) {
           if (!silent) {
-            showToast("실시간 캘린더 동기화는 [6개 방 가동] 설정에 Google OAuth 토큰을 입력하면 사용할 수 있어요.");
-            openSettingsModal();
+            if ((data.googleClientId || "").trim()) {
+              requestGooglePopupAuth(false);
+            } else {
+              showToast("실시간 캘린더 동기화는 [6개 방 가동]에서 Google 원클릭 로그인을 연결하면 사용할 수 있어요.");
+              openSettingsModal();
+            }
           }
           return false;
         }
@@ -1159,6 +1238,9 @@
         data.lastBriefingTime = formatTimeHHMM(new Date());
 
         const token = (data.googleTasksToken || "").trim();
+        if (token && !isTokenValid() && (data.googleClientId || "").trim()) {
+          requestGooglePopupAuth(true);
+        }
         if (token) {
           if (!isAutoTrigger) {
             showToast("🔄 오늘의 Gmail · Google Tasks · 캘린더를 동기화해 브리핑을 정리합니다...");
@@ -2038,34 +2120,33 @@
         const customImg = state.customSprites[a.id];
 
         ctx.save();
-        ctx.fillStyle = "rgba(54, 34, 14, 0.22)";
+        ctx.fillStyle = "rgba(54, 34, 14, 0.24)";
         ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y + 2, 16, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(pos.x, pos.y + 2, 17, 8.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         if (customImg && customImg.complete && customImg.naturalWidth > 0) {
-          const ch = 92;
+          const ch = 104;
           const cw = (customImg.naturalWidth / customImg.naturalHeight) * ch;
-          ctx.drawImage(customImg, pos.x - cw / 2, pos.y - ch - bounce + 6, cw, ch);
+          ctx.drawImage(customImg, pos.x - cw / 2, pos.y - ch - bounce + 8, cw, ch);
         } else {
-          // 첨부된 uspecial.png & 4everbae.png 치비 비서 캐릭터 디테일 렌더링
+          // 첨부된 uspecial.png & 4everbae.png 치비 비서 캐릭터 정교 렌더링
           const isSw = a.id === "uspecial";
           const yBase = pos.y - bounce;
-          const walkSwing = a.moving ? Math.sin(a.walkPhase) * 3.2 : 0;
+          const walkSwing = a.moving ? Math.sin(a.walkPhase) * 3.4 : 0;
 
           ctx.save();
           if (isSw) {
-            // uspecial: 슬레이트 블루 수트, 화이트 셔츠, 갈색 구두, 오른손 인사, 왼손 태블릿
-            // Shoes & Trousers
+            // uspecial: 5:5 가르마 웨이브 브라운 헤어, 슬레이트 블루 수트, 화이트 셔츠, 오른손 인사, 왼손 실버 태블릿
             ctx.fillStyle = "#5c341d";
             ctx.beginPath();
-            ctx.ellipse(pos.x - 5.5, yBase - 2 + walkSwing * 0.4, 4.2, 2.5, 0, 0, Math.PI * 2);
-            ctx.ellipse(pos.x + 5.5, yBase - 2 - walkSwing * 0.4, 4.2, 2.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(pos.x - 5.5, yBase - 2 + walkSwing * 0.4, 4.4, 2.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(pos.x + 5.5, yBase - 2 - walkSwing * 0.4, 4.4, 2.5, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.fillStyle = "#3f4d63";
-            ctx.strokeStyle = "#2b211a";
+            ctx.fillStyle = "#3a4961";
+            ctx.strokeStyle = "#2b1d12";
             ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.roundRect(pos.x - 9.5, yBase - 22, 8.5, 19, 3);
@@ -2073,20 +2154,24 @@
             ctx.fill();
             ctx.stroke();
 
-            // Waving Left Arm (Viewer's left)
-            ctx.fillStyle = "#6c82a3";
+            // Waving Arm (Viewer's left)
+            ctx.save();
+            ctx.translate(pos.x - 14, yBase - 36);
+            ctx.rotate(-0.35 + Math.sin(state.tick * 4) * 0.08);
+            ctx.fillStyle = "#6e85a8";
             ctx.beginPath();
-            ctx.roundRect(pos.x - 20, yBase - 44, 7.5, 15, 3.5);
+            ctx.roundRect(-4, -14, 7.5, 15, 3.5);
             ctx.fill();
             ctx.stroke();
             ctx.fillStyle = "#fde6d0";
             ctx.beginPath();
-            ctx.arc(pos.x - 18.5, yBase - 46, 3.8, 0, Math.PI * 2);
+            ctx.arc(-0.5, -16, 4, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
+            ctx.restore();
 
-            // Jacket & White Inner Shirt
-            ctx.fillStyle = "#6c82a3";
+            // Slate Blue Suit Jacket & White Shirt
+            ctx.fillStyle = "#6e85a8";
             ctx.beginPath();
             ctx.roundRect(pos.x - 12.5, yBase - 42, 25, 22, 6);
             ctx.fill();
@@ -2094,59 +2179,58 @@
 
             ctx.fillStyle = "#ffffff";
             ctx.beginPath();
-            ctx.moveTo(pos.x - 4.5, yBase - 42);
-            ctx.lineTo(pos.x + 4.5, yBase - 42);
+            ctx.moveTo(pos.x - 4.8, yBase - 42);
+            ctx.lineTo(pos.x + 4.8, yBase - 42);
             ctx.lineTo(pos.x + 2.5, yBase - 22);
             ctx.lineTo(pos.x - 2.5, yBase - 22);
             ctx.closePath();
             ctx.fill();
 
-            // Silver Tablet held on right side
+            // Silver Tablet
             ctx.fillStyle = "#cbd5e1";
             ctx.strokeStyle = "#475569";
             ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.roundRect(pos.x + 1, yBase - 36, 12, 16, 2.5);
+            ctx.roundRect(pos.x + 1, yBase - 36, 12.5, 16, 2.5);
             ctx.fill();
             ctx.stroke();
 
             // Right Arm holding tablet
-            ctx.fillStyle = "#6c82a3";
-            ctx.strokeStyle = "#2b211a";
+            ctx.fillStyle = "#6e85a8";
+            ctx.strokeStyle = "#2b1d12";
             ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.roundRect(pos.x + 9, yBase - 40, 7, 15, 3.5);
             ctx.fill();
             ctx.stroke();
 
-            // Chibi Head & Parted Brown Hair
+            // Head & Center-Parted Brown Hair
             ctx.fillStyle = "#fde6d0";
             ctx.beginPath();
-            ctx.arc(pos.x, yBase - 57, 16.5, 0, Math.PI * 2);
+            ctx.arc(pos.x, yBase - 57, 17, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
             ctx.fillStyle = "#5b3a29";
             ctx.beginPath();
-            ctx.arc(pos.x - 4, yBase - 61, 13.5, Math.PI * 0.85, Math.PI * 2.05);
-            ctx.arc(pos.x + 5, yBase - 61, 13.5, Math.PI * 0.95, Math.PI * 2.15);
+            ctx.arc(pos.x - 5, yBase - 61, 13.5, Math.PI * 0.85, Math.PI * 2.04);
+            ctx.arc(pos.x + 5, yBase - 61, 13.5, Math.PI * 0.96, Math.PI * 2.15);
             ctx.fill();
             ctx.stroke();
           } else {
-            // 4everbae: 크림 베이지 투피스 정장, 웨이브 볼륨 단발, 오른손 스타일러스 펜, 왼손 태블릿
-            // Back wavy hair volume
-            ctx.fillStyle = "#4a2c1d";
+            // 4everbae: 풍성한 다크브라운 웨이브 단발, 크림 베이지 투피스 정장, 스타일러스 펜 & 태블릿
+            ctx.fillStyle = "#482a1b";
             ctx.strokeStyle = "#2b1a12";
             ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.arc(pos.x - 11, yBase - 52, 10, 0, Math.PI * 2);
-            ctx.arc(pos.x + 11, yBase - 52, 10, 0, Math.PI * 2);
-            ctx.arc(pos.x - 13, yBase - 43, 8, 0, Math.PI * 2);
-            ctx.arc(pos.x + 13, yBase - 43, 8, 0, Math.PI * 2);
+            ctx.arc(pos.x - 11.5, yBase - 52, 10.5, 0, Math.PI * 2);
+            ctx.arc(pos.x + 11.5, yBase - 52, 10.5, 0, Math.PI * 2);
+            ctx.arc(pos.x - 13.5, yBase - 43, 8.5, 0, Math.PI * 2);
+            ctx.arc(pos.x + 13.5, yBase - 43, 8.5, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
-            // Legs & Cream Heels
+            // Legs & Cream Pumps
             ctx.fillStyle = "#fbd8be";
             ctx.beginPath();
             ctx.roundRect(pos.x - 6.5, yBase - 19, 5.5, 16, 2.5);
@@ -2160,7 +2244,7 @@
             ctx.ellipse(pos.x + 4.2, yBase - 2, 4.2, 2.4, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Cream Skirt & Tailored Jacket
+            // Cream Beige Skirt & Jacket
             ctx.fillStyle = "#f5e4d0";
             ctx.beginPath();
             ctx.roundRect(pos.x - 10.5, yBase - 27, 21, 13, 4);
@@ -2173,7 +2257,7 @@
             ctx.fill();
             ctx.stroke();
 
-            // Raised Hand with Black Stylus Pen (Viewer's left)
+            // Raised Hand with Black Stylus Pen
             ctx.fillStyle = "#faeee0";
             ctx.beginPath();
             ctx.roundRect(pos.x - 19, yBase - 44, 7, 13, 3.5);
@@ -2185,59 +2269,59 @@
             ctx.fill();
             ctx.stroke();
             ctx.strokeStyle = "#1e293b";
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 2.1;
             ctx.beginPath();
             ctx.moveTo(pos.x - 17, yBase - 44);
-            ctx.lineTo(pos.x - 22, yBase - 53);
+            ctx.lineTo(pos.x - 22.5, yBase - 54);
             ctx.stroke();
 
-            // Silver Tablet held on right side
+            // Silver Tablet
             ctx.fillStyle = "#cbd5e1";
             ctx.strokeStyle = "#475569";
             ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.roundRect(pos.x + 1, yBase - 36, 12, 15, 2.5);
+            ctx.roundRect(pos.x + 1, yBase - 36, 12.5, 15, 2.5);
             ctx.fill();
             ctx.stroke();
 
-            // Head & Front Wavy Hair
+            // Head & Wavy Front Hair
             ctx.fillStyle = "#fde6d0";
             ctx.strokeStyle = "#2b1a12";
             ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.arc(pos.x, yBase - 57, 16, 0, Math.PI * 2);
+            ctx.arc(pos.x, yBase - 57, 16.5, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
             ctx.fillStyle = "#523222";
             ctx.beginPath();
-            ctx.arc(pos.x - 3, yBase - 61, 14, Math.PI * 0.85, Math.PI * 2.02);
-            ctx.arc(pos.x + 5, yBase - 61, 14, Math.PI * 0.98, Math.PI * 2.15);
+            ctx.arc(pos.x - 3.5, yBase - 61, 14.2, Math.PI * 0.85, Math.PI * 2.02);
+            ctx.arc(pos.x + 5.5, yBase - 61, 14.2, Math.PI * 0.98, Math.PI * 2.15);
             ctx.fill();
             ctx.stroke();
           }
 
-          // Eyes, Blush & Gentle Smile (Both characters)
+          // Eyes, Blush & Smile
           ctx.fillStyle = "#2b1d12";
           if (a.blinking) {
             ctx.fillRect(pos.x - 7.5, yBase - 56, 4.8, 1.8);
             ctx.fillRect(pos.x + 2.7, yBase - 56, 4.8, 1.8);
           } else {
             ctx.beginPath();
-            ctx.arc(pos.x - 5.4, yBase - 56, 2.4, 0, Math.PI * 2);
-            ctx.arc(pos.x + 5.4, yBase - 56, 2.4, 0, Math.PI * 2);
+            ctx.arc(pos.x - 5.4, yBase - 56, 2.5, 0, Math.PI * 2);
+            ctx.arc(pos.x + 5.4, yBase - 56, 2.5, 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = "#ffffff";
             ctx.beginPath();
-            ctx.arc(pos.x - 6.1, yBase - 56.8, 0.85, 0, Math.PI * 2);
-            ctx.arc(pos.x + 4.7, yBase - 56.8, 0.85, 0, Math.PI * 2);
+            ctx.arc(pos.x - 6.1, yBase - 56.8, 0.9, 0, Math.PI * 2);
+            ctx.arc(pos.x + 4.7, yBase - 56.8, 0.9, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          ctx.fillStyle = "rgba(244, 114, 182, 0.28)";
+          ctx.fillStyle = "rgba(244, 114, 182, 0.3)";
           ctx.beginPath();
-          ctx.ellipse(pos.x - 8.5, yBase - 52.5, 2.6, 1.4, 0, 0, Math.PI * 2);
-          ctx.ellipse(pos.x + 8.5, yBase - 52.5, 2.6, 1.4, 0, 0, Math.PI * 2);
+          ctx.ellipse(pos.x - 8.5, yBase - 52.5, 2.7, 1.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(pos.x + 8.5, yBase - 52.5, 2.7, 1.5, 0, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.strokeStyle = "#8c4a3c";
@@ -2419,10 +2503,21 @@
       // === Settings Modal ===
       const settingsModal = document.getElementById("settingsModal");
       function openSettingsModal() {
+        const clientInp = document.getElementById("googleClientIdInput");
+        if (clientInp) clientInp.value = data.googleClientId || "";
         const tokenInp = document.getElementById("googleTokenInput");
         if (tokenInp) tokenInp.value = data.googleTasksToken || "";
         settingsModal.classList.add("open");
       }
+
+      document.getElementById("btnGoogleOneClickLogin").addEventListener("click", function () {
+        const clientInp = document.getElementById("googleClientIdInput");
+        if (clientInp) {
+          data.googleClientId = clientInp.value.trim();
+          safeSaveData();
+        }
+        requestGooglePopupAuth(false);
+      });
 
       document.getElementById("btnSettingsChip").addEventListener("click", openSettingsModal);
       document.getElementById("btnCloseModal").addEventListener("click", function () {
@@ -2454,6 +2549,8 @@
       bindCustomSprite("file4everbae", "4everbae");
 
       document.getElementById("btnSaveSettings").addEventListener("click", function () {
+        const clientInp = document.getElementById("googleClientIdInput");
+        if (clientInp) data.googleClientId = clientInp.value.trim();
         const tokenInp = document.getElementById("googleTokenInput");
         if (tokenInp) data.googleTasksToken = tokenInp.value.trim();
         safeSaveData();
@@ -2462,6 +2559,8 @@
         showToast("✅ 설정이 저장되었습니다!");
         if (data.googleTasksToken) {
           refreshDailyBriefing(false);
+        } else if (data.googleClientId) {
+          requestGooglePopupAuth(false);
         }
       });
 
