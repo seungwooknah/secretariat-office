@@ -620,7 +620,7 @@
     </div>
 
     <footer class="footer-note">
-      체크 표시와 메모, 직접 추가한 할 일은 이 브라우저에 저장돼요. HQ 회의실 · 탕비실 · Gmail 우체통 · 할일 워크스테이션 · 일정 소파 · Keep 라운지와 uspecial · 4everbae 캐릭터가 반영되었습니다.
+      체크 표시와 메모, 직접 추가한 할 일은 이 브라우저에 저장돼요. HQ 회의실 · 탕비실 · Gmail 우체통 · 할일 워크스테이션 · 일정 소파 · Keep 라운지와 남자(./uspecial.png) · 여자(./4everbae.png) 캐릭터가 반영되었습니다.
     </footer>
   </div>
 
@@ -884,24 +884,44 @@
         }
       };
 
-      // 첨부된 uspecial.png / 4everbae.png 기본 로드 (파일 존재 시 즉시 반영, 미존재 시 상세 벡터 폴백)
-      function loadDefaultCharacterSprites() {
+      // 남자 캐릭터(./uspecial.png)와 여자 캐릭터(./4everbae.png) 파일 기본 로드 + 저장된 커스텀 스프라이트 지원
+      const SPRITE_STORAGE_KEYS = {
+        uspecial: "uspecial_custom_sprite_v1",
+        "4everbae": "4everbae_custom_sprite_v1"
+      };
+
+      function applySpriteSource(actorKey, src, isFallback) {
+        const img = new Image();
+        img.onload = function () {
+          state.customSprites[actorKey] = img;
+        };
+        img.onerror = function () {
+          if (!isFallback) {
+            const defaultFile = actorKey === "uspecial" ? "./uspecial.png" : "./4everbae.png";
+            if (src !== defaultFile) {
+              applySpriteSource(actorKey, defaultFile, true);
+              return;
+            }
+          }
+          state.customSprites[actorKey] = null;
+        };
+        img.src = src;
+      }
+
+      function loadCharacterSprites() {
         const defaultFiles = {
-          uspecial: "uspecial.png",
-          "4everbae": "4everbae.png"
+          uspecial: "./uspecial.png",
+          "4everbae": "./4everbae.png"
         };
         Object.keys(defaultFiles).forEach(function (key) {
-          const img = new Image();
-          img.onload = function () {
-            state.customSprites[key] = img;
-          };
-          img.onerror = function () {
-            state.customSprites[key] = null;
-          };
-          img.src = defaultFiles[key];
+          let savedDataUrl = "";
+          try {
+            savedDataUrl = localStorage.getItem(SPRITE_STORAGE_KEYS[key]) || "";
+          } catch (e) {}
+          applySpriteSource(key, savedDataUrl || defaultFiles[key], !savedDataUrl);
         });
       }
-      loadDefaultCharacterSprites();
+      loadCharacterSprites();
 
       const actors = {
         uspecial: {
@@ -2420,12 +2440,12 @@
           if (!file) return;
           const reader = new FileReader();
           reader.onload = function (ev) {
-            const img = new Image();
-            img.onload = function () {
-              state.customSprites[actorKey] = img;
-              showToast("🎨 " + actorKey + " 캐릭터 이미지가 적용되었어요!");
-            };
-            img.src = ev.target.result;
+            const dataUrl = ev.target.result;
+            try {
+              localStorage.setItem(SPRITE_STORAGE_KEYS[actorKey], dataUrl);
+            } catch (err) {}
+            applySpriteSource(actorKey, dataUrl, true);
+            showToast("🎨 " + actorKey + " 캐릭터 이미지가 적용되었어요!");
           };
           reader.readAsDataURL(file);
         });
