@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:;" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -479,9 +482,12 @@
           <div style="font-size:13.5px; font-weight:800; color:var(--wood); margin-top:4px;" id="japaneseSectionTitle">🇯🇵 매일 일본어</div>
           <ul class="todo-list" id="japaneseList" style="max-height:none; overflow-y:visible;"></ul>
 
-          <div class="status-footer">
+          <div class="status-footer" style="flex-wrap:wrap; gap:6px;">
             <span><span class="live-dot"></span>개방형 HQ · 5개 독립 방</span>
-            <button type="button" class="pill-btn" id="btnOpenOAuthModal">⚙️ Google 연동 설정</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="pill-btn" id="btnResetLocalStorage" title="공용 기기 사용 후 저장된 로컬 데이터 초기화">🗑️ 캐시 초기화</button>
+              <button type="button" class="pill-btn" id="btnOpenOAuthModal">⚙️ Google 연동 설정</button>
+            </div>
           </div>
         </section>
       </aside>
@@ -1301,6 +1307,21 @@
         const parts = (dateStr || "").split("-");
         if (parts.length !== 3) return dateStr || "";
         return Number(parts[1]) + "/" + Number(parts[2]);
+      }
+
+      function getTodayLocalISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      function sortDDaysByDate(list) {
+        if (!Array.isArray(list)) return [];
+        return list.slice().sort(function (a, b) {
+          return String(a.date || "").localeCompare(String(b.date || ""));
+        });
       }
 
       function drawRoundedRectPath(context, x, y, w, h, r) {
@@ -2705,8 +2726,10 @@
           const weatherDisplay = weatherState.temp !== null
             ? weatherState.icon + " 서울 " + weatherState.temp + "°C · " + weatherState.desc
             : weatherState.icon + " " + weatherState.desc;
-          const ddayList = Array.isArray(appData.ddays) ? appData.ddays : [];
-          const ddayItemsHtml = ddayList.map(function (item, idx) {
+          const sortedDDays = sortDDaysByDate(appData.ddays);
+          appData.ddays = sortedDDays;
+          const todayIsoStr = getTodayLocalISO();
+          const ddayItemsHtml = sortedDDays.map(function (item, idx) {
             const badge = formatDDayBadge(item.date);
             const isUrgent = badge === "D-Day" || badge === "D-1";
             return (
@@ -2728,7 +2751,7 @@
               '</div>' +
               ddayItemsHtml +
               '<form id="ddayAddForm" style="display:flex; gap:5px; margin-top:2px; flex-wrap:wrap;">' +
-                '<input type="date" class="text-input" id="ddayDateInput" value="2026-12-02" style="flex:0 0 132px; padding:6px 8px; font-size:12.5px;" />' +
+                '<input type="date" class="text-input" id="ddayDateInput" value="' + todayIsoStr + '" style="flex:0 0 132px; padding:6px 8px; font-size:12.5px;" />' +
                 '<input type="text" class="text-input" id="ddayTitleInput" placeholder="D-Day 일정 (예: 프로젝트 마감)" style="padding:6px 9px; font-size:12.5px;" autocomplete="off" />' +
                 '<button type="submit" class="small-btn" style="padding:6px 10px; font-size:12px;">+ D-Day</button>' +
               '</form>' +
@@ -2838,9 +2861,10 @@
               }
               if (!Array.isArray(appData.ddays)) appData.ddays = [];
               appData.ddays.push({ title: tVal, date: dVal });
+              appData.ddays = sortDDaysByDate(appData.ddays);
               saveStateData();
               renderRightPanel();
-              showToast("🎯 D-Day 일정이 등록되었습니다.");
+              showToast("🎯 D-Day 일정이 날짜순으로 등록되었습니다.");
             });
           }
           infoCard.querySelectorAll("[data-del-dday]").forEach(function (btn) {
@@ -3134,6 +3158,42 @@
         document.getElementById("oauthModal").classList.add("open");
       });
 
+      let resetConfirmArmed = false;
+      let resetConfirmTimer = null;
+      const btnResetLocalStorage = document.getElementById("btnResetLocalStorage");
+      if (btnResetLocalStorage) {
+        btnResetLocalStorage.addEventListener("click", function () {
+          if (!resetConfirmArmed) {
+            resetConfirmArmed = true;
+            btnResetLocalStorage.textContent = "⚠️ 한 번 더 누르면 초기화";
+            btnResetLocalStorage.style.borderColor = "#dc2626";
+            btnResetLocalStorage.style.color = "#b91c1c";
+            showToast("공용 기기 보호: 4초 안에 한 번 더 누르면 로컬 캐시가 초기화됩니다.");
+            clearTimeout(resetConfirmTimer);
+            resetConfirmTimer = setTimeout(function () {
+              resetConfirmArmed = false;
+              btnResetLocalStorage.textContent = "🗑️ 캐시 초기화";
+              btnResetLocalStorage.style.borderColor = "";
+              btnResetLocalStorage.style.color = "";
+            }, 4000);
+            return;
+          }
+          clearTimeout(resetConfirmTimer);
+          resetConfirmArmed = false;
+          btnResetLocalStorage.textContent = "🗑️ 캐시 초기화";
+          btnResetLocalStorage.style.borderColor = "";
+          btnResetLocalStorage.style.color = "";
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (e) {}
+          accessToken = "";
+          tokenClient = null;
+          appData = loadStateData();
+          selectZone("hq", true);
+          showToast("🧹 로컬 저장소와 인증 정보가 깨끗하게 초기화되었습니다.");
+        });
+      }
+
       document.getElementById("btnCloseOAuthModal").addEventListener("click", function () {
         document.getElementById("oauthModal").classList.remove("open");
       });
@@ -3235,11 +3295,11 @@
         requestAnimationFrame(loop);
       }
 
-      setInterval(function () {
-        if (performance.now() - lastFrameNow > 120) {
-          loop(performance.now());
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          lastFrameNow = performance.now();
         }
-      }, 150);
+      });
 
       window.addEventListener("resize", resizeCanvas);
 
