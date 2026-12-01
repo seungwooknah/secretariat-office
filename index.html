@@ -99,14 +99,14 @@
     }
     .dot.connected { background: #2b6cb0; box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.22); }
 
-    /* 메인 2단 그리드 */
+    /* 메인 2단 그리드: 좌측 디오라마 영역 ~20% 확대, 우측 텍스트 패널 슬림화 */
     .main-grid {
       flex: 1;
       display: grid;
-      grid-template-columns: 1.58fr 1fr;
-      gap: 16px;
-      padding: 16px 20px;
-      max-width: 1520px;
+      grid-template-columns: 2.35fr 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      max-width: 1760px;
       width: 100%;
       margin: 0 auto;
     }
@@ -123,14 +123,14 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      min-height: 580px;
+      min-height: 620px;
     }
 
     .diorama-stage {
       position: relative;
       flex: 1;
       width: 100%;
-      min-height: 520px;
+      min-height: 560px;
       background: radial-gradient(circle at 50% 42%, #fbf6ee 0%, #eadcc8 100%);
       overflow: hidden;
     }
@@ -199,18 +199,18 @@
       cursor: pointer;
     }
 
-    /* 우측 패널 */
+    /* 우측 패널 (슬림·컴팩트 레이아웃) */
     .side-panel {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 11px;
     }
 
     .card {
       background: var(--panel-bg);
       border: 1px solid var(--border-soft);
-      border-radius: 20px;
-      padding: 16px 18px;
+      border-radius: 18px;
+      padding: 13px 14px;
       box-shadow: var(--shadow-soft);
     }
 
@@ -218,19 +218,19 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
+      margin-bottom: 8px;
+      gap: 6px;
     }
-    .card-title { font-size: 1rem; font-weight: 800; color: var(--text-main); }
-    .card-sub { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 12px; line-height: 1.45; }
+    .card-title { font-size: 0.92rem; font-weight: 800; color: var(--text-main); }
+    .card-sub { font-size: 0.76rem; color: var(--text-sub); margin-bottom: 9px; line-height: 1.4; }
 
     .btn-sm {
       border: 1px solid var(--border-soft);
       background: #fff;
       color: var(--text-main);
-      padding: 5px 10px;
-      border-radius: 10px;
-      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 9px;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
@@ -253,14 +253,14 @@
     .briefing-box {
       background: #fffaf2;
       border: 1px solid #e6d7c3;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 0.83rem;
-      line-height: 1.55;
-      margin-bottom: 6px;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      margin-bottom: 4px;
     }
     .briefing-item {
-      padding: 6px 0;
+      padding: 4px 0;
       border-bottom: 1px dashed #e5d6c1;
     }
     .briefing-item:last-child { border-bottom: none; }
@@ -269,29 +269,29 @@
       background: #fefcbf;
       border: 1px solid #ecc94b;
       color: #744210;
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.8rem;
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: none;
     }
     .toast-banner.show { display: block; }
 
-    .todo-add { display: flex; gap: 6px; margin-bottom: 10px; }
+    .todo-add { display: flex; gap: 5px; margin-bottom: 8px; }
     .todo-add input {
       flex: 1;
       border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.83rem;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
     }
     .todo-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      max-height: 170px;
+      gap: 5px;
+      max-height: 135px;
       overflow-y: auto;
     }
     .todo-list li {
@@ -300,19 +300,19 @@
       justify-content: space-between;
       background: #fff;
       border: 1px solid #eadecf;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.83rem;
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
     }
     .todo-list li.done span { text-decoration: line-through; color: #9c8a78; }
 
     textarea.memo-area {
       width: 100%;
-      min-height: 92px;
+      min-height: 68px;
       border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.83rem;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
       font-family: inherit;
       resize: vertical;
       background: #fff;
@@ -830,8 +830,8 @@
     function resizeCanvas() {
       const stage = document.getElementById('dioramaStage');
       const rect = stage.getBoundingClientRect();
-      W = Math.max(340, rect.width || 800);
-      H = Math.max(500, rect.height || 580);
+      W = Math.max(340, rect.width || 960);
+      H = Math.max(540, rect.height || 620);
       const dpr = window.devicePixelRatio || 1;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
@@ -839,12 +839,20 @@
       layoutPins();
     }
 
-    /* 상단 탕비실 벽·상부 수납장까지 화면 안에 온전히 들어오도록 프레이밍 보정 */
-    function iso(gx, gy, gz = 0) {
-      const tileW = Math.min(W, H * 1.38) * 0.081;
+    /* 전체 방 바운딩(-4.5 ~ +4.5, 높이 3.2) 기준 동적 스케일 계산으로 우측 탕비실까지 잘림 없이 완벽 수용 */
+    function getIsoMetrics() {
+      // 전체 마름모 폭은 18 * tileW, 전체 높이는 (9 + 3.2) * tileH = 12.2 * 0.52 * tileW = 6.344 * tileW
+      const maxTileByW = (W * 0.92) / 18.0;
+      const maxTileByH = (H * 0.90) / 6.35;
+      const tileW = Math.min(maxTileByW, maxTileByH);
       const tileH = tileW * 0.52;
-      const originX = W * 0.50;
-      const originY = H * 0.585;
+      const originX = W * 0.475;
+      const originY = H * 0.565;
+      return { tileW, tileH, originX, originY };
+    }
+
+    function iso(gx, gy, gz = 0) {
+      const { tileW, tileH, originX, originY } = getIsoMetrics();
       return {
         x: originX + (gx - gy) * tileW,
         y: originY + (gx + gy) * tileH - gz * tileH
@@ -853,10 +861,7 @@
 
     /* 화면 클릭 좌표(px)를 아이소메트릭 바닥 그리드 좌표(gx, gy)로 역변환 */
     function screenToIso(sx, sy, gz = 0.25) {
-      const tileW = Math.min(W, H * 1.38) * 0.081;
-      const tileH = tileW * 0.52;
-      const originX = W * 0.50;
-      const originY = H * 0.585;
+      const { tileW, tileH, originX, originY } = getIsoMetrics();
       const A = (sx - originX) / tileW;
       const B = (sy - originY + gz * tileH) / tileH;
       return {
