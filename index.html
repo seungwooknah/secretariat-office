@@ -796,7 +796,7 @@
         [1.28, 1.08, 4.22, 1.38],
         [1.36, 2.75, 1.76, 3.35],
         [-0.98, -0.96, 0.98, 0.68],
-        [-0.96, -1.58, 0.96, -1.30],
+        [-0.99, -1.60, 0.99, -1.22],
         [1.48, -4.25, 1.78, -1.32],
         [1.48, -1.62, 2.52, -1.32],
         [3.48, -1.62, 4.25, -1.32],
@@ -987,6 +987,7 @@
           nextRoamAt: 3600
         }
       ];
+      window.__debugActors = actors;
 
       function assignActorDestination(actor, targetGx, targetGy, speechText) {
         if (!actor) return;
@@ -1932,11 +1933,11 @@
       }
 
       function drawPresentationScreen() {
-        const conGx0 = -0.92;
-        const conW = 1.84;
-        const conGy = -1.55;
-        const conD = 0.22;
-        const conH = 0.36;
+        const conGx0 = -0.95;
+        const conW = 1.90;
+        const conGy = -1.56;
+        const conD = 0.32;
+        const conH = 0.46;
 
         const sh = iso(0, -1.22, 0.004);
         ctx.save();
@@ -1973,14 +1974,19 @@
         ctx.restore();
 
         // 대형 스크린 (콘솔 위에 세워진 패널)
-        const tvGx0 = -0.76;
-        const tvW = 1.52;
+        const tvGx0 = -0.74;
+        const tvW = 1.48;
         const tvGy = -1.50;
-        const tvD = 0.06;
-        const tvZb = conH + 0.02;
-        const tvZt = 1.46;
+        const tvD = 0.07;
+        const tvZb = conH + 0.06;
+        const tvZt = 1.58;
 
-        drawIsoBoxAtZ(conGx0 + conW * 0.5 - 0.14, conGy + 0.04, conH, 0.28, 0.10, 0.06, "#4a545f", "#3a434d", "#2a323b", null);
+        drawIsoBoxAtZ(conGx0 + conW * 0.5 - 0.16, tvGy + 0.02, conH, 0.32, 0.10, 0.06, "#4a545f", "#3a434d", "#2a323b", null);
+
+        // 콘솔 위 사운드바와 화분
+        drawIsoBoxAtZ(-0.42, -1.34, conH, 0.84, 0.09, 0.05, "#3d4854", "#2c343e", "#1e252c", null);
+        drawIsoBoxAtZ(0.60, -1.32, conH, 0.13, 0.13, 0.09, "#c98f5f", "#a9743f", "#8a5c2f", null);
+        drawIsoBoxAtZ(0.63, -1.29, conH + 0.09, 0.07, 0.07, 0.05, "#6cc08a", "#4a9d69", "#3b7f55", null);
 
         drawIsoBoxAtZ(tvGx0, tvGy, tvZb, tvW, tvD, tvZt - tvZb, "#333e4a", "#242d37", "#171e26", "rgba(10, 14, 20, 0.6)");
 
