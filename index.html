@@ -103,10 +103,10 @@
     .main-grid {
       flex: 1;
       display: grid;
-      grid-template-columns: 2.35fr 1fr;
-      gap: 14px;
-      padding: 14px 18px;
-      max-width: 1800px;
+      grid-template-columns: 2.55fr 1fr;
+      gap: 12px;
+      padding: 10px 14px;
+      max-width: 1860px;
       width: 100%;
       margin: 0 auto;
     }
@@ -131,7 +131,7 @@
       flex: 1;
       width: 100%;
       min-height: 560px;
-      background: radial-gradient(circle at 50% 42%, #fbf6ee 0%, #eadcc8 100%);
+      background: radial-gradient(circle at 50% 44%, #fbf6ee 0%, #eadcc8 100%);
       overflow: hidden;
     }
 
@@ -749,18 +749,18 @@
       ctx.closePath();
     }
 
-    /* 전체 방 바운딩(-4.5 ~ +4.5, z: 0 ~ 3.15) 기준 타이트 스케일링으로 외곽 여백을 최소화하고 우측 탕비실까지 잘림 없이 완벽 수용 */
+    /* 전체 방 바운딩(-4.5 ~ +4.5, z: 0 ~ 3.15) 기준 초밀착 스케일링으로 우측 빈 여백 스트립을 제거하고 탕비실까지 잘림 없이 수용 */
     function getIsoMetrics() {
-      const padX = 22;
-      const padY = 16;
+      const padX = 8;
+      const padY = 8;
       const availW = Math.max(280, W - padX * 2);
       const availH = Math.max(320, H - padY * 2);
       const maxTileByW = availW / 18.0;
-      const maxTileByH = availH / (12.15 * 0.52);
+      const maxTileByH = availH / (12.05 * 0.52);
       const tileW = Math.max(18, Math.min(maxTileByW, maxTileByH));
       const tileH = tileW * 0.52;
       const originX = W * 0.5;
-      const originY = H * 0.5 + 1.575 * tileH;
+      const originY = H * 0.5 + 1.56 * tileH;
       return { tileW, tileH, originX, originY };
     }
 
