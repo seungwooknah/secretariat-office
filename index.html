@@ -1017,71 +1017,259 @@
       {
         key: 'uspecial', name: 'uspecial',
         gx: -0.95, gy: 0.90, tx: -1.75, ty: 1.35,
+        path: [],
         wpIdx: 1, dir: 1, waitTimer: 0.8, walkCycle: 0, phase: 0, facingLeft: false
       },
       {
         key: 'foreverbae', name: '4everbae',
         gx: 1.05, gy: 0.55, tx: 0.85, ty: -1.65,
+        path: [],
         wpIdx: 7, dir: -1, waitTimer: 1.4, walkCycle: 1.6, phase: 1.7, facingLeft: true
       }
     ];
 
     let clickTargetRing = null;
 
-    function moveActorsToRoom(roomId) {
-      const r = ROOMS.find(item => item.id === roomId) || ROOMS[0];
-      actors[0].tx = Math.max(-3.6, Math.min(3.6, r.gx - 0.35));
-      actors[0].ty = Math.max(-3.6, Math.min(3.6, r.gy + 0.45));
-      actors[0].waitTimer = 3.2;
+    /* ================= 장애물 회피 A* 경로 탐색 (칸막이·책상·의자 통과 방지) ================= */
+    const OBSTACLE_BOXES = [
+      // 외벽 및 모서리 화분
+      [-4.40, -4.40, -3.50, -3.50],
+      [0.72, -4.40, 1.42, -3.50],
+      [-4.40, 3.50, -3.50, 4.40],
+      [3.62, 3.50, 4.40, 4.40],
+      // 낮은 칸막이 벽체
+      [-1.48, -1.58, 1.22, -1.22],
+      [-1.48, -1.58, -1.12, 0.92],
+      [-4.28, -1.68, -1.78, -1.32],
+      [-4.28, 0.42, -1.88, 0.78],
+      [-2.20, 0.42, -1.85, 2.42],
+      [-1.58, 1.92, -1.22, 4.30],
+      [0.62, 1.92, 0.98, 4.30],
+      [1.22, 1.02, 4.30, 1.38],
+      [1.22, 1.02, 1.58, 3.92],
+      // HQ 중앙 유리 테이블 & 파스텔 의자 4개
+      [-0.95, -1.05, 0.95, 1.15],
+      // 탕비실 파티션 (출입구 gx: 2.55 ~ 3.45 구간은 통로로 개방)
+      [1.42, -4.40, 1.82, -1.28],
+      [1.42, -1.68, 2.56, -1.28],
+      [3.44, -1.68, 4.40, -1.28],
+      // 탕비실 카운터 및 바 스툴
+      [1.75, -4.40, 4.40, -3.35],
+      [2.25, -2.75, 3.35, -2.35],
+      // 일정 라운지 소파 및 테이블
+      [-3.50, -3.40, -1.85, -2.50],
+      [-3.15, -2.48, -2.08, -1.72],
+      // Gmail 우편 분류함 및 데스크
+      [-4.15, 0.85, -2.45, 1.78],
+      // Keep 책장 및 데스크
+      [-1.38, 2.35, -0.05, 4.15],
+      // 할일 L자형 워크스테이션 & 5발 회전의자
+      [1.52, 1.52, 3.45, 3.35]
+    ];
 
-      actors[1].tx = Math.max(-3.6, Math.min(3.6, r.gx + 0.40));
-      actors[1].ty = Math.max(-3.6, Math.min(3.6, r.gy + 0.35));
-      actors[1].waitTimer = 3.6;
+    const NAV_STEP = 0.25;
+    const NAV_MIN = -3.75;
+    const NAV_MAX = 3.75;
+    const NAV_N = Math.round((NAV_MAX - NAV_MIN) / NAV_STEP) + 1;
+
+    function isPointBlocked(gx, gy) {
+      if (gx < -3.95 || gx > 3.95 || gy < -3.95 || gy > 3.95) return true;
+      for (let i = 0; i < OBSTACLE_BOXES.length; i++) {
+        const b = OBSTACLE_BOXES[i];
+        if (gx >= b[0] && gx <= b[2] && gy >= b[1] && gy <= b[3]) return true;
+      }
+      return false;
+    }
+
+    function toNavIdx(gx, gy) {
+      const ix = Math.max(0, Math.min(NAV_N - 1, Math.round((gx - NAV_MIN) / NAV_STEP)));
+      const iy = Math.max(0, Math.min(NAV_N - 1, Math.round((gy - NAV_MIN) / NAV_STEP)));
+      return { ix, iy };
+    }
+
+    function fromNavIdx(ix, iy) {
+      return {
+        gx: NAV_MIN + ix * NAV_STEP,
+        gy: NAV_MIN + iy * NAV_STEP
+      };
+    }
+
+    function findNearestWalkableNode(gx, gy) {
+      const start = toNavIdx(gx, gy);
+      const p0 = fromNavIdx(start.ix, start.iy);
+      if (!isPointBlocked(p0.gx, p0.gy)) return start;
+
+      for (let r = 1; r <= 12; r++) {
+        let best = null;
+        let bestDist = Infinity;
+        for (let dx = -r; dx <= r; dx++) {
+          for (let dy = -r; dy <= r; dy++) {
+            if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+            const nx = start.ix + dx;
+            const ny = start.iy + dy;
+            if (nx < 0 || nx >= NAV_N || ny < 0 || ny >= NAV_N) continue;
+            const pt = fromNavIdx(nx, ny);
+            if (!isPointBlocked(pt.gx, pt.gy)) {
+              const d = Math.hypot(pt.gx - gx, pt.gy - gy);
+              if (d < bestDist) {
+                bestDist = d;
+                best = { ix: nx, iy: ny };
+              }
+            }
+          }
+        }
+        if (best) return best;
+      }
+      return start;
+    }
+
+    function computePath(startGx, startGy, goalGx, goalGy) {
+      const sNode = findNearestWalkableNode(startGx, startGy);
+      const gNode = findNearestWalkableNode(goalGx, goalGy);
+      const total = NAV_N * NAV_N;
+      const gScore = new Float32Array(total);
+      const fScore = new Float32Array(total);
+      const cameFrom = new Int32Array(total);
+      const closed = new Uint8Array(total);
+
+      gScore.fill(1e9);
+      fScore.fill(1e9);
+      cameFrom.fill(-1);
+
+      const startId = sNode.iy * NAV_N + sNode.ix;
+      const goalId = gNode.iy * NAV_N + gNode.ix;
+      gScore[startId] = 0;
+      fScore[startId] = Math.hypot(gNode.ix - sNode.ix, gNode.iy - sNode.iy);
+
+      const open = [startId];
+      const dirs = [
+        [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+        [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]
+      ];
+
+      while (open.length > 0) {
+        let bestPos = 0;
+        for (let i = 1; i < open.length; i++) {
+          if (fScore[open[i]] < fScore[open[bestPos]]) bestPos = i;
+        }
+        const curr = open[bestPos];
+        open.splice(bestPos, 1);
+
+        if (curr === goalId) {
+          const pts = [];
+          let trace = curr;
+          while (trace !== -1 && trace !== startId) {
+            const tx = trace % NAV_N;
+            const ty = Math.floor(trace / NAV_N);
+            pts.push(fromNavIdx(tx, ty));
+            trace = cameFrom[trace];
+          }
+          pts.reverse();
+          return pts;
+        }
+
+        if (closed[curr]) continue;
+        closed[curr] = 1;
+
+        const cx = curr % NAV_N;
+        const cy = Math.floor(curr / NAV_N);
+
+        for (let d = 0; d < dirs.length; d++) {
+          const nx = cx + dirs[d][0];
+          const ny = cy + dirs[d][1];
+          if (nx < 0 || nx >= NAV_N || ny < 0 || ny >= NAV_N) continue;
+          const nId = ny * NAV_N + nx;
+          if (closed[nId]) continue;
+
+          const nPt = fromNavIdx(nx, ny);
+          if (isPointBlocked(nPt.gx, nPt.gy)) continue;
+
+          // 대각선 이동 시 모서리 끼임 방지
+          if (dirs[d][0] !== 0 && dirs[d][1] !== 0) {
+            const pA = fromNavIdx(cx + dirs[d][0], cy);
+            const pB = fromNavIdx(cx, cy + dirs[d][1]);
+            if (isPointBlocked(pA.gx, pA.gy) || isPointBlocked(pB.gx, pB.gy)) continue;
+          }
+
+          const tentative = gScore[curr] + dirs[d][2];
+          if (tentative < gScore[nId]) {
+            cameFrom[nId] = curr;
+            gScore[nId] = tentative;
+            fScore[nId] = tentative + Math.hypot(gNode.ix - nx, gNode.iy - ny);
+            if (open.indexOf(nId) === -1) open.push(nId);
+          }
+        }
+      }
+
+      const safeGoal = fromNavIdx(gNode.ix, gNode.iy);
+      return [safeGoal];
+    }
+
+    function assignActorDestination(actor, goalGx, goalGy, waitSec) {
+      const path = computePath(actor.gx, actor.gy, goalGx, goalGy);
+      actor.path = path;
+      if (path.length > 0) {
+        const last = path[path.length - 1];
+        actor.tx = last.gx;
+        actor.ty = last.gy;
+      } else {
+        actor.tx = actor.gx;
+        actor.ty = actor.gy;
+      }
+      actor.waitTimer = waitSec;
+    }
+
+    function moveActorsToRoom(roomId) {
+      const roomSpots = {
+        hq: [{ gx: -0.75, gy: 1.45 }, { gx: 0.75, gy: 1.45 }],
+        gmail: [{ gx: -2.55, gy: 2.05 }, { gx: -3.25, gy: 2.15 }],
+        tasks: [{ gx: 1.15, gy: 1.95 }, { gx: 1.15, gy: 2.65 }],
+        schedule: [{ gx: -2.25, gy: -2.05 }, { gx: -1.75, gy: -2.25 }],
+        keep: [{ gx: -0.65, gy: 1.95 }, { gx: 0.15, gy: 2.15 }],
+        pantry: [{ gx: 2.15, gy: -2.05 }, { gx: 3.15, gy: -2.05 }]
+      };
+      const targets = roomSpots[roomId] || roomSpots.hq;
+      assignActorDestination(actors[0], targets[0].gx, targets[0].gy, 3.2);
+      assignActorDestination(actors[1], targets[1].gx, targets[1].gy, 3.6);
     }
 
     function moveActorsToPoint(gx, gy) {
-      const clampedX = Math.max(-3.8, Math.min(3.8, gx));
-      const clampedY = Math.max(-3.8, Math.min(3.8, gy));
-
-      actors[0].tx = Math.max(-3.8, Math.min(3.8, clampedX - 0.32));
-      actors[0].ty = Math.max(-3.8, Math.min(3.8, clampedY + 0.14));
-      actors[0].waitTimer = 4.5;
-
-      actors[1].tx = Math.max(-3.8, Math.min(3.8, clampedX + 0.34));
-      actors[1].ty = Math.max(-3.8, Math.min(3.8, clampedY - 0.12));
-      actors[1].waitTimer = 4.8;
-
-      clickTargetRing = { gx: clampedX, gy: clampedY, ttl: 1.6 };
+      const safeCenter = fromNavIdx(findNearestWalkableNode(gx, gy).ix, findNearestWalkableNode(gx, gy).iy);
+      assignActorDestination(actors[0], safeCenter.gx - 0.25, safeCenter.gy + 0.12, 4.5);
+      assignActorDestination(actors[1], safeCenter.gx + 0.25, safeCenter.gy - 0.12, 4.8);
+      clickTargetRing = { gx: safeCenter.gx, gy: safeCenter.gy, ttl: 1.6 };
     }
 
     function updateActors(dt) {
       actors.forEach(a => {
-        const dx = a.tx - a.gx;
-        const dy = a.ty - a.gy;
-        const dist = Math.hypot(dx, dy);
+        if (a.path && a.path.length > 0) {
+          const nextStep = a.path[0];
+          const dx = nextStep.gx - a.gx;
+          const dy = nextStep.gy - a.gy;
+          const dist = Math.hypot(dx, dy);
 
-        if (dist > 0.05) {
-          const speed = 1.08;
-          const step = Math.min(dist, speed * dt);
-          a.gx += (dx / dist) * step;
-          a.gy += (dy / dist) * step;
-          a.walkCycle += dt * 9.5;
-          a.facingLeft = (dx - dy) < 0;
+          if (dist > 0.04) {
+            const speed = 1.15;
+            const step = Math.min(dist, speed * dt);
+            a.gx += (dx / dist) * step;
+            a.gy += (dy / dist) * step;
+            a.walkCycle += dt * 9.5;
+            a.facingLeft = (dx - dy) < 0;
+          } else {
+            a.gx = nextStep.gx;
+            a.gy = nextStep.gy;
+            a.path.shift();
+          }
         } else {
-          a.gx = a.tx;
-          a.gy = a.ty;
           a.walkCycle = 0;
-
           if (a.waitTimer > 0) {
             a.waitTimer -= dt;
           } else {
             a.wpIdx = (a.wpIdx + a.dir + WALK_WAYPOINTS.length) % WALK_WAYPOINTS.length;
             const nextWp = WALK_WAYPOINTS[a.wpIdx];
-            const jitterX = (Math.random() - 0.5) * 0.24;
-            const jitterY = (Math.random() - 0.5) * 0.24;
-            a.tx = Math.max(-3.8, Math.min(3.8, nextWp.gx + jitterX));
-            a.ty = Math.max(-3.8, Math.min(3.8, nextWp.gy + jitterY));
-            a.waitTimer = 1.2 + Math.random() * 1.8;
+            const jitterX = (Math.random() - 0.5) * 0.20;
+            const jitterY = (Math.random() - 0.5) * 0.20;
+            assignActorDestination(a, nextWp.gx + jitterX, nextWp.gy + jitterY, 1.2 + Math.random() * 1.8);
           }
         }
       });
