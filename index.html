@@ -386,6 +386,42 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    .break-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 253, 249, 0.96);
+      border: 1.5px solid #d9b88c;
+      color: #36281c;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(74, 46, 20, 0.16);
+      z-index: 15;
+      white-space: nowrap;
+    }
+
+    .break-banner.active {
+      display: inline-flex;
+    }
+
+    .break-banner.done {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #991b1b;
+      animation: pulseBreak 1.1s infinite ease-in-out;
+    }
+
+    @keyframes pulseBreak {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.04); }
+    }
   </style>
 </head>
 <body>
@@ -404,6 +440,10 @@
       <!-- 좌측 2.5D 아이소메트릭 합동 비서실 -->
       <section class="diorama-card">
         <div class="diorama-stage" id="dioramaStage">
+          <div class="break-banner" id="breakBanner">
+            <span id="breakBannerText">☕ 휴식 중 · 15:00</span>
+            <button type="button" class="del-btn" id="btnStopBreakBanner">종료</button>
+          </div>
           <canvas id="officeCanvas"></canvas>
           <div class="pin-layer" id="pinLayer"></div>
         </div>
@@ -993,6 +1033,126 @@
       let canvasH = 620;
       let clickRipple = null;
       let toastTimer = null;
+
+      // === 15분 휴식 타이머 & 복귀 알림 상태 ===
+      const BREAK_DURATION_SEC = 15 * 60;
+      let breakRemainingSec = 0;
+      let breakIntervalId = null;
+      let breakFinished = false;
+      let replySpeechTimer = null;
+
+      function formatSecondsMMSS(totalSec) {
+        const mins = Math.floor(Math.max(0, totalSec) / 60);
+        const secs = Math.max(0, totalSec) % 60;
+        return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+      }
+
+      function playChimeSound(isReturnAlert) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const actx = new AudioCtx();
+          const notes = isReturnAlert ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25];
+          notes.forEach(function (freq, i) {
+            const osc = actx.createOscillator();
+            const gain = actx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, actx.currentTime + i * 0.16);
+            gain.gain.setValueAtTime(0.001, actx.currentTime + i * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.14, actx.currentTime + i * 0.16 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + i * 0.16 + 0.42);
+            osc.connect(gain);
+            gain.connect(actx.destination);
+            osc.start(actx.currentTime + i * 0.16);
+            osc.stop(actx.currentTime + i * 0.16 + 0.45);
+          });
+        } catch (e) {}
+      }
+
+      function updateBreakUI() {
+        const banner = document.getElementById("breakBanner");
+        const bannerText = document.getElementById("breakBannerText");
+        if (banner && bannerText) {
+          if (breakIntervalId !== null) {
+            banner.classList.add("active");
+            banner.classList.remove("done");
+            bannerText.textContent = "☕ 탕비실 휴식 중 · 남은 시간 " + formatSecondsMMSS(breakRemainingSec);
+          } else if (breakFinished) {
+            banner.classList.add("active", "done");
+            bannerText.textContent = "🔔 15분 휴식 종료! 자리로 복귀해 집중해 볼까요?";
+          } else {
+            banner.classList.remove("active", "done");
+          }
+        }
+        if ((appData.activeZone || "hq") === "pantry") {
+          renderRightPanel();
+        }
+      }
+
+      function stopBreakTimer(silent) {
+        if (breakIntervalId !== null) {
+          clearInterval(breakIntervalId);
+          breakIntervalId = null;
+        }
+        breakRemainingSec = 0;
+        breakFinished = false;
+        updateBreakUI();
+        if (!silent) {
+          showToast("💼 휴식 타이머를 종료하고 업무 모드로 전환했어요.");
+        }
+      }
+
+      function startBreakTimer() {
+        if (breakIntervalId !== null) {
+          clearInterval(breakIntervalId);
+          breakIntervalId = null;
+        }
+        breakFinished = false;
+        breakRemainingSec = BREAK_DURATION_SEC;
+        playChimeSound(false);
+        updateBreakUI();
+
+        breakIntervalId = setInterval(function () {
+          breakRemainingSec -= 1;
+          if (breakRemainingSec <= 0) {
+            clearInterval(breakIntervalId);
+            breakIntervalId = null;
+            breakRemainingSec = 0;
+            breakFinished = true;
+            playChimeSound(true);
+            updateBreakUI();
+            showToast("🔔 15분 휴식이 끝났어요! 자리로 복귀할 시간입니다.");
+            assignActorDestination(actors[0], ZONES.hq.spots.uspecial.gx, ZONES.hq.spots.uspecial.gy, "🔔 15분 휴식 끝! 다시 집중해 볼까요?");
+            assignActorDestination(actors[1], ZONES.hq.spots["4everbae"].gx, ZONES.hq.spots["4everbae"].gy, "💪 복귀 완료! 화이팅해요!");
+          } else {
+            updateBreakUI();
+          }
+        }, 1000);
+      }
+
+      function triggerCoffeeBreakDialogueAndTimer() {
+        clearTimeout(replySpeechTimer);
+        assignActorDestination(
+          actors[0],
+          ZONES.pantry.spots.uspecial.gx,
+          ZONES.pantry.spots.uspecial.gy,
+          "☕ 따뜻한 커피 한 잔 준비할게요!"
+        );
+        assignActorDestination(
+          actors[1],
+          ZONES.pantry.spots["4everbae"].gx,
+          ZONES.pantry.spots["4everbae"].gy
+        );
+        actors[0].bubbleUntil = performance.now() + 4200;
+
+        replySpeechTimer = setTimeout(function () {
+          actors[1].bubble = "영원히 사랑해~~❤";
+          actors[1].bubbleUntil = performance.now() + 4500;
+        }, 850);
+
+        startBreakTimer();
+        showToast("☕ 15분 휴식 타이머가 시작되었습니다!");
+      }
 
       function showToast(msg) {
         if (!toastEl) return;
@@ -1637,13 +1797,23 @@
         ctx.ellipse(p.x, p.y - 7.5, 3.8, 1.9, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        const wave = Math.sin(tick * 3.2 + gx * 4) * 2;
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(p.x - 1.5, p.y - 10);
-        ctx.quadraticCurveTo(p.x - 1.5 + wave, p.y - 15, p.x - 1.5, p.y - 20);
-        ctx.stroke();
+        // 따뜻한 커피잔 위로 피어오르는 다중 물결 김 애니메이션
+        for (let s = 0; s < 2; s++) {
+          const phase = (tick * 1.1 + gx * 2 + s * 0.5) % 1;
+          const alpha = Math.sin(phase * Math.PI) * 0.78;
+          const yStart = p.y - 10 - phase * 6;
+          const yEnd = yStart - 16;
+          const xOffset = (s === 0 ? -2.2 : 2.0);
+          const wave = Math.sin(tick * 3.4 + gx * 4 + s * 2.1) * 2.6;
+
+          ctx.strokeStyle = "rgba(255, 255, 255, " + alpha.toFixed(2) + ")";
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(p.x + xOffset, yStart);
+          ctx.quadraticCurveTo(p.x + xOffset + wave, (yStart + yEnd) * 0.5, p.x + xOffset - wave * 0.5, yEnd);
+          ctx.stroke();
+        }
         ctx.restore();
       }
 
@@ -1666,22 +1836,17 @@
 
         drawIsoBox(1.82, -4.18, 2.36, 0.72, 0.86, "#ffffff", "#ebf0f5", "#dae2ec", "rgba(120, 134, 155, 0.22)");
         drawIsoBoxAtZ(3.25, -4.05, 0.86, 0.68, 0.45, 0.02, "#b0becf", "#8a9bb0", "#6c7e96");
-        // 구체화된 에스프레소 커피메이커 (물탱크, 상단 컵워머, 그룹헤드/포터필터, 드립 트레이, 유리 커피포트)
-        drawIsoBoxAtZ(2.02, -4.10, 0.86, 0.56, 0.44, 0.48, "#475569", "#334155", "#1e293b", "rgba(15, 23, 42, 0.35)");
-        // 반투명 아쿠아 물탱크 (좌측 후면)
-        drawIsoBoxAtZ(2.04, -4.08, 0.90, 0.14, 0.38, 0.40, "#bae6fd", "#7dd3fc", "#38bdf8", "rgba(14, 165, 233, 0.35)");
-        // 상단 스테인리스 컵 워머 & 추출 버튼부
-        drawIsoBoxAtZ(2.18, -4.08, 1.34, 0.38, 0.40, 0.04, "#e2e8f0", "#cbd5e1", "#94a3b8", null);
-        drawIsoBoxAtZ(2.22, -3.72, 1.24, 0.32, 0.06, 0.10, "#94a3b8", "#64748b", "#475569", null);
-        drawIsoBoxAtZ(2.26, -3.68, 1.27, 0.05, 0.03, 0.04, "#4ade80", "#22c55e", "#16a34a", null);
-        drawIsoBoxAtZ(2.35, -3.68, 1.27, 0.05, 0.03, 0.04, "#fbbf24", "#f59e0b", "#d97706", null);
-        // 추출구 & 포터필터 손잡이
-        drawIsoBoxAtZ(2.30, -3.86, 1.14, 0.16, 0.16, 0.08, "#cbd5e1", "#94a3b8", "#64748b", null);
-        drawIsoBoxAtZ(2.36, -3.72, 1.15, 0.05, 0.18, 0.04, "#7c4a21", "#5c3415", "#3b2214", null);
-        // 하단 스테인리스 드립 트레이 & 유리 서버(커피포트)
-        drawIsoBoxAtZ(2.18, -3.96, 0.86, 0.38, 0.30, 0.05, "#cbd5e1", "#94a3b8", "#64748b", null);
-        drawIsoBoxAtZ(2.27, -3.89, 0.91, 0.20, 0.18, 0.11, "#5c3415", "#45240e", "#2e1708", null);
-        drawIsoBoxAtZ(2.27, -3.89, 1.02, 0.20, 0.18, 0.08, "rgba(224, 242, 254, 0.65)", "rgba(186, 230, 253, 0.65)", "rgba(125, 211, 252, 0.65)", "rgba(148, 163, 184, 0.45)");
+
+        // 구체화된 에스프레소 & 브루잉 커피메이커
+        drawIsoBoxAtZ(1.98, -4.08, 0.86, 0.58, 0.46, 0.05, "#334155", "#1e293b", "#0f172a");
+        drawIsoBoxAtZ(2.04, -4.05, 0.91, 0.48, 0.34, 0.44, "#64748b", "#475569", "#334155");
+        drawIsoBoxAtZ(2.02, -4.06, 1.35, 0.52, 0.38, 0.05, "#cbd5e1", "#94a3b8", "#64748b");
+        drawIsoBoxAtZ(2.38, -4.03, 0.94, 0.12, 0.28, 0.38, "#bae6fd", "#7dd3fc", "#38bdf8");
+        drawIsoBoxAtZ(2.08, -3.72, 1.24, 0.26, 0.12, 0.08, "#94a3b8", "#64748b", "#475569");
+        drawIsoBoxAtZ(2.14, -3.62, 1.20, 0.14, 0.08, 0.05, "#1e293b", "#0f172a", "#0f172a");
+        drawIsoBoxAtZ(2.19, -3.55, 1.21, 0.04, 0.14, 0.03, "#7c4a21", "#5c3415", "#3b2214");
+        drawIsoBoxAtZ(2.12, -3.72, 0.92, 0.20, 0.20, 0.22, "rgba(224,242,254,0.65)", "rgba(186,230,253,0.65)", "rgba(125,211,252,0.65)");
+        drawIsoBoxAtZ(2.14, -3.70, 0.93, 0.16, 0.16, 0.12, "#451a03", "#290e01", "#290e01");
 
         drawCeramicMug(2.74, -3.76, 0.86, tick);
         drawCeramicMug(3.04, -3.76, 0.86, tick + 1.2);
@@ -1715,45 +1880,31 @@
         for (let r = 0; r < 4; r++) {
           drawIsoBoxAtZ(-3.98, 0.90 + r * 0.16, 0.82, 0.45, 0.11, 0.22, mailColors[r], mailColors[r], mailColors[r]);
         }
-        // 구체화된 Gmail 다단 원목 책꽂이 (측면·뒷판·3단 선반 + 상·하단 책과 바인더)
-        drawIsoBox(-4.08, 1.82, 0.10, 0.68, 1.38, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.25)");
-        drawIsoBox(-4.08, 1.82, 0.64, 0.06, 1.38, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.25)");
-        drawIsoBox(-4.08, 2.44, 0.64, 0.06, 1.38, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.25)");
-        [0.04, 0.48, 0.92, 1.33].forEach(function (sz) {
-          drawIsoBoxAtZ(-4.04, 1.86, sz, 0.58, 0.60, 0.05, "#e6cca8", "#cfa87e", "#b3875b", "rgba(110, 72, 36, 0.22)");
-        });
-        const gTopCols = ["#f8a5a5", "#93c5fd", "#86efac", "#fcd34d", "#c4b5fd"];
+
+        // 세밀하게 묘사된 다단 원목 책꽂이 & 컬러 바인더
+        drawIsoBox(-4.08, 1.82, 0.64, 0.72, 1.42, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.25)");
+        drawIsoBoxAtZ(-4.04, 1.86, 0.48, 0.56, 0.64, 0.04, "#e6cca8", "#cfa87e", "#b3875b");
+        drawIsoBoxAtZ(-4.04, 1.86, 0.95, 0.56, 0.64, 0.04, "#e6cca8", "#cfa87e", "#b3875b");
+        const bCols = ["#f8a5a5", "#93c5fd", "#86efac", "#fcd34d", "#c4b5fd"];
         for (let i = 0; i < 5; i++) {
-          const bh = 0.30 + (i % 2) * 0.05;
-          drawIsoBoxAtZ(-3.96, 1.90 + i * 0.105, 0.97, 0.42, 0.085, bh, gTopCols[i], gTopCols[i], gTopCols[i], "rgba(80, 55, 35, 0.18)");
-          drawIsoBoxAtZ(-3.55, 1.915 + i * 0.105, 1.04, 0.02, 0.055, 0.08, "#fffdf9", "#fffdf9", "#fffdf9", null);
-        }
-        const gMidCols = ["#fde68a", "#fda4af", "#7dd3fc", "#a7f3d0"];
-        for (let i = 0; i < 4; i++) {
-          drawIsoBoxAtZ(-3.96, 1.92 + i * 0.125, 0.53, 0.40, 0.10, 0.31, gMidCols[i], gMidCols[i], gMidCols[i], "rgba(80, 55, 35, 0.18)");
+          const bh = 0.34 + (i % 2) * 0.06;
+          drawIsoBoxAtZ(-3.98, 1.89 + i * 0.115, 0.52, 0.44, 0.09, bh, bCols[i], bCols[i], bCols[i]);
+          drawIsoBoxAtZ(-3.96, 1.90 + i * 0.115, 0.68, 0.40, 0.07, 0.05, "#ffffff", "#f1f5f9", "#e2e8f0");
+          drawIsoBoxAtZ(-3.98, 1.89 + i * 0.115, 0.99, 0.44, 0.09, 0.36, bCols[(i + 2) % 5], bCols[(i + 2) % 5], bCols[(i + 2) % 5]);
         }
       }
 
       function drawKeepRoom() {
-        // 구체화된 Keep 다단 책꽂이 (프레임·선반·다양한 높이의 컬러 바인더·라벨·북엔드)
-        drawIsoBox(-1.26, 2.55, 0.48, 0.06, 1.38, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.24)");
-        drawIsoBox(-1.26, 3.84, 0.48, 0.06, 1.38, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.24)");
-        drawIsoBox(-1.26, 2.55, 0.08, 1.35, 1.38, "#cfa87e", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.24)");
-        [0.04, 0.48, 0.92, 1.33].forEach(function (sz) {
-          drawIsoBoxAtZ(-1.22, 2.59, sz, 0.42, 1.27, 0.05, "#e6cca8", "#cfa87e", "#b3875b", "rgba(110, 72, 36, 0.22)");
-        });
-        const kTopCols = ["#fca5a5", "#93c5fd", "#86efac", "#fde08d", "#d8b4fe", "#fdba74"];
-        for (let i = 0; i < 6; i++) {
-          const bh = 0.28 + (i % 3) * 0.04;
-          drawIsoBoxAtZ(-1.16, 2.64 + i * 0.19, 0.97, 0.32, 0.15, bh, kTopCols[i], kTopCols[i], kTopCols[i], "rgba(80, 55, 35, 0.18)");
-          drawIsoBoxAtZ(-0.85, 2.67 + i * 0.19, 1.05, 0.02, 0.09, 0.08, "#fffdf9", "#fffdf9", "#fffdf9", null);
-        }
-        const kMidCols = ["#7dd3fc", "#f9a8d4", "#bef264", "#fcd34d", "#a5b4fc"];
+        // 다단 선반 & 라벨 바인더가 꽂힌 Keep 책꽂이 (회색 박스 제거됨)
+        drawIsoBox(-1.26, 2.55, 0.48, 1.38, 1.40, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.24)");
+        drawIsoBoxAtZ(-1.22, 2.59, 0.46, 0.40, 1.30, 0.04, "#e6cca8", "#cfa87e", "#b3875b");
+        drawIsoBoxAtZ(-1.22, 2.59, 0.94, 0.40, 1.30, 0.04, "#e6cca8", "#cfa87e", "#b3875b");
+        const kCols = ["#fca5a5", "#93c5fd", "#86efac", "#fde08d", "#ddd6fe"];
         for (let i = 0; i < 5; i++) {
-          drawIsoBoxAtZ(-1.16, 2.66 + i * 0.22, 0.53, 0.32, 0.17, 0.32, kMidCols[i], kMidCols[i], kMidCols[i], "rgba(80, 55, 35, 0.18)");
-          drawIsoBoxAtZ(-0.85, 2.69 + i * 0.22, 0.61, 0.02, 0.10, 0.08, "#fffdf9", "#fffdf9", "#fffdf9", null);
+          drawIsoBoxAtZ(-1.18, 2.64 + i * 0.24, 0.50, 0.34, 0.18, 0.38, kCols[i], kCols[i], kCols[i]);
+          drawIsoBoxAtZ(-1.16, 2.66 + i * 0.24, 0.66, 0.30, 0.14, 0.05, "#ffffff", "#f8fafc", "#e2e8f0");
+          drawIsoBoxAtZ(-1.18, 2.64 + i * 0.24, 0.98, 0.34, 0.18, 0.36, kCols[(i + 1) % 5], kCols[(i + 1) % 5], kCols[(i + 1) % 5]);
         }
-        // Keep 책상 & 스티키 노트 (우측 회색 박스 제거됨)
         drawIsoBox(-0.55, 2.55, 0.62, 1.15, 0.68, "#e6cca8", "#cfa87e", "#b3875b", "rgba(110, 72, 36, 0.24)");
         drawIsoBoxAtZ(-0.42, 2.75, 0.68, 0.24, 0.24, 0.03, "#fef5b8", "#fde88a", "#f5d061");
         drawIsoBoxAtZ(-0.32, 3.15, 0.68, 0.24, 0.24, 0.03, "#fce0ee", "#fbc4df", "#f7a4ce");
@@ -1823,68 +1974,61 @@
         drawIsoBoxAtZ(3.63, 2.16, 0.71, 0.22, 0.16, 0.015, "#ffffff", "#e6ecf3", "#d4dfeb", "rgba(120, 134, 155, 0.28)");
         drawIsoBoxAtZ(3.86, 2.08, 0.88, 0.09, 0.08, 0.02, "#7dd3fc", "#38bdf8", "#0ea5e9");
 
-        // 할일 구역 왼쪽 기존 칸막이 자리에 우산 보관함 & 우산 2자루 배치
-        // 우산 보관함 (원목 프레임 + 상단 링 + 물받이 트레이)
-        drawIsoBox(1.42, 2.82, 0.28, 0.42, 0.06, "#9c7048", "#7c4a21", "#5c3415", "rgba(60, 35, 15, 0.30)");
-        drawIsoBoxAtZ(1.42, 2.82, 0.06, 0.04, 0.04, 0.46, "#d4ae82", "#b3875b", "#966b43", null);
-        drawIsoBoxAtZ(1.66, 2.82, 0.06, 0.04, 0.04, 0.46, "#d4ae82", "#b3875b", "#966b43", null);
-        drawIsoBoxAtZ(1.42, 3.20, 0.06, 0.04, 0.04, 0.46, "#d4ae82", "#b3875b", "#966b43", null);
-        drawIsoBoxAtZ(1.66, 3.20, 0.06, 0.04, 0.04, 0.46, "#d4ae82", "#b3875b", "#966b43", null);
-        // 보관함 상단 테두리 바
-        drawIsoBoxAtZ(1.42, 2.82, 0.48, 0.28, 0.04, 0.04, "#e6cca8", "#cfa87e", "#b3875b", null);
-        drawIsoBoxAtZ(1.42, 3.20, 0.48, 0.28, 0.04, 0.04, "#e6cca8", "#cfa87e", "#b3875b", null);
-        drawIsoBoxAtZ(1.42, 2.82, 0.48, 0.04, 0.42, 0.04, "#e6cca8", "#cfa87e", "#b3875b", null);
-        drawIsoBoxAtZ(1.66, 2.82, 0.48, 0.04, 0.42, 0.04, "#e6cca8", "#cfa87e", "#b3875b", null);
+        // 할일 구역 왼쪽 기존 칸막이 자리에 우산 보관함 & 우산 2자루 배치 (추가 20% 확대)
+        drawIsoBox(1.36, 2.74, 0.38, 0.56, 0.08, "#9c7048", "#7c4a21", "#5c3415", "rgba(60, 35, 15, 0.30)");
+        drawIsoBoxAtZ(1.36, 2.74, 0.08, 0.055, 0.055, 0.62, "#d4ae82", "#b3875b", "#966b43", null);
+        drawIsoBoxAtZ(1.685, 2.74, 0.08, 0.055, 0.055, 0.62, "#d4ae82", "#b3875b", "#966b43", null);
+        drawIsoBoxAtZ(1.36, 3.245, 0.08, 0.055, 0.055, 0.62, "#d4ae82", "#b3875b", "#966b43", null);
+        drawIsoBoxAtZ(1.685, 3.245, 0.08, 0.055, 0.055, 0.62, "#d4ae82", "#b3875b", "#966b43", null);
+        drawIsoBoxAtZ(1.36, 2.74, 0.66, 0.38, 0.055, 0.055, "#e6cca8", "#cfa87e", "#b3875b", null);
+        drawIsoBoxAtZ(1.36, 3.245, 0.66, 0.38, 0.055, 0.055, "#e6cca8", "#cfa87e", "#b3875b", null);
+        drawIsoBoxAtZ(1.36, 2.74, 0.66, 0.055, 0.56, 0.055, "#e6cca8", "#cfa87e", "#b3875b", null);
+        drawIsoBoxAtZ(1.685, 2.74, 0.66, 0.055, 0.56, 0.055, "#e6cca8", "#cfa87e", "#b3875b", null);
 
-        // 보관함 안에 꽂힌 우산 2자루 (파스텔 블루 장우산 + 머스타드 우산 & J자 손잡이)
-        const u1Base = iso(1.54, 2.94, 0.08);
-        const u1Top = iso(1.52, 2.92, 0.86);
+        const u1Base = iso(1.52, 2.90, 0.10);
+        const u1Top = iso(1.48, 2.86, 1.22);
         ctx.save();
-        // 우산 1 (파스텔 스카이 블루)
         ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 6.5;
+        ctx.lineWidth = 9.2;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(u1Base.x, u1Base.y);
-        ctx.lineTo(u1Top.x, u1Top.y + 8);
+        ctx.lineTo(u1Top.x, u1Top.y + 11);
         ctx.stroke();
         ctx.strokeStyle = "#0284c7";
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
-        ctx.moveTo(u1Base.x - 1.5, u1Base.y);
-        ctx.lineTo(u1Top.x - 1.5, u1Top.y + 8);
+        ctx.moveTo(u1Base.x - 2.2, u1Base.y);
+        ctx.lineTo(u1Top.x - 2.2, u1Top.y + 11);
         ctx.stroke();
-        // 우산 1 원목 J자 손잡이
         ctx.strokeStyle = "#7c4a21";
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 3.6;
         ctx.beginPath();
-        ctx.moveTo(u1Top.x, u1Top.y + 8);
-        ctx.lineTo(u1Top.x, u1Top.y - 1);
-        ctx.arc(u1Top.x + 4, u1Top.y - 1, 4, Math.PI, 0, false);
+        ctx.moveTo(u1Top.x, u1Top.y + 11);
+        ctx.lineTo(u1Top.x, u1Top.y - 2);
+        ctx.arc(u1Top.x + 5.6, u1Top.y - 2, 5.6, Math.PI, 0, false);
         ctx.stroke();
 
-        // 우산 2 (파스텔 머스타드 옐로우)
-        const u2Base = iso(1.58, 3.10, 0.08);
-        const u2Top = iso(1.61, 3.13, 0.82);
+        const u2Base = iso(1.58, 3.13, 0.10);
+        const u2Top = iso(1.63, 3.18, 1.16);
         ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 6.0;
+        ctx.lineWidth = 8.6;
         ctx.beginPath();
         ctx.moveTo(u2Base.x, u2Base.y);
-        ctx.lineTo(u2Top.x, u2Top.y + 8);
+        ctx.lineTo(u2Top.x, u2Top.y + 11);
         ctx.stroke();
         ctx.strokeStyle = "#d97706";
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
-        ctx.moveTo(u2Base.x + 1.5, u2Base.y);
-        ctx.lineTo(u2Top.x + 1.5, u2Top.y + 8);
+        ctx.moveTo(u2Base.x + 2.2, u2Base.y);
+        ctx.lineTo(u2Top.x + 2.2, u2Top.y + 11);
         ctx.stroke();
-        // 우산 2 J자 손잡이
         ctx.strokeStyle = "#5c3415";
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
-        ctx.moveTo(u2Top.x, u2Top.y + 8);
-        ctx.lineTo(u2Top.x, u2Top.y);
-        ctx.arc(u2Top.x - 3.8, u2Top.y, 3.8, 0, Math.PI, true);
+        ctx.moveTo(u2Top.x, u2Top.y + 11);
+        ctx.lineTo(u2Top.x, u2Top.y - 1);
+        ctx.arc(u2Top.x - 5.4, u2Top.y - 1, 5.4, 0, Math.PI, true);
         ctx.stroke();
         ctx.restore();
       }
@@ -1922,19 +2066,48 @@
         drawIsoBox(0.16, -4.08, 0.36, 0.36, 0.82, "#f8fafc", "#e2e8f0", "#cbd5e1", "rgba(71,85,105,0.25)");
         drawIsoBoxAtZ(0.22, -4.02, 0.82, 0.24, 0.24, 0.32, "#7dd3fc", "#38bdf8", "#0284c7");
 
+        // Gmail 부근 높이를 키우고 카멜 베이지 외투를 건 스탠드 옷걸이
         const cr = iso(-3.92, 2.98, 0.02);
         ctx.save();
         ctx.strokeStyle = "#7c4a21";
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 3.0;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(cr.x - 8, cr.y + 3);
-        ctx.lineTo(cr.x + 8, cr.y - 2);
+        ctx.moveTo(cr.x - 10, cr.y + 4);
+        ctx.lineTo(cr.x + 10, cr.y - 3);
+        ctx.moveTo(cr.x - 6, cr.y - 3);
+        ctx.lineTo(cr.x + 6, cr.y + 4);
         ctx.moveTo(cr.x, cr.y);
-        ctx.lineTo(cr.x, cr.y - 42);
-        ctx.moveTo(cr.x, cr.y - 34);
-        ctx.lineTo(cr.x - 8, cr.y - 39);
-        ctx.moveTo(cr.x, cr.y - 32);
-        ctx.lineTo(cr.x + 8, cr.y - 37);
+        ctx.lineTo(cr.x, cr.y - 60);
+        ctx.moveTo(cr.x, cr.y - 52);
+        ctx.lineTo(cr.x - 10, cr.y - 58);
+        ctx.moveTo(cr.x, cr.y - 50);
+        ctx.lineTo(cr.x + 10, cr.y - 56);
+        ctx.stroke();
+
+        // 걸려 있는 카멜 베이지 외투
+        ctx.fillStyle = "#d9b38c";
+        ctx.strokeStyle = "#8c5e34";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cr.x - 8, cr.y - 53);
+        ctx.lineTo(cr.x - 14, cr.y - 36);
+        ctx.lineTo(cr.x - 9, cr.y - 34);
+        ctx.lineTo(cr.x - 11, cr.y - 18);
+        ctx.lineTo(cr.x + 3, cr.y - 16);
+        ctx.lineTo(cr.x + 1, cr.y - 34);
+        ctx.lineTo(cr.x + 5, cr.y - 36);
+        ctx.lineTo(cr.x - 2, cr.y - 52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 외투 옷깃 디테일
+        ctx.strokeStyle = "#7c4a21";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(cr.x - 5, cr.y - 52);
+        ctx.lineTo(cr.x - 4, cr.y - 39);
         ctx.stroke();
         ctx.restore();
       }
@@ -2094,7 +2267,12 @@
         if (actor.bubble && performance.now() < actor.bubbleUntil) {
           ctx.save();
           ctx.font = "700 12px -apple-system, sans-serif";
-          const bw = ctx.measureText(actor.bubble).width + 20;
+          const hasRedHeart = actor.bubble.indexOf("❤") !== -1;
+          const baseText = hasRedHeart ? actor.bubble.replace("❤", "") : actor.bubble;
+          const baseW = ctx.measureText(baseText).width;
+          const heartW = hasRedHeart ? ctx.measureText("❤").width : 0;
+          const totalTextW = baseW + heartW;
+          const bw = totalTextW + 20;
           const bx = pos.x - bw * 0.5;
           const by = pos.y - 134;
           ctx.fillStyle = "#fffdf9";
@@ -2103,9 +2281,19 @@
           drawRoundedRectPath(ctx, bx, by, bw, 26, 13);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = "#2b1d12";
-          ctx.textAlign = "center";
-          ctx.fillText(actor.bubble, pos.x, by + 17);
+
+          if (hasRedHeart) {
+            const startX = pos.x - totalTextW * 0.5;
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#2b1d12";
+            ctx.fillText(baseText, startX, by + 17);
+            ctx.fillStyle = "#e11d48";
+            ctx.fillText("❤", startX + baseW, by + 17);
+          } else {
+            ctx.fillStyle = "#2b1d12";
+            ctx.textAlign = "center";
+            ctx.fillText(actor.bubble, pos.x, by + 17);
+          }
           ctx.restore();
         }
       }
@@ -2389,6 +2577,36 @@
                 '<button type="submit" class="small-btn">추가</button>' +
               '</form>' +
             '</div>';
+        } else if (zk === "pantry") {
+          if (breakIntervalId !== null) {
+            summaryHtml =
+              '<div class="briefing-box">' +
+                '<div class="briefing-row">' +
+                  '<span>⏳ 15분 포모도로 휴식 타이머</span>' +
+                  '<strong style="font-size:16px; color:var(--wood);">' + formatSecondsMMSS(breakRemainingSec) + '</strong>' +
+                '</div>' +
+                '<div style="display:flex; gap:6px; justify-content:flex-end;">' +
+                  '<button type="button" class="del-btn" id="btnResetBreakCard">타이머 초기화</button>' +
+                '</div>' +
+              '</div>';
+          } else if (breakFinished) {
+            summaryHtml =
+              '<div class="briefing-box" style="background:#fef2f2; border-color:#fca5a5;">' +
+                '<div class="briefing-row">' +
+                  '<span style="color:#991b1b; font-weight:800;">🔔 15분 휴식 완료! 업무에 복귀하세요.</span>' +
+                  '<button type="button" class="del-btn" id="btnDismissBreakAlert">확인</button>' +
+                '</div>' +
+              '</div>';
+          } else {
+            summaryHtml =
+              '<div class="briefing-box">' +
+                '<div class="briefing-row">' +
+                  '<span>⏱️ 포모도로 휴식 타이머</span>' +
+                  '<strong>15분 (15:00) 대기 중</strong>' +
+                '</div>' +
+                '<div style="font-size:12px; color:var(--muted);">상단 <strong>휴식 알림 보내기</strong>를 누르면 15분 카운트다운과 함께 티타임이 시작됩니다.</div>' +
+              '</div>';
+          }
         }
 
         infoCard.innerHTML =
@@ -2428,13 +2646,25 @@
 
         document.getElementById("btnOpenZoneExternal").addEventListener("click", function () {
           if (zk === "pantry") {
-            assignActorDestination(actors[0], ZONES.pantry.spots.uspecial.gx, ZONES.pantry.spots.uspecial.gy, "☕ 따뜻한 커피 한 잔 준비할게요!");
-            assignActorDestination(actors[1], ZONES.pantry.spots["4everbae"].gx, ZONES.pantry.spots["4everbae"].gy);
-            showToast("☕ 탕비실 티타임 알림을 보냈어요!");
+            triggerCoffeeBreakDialogueAndTimer();
           } else {
             window.open(z.url, "_blank", "noopener");
           }
         });
+
+        const btnResetBreakCard = document.getElementById("btnResetBreakCard");
+        if (btnResetBreakCard) {
+          btnResetBreakCard.addEventListener("click", function () {
+            stopBreakTimer(false);
+          });
+        }
+
+        const btnDismissBreakAlert = document.getElementById("btnDismissBreakAlert");
+        if (btnDismissBreakAlert) {
+          btnDismissBreakAlert.addEventListener("click", function () {
+            stopBreakTimer(false);
+          });
+        }
 
         const englishListEl = document.getElementById("englishList");
         if (englishListEl) {
@@ -2572,6 +2802,13 @@
           currentJapaneseSet = pickAmPmJapaneseSet();
           renderRightPanel();
           showToast("🎲 새로운 생활영어 5문장 & 오전/오후 일본어 단어를 뽑았어요!");
+        });
+      }
+
+      const btnStopBreakBanner = document.getElementById("btnStopBreakBanner");
+      if (btnStopBreakBanner) {
+        btnStopBreakBanner.addEventListener("click", function () {
+          stopBreakTimer(false);
         });
       }
 
