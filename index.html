@@ -439,7 +439,7 @@
   <div class="app-wrap">
     <!-- 상단 구역 이동 탭 -->
     <nav class="top-tabs" aria-label="비서실 구역 이동">
-      <button class="tab-btn active" data-zone="hq">🏛️ HQ 본부</button>
+      <button class="tab-btn active" data-zone="hq">🤝 회의실</button>
       <button class="tab-btn" data-zone="gmail">📧 Gmail</button>
       <button class="tab-btn" data-zone="tasks">✅ 할일</button>
       <button class="tab-btn" data-zone="schedule">📅 일정</button>
@@ -491,7 +491,7 @@
           <ul class="todo-list" id="japaneseList" style="max-height:none; overflow-y:visible;"></ul>
 
           <div class="status-footer" style="flex-wrap:wrap; gap:6px;">
-            <span><span class="live-dot"></span>개방형 HQ · 5개 독립 방</span>
+            <span><span class="live-dot"></span>중앙 회의실 · 5개 독립 방</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="pill-btn" id="btnResetLocalStorage" title="공용 기기 사용 후 저장된 로컬 데이터 초기화">🗑️ 캐시 초기화</button>
               <button type="button" class="pill-btn" id="btnOpenOAuthModal">⚙️ Google 연동 설정</button>
@@ -611,16 +611,16 @@
       const ZONES = {
         hq: {
           id: "hq",
-          icon: "🏛️",
-          name: "HQ 본부",
-          title: "🏛️ HQ 중앙 합동 본부",
-          desc: "개방형 유리 탁자와 파스텔 의자가 놓인 중앙 브리핑 라운지입니다.",
+          icon: "🤝",
+          name: "회의실",
+          title: "🤝 회의실",
+          desc: "긴 원목 회의 테이블과 6개의 회의용 의자, 대형 스크린이 놓인 중앙 회의실입니다.",
           url: "https://workspace.google.com/",
           linkLabel: "Workspace 열기 ↗",
-          pinPos: { gx: -0.15, gy: -0.15, z: 1.45 },
+          pinPos: { gx: -0.10, gy: 0.35, z: 1.55 },
           spots: {
-            uspecial: { gx: -0.95, gy: 0.78 },
-            "4everbae": { gx: 0.92, gy: 0.78 }
+            uspecial: { gx: -1.15, gy: 1.05 },
+            "4everbae": { gx: 1.05, gy: 1.05 }
           }
         },
         gmail: {
@@ -795,7 +795,8 @@
         [0.72, 2.02, 0.98, 4.20],
         [1.28, 1.08, 4.22, 1.38],
         [1.36, 2.75, 1.76, 3.35],
-        [-1.08, -1.16, 1.08, 1.24],
+        [-1.02, -1.06, 1.02, 0.56],
+        [-1.04, -1.56, 1.04, -1.00],
         [1.48, -4.25, 1.78, -1.32],
         [1.48, -1.62, 2.52, -1.32],
         [3.48, -1.62, 4.25, -1.32],
@@ -964,8 +965,8 @@
         {
           id: "uspecial",
           name: "uspecial",
-          gx: -0.95,
-          gy: 0.78,
+          gx: -1.15,
+          gy: 1.05,
           waypoints: [],
           facingLeft: false,
           walkPhase: 0,
@@ -976,8 +977,8 @@
         {
           id: "4everbae",
           name: "4everbae",
-          gx: 0.92,
-          gy: 0.78,
+          gx: 1.05,
+          gy: 1.05,
           waypoints: [],
           facingLeft: true,
           walkPhase: 1.4,
@@ -1002,7 +1003,7 @@
       function pickAutonomousRoamTarget(actor, actorIdx) {
         const roamCandidates = [
           { gx: -1.85, gy: 1.35 },
-          { gx: 1.15, gy: 0.45 },
+          { gx: 1.22, gy: 1.10 },
           { gx: -1.25, gy: -1.85 },
           { gx: 0.45, gy: -2.25 },
           { gx: -2.45, gy: -0.45 },
@@ -1899,41 +1900,300 @@
         ctx.restore();
       }
 
-      function drawHQMeetingArea() {
-        drawPastelChair(-0.22, -1.12, "#c6f6d5", "#9ae6b4", "N");
-        drawPastelChair(-1.06, -0.14, "#ede2ff", "#ddd6fe", "W");
+      // === 🤝 중앙 회의실 가구 ===
+      function drawConferenceChair(gx, gy, facing) {
+        const w = 0.38;
+        const d = 0.40;
+        const seatTop = "#8398ad";
+        const seatLeft = "#63768b";
+        const seatRight = "#4b5c6f";
+        const backTop = "#6d8297";
+        const backLeft = "#53667a";
+        const backRight = "#3c4d5f";
 
-        const tLegs = [
-          [-0.60, -0.60], [0.52, -0.60], [-0.60, 0.62], [0.52, 0.62]
-        ];
-        tLegs.forEach(function (lp) {
-          drawIsoBox(lp[0], lp[1], 0.08, 0.08, 0.64, "#d4ae82", "#b3875b", "#966b43");
+        const sc = iso(gx + w * 0.5, gy + d * 0.62, 0.004);
+        ctx.save();
+        ctx.fillStyle = "rgba(96, 68, 40, 0.12)";
+        ctx.beginPath();
+        ctx.ellipse(sc.x, sc.y, 19, 9.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        [[gx + 0.03, gy + 0.04], [gx + w - 0.07, gy + 0.04], [gx + 0.03, gy + d - 0.08], [gx + w - 0.07, gy + d - 0.08]].forEach(function (lp) {
+          drawIsoBox(lp[0], lp[1], 0.04, 0.04, 0.28, "#c6cfd9", "#9aa7b5", "#7b8896", "rgba(58, 74, 90, 0.28)");
         });
-        drawIsoBoxAtZ(-0.58, -0.58, 0.58, 1.16, 1.20, 0.05, "#cfa678", "#b3875b", "#966b43");
 
-        drawIsoBoxAtZ(
-          -0.66, -0.66, 0.64, 1.32, 1.38, 0.05,
-          "rgba(224, 246, 255, 0.74)",
-          "rgba(182, 226, 248, 0.78)",
-          "rgba(158, 210, 238, 0.78)",
-          "rgba(100, 140, 168, 0.18)"
+        drawIsoBoxAtZ(gx, gy, 0.28, w, d, 0.10, seatTop, seatLeft, seatRight, "rgba(34, 48, 62, 0.42)");
+
+        const bd = 0.09;
+        const by = (facing === "N") ? (gy + d - bd) : gy;
+        drawIsoBoxAtZ(gx + 0.02, by, 0.36, w - 0.04, bd, 0.42, backTop, backLeft, backRight, "rgba(34, 48, 62, 0.42)");
+        drawIsoBoxAtZ(gx + 0.05, by + 0.018, 0.74, w - 0.10, bd - 0.036, 0.035, "#9fb2c4", "#7f93a6", "#65788a", null);
+      }
+
+      function drawPresentationScreen() {
+        const gx0 = -1.02;
+        const gxW = 2.04;
+        const gy0 = -1.50;
+        const gyD = 0.09;
+        const zB = 0.88;
+        const zT = 2.00;
+
+        const sh = iso(0, -1.16, 0.004);
+        ctx.save();
+        ctx.fillStyle = "rgba(96, 68, 40, 0.13)";
+        ctx.beginPath();
+        ctx.ellipse(sh.x, sh.y, 74, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        drawIsoBoxAtZ(-0.86, -1.56, 0, 0.11, 0.64, 0.06, "#cba57d", "#ab8158", "#8b6542", "rgba(90, 60, 30, 0.32)");
+        drawIsoBoxAtZ(0.75, -1.56, 0, 0.11, 0.64, 0.06, "#cba57d", "#ab8158", "#8b6542", "rgba(90, 60, 30, 0.32)");
+        drawIsoBoxAtZ(-0.845, -1.495, 0.06, 0.08, 0.08, zB - 0.06, "#b3875b", "#966b43", "#7d5735", "rgba(90, 60, 30, 0.32)");
+        drawIsoBoxAtZ(0.765, -1.495, 0.06, 0.08, 0.08, zB - 0.06, "#b3875b", "#966b43", "#7d5735", "rgba(90, 60, 30, 0.32)");
+
+        drawIsoBoxAtZ(gx0, gy0, zB, gxW, gyD, zT - zB, "#333e4a", "#242d37", "#171e26", "rgba(10, 14, 20, 0.6)");
+
+        const fFront = gy0 + gyD;
+        const dx0 = gx0 + 0.055;
+        const dx1 = gx0 + gxW - 0.055;
+        const dz0 = zB + 0.055;
+        const dz1 = zT - 0.055;
+        const pA = iso(dx0, fFront, dz0);
+        const pB = iso(dx1, fFront, dz0);
+        const pC = iso(dx1, fFront, dz1);
+        const pD = iso(dx0, fFront, dz1);
+
+        const DW = 240;
+        const DH = 130;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y);
+        ctx.lineTo(pB.x, pB.y);
+        ctx.lineTo(pC.x, pC.y);
+        ctx.lineTo(pD.x, pD.y);
+        ctx.closePath();
+        ctx.clip();
+        ctx.transform(
+          (pB.x - pA.x) / DW, (pB.y - pA.y) / DW,
+          (pD.x - pA.x) / DH, (pD.y - pA.y) / DH,
+          pA.x, pA.y
         );
 
-        const g1 = iso(-0.48, -0.44, 0.695);
-        const g2 = iso(0.32, 0.36, 0.695);
+        ctx.fillStyle = "#f4f8fc";
+        ctx.fillRect(0, 0, DW, DH);
+        ctx.fillStyle = "#1f3a5f";
+        ctx.fillRect(0, 0, DW, 20);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+        drawRoundedRectPath(ctx, 9, 7, 84, 6, 3);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+        drawRoundedRectPath(ctx, 196, 7, 35, 6, 3);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(31, 58, 95, 0.22)";
+        ctx.lineWidth = 1.4;
+        [58, 78, 98, 118].forEach(function (gyLine) {
+          ctx.beginPath();
+          ctx.moveTo(12, gyLine);
+          ctx.lineTo(146, gyLine);
+          ctx.stroke();
+        });
+
+        const barSpecs = [
+          { x: 20, h: 44, col: "#38bdf8" },
+          { x: 50, h: 66, col: "#34d399" },
+          { x: 80, h: 34, col: "#fbbf24" },
+          { x: 110, h: 76, col: "#fb7185" }
+        ];
+        barSpecs.forEach(function (bar) {
+          ctx.fillStyle = bar.col;
+          drawRoundedRectPath(ctx, bar.x, 118 - bar.h, 20, bar.h, 4);
+          ctx.fill();
+        });
+
+        const donutX = 200;
+        const donutY = 66;
+        const donutR = 30;
+        const donutSegs = [
+          { from: -Math.PI * 0.5, to: Math.PI * 0.18, col: "#38bdf8" },
+          { from: Math.PI * 0.18, to: Math.PI * 0.92, col: "#fb7185" },
+          { from: Math.PI * 0.92, to: Math.PI * 1.5, col: "#34d399" }
+        ];
+        ctx.lineWidth = 13;
+        donutSegs.forEach(function (seg) {
+          ctx.strokeStyle = seg.col;
+          ctx.beginPath();
+          ctx.arc(donutX, donutY, donutR, seg.from, seg.to);
+          ctx.stroke();
+        });
+        ctx.fillStyle = "rgba(31, 58, 95, 0.14)";
+        drawRoundedRectPath(ctx, 158, 110, 32, 5, 2.5);
+        ctx.fill();
+        drawRoundedRectPath(ctx, 196, 110, 22, 5, 2.5);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(31, 58, 95, 0.45)";
+        drawRoundedRectPath(ctx, 12, 124, 58, 4, 2);
+        ctx.fill();
+        drawRoundedRectPath(ctx, 78, 124, 40, 4, 2);
+        ctx.fill();
+        ctx.restore();
+
         ctx.save();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
-        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(g1.x, g1.y);
-        ctx.lineTo(g2.x, g2.y);
+        ctx.moveTo(pD.x, pD.y);
+        ctx.lineTo(pC.x, pC.y);
+        ctx.stroke();
+        const led = iso(gx0 + 0.10, fFront, zB + 0.025);
+        ctx.fillStyle = "#4ade80";
+        ctx.beginPath();
+        ctx.arc(led.x, led.y, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawMeetingRoomTable(tick) {
+        const sh = iso(0, -0.24, 0.004);
+        ctx.save();
+        ctx.fillStyle = "rgba(96, 68, 40, 0.12)";
+        ctx.beginPath();
+        ctx.ellipse(sh.x, sh.y, 84, 33, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        [[-0.90, -0.62], [0.81, -0.62], [-0.90, 0.13], [0.81, 0.13]].forEach(function (lp) {
+          drawIsoBox(lp[0], lp[1], 0.09, 0.09, 0.56, "#c9a179", "#ab7f55", "#8a6340", "rgba(105, 70, 36, 0.3)");
+        });
+
+        drawIsoBoxAtZ(-0.93, -0.66, 0.45, 1.86, 0.84, 0.13, "#b3875b", "#966b43", "#7d5735", "rgba(105, 70, 36, 0.3)");
+        drawIsoBoxAtZ(-0.98, -0.70, 0.58, 1.96, 0.92, 0.10, "#dcb58a", "#b3875b", "#966b43", "rgba(105, 70, 36, 0.34)");
+
+        const tA = iso(-0.92, -0.64, 0.684);
+        const tB = iso(0.92, -0.64, 0.684);
+        const tC = iso(0.92, 0.16, 0.684);
+        const tD = iso(-0.92, 0.16, 0.684);
+        ctx.save();
+        ctx.strokeStyle = "rgba(150, 107, 67, 0.55)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(tA.x, tA.y);
+        ctx.lineTo(tB.x, tB.y);
+        ctx.lineTo(tC.x, tC.y);
+        ctx.lineTo(tD.x, tD.y);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(150, 107, 67, 0.28)";
+        ctx.lineWidth = 1.1;
+        [-0.46, -0.26, -0.06, 0.10].forEach(function (gyLine) {
+          const gA = iso(-0.90, gyLine, 0.685);
+          const gB = iso(0.90, gyLine, 0.685);
+          ctx.beginPath();
+          ctx.moveTo(gA.x, gA.y);
+          ctx.lineTo(gB.x, gB.y);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 회의용 스피커폰
+        drawIsoBoxAtZ(-0.16, -0.30, 0.68, 0.32, 0.22, 0.05, "#4a5663", "#353f4a", "#252d36", "rgba(16, 22, 28, 0.55)");
+        const ledP = iso(-0.04, -0.26, 0.734);
+        ctx.save();
+        ctx.fillStyle = "#4ade80";
+        ctx.beginPath();
+        ctx.arc(ledP.x, ledP.y, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 닫힌 노트북
+        drawIsoBoxAtZ(-0.82, -0.58, 0.68, 0.30, 0.21, 0.032, "#e2e8f0", "#bcc7d4", "#9aa6b5", "rgba(60, 74, 90, 0.32)");
+        const seamA = iso(-0.79, -0.475, 0.713);
+        const seamB = iso(-0.55, -0.475, 0.713);
+        ctx.save();
+        ctx.strokeStyle = "rgba(120, 136, 152, 0.75)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(seamA.x, seamA.y);
+        ctx.lineTo(seamB.x, seamB.y);
         ctx.stroke();
         ctx.restore();
 
-        drawIsoBoxAtZ(-0.15, -0.12, 0.69, 0.30, 0.24, 0.03, "#64748b", "#475569", "#94a3b8");
+        // 열린 노트북
+        drawIsoBoxAtZ(0.44, -0.56, 0.68, 0.28, 0.20, 0.025, "#cfd8e3", "#aab6c4", "#8b98a7", "rgba(60, 74, 90, 0.32)");
+        const lapA = iso(0.44, -0.56, 0.706);
+        const lapB = iso(0.72, -0.56, 0.706);
+        const lapC = iso(0.72, -0.70, 0.90);
+        const lapD = iso(0.44, -0.70, 0.90);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(lapA.x, lapA.y);
+        ctx.lineTo(lapB.x, lapB.y);
+        ctx.lineTo(lapC.x, lapC.y);
+        ctx.lineTo(lapD.x, lapD.y);
+        ctx.closePath();
+        ctx.fillStyle = "#2a3440";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(14, 20, 26, 0.75)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
 
-        drawPastelChair(0.76, -0.14, "#c8ebfd", "#93d5fa", "E");
-        drawPastelChair(-0.22, 0.84, "#fee0be", "#fdca96", "S");
+        const lapCx = (lapA.x + lapB.x + lapC.x + lapD.x) / 4;
+        const lapCy = (lapA.y + lapB.y + lapC.y + lapD.y) / 4;
+        function insetPt(p) {
+          return { x: p.x + (lapCx - p.x) * 0.16, y: p.y + (lapCy - p.y) * 0.16 };
+        }
+        const iA = insetPt(lapA);
+        const iB = insetPt(lapB);
+        const iC = insetPt(lapC);
+        const iD = insetPt(lapD);
+        const lapGrad = ctx.createLinearGradient(iA.x, iA.y, iC.x, iC.y);
+        lapGrad.addColorStop(0, "#e8f3ff");
+        lapGrad.addColorStop(1, "#8fc3ee");
+        ctx.beginPath();
+        ctx.moveTo(iA.x, iA.y);
+        ctx.lineTo(iB.x, iB.y);
+        ctx.lineTo(iC.x, iC.y);
+        ctx.lineTo(iD.x, iD.y);
+        ctx.closePath();
+        ctx.fillStyle = lapGrad;
+        ctx.fill();
+        ctx.restore();
+
+        // 회의 자료
+        drawIsoBoxAtZ(0.12, -0.02, 0.68, 0.26, 0.17, 0.012, "#ffffff", "#e7edf4", "#cfd8e3", "rgba(120, 134, 152, 0.4)");
+        drawIsoBoxAtZ(0.16, -0.05, 0.692, 0.26, 0.17, 0.010, "#fbfdff", "#e2e9f0", "#c8d2de", "rgba(120, 134, 152, 0.4)");
+        const penA = iso(0.02, 0.14, 0.696);
+        const penB = iso(0.30, 0.10, 0.696);
+        ctx.save();
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(penA.x, penA.y);
+        ctx.lineTo(penB.x, penB.y);
+        ctx.stroke();
+        ctx.restore();
+
+        drawCeramicMug(-0.62, 0.04, 0.68, tick);
+        drawCeramicMug(0.78, 0.02, 0.68, tick + 1.4);
+      }
+
+      function drawHQMeetingArea(tick) {
+        // 뒤쪽(북측): 스크린 → 뒷줄 의자 → 테이블 → 앞줄 의자 순서로 그려 아이소메트릭 겹침을 맞춘다.
+        drawPresentationScreen();
+
+        [-0.81, -0.19, 0.43].forEach(function (cx) {
+          drawConferenceChair(cx, -1.02, "S");
+        });
+
+        drawMeetingRoomTable(tick);
+
+        [-0.81, -0.19, 0.43].forEach(function (cx) {
+          drawConferenceChair(cx, 0.12, "N");
+        });
       }
 
       function drawCeramicMug(gx, gy, zBase, tick) {
@@ -2540,7 +2800,7 @@
         drawScheduleRoom();
         drawPantryRoom(tick);
         drawRoomWalls();
-        drawHQMeetingArea();
+        drawHQMeetingArea(tick);
         drawGmailRoom();
         drawKeepRoom();
         drawTasksRoom();
@@ -3143,7 +3403,7 @@
         else if (text.indexOf("할일") !== -1) selectZone("tasks");
         else if (text.indexOf("일정") !== -1) selectZone("schedule");
         else if (text.toLowerCase().indexOf("keep") !== -1) selectZone("keep");
-        else if (text.toLowerCase().indexOf("hq") !== -1 || text.indexOf("본부") !== -1) selectZone("hq");
+        else if (text.toLowerCase().indexOf("hq") !== -1 || text.indexOf("본부") !== -1 || text.indexOf("회의실") !== -1 || text.indexOf("회의") !== -1) selectZone("hq");
         else if (text.indexOf("영어") !== -1 || text.indexOf("일본어") !== -1 || text.indexOf("단어") !== -1 || text.indexOf("새로") !== -1) {
           currentEnglishSet = pickRandomItems(MIN_ENGLISH_SENTENCES, 5);
           currentJapaneseSet = pickAmPmJapaneseSet();
@@ -3319,8 +3579,8 @@
         resizeCanvas();
         selectZone(appData.activeZone || "hq", true);
         fetchSeoulWeather();
-        const startA = findNearestWalkable(-0.95, 0.78);
-        const startB = findNearestWalkable(0.92, 0.78);
+        const startA = findNearestWalkable(-1.15, 1.05);
+        const startB = findNearestWalkable(1.05, 1.05);
         actors[0].gx = startA.gx;
         actors[0].gy = startA.gy;
         actors[1].gx = startB.gx;
