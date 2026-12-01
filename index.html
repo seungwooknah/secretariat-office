@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -2463,6 +2464,19 @@
       let lastTime = performance.now();
       let lastFrameNow = performance.now();
       let fallbackRoamTicker = 0;
+      let rafPending = false;
+
+      // 렌더 루프의 rAF 재등록을 1회로 제한한다.
+      // 백업 setInterval이 loop()를 직접 호출할 때마다 requestAnimationFrame(loop)이 또 등록되면
+      // 백그라운드 탭/화면 잠금 후 복귀 시 렌더 루프가 여러 개로 늘어나 과도한 CPU를 쓰게 된다.
+      function scheduleRender() {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(function (ts) {
+          rafPending = false;
+          loop(ts);
+        });
+      }
 
       function loop(now) {
         const safeNow = (typeof now === "number" && isFinite(now)) ? now : performance.now();
@@ -2538,7 +2552,7 @@
           console.error("Office loop error:", err);
         }
 
-        requestAnimationFrame(loop);
+        scheduleRender();
       }
 
       // 일부 환경에서 requestAnimationFrame 콜백 타이밍이 늦어질 경우를 대비한 안전 백업 루프
@@ -2572,7 +2586,7 @@
         lastFrameNow = nowInit;
         actors[0].nextRoamAt = nowInit + 100;
         actors[1].nextRoamAt = nowInit + 250;
-        requestAnimationFrame(loop);
+        scheduleRender();
       }
 
       if (document.readyState === "loading") {
