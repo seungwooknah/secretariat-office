@@ -139,6 +139,7 @@
       width: 100%;
       height: 100%;
       display: block;
+      cursor: pointer;
     }
 
     .pin-layer {
@@ -850,6 +851,20 @@
       };
     }
 
+    /* 화면 클릭 좌표(px)를 아이소메트릭 바닥 그리드 좌표(gx, gy)로 역변환 */
+    function screenToIso(sx, sy, gz = 0.25) {
+      const tileW = Math.min(W, H * 1.38) * 0.081;
+      const tileH = tileW * 0.52;
+      const originX = W * 0.50;
+      const originY = H * 0.585;
+      const A = (sx - originX) / tileW;
+      const B = (sy - originY + gz * tileH) / tileH;
+      return {
+        gx: (A + B) * 0.5,
+        gy: (B - A) * 0.5
+      };
+    }
+
     function drawIsoBox(gx, gy, w, d, h, topCol, leftCol, rightCol, strokeCol = null, zBase = 0) {
       const p0 = iso(gx, gy, zBase);
       const p1 = iso(gx + w, gy, zBase);
@@ -963,6 +978,7 @@
     };
 
     const PATROL_ZONES = ['hq', 'gmail', 'tasks', 'schedule', 'keep', 'pantry'];
+    let clickTargetRing = null;
 
     const actors = [
       {
@@ -1016,6 +1032,51 @@
         assignRouteToActor(a, roomId, idx, true);
         a.dwellTimer = 5.5 + idx * 1.1;
       });
+    }
+
+    /* 캔버스 바닥 클릭 시 해당 지점으로 두 캐릭터 이동 */
+    function moveActorsToPoint(gx, gy) {
+      const clampedX = Math.max(-3.65, Math.min(3.65, gx));
+      const clampedY = Math.max(-3.55, Math.min(3.75, gy));
+      clickTargetRing = { gx: clampedX, gy: clampedY, life: 1.0 };
+
+      actors.forEach((a, idx) => {
+        const offsetX = idx === 0 ? -0.32 : 0.34;
+        const offsetY = idx === 0 ? 0.14 : -0.14;
+        const destX = Math.max(-3.8, Math.min(3.8, clampedX + offsetX));
+        const destY = Math.max(-3.7, Math.min(3.85, clampedY + offsetY));
+        a.route = [
+          { gx: WALK_WAYPOINTS.hubCenter.gx + offsetX * 0.4, gy: WALK_WAYPOINTS.hubCenter.gy + offsetY * 0.4 },
+          { gx: destX, gy: destY }
+        ];
+        a.dwellTimer = 6.5 + idx * 1.2;
+      });
+    }
+
+    function drawClickTargetRing(dt) {
+      if (!clickTargetRing) return;
+      clickTargetRing.life -= dt * 0.65;
+      if (clickTargetRing.life <= 0) {
+        clickTargetRing = null;
+        return;
+      }
+      const p = iso(clickTargetRing.gx, clickTargetRing.gy, 0.27);
+      const progress = 1 - clickTargetRing.life;
+      const rx = 10 + progress * 24;
+      const ry = 5.2 + progress * 12.5;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(192, 108, 40, ${clickTargetRing.life * 0.85})`;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, 5, 2.6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(192, 108, 40, ${clickTargetRing.life * 0.65})`;
+      ctx.fill();
+      ctx.restore();
     }
 
     function pickNextPatrolZone(actor, otherActor) {
@@ -1099,26 +1160,164 @@
       drawIsoBox(-4.5, -4.5, 0.25, 9, 2.95, '#e8d7c0', '#cbb496', '#dcc7ac', null, 0);
       drawIsoBox(-4.5, -4.5, 9, 0.25, 2.95, '#e8d7c0', '#d8c2a6', '#c2aa8b', null, 0);
 
-      // 좌측 채광창
-      const wL1 = iso(-4.22, -2.5, 1.02), wL2 = iso(-4.22, -0.3, 1.02), wL3 = iso(-4.22, -0.3, 2.45), wL4 = iso(-4.22, -2.5, 2.45);
+      // 좌측 채광창 (gy: -2.35 ~ -0.25, z: 1.05 ~ 2.55)
+      const wL1 = iso(-4.22, -2.35, 1.05), wL2 = iso(-4.22, -0.25, 1.05), wL3 = iso(-4.22, -0.25, 2.55), wL4 = iso(-4.22, -2.35, 2.55);
       ctx.beginPath(); ctx.moveTo(wL1.x, wL1.y); ctx.lineTo(wL2.x, wL2.y); ctx.lineTo(wL3.x, wL3.y); ctx.lineTo(wL4.x, wL4.y); ctx.closePath();
       const gradL = ctx.createLinearGradient(wL4.x, wL4.y, wL2.x, wL2.y);
       gradL.addColorStop(0, '#cce7f8'); gradL.addColorStop(1, '#f9e5c8');
       ctx.fillStyle = gradL; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
 
-      // 우측 채광창
-      const wR1 = iso(-2.2, -4.22, 1.02), wR2 = iso(0.15, -4.22, 1.02), wR3 = iso(0.15, -4.22, 2.45), wR4 = iso(-2.2, -4.22, 2.45);
+      // 좌측 채광창 십자 창살
+      const wLMidV1 = iso(-4.22, -1.30, 1.05), wLMidV2 = iso(-4.22, -1.30, 2.55);
+      const wLMidH1 = iso(-4.22, -2.35, 1.80), wLMidH2 = iso(-4.22, -0.25, 1.80);
+      ctx.beginPath();
+      ctx.moveTo(wLMidV1.x, wLMidV1.y); ctx.lineTo(wLMidV2.x, wLMidV2.y);
+      ctx.moveTo(wLMidH1.x, wLMidH1.y); ctx.lineTo(wLMidH2.x, wLMidH2.y);
+      ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 1.4; ctx.stroke();
+
+      // 우측 채광창 (gx: -3.75 ~ -1.85, z: 1.05 ~ 2.55) - 세계지도와 완전히 분리
+      const wR1 = iso(-3.75, -4.22, 1.05), wR2 = iso(-1.85, -4.22, 1.05), wR3 = iso(-1.85, -4.22, 2.55), wR4 = iso(-3.75, -4.22, 2.55);
       ctx.beginPath(); ctx.moveTo(wR1.x, wR1.y); ctx.lineTo(wR2.x, wR2.y); ctx.lineTo(wR3.x, wR3.y); ctx.lineTo(wR4.x, wR4.y); ctx.closePath();
       const gradR = ctx.createLinearGradient(wR4.x, wR4.y, wR2.x, wR2.y);
       gradR.addColorStop(0, '#d7ecfa'); gradR.addColorStop(1, '#fbe6c9');
       ctx.fillStyle = gradR; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
 
+      // 우측 채광창 십자 창살
+      const wRMidV1 = iso(-2.80, -4.22, 1.05), wRMidV2 = iso(-2.80, -4.22, 2.55);
+      const wRMidH1 = iso(-3.75, -4.22, 1.80), wRMidH2 = iso(-1.85, -4.22, 1.80);
+      ctx.beginPath();
+      ctx.moveTo(wRMidV1.x, wRMidV1.y); ctx.lineTo(wRMidV2.x, wRMidV2.y);
+      ctx.moveTo(wRMidH1.x, wRMidH1.y); ctx.lineTo(wRMidH2.x, wRMidH2.y);
+      ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 1.4; ctx.stroke();
+
       // 뒷벽 실시간 아날로그 벽시계
       drawWallClock();
+      // 좌·우 뒷벽 액자 및 세계지도 장식
+      drawWallDecorations();
+    }
+
+    /* 좌·우 뒷벽 장식: 원목 프레임 세계지도(우측 벽 독립 배치), 석양 풍경화, 모던 기하학 아트 */
+    function drawWallDecorations() {
+      // 1. 우측 뒷벽(gy = -4.22) 세계지도 패널 (gx: -1.35 ~ 0.45, z: 1.15 ~ 2.45) - 채광창(-3.75~-1.85)과 벽시계(1.05) 사이 독립 공간
+      const m1 = iso(-1.35, -4.22, 1.15);
+      const m2 = iso(0.45,  -4.22, 1.15);
+      const m3 = iso(0.45,  -4.22, 2.45);
+      const m4 = iso(-1.35, -4.22, 2.45);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y);
+      ctx.lineTo(m3.x, m3.y); ctx.lineTo(m4.x, m4.y);
+      ctx.closePath();
+      ctx.fillStyle = '#e6f2f8';
+      ctx.fill();
+      ctx.strokeStyle = '#7c4d25';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // 세계지도 위도·경도 그리드 및 대륙 실루엣 (클리핑 영역 내부)
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(66, 153, 225, 0.28)';
+      ctx.lineWidth = 0.8;
+      for (let g = -1.10; g <= 0.25; g += 0.30) {
+        const ga = iso(g, -4.22, 1.15), gb = iso(g, -4.22, 2.45);
+        ctx.beginPath(); ctx.moveTo(ga.x, ga.y); ctx.lineTo(gb.x, gb.y); ctx.stroke();
+      }
+      for (let z = 1.45; z <= 2.15; z += 0.35) {
+        const za = iso(-1.35, -4.22, z), zb = iso(0.45, -4.22, z);
+        ctx.beginPath(); ctx.moveTo(za.x, za.y); ctx.lineTo(zb.x, zb.y); ctx.stroke();
+      }
+
+      // 대륙 패치 (아메리카 / 유라시아·아프리카 / 오세아니아)
+      const continents = [
+        [[-1.12, 2.12], [-0.78, 2.22], [-0.72, 1.84], [-0.88, 1.40], [-1.05, 1.64]],
+        [[-0.44, 2.18], [0.16, 2.24], [0.24, 1.82], [-0.08, 1.38], [-0.40, 1.62]],
+        [[0.08, 1.54], [0.32, 1.56], [0.30, 1.30], [0.10, 1.32]]
+      ];
+      continents.forEach(poly => {
+        ctx.beginPath();
+        poly.forEach(([gx, gz], idx) => {
+          const pt = iso(gx, -4.22, gz);
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = '#68a375';
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // 2. 좌측 뒷벽(gx = -4.22) 석양 풍경화 액자 (gy: -3.95 ~ -2.85, z: 1.25 ~ 2.35)
+      const p1 = iso(-4.22, -3.95, 1.25);
+      const p2 = iso(-4.22, -2.85, 1.25);
+      const p3 = iso(-4.22, -2.85, 2.35);
+      const p4 = iso(-4.22, -3.95, 2.35);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+      ctx.closePath();
+      const skyGrad = ctx.createLinearGradient(p4.x, p4.y, p2.x, p2.y);
+      skyGrad.addColorStop(0, '#fbd38d');
+      skyGrad.addColorStop(0.55, '#f6ad55');
+      skyGrad.addColorStop(1, '#90cdf4');
+      ctx.fillStyle = skyGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#6b4226';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.clip();
+      const sunPt = iso(-4.22, -3.40, 1.96);
+      ctx.beginPath();
+      ctx.arc(sunPt.x, sunPt.y, 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffaf0';
+      ctx.fill();
+
+      const mtn1 = iso(-4.22, -3.95, 1.25);
+      const mtnPeak1 = iso(-4.22, -3.52, 1.78);
+      const mtnMid = iso(-4.22, -3.22, 1.52);
+      const mtnPeak2 = iso(-4.22, -3.02, 1.72);
+      const mtn2 = iso(-4.22, -2.85, 1.25);
+      ctx.beginPath();
+      ctx.moveTo(mtn1.x, mtn1.y); ctx.lineTo(mtnPeak1.x, mtnPeak1.y);
+      ctx.lineTo(mtnMid.x, mtnMid.y); ctx.lineTo(mtnPeak2.x, mtnPeak2.y);
+      ctx.lineTo(mtn2.x, mtn2.y); ctx.closePath();
+      ctx.fillStyle = '#5a7d6c';
+      ctx.fill();
+      ctx.restore();
+
+      // 3. 좌측 뒷벽(gx = -4.22) 모던 기하학 아트 액자 (gy: 0.25 ~ 1.35, z: 1.25 ~ 2.35)
+      const g1 = iso(-4.22, 0.25, 1.25);
+      const g2 = iso(-4.22, 1.35, 1.25);
+      const g3 = iso(-4.22, 1.35, 2.35);
+      const g4 = iso(-4.22, 0.25, 2.35);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y);
+      ctx.lineTo(g3.x, g3.y); ctx.lineTo(g4.x, g4.y);
+      ctx.closePath();
+      ctx.fillStyle = '#fffaf0';
+      ctx.fill();
+      ctx.strokeStyle = '#8b5a2b';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      ctx.clip();
+      const cA = iso(-4.22, 0.64, 1.92);
+      ctx.beginPath(); ctx.arc(cA.x, cA.y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#dd6b20'; ctx.fill();
+
+      const cB = iso(-4.22, 0.98, 1.62);
+      ctx.beginPath(); ctx.arc(cB.x, cB.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#3182ce'; ctx.fill();
+      ctx.restore();
     }
 
     function drawWallClock() {
-      const c = iso(0.88, -4.22, 1.98);
+      const c = iso(1.05, -4.22, 1.85);
       const rx = 14, ry = 16;
 
       ctx.save();
@@ -1433,19 +1632,82 @@
           const targetW = targetH * (sprite.naturalWidth / sprite.naturalHeight);
           ctx.drawImage(sprite, -targetW / 2, -targetH, targetW, targetH);
         } else {
-          ctx.fillStyle = a.key === 'uspecial' ? '#5a7696' : '#f3e5d0';
-          drawRoundedRectPath(-11, -40, 22, 24, 6);
-          ctx.fill();
+          // 고해상도 폴백 치비 벡터 일러스트 (블루 수트 남자 & 크림 투피스/태블릿 여자)
+          if (a.key === 'uspecial') {
+            // 다리 & 구두
+            ctx.fillStyle = '#3b4e66';
+            drawRoundedRectPath(-8, -18, 6.5, 14, 2); ctx.fill();
+            drawRoundedRectPath(1.5, -18, 6.5, 14, 2); ctx.fill();
+            ctx.fillStyle = '#2d231c';
+            drawRoundedRectPath(-9, -6, 8, 4.5, 2); ctx.fill();
+            drawRoundedRectPath(1, -6, 8, 4.5, 2); ctx.fill();
 
-          ctx.fillStyle = '#fde2c4';
-          ctx.beginPath();
-          ctx.arc(0, -52, 13, 0, Math.PI * 2);
-          ctx.fill();
+            // 블루 수트 재킷 & 화이트 셔츠/넥타이
+            ctx.fillStyle = '#536d8e';
+            drawRoundedRectPath(-12, -41, 24, 25, 6); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.moveTo(-4, -41); ctx.lineTo(4, -41); ctx.lineTo(0, -28); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#2b4c7e';
+            ctx.beginPath(); ctx.moveTo(-1.5, -39); ctx.lineTo(1.5, -39); ctx.lineTo(2, -29); ctx.lineTo(0, -27); ctx.lineTo(-2, -29); ctx.closePath(); ctx.fill();
 
-          ctx.fillStyle = '#4a3222';
-          ctx.beginPath();
-          ctx.arc(0, -55, 13.5, Math.PI, Math.PI * 2);
-          ctx.fill();
+            // 머리 & 웨이브 가르마 헤어
+            ctx.fillStyle = '#fde2c4';
+            ctx.beginPath(); ctx.arc(0, -53, 13.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#4a3222';
+            ctx.beginPath();
+            ctx.arc(0, -56, 14.5, Math.PI * 0.92, Math.PI * 2.08);
+            ctx.quadraticCurveTo(10, -49, 4, -52);
+            ctx.quadraticCurveTo(-2, -48, -12, -51);
+            ctx.closePath();
+            ctx.fill();
+
+            // 눈 & 미소
+            ctx.fillStyle = '#2d2016';
+            ctx.beginPath(); ctx.arc(-4.5, -52, 1.6, 0, Math.PI * 2); ctx.arc(4.5, -52, 1.6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#b56555'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(0, -48.5, 3, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+          } else {
+            // 다리 & 베이지 구두
+            ctx.fillStyle = '#fde2c4';
+            drawRoundedRectPath(-7, -17, 5.5, 13, 2); ctx.fill();
+            drawRoundedRectPath(1.5, -17, 5.5, 13, 2); ctx.fill();
+            ctx.fillStyle = '#c4a484';
+            drawRoundedRectPath(-8, -6, 7, 4, 2); ctx.fill();
+            drawRoundedRectPath(1, -6, 7, 4, 2); ctx.fill();
+
+            // 크림 투피스 & 스커트
+            ctx.fillStyle = '#f5ead8';
+            drawRoundedRectPath(-11.5, -40, 23, 24, 6); ctx.fill();
+            ctx.strokeStyle = '#d6c3a8'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(-11, -27); ctx.lineTo(11, -27); ctx.stroke();
+
+            // 손에 든 태블릿
+            ctx.fillStyle = '#4a5568';
+            drawRoundedRectPath(5, -35, 9, 12, 2); ctx.fill();
+            ctx.fillStyle = '#bee3f8';
+            drawRoundedRectPath(6.2, -33.5, 6.6, 9, 1); ctx.fill();
+
+            // 머리 & 웨이브 단발 헤어
+            ctx.fillStyle = '#fde2c4';
+            ctx.beginPath(); ctx.arc(0, -52.5, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#5c3c28';
+            ctx.beginPath();
+            ctx.arc(-11, -46, 5.5, 0, Math.PI * 2);
+            ctx.arc(11, -46, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(0, -55.5, 14, Math.PI * 0.88, Math.PI * 2.12);
+            ctx.quadraticCurveTo(6, -49, 0, -52);
+            ctx.quadraticCurveTo(-6, -49, -13, -51);
+            ctx.closePath();
+            ctx.fill();
+
+            // 눈 & 미소
+            ctx.fillStyle = '#2d2016';
+            ctx.beginPath(); ctx.arc(-4.2, -51.5, 1.6, 0, Math.PI * 2); ctx.arc(4.2, -51.5, 1.6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#c56b5c'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(0, -48, 2.8, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+          }
         }
         ctx.restore();
 
@@ -1511,9 +1773,22 @@
       drawKeepArchive();
       drawTasksWorkstation();
       drawFlowerPots();
+      drawClickTargetRing(dt);
       drawActors(timeSec);
       requestAnimationFrame(animate);
     }
+
+    /* 캔버스 클릭 시 클릭한 바닥 위치로 캐릭터 이동 */
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const isoPos = screenToIso(sx, sy, 0.25);
+
+      if (isoPos.gx >= -4.2 && isoPos.gx <= 4.2 && isoPos.gy >= -4.2 && isoPos.gy <= 4.2) {
+        moveActorsToPoint(isoPos.gx, isoPos.gy);
+      }
+    });
 
     /* ================= 모달 및 이벤트 바인딩 ================= */
     function openSettingsModal() {
