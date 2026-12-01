@@ -99,14 +99,14 @@
     }
     .dot.connected { background: #2b6cb0; box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.22); }
 
-    /* 메인 2단 그리드: 좌측 디오라마 영역 ~20% 확대, 우측 텍스트 패널 슬림화 */
+    /* 메인 2단 그리드: 좌측 디오라마 영역 확대, 우측 텍스트 패널 슬림화 */
     .main-grid {
       flex: 1;
       display: grid;
       grid-template-columns: 2.35fr 1fr;
       gap: 14px;
       padding: 14px 18px;
-      max-width: 1760px;
+      max-width: 1800px;
       width: 100%;
       margin: 0 auto;
     }
@@ -482,7 +482,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'uspecial_4everbae_office_v12';
+    const STORAGE_KEY = 'uspecial_4everbae_office_v13';
 
     const ROOMS = [
       {
@@ -749,14 +749,18 @@
       ctx.closePath();
     }
 
-    /* 전체 방 바운딩(-4.5 ~ +4.5, 높이 3.2) 기준 동적 스케일 계산으로 우측 탕비실까지 잘림 없이 완벽 수용 */
+    /* 전체 방 바운딩(-4.5 ~ +4.5, z: 0 ~ 3.15) 기준 타이트 스케일링으로 외곽 여백을 최소화하고 우측 탕비실까지 잘림 없이 완벽 수용 */
     function getIsoMetrics() {
-      const maxTileByW = (W * 0.84) / 18.0;
-      const maxTileByH = (H * 0.80) / 6.65;
+      const padX = 22;
+      const padY = 16;
+      const availW = Math.max(280, W - padX * 2);
+      const availH = Math.max(320, H - padY * 2);
+      const maxTileByW = availW / 18.0;
+      const maxTileByH = availH / (12.15 * 0.52);
       const tileW = Math.max(18, Math.min(maxTileByW, maxTileByH));
       const tileH = tileW * 0.52;
-      const originX = W * 0.455;
-      const originY = H * 0.615;
+      const originX = W * 0.5;
+      const originY = H * 0.5 + 1.575 * tileH;
       return { tileW, tileH, originX, originY };
     }
 
@@ -1517,7 +1521,7 @@
         ctx.scale(a.facing, 1);
 
         if (sprite && sprite.complete && sprite.naturalWidth > 0) {
-          const targetH = 117;
+          const targetH = 116;
           const targetW = targetH * (sprite.naturalWidth / sprite.naturalHeight);
           ctx.drawImage(sprite, -targetW / 2, -targetH, targetW, targetH);
         } else {
