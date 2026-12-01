@@ -341,15 +341,12 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 2147483000;
-      pointer-events: auto;
+      z-index: 50;
     }
 
     .modal-backdrop.open { display: flex; }
 
     .modal-card {
-      position: relative;
-      z-index: 2147483001;
       width: 100%;
       max-width: 440px;
       background: var(--card);
@@ -360,16 +357,6 @@
       display: flex;
       flex-direction: column;
       gap: 11px;
-      pointer-events: auto;
-    }
-
-    #btnSaveClientId,
-    #btnCloseOAuthModal,
-    #clientIdInput {
-      position: relative;
-      z-index: 2147483002;
-      pointer-events: auto;
-      touch-action: manipulation;
     }
 
     .toast {
@@ -386,7 +373,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 2147483100;
+      z-index: 60;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
     }
 
@@ -398,6 +385,7 @@
 </head>
 <body>
   <div class="app-wrap">
+    <!-- 상단 구역 이동 탭 -->
     <nav class="top-tabs" aria-label="비서실 구역 이동">
       <button class="tab-btn active" data-zone="hq">🏛️ HQ 본부</button>
       <button class="tab-btn" data-zone="gmail">📧 Gmail</button>
@@ -408,6 +396,7 @@
     </nav>
 
     <div class="main-grid">
+      <!-- 좌측 2.5D 아이소메트릭 합동 비서실 -->
       <section class="diorama-card">
         <div class="diorama-stage" id="dioramaStage">
           <canvas id="officeCanvas"></canvas>
@@ -426,6 +415,7 @@
         </form>
       </section>
 
+      <!-- 우측 슬림 정보 & 학습 패널 -->
       <aside class="right-panel">
         <section class="status-card" id="zoneInfoCard"></section>
 
@@ -453,11 +443,12 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="oauthModal" role="dialog" aria-modal="true" aria-labelledby="oauthModalTitle">
-    <div class="modal-card" id="oauthModalCard">
+  <!-- 1회 Google OAuth Client ID 등록 모달 -->
+  <div class="modal-backdrop" id="oauthModal">
+    <div class="modal-card">
       <div class="card-header-row">
-        <h3 class="card-title" id="oauthModalTitle">🔐 Google Workspace 1회 연동</h3>
-        <button type="button" class="del-btn" id="btnCloseOAuthModal" aria-label="닫기">✕</button>
+        <h3 class="card-title">🔐 Google Workspace 1회 연동</h3>
+        <button type="button" class="del-btn" id="btnCloseOAuthModal">✕</button>
       </div>
       <p class="card-desc">
         매시간 임시 토큰을 입력할 필요 없이 Google Cloud OAuth <strong>Client ID</strong>를 1회만 등록하면 자동 로그인 및 백그라운드 갱신이 작동합니다.
@@ -479,7 +470,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "uspecial_4everbae_office_v10";
+      const STORAGE_KEY = "uspecial_4everbae_office_v11";
       const GOOGLE_SCOPES = "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/tasks.readonly";
 
       const MIN_ENGLISH_SENTENCES = [
@@ -650,15 +641,46 @@
         activeZone: "hq",
         lastSyncText: "대기 중",
         gmailSummary: "연동 시 최신 수신 메일 표시",
+        gmailItems: [
+          "받은편지함 연동 대기 중 · Google 연동 시 최신 메일 제목과 발신자가 표시됩니다."
+        ],
         calendarSummary: "연동 시 Google Calendar 일정 표시",
+        calendarItems: [
+          "Google Calendar 연동 대기 중 · 오늘 및 다가오는 일정이 표시됩니다."
+        ],
         tasksSummary: "연동 시 Google Tasks 목록 표시",
+        tasksItems: [
+          "Google Tasks 연동 대기 중 · 진행 중인 할 일 항목이 표시됩니다."
+        ],
+        keepItems: [
+          "합동 비서실 핵심 아이디어 및 브리핑 노트 정리",
+          "생활영어 & 일본어 일일 학습 루틴 유지"
+        ],
         zones: {
-          hq: { todos: [{ id: "t1", text: "오전 합동 브리핑 및 핵심 현안 점검", done: false }], memo: "uspecial & 4everbae 합동 비서실 가동 중." },
-          gmail: { todos: [{ id: "t2", text: "중요 수신 메일 분류 및 회신 초안 작성", done: false }], memo: "우편 분류함 및 받은편지함 정기 점검." },
-          tasks: { todos: [{ id: "t3", text: "오늘 마감 태스크 우선순위 정리", done: false }], memo: "듀얼 모니터 워크룸 실행 목록." },
-          schedule: { todos: [{ id: "t4", text: "주간 미팅 일정 및 리마인더 확인", done: false }], memo: "소파 라운지 일정 브리핑 메모." },
-          keep: { todos: [{ id: "t5", text: "신규 프로젝트 아이디어 스티키 노트 정리", done: false }], memo: "Keep 아카이브 핵심 메모 보관." },
-          pantry: { todos: [{ id: "t6", text: "원두 보충 및 티타임 휴식", done: false }], memo: "따뜻한 아메리카노 & 라떼 준비 완료." }
+          hq: {
+            todos: [{ id: "t1", text: "오전 합동 브리핑 및 핵심 현안 점검", done: false }],
+            memo: "uspecial & 4everbae 합동 비서실 가동 중."
+          },
+          gmail: {
+            todos: [{ id: "t2", text: "중요 수신 메일 분류 및 회신 초안 작성", done: false }],
+            memo: "우편 분류함 및 받은편지함 정기 점검."
+          },
+          tasks: {
+            todos: [{ id: "t3", text: "오늘 마감 태스크 우선순위 정리", done: false }],
+            memo: "듀얼 모니터 워크룸 실행 목록."
+          },
+          schedule: {
+            todos: [{ id: "t4", text: "주간 미팅 일정 및 리마인더 확인", done: false }],
+            memo: "소파 라운지 일정 브리핑 메모."
+          },
+          keep: {
+            todos: [{ id: "t5", text: "신규 프로젝트 아이디어 스티키 노트 정리", done: false }],
+            memo: "Keep 아카이브 핵심 메모 보관."
+          },
+          pantry: {
+            todos: [{ id: "t6", text: "원두 보충 및 티타임 휴식", done: false }],
+            memo: "따뜻한 아메리카노 & 라떼 준비 완료."
+          }
         }
       };
 
@@ -686,6 +708,7 @@
         } catch (e) {}
       }
 
+      // === Character Sprites (./uspecial.png & ./4everbae.png with clean fallback) ===
       const sprites = {
         uspecial: { img: new Image(), loaded: false },
         "4everbae": { img: new Image(), loaded: false }
@@ -695,6 +718,7 @@
       sprites["4everbae"].img.onload = function () { sprites["4everbae"].loaded = true; };
       sprites["4everbae"].img.src = "./4everbae.png";
 
+      // === Obstacle Boxes & A* Grid Pathfinding ===
       const OBSTACLE_BOXES = [
         [-4.40, -4.40, -3.38, -3.38],
         [0.65, -4.40, 1.48, -3.38],
@@ -763,7 +787,7 @@
             }
           }
         }
-        return { gx: -1.35, gy: 0.95 };
+        return { gx: -0.95, gy: 0.78 };
       }
 
       function hasLineOfSight(x1, y1, x2, y2) {
@@ -879,26 +903,26 @@
         {
           id: "uspecial",
           name: "uspecial",
-          gx: -1.35,
-          gy: 0.95,
+          gx: -0.95,
+          gy: 0.78,
           waypoints: [],
           facingLeft: false,
           walkPhase: 0,
           bubble: "",
           bubbleUntil: 0,
-          nextRoamAt: 200
+          nextRoamAt: 2200
         },
         {
           id: "4everbae",
           name: "4everbae",
-          gx: 1.35,
-          gy: 0.55,
+          gx: 0.92,
+          gy: 0.78,
           waypoints: [],
           facingLeft: true,
           walkPhase: 1.4,
           bubble: "",
           bubbleUntil: 0,
-          nextRoamAt: 450
+          nextRoamAt: 3600
         }
       ];
 
@@ -906,11 +930,7 @@
         if (!actor) return;
         const safe = findNearestWalkable(targetGx, targetGy);
         actor.waypoints = computePath(actor.gx, actor.gy, safe.gx, safe.gy);
-        actor.nextRoamAt = performance.now() + 8000;
-        actor.stuckSince = 0;
-        actor.lastMoveCheckX = actor.gx;
-        actor.lastMoveCheckY = actor.gy;
-        actor.lastMoveCheckAt = performance.now();
+        actor.nextRoamAt = performance.now() + 4500;
         if (speechText) {
           actor.bubble = speechText;
           actor.bubbleUntil = performance.now() + 2600;
@@ -919,35 +939,35 @@
 
       function pickAutonomousRoamTarget(actor, actorIdx) {
         const roamCandidates = [
-          { gx: -1.25, gy: 0.95 },
-          { gx: 1.22, gy: 0.85 },
-          { gx: -1.18, gy: -1.22 },
-          { gx: 1.18, gy: -1.18 },
-          { gx: -1.32, gy: -0.18 },
-          { gx: 1.26, gy: -0.15 },
-          { gx: -0.25, gy: 1.36 },
-          { gx: 0.35, gy: 1.36 },
-          { gx: -0.25, gy: -1.28 },
-          { gx: 0.35, gy: -1.28 }
+          { gx: -1.85, gy: 1.35 },
+          { gx: 1.15, gy: 0.45 },
+          { gx: -1.25, gy: -1.85 },
+          { gx: 0.45, gy: -2.25 },
+          { gx: -2.45, gy: -0.45 },
+          { gx: 2.85, gy: -1.95 },
+          { gx: 1.95, gy: 1.85 },
+          { gx: -0.25, gy: 1.75 },
+          { gx: -2.25, gy: 1.55 },
+          { gx: 0.0, gy: -3.10 }
         ];
 
-        for (let attempt = 0; attempt < 10; attempt++) {
+        for (let attempt = 0; attempt < 8; attempt++) {
           const base = roamCandidates[Math.floor(Math.random() * roamCandidates.length)];
-          const offsetScale = attempt < 3 ? 0.14 : 0.28;
+          const offsetScale = attempt === 0 ? 0.25 : 0.65;
           const candidate = findNearestWalkable(
             base.gx + (Math.random() - 0.5) * offsetScale,
             base.gy + (Math.random() - 0.5) * offsetScale
           );
           const distFromCurrent = Math.hypot(candidate.gx - actor.gx, candidate.gy - actor.gy);
           const path = computePath(actor.gx, actor.gy, candidate.gx, candidate.gy);
-          if (distFromCurrent > 0.28 && path.length > 0) {
+          if (distFromCurrent > 0.45 && path.length > 0) {
             return { target: candidate, path: path };
           }
         }
 
         const fallback = actorIdx === 0
-          ? findNearestWalkable(-1.25, 0.95)
-          : findNearestWalkable(1.22, 0.85);
+          ? findNearestWalkable(-1.85, 1.35)
+          : findNearestWalkable(1.15, 0.45);
         return {
           target: fallback,
           path: computePath(actor.gx, actor.gy, fallback.gx, fallback.gy)
@@ -972,7 +992,7 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toastEl.classList.remove("show");
-        }, 2800);
+        }, 2600);
       }
 
       function drawRoundedRectPath(context, x, y, w, h, r) {
@@ -1052,6 +1072,7 @@
 
         const p100 = iso(gx + w, gy, z0);
         const p101 = iso(gx + w, gy, z1);
+
         const p001 = iso(gx, gy, z1);
 
         if (leftCol) {
@@ -1831,8 +1852,8 @@
 
       function drawCharacter(actor, tick) {
         const pos = iso(actor.gx, actor.gy, 0.02);
-        const moving = Boolean(actor.waypoints && actor.waypoints.length > 0 && !actor.isStalled);
-        const bob = moving ? Math.abs(Math.sin(actor.walkPhase)) * 1.1 : Math.sin(tick * 1.6 + actor.walkPhase) * 0.25;
+        const moving = actor.waypoints && actor.waypoints.length > 0;
+        const bob = moving ? Math.abs(Math.sin(actor.walkPhase)) * 6 : Math.sin(tick * 2.5 + actor.walkPhase) * 1.6;
         const sp = sprites[actor.id];
 
         ctx.save();
@@ -1986,7 +2007,7 @@
         drawLeftWallArt(0.62, 1.98, "geometric");
         drawRightWallArt(-3.55, -2.42, "landscape");
         drawRightWallArt(0.58, 1.68, "worldmap");
-        drawRealtimeWallClock(2.12, 2.34);
+        drawRealtimeWallClock(2.12, 2.72);
 
         drawCornerFlowerPot(-3.88, -3.88, "freesia");
         drawCornerFlowerPot(1.06, -3.88, "rose");
@@ -2104,19 +2125,17 @@
         const cid = (appData.clientId || "").trim();
         if (!cid) {
           showToast("⚙️ 먼저 Google OAuth Client ID를 등록해 주세요.");
-          const modalEl = document.getElementById("oauthModal");
-          const inputEl = document.getElementById("clientIdInput");
-          if (inputEl) inputEl.value = "";
-          if (modalEl) modalEl.classList.add("open");
+          document.getElementById("clientIdInput").value = "";
+          document.getElementById("oauthModal").classList.add("open");
           return;
         }
-        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-          showToast("🔐 Client ID가 저장되었습니다. (미리보기 샌드박스에서 Google 스크립트가 제한된 경우 새 탭이나 로컬 서버에서 로그인 팝업이 열립니다.)");
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          showToast("Google 인증 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.");
           return;
         }
         try {
           if (!tokenClient) {
-            tokenClient = window.google.accounts.oauth2.initTokenClient({
+            tokenClient = google.accounts.oauth2.initTokenClient({
               client_id: cid,
               scope: GOOGLE_SCOPES,
               callback: function (resp) {
@@ -2155,7 +2174,53 @@
               '<div class="briefing-row"><span>📧 최근 Gmail</span><strong>' + escapeHtml(appData.gmailSummary) + '</strong></div>' +
               '<div class="briefing-row"><span>📅 다가오는 일정</span><strong>' + escapeHtml(appData.calendarSummary) + '</strong></div>' +
               '<div class="briefing-row"><span>✅ 진행 중 Tasks</span><strong>' + escapeHtml(appData.tasksSummary) + '</strong></div>' +
+              '<div class="briefing-row"><span>💡 Keep 메모</span><strong>' + escapeHtml((appData.keepItems && appData.keepItems[0]) || "메모 대기 중") + '</strong></div>' +
               '<div style="font-size:11px; color:var(--muted);">마지막 동기화: ' + escapeHtml(appData.lastSyncText) + '</div>' +
+            '</div>';
+        } else if (zk === "gmail") {
+          const gList = Array.isArray(appData.gmailItems) ? appData.gmailItems : [appData.gmailSummary];
+          summaryHtml =
+            '<div class="briefing-box">' +
+              '<div style="font-weight:800; color:var(--wood);">📥 받은편지함 목록 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
+              gList.map(function (line, idx) {
+                return '<div class="briefing-row"><span>' + (idx + 1) + '. ' + escapeHtml(line) + '</span></div>';
+              }).join("") +
+            '</div>';
+        } else if (zk === "tasks") {
+          const tList = Array.isArray(appData.tasksItems) ? appData.tasksItems : [appData.tasksSummary];
+          summaryHtml =
+            '<div class="briefing-box">' +
+              '<div style="font-weight:800; color:var(--wood);">📌 Google Tasks 항목 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
+              tList.map(function (line) {
+                return '<div class="briefing-row"><span>☐ ' + escapeHtml(line) + '</span></div>';
+              }).join("") +
+            '</div>';
+        } else if (zk === "schedule") {
+          const cList = Array.isArray(appData.calendarItems) ? appData.calendarItems : [appData.calendarSummary];
+          summaryHtml =
+            '<div class="briefing-box">' +
+              '<div style="font-weight:800; color:var(--wood);">🗓️ Google Calendar 일정 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
+              cList.map(function (line) {
+                return '<div class="briefing-row"><span>• ' + escapeHtml(line) + '</span></div>';
+              }).join("") +
+            '</div>';
+        } else if (zk === "keep") {
+          const kList = Array.isArray(appData.keepItems) ? appData.keepItems : [];
+          summaryHtml =
+            '<div class="briefing-box">' +
+              '<div style="font-weight:800; color:var(--wood);">📝 Keep 메모 노트</div>' +
+              kList.map(function (line, idx) {
+                return (
+                  '<div class="briefing-row">' +
+                    '<span>💡 ' + escapeHtml(line) + '</span>' +
+                    '<button type="button" class="del-btn" data-del-keep="' + idx + '">삭제</button>' +
+                  '</div>'
+                );
+              }).join("") +
+              '<form id="keepNoteForm" style="display:flex; gap:6px; margin-top:4px;">' +
+                '<input type="text" class="text-input" id="keepNoteInput" placeholder="새 Keep 메모 추가..." autocomplete="off" />' +
+                '<button type="submit" class="small-btn">추가</button>' +
+              '</form>' +
             '</div>';
         }
 
@@ -2166,6 +2231,33 @@
           '</div>' +
           '<p class="card-desc">' + escapeHtml(z.desc) + '</p>' +
           summaryHtml;
+
+        if (zk === "keep") {
+          const keepForm = document.getElementById("keepNoteForm");
+          if (keepForm) {
+            keepForm.addEventListener("submit", function (ev) {
+              ev.preventDefault();
+              const inp = document.getElementById("keepNoteInput");
+              const val = (inp ? inp.value : "").trim();
+              if (!val) return;
+              if (!Array.isArray(appData.keepItems)) appData.keepItems = [];
+              appData.keepItems.push(val);
+              saveStateData();
+              renderRightPanel();
+              showToast("💡 Keep 메모가 추가되었습니다.");
+            });
+          }
+          infoCard.querySelectorAll("[data-del-keep]").forEach(function (delBtn) {
+            delBtn.addEventListener("click", function () {
+              const delIdx = Number(delBtn.getAttribute("data-del-keep"));
+              if (Array.isArray(appData.keepItems) && !Number.isNaN(delIdx)) {
+                appData.keepItems.splice(delIdx, 1);
+                saveStateData();
+                renderRightPanel();
+              }
+            });
+          });
+        }
 
         document.getElementById("btnOpenZoneExternal").addEventListener("click", function () {
           if (zk === "pantry") {
@@ -2239,18 +2331,55 @@
 
           if (gRes.ok) {
             const gJson = await gRes.json();
-            const count = Array.isArray(gJson.messages) ? gJson.messages.length : 0;
+            const msgs = Array.isArray(gJson.messages) ? gJson.messages : [];
+            const count = msgs.length;
             appData.gmailSummary = count > 0 ? "받은편지함 최신 메일 " + count + "건 확인됨" : "새 수신 메일 없음";
+            if (count > 0) {
+              const details = await Promise.all(
+                msgs.slice(0, 3).map(async function (m) {
+                  try {
+                    const mRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + encodeURIComponent(m.id) + "?format=metadata&metadataHeaders=Subject&metadataHeaders=From", {
+                      headers: { Authorization: "Bearer " + accessToken }
+                    });
+                    if (!mRes.ok) return "수신 메일 (ID: " + m.id + ")";
+                    const mJson = await mRes.json();
+                    const headers = (mJson.payload && Array.isArray(mJson.payload.headers)) ? mJson.payload.headers : [];
+                    const subjObj = headers.find(function (h) { return h.name === "Subject"; });
+                    const fromObj = headers.find(function (h) { return h.name === "From"; });
+                    const subj = (subjObj && subjObj.value) ? subjObj.value : "(제목 없음)";
+                    const from = (fromObj && fromObj.value) ? fromObj.value.replace(/<.*>/, "").trim() : "발신자 미상";
+                    return subj + " · " + from;
+                  } catch (e) {
+                    return "수신 메일 확인됨";
+                  }
+                })
+              );
+              appData.gmailItems = details;
+            } else {
+              appData.gmailItems = ["받은편지함에 새 메일이 없습니다."];
+            }
           }
           if (cRes.ok) {
             const cJson = await cRes.json();
             const evs = Array.isArray(cJson.items) ? cJson.items : [];
             appData.calendarSummary = evs[0] ? (evs[0].summary || "예정된 일정 있음") : "오늘 예정 일정 없음";
+            appData.calendarItems = evs.length > 0
+              ? evs.slice(0, 3).map(function (ev) {
+                  const startStr = (ev.start && (ev.start.dateTime || ev.start.date)) || "";
+                  const timeLabel = startStr ? startStr.replace("T", " ").slice(0, 16) : "";
+                  return (ev.summary || "(제목 없는 일정)") + (timeLabel ? " (" + timeLabel + ")" : "");
+                })
+              : ["예정된 일정이 없습니다."];
           }
           if (tRes.ok) {
             const tJson = await tRes.json();
             const tks = Array.isArray(tJson.items) ? tJson.items : [];
             appData.tasksSummary = tks[0] ? (tks[0].title || "할 일 " + tks.length + "건") : "남은 할 일 없음";
+            appData.tasksItems = tks.length > 0
+              ? tks.slice(0, 5).map(function (tk) {
+                  return tk.title || "(제목 없는 할 일)";
+                })
+              : ["완료되지 않은 할 일이 없습니다."];
           }
 
           const now = new Date();
@@ -2310,70 +2439,26 @@
       });
 
       document.getElementById("btnOpenOAuthModal").addEventListener("click", function () {
-        const inputEl = document.getElementById("clientIdInput");
-        const modalEl = document.getElementById("oauthModal");
-        if (inputEl) inputEl.value = appData.clientId || "";
-        if (modalEl) modalEl.classList.add("open");
+        document.getElementById("clientIdInput").value = appData.clientId || "";
+        document.getElementById("oauthModal").classList.add("open");
       });
 
-      function closeOAuthModal() {
-        const modalEl = document.getElementById("oauthModal");
-        if (modalEl) modalEl.classList.remove("open");
-      }
+      document.getElementById("btnCloseOAuthModal").addEventListener("click", function () {
+        document.getElementById("oauthModal").classList.remove("open");
+      });
 
-      // Client ID 저장 및 Google 인증 시작 공통 처리 함수
-      function saveClientIdAndStartLogin() {
-        const inputEl = document.getElementById("clientIdInput");
-        const val = (inputEl ? inputEl.value : "").trim();
+      document.getElementById("btnSaveClientId").addEventListener("click", function () {
+        const val = document.getElementById("clientIdInput").value.trim();
         if (!val) {
           showToast("Google OAuth Client ID를 입력해 주세요.");
-          if (inputEl) inputEl.focus();
           return;
         }
         appData.clientId = val;
-        tokenClient = null;
         saveStateData();
-        closeOAuthModal();
-        showToast("🔐 Client ID가 저장되었습니다. Google 로그인을 진행합니다...");
+        document.getElementById("oauthModal").classList.remove("open");
         initGoogleAuth(true);
-      }
+      });
 
-      // 모달 내부 클릭·키보드 이벤트를 캡처 단계에서 처리해 다른 핸들러의 방해 방지
-      document.addEventListener("click", function (e) {
-        const modalEl = document.getElementById("oauthModal");
-        if (!modalEl || !modalEl.classList.contains("open")) return;
-        const target = e.target;
-        if (!target) return;
-
-        if (target.id === "btnSaveClientId" || (target.closest && target.closest("#btnSaveClientId"))) {
-          e.preventDefault();
-          e.stopPropagation();
-          saveClientIdAndStartLogin();
-        } else if (target.id === "btnCloseOAuthModal" || (target.closest && target.closest("#btnCloseOAuthModal"))) {
-          e.preventDefault();
-          e.stopPropagation();
-          closeOAuthModal();
-        } else if (target === modalEl) {
-          e.preventDefault();
-          e.stopPropagation();
-          closeOAuthModal();
-        }
-      }, true);
-
-      document.addEventListener("keydown", function (e) {
-        const modalEl = document.getElementById("oauthModal");
-        if (!modalEl || !modalEl.classList.contains("open")) return;
-        if (e.key === "Enter" && document.activeElement && document.activeElement.id === "clientIdInput") {
-          e.preventDefault();
-          e.stopPropagation();
-          saveClientIdAndStartLogin();
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          closeOAuthModal();
-        }
-      }, true);
-
-      // === Animation & Autonomous Patrol Loop ===
       let lastTime = performance.now();
       function loop(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -2382,90 +2467,40 @@
 
         try {
           actors.forEach(function (actor, idx) {
-            if (!Array.isArray(actor.waypoints)) {
-              actor.waypoints = [];
-            }
-
-            if (typeof actor.lastMoveCheckAt !== "number") {
-              actor.lastMoveCheckAt = now;
-              actor.lastMoveCheckX = actor.gx;
-              actor.lastMoveCheckY = actor.gy;
-            }
-
-            if (actor.waypoints.length > 0) {
+            if (actor.waypoints && actor.waypoints.length > 0) {
               const target = actor.waypoints[0];
               const dx = target.gx - actor.gx;
               const dy = target.gy - actor.gy;
               const dist = Math.hypot(dx, dy);
 
-              if (dist < 0.09) {
+              if (dist < 0.07) {
                 actor.gx = target.gx;
                 actor.gy = target.gy;
                 actor.waypoints.shift();
-                actor.isStalled = false;
-                actor.lastMoveCheckAt = now;
-                actor.lastMoveCheckX = actor.gx;
-                actor.lastMoveCheckY = actor.gy;
-                if (actor.waypoints.length === 0) {
-                  const nextRoam = pickAutonomousRoamTarget(actor, idx);
-                  if (nextRoam && Array.isArray(nextRoam.path) && nextRoam.path.length > 0) {
-                    actor.waypoints = nextRoam.path;
-                  }
-                  actor.nextRoamAt = now + 150;
-                }
               } else {
                 const speed = 2.45;
                 const step = Math.min(dist, speed * dt);
                 const nextX = actor.gx + (dx / dist) * step;
                 const nextY = actor.gy + (dy / dist) * step;
 
-                let movedThisFrame = false;
-                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.82)) {
+                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.85)) {
                   actor.gx = nextX;
                   actor.gy = nextY;
-                  movedThisFrame = true;
-                } else if (!isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.82)) {
+                } else if (!isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.85)) {
                   actor.gx = nextX;
-                  movedThisFrame = true;
-                } else if (!isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.82)) {
+                } else if (!isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.85)) {
                   actor.gy = nextY;
-                  movedThisFrame = true;
                 } else {
-                  actor.waypoints.shift();
-                  if (actor.waypoints.length === 0) {
-                    const recovery = pickAutonomousRoamTarget(actor, idx);
-                    actor.waypoints = recovery && Array.isArray(recovery.path) ? recovery.path : [];
-                    actor.nextRoamAt = now + 200;
-                  }
+                  const finalGoal = actor.waypoints[actor.waypoints.length - 1];
+                  actor.waypoints = finalGoal ? computePath(actor.gx, actor.gy, finalGoal.gx, finalGoal.gy) : [];
                 }
-
-                if (now - actor.lastMoveCheckAt > 1200) {
-                  const progressDist = Math.hypot(actor.gx - actor.lastMoveCheckX, actor.gy - actor.lastMoveCheckY);
-                  if (progressDist < 0.08) {
-                    const unstuck = pickAutonomousRoamTarget(actor, idx);
-                    actor.waypoints = unstuck && Array.isArray(unstuck.path) ? unstuck.path : [];
-                    actor.nextRoamAt = now + 150;
-                  }
-                  actor.lastMoveCheckAt = now;
-                  actor.lastMoveCheckX = actor.gx;
-                  actor.lastMoveCheckY = actor.gy;
-                }
-
-                actor.isStalled = !movedThisFrame;
-                if (movedThisFrame) {
-                  actor.facingLeft = (dx - dy) < 0;
-                  actor.walkPhase += dt * 11.5;
-                }
+                actor.facingLeft = (dx - dy) < 0;
+                actor.walkPhase += dt * 12.5;
               }
-            } else if (now >= (actor.nextRoamAt || 0)) {
-              actor.isStalled = false;
+            } else if (now >= actor.nextRoamAt) {
               const picked = pickAutonomousRoamTarget(actor, idx);
-              if (picked && Array.isArray(picked.path) && picked.path.length > 0) {
-                actor.waypoints = picked.path;
-                actor.nextRoamAt = now + 5000;
-              } else {
-                actor.nextRoamAt = now + 200;
-              }
+              actor.waypoints = picked.path;
+              actor.nextRoamAt = now + 3200 + Math.random() * 2200;
             }
           });
 
@@ -2484,14 +2519,14 @@
         buildPins();
         resizeCanvas();
         selectZone(appData.activeZone || "hq", true);
-        const startA = findNearestWalkable(-1.35, 0.95);
-        const startB = findNearestWalkable(1.35, 0.55);
+        const startA = findNearestWalkable(-0.95, 0.78);
+        const startB = findNearestWalkable(0.92, 0.78);
         actors[0].gx = startA.gx;
         actors[0].gy = startA.gy;
         actors[1].gx = startB.gx;
         actors[1].gy = startB.gy;
-        actors[0].nextRoamAt = performance.now() + 200;
-        actors[1].nextRoamAt = performance.now() + 450;
+        actors[0].nextRoamAt = performance.now() + 250;
+        actors[1].nextRoamAt = performance.now() + 500;
         requestAnimationFrame(loop);
       }
 
