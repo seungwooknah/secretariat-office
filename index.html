@@ -2,135 +2,118 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>uspecial & 4everbae 합동 비서실</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>uspecial &amp; 4everbae 합동 비서실</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
-      --bg-cream: #f7f1e7;
-      --bg-warm: #efe4d4;
-      --panel-bg: rgba(255, 251, 245, 0.97);
-      --border-soft: #dfd0bc;
-      --text-main: #3e2e20;
-      --text-sub: #7a6653;
-      --accent-brown: #8b5a2b;
-      --accent-blue: #2b6cb0;
-      --shadow-soft: 0 8px 24px rgba(62, 46, 32, 0.08);
+      --bg: #f6efe4;
+      --card: #fffdf9;
+      --wood: #7c4a21;
+      --wood-dark: #5c3415;
+      --wood-light: #b68456;
+      --gold: #f5e6c8;
+      --gold-border: #e1c799;
+      --text: #36281c;
+      --muted: #7b6855;
+      --green: #16a34a;
+      --border: #e6d8c3;
+      --shadow: 0 10px 26px rgba(74, 46, 20, 0.08);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
-      background: linear-gradient(135deg, var(--bg-cream), var(--bg-warm));
-      color: var(--text-main);
-      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-wrap {
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 10px 14px 22px;
       display: flex;
       flex-direction: column;
+      gap: 10px;
     }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 16px;
-      background: rgba(255, 251, 245, 0.94);
-      border-bottom: 1px solid var(--border-soft);
-      backdrop-filter: blur(8px);
-      flex-wrap: wrap;
-      gap: 8px;
-      z-index: 20;
+    .top-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
 
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand h1 { font-size: 0.98rem; font-weight: 800; color: var(--text-main); }
-    .brand span {
-      font-size: 0.74rem;
-      background: #efe3d2;
-      color: var(--accent-brown);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    .room-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
     .tab-btn {
-      border: 1px solid var(--border-soft);
-      background: #fffaf3;
-      color: var(--text-main);
-      padding: 5px 10px;
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
       border-radius: 999px;
-      font-size: 0.78rem;
+      padding: 7px 10px;
+      font-size: 13px;
       font-weight: 700;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .tab-btn:hover { background: #f3e7d6; }
-    .tab-btn.active {
-      background: var(--accent-brown);
-      color: #fff;
-      border-color: var(--accent-brown);
-      box-shadow: 0 3px 10px rgba(139, 90, 43, 0.25);
-    }
-
-    .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: #fff;
-      border: 1px solid var(--border-soft);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      justify-content: center;
+      gap: 5px;
       cursor: pointer;
-      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(74, 46, 20, 0.04);
+      transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
-    .status-pill:hover { background: #f5ebd9; }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #38a169;
-      box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.2);
-    }
-    .dot.connected { background: #2b6cb0; box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.22); }
 
-    /* 메인 2단 그리드: 좌측 디오라마를 넓게 키우고 우측 패널을 슬림화 */
+    .tab-btn:active { transform: scale(0.97); }
+    .tab-btn.active {
+      background: var(--wood);
+      color: #fffaf3;
+      border-color: var(--wood);
+      box-shadow: 0 5px 12px rgba(124, 74, 33, 0.24);
+    }
+
     .main-grid {
-      flex: 1;
       display: grid;
-      grid-template-columns: 1.9fr 1fr;
+      grid-template-columns: 1fr;
       gap: 12px;
-      padding: 8px 12px;
-      max-width: 1860px;
-      width: 100%;
-      margin: 0 auto;
-    }
-    @media (max-width: 1024px) {
-      .main-grid { grid-template-columns: 1fr; }
+      align-items: stretch;
     }
 
-    /* 좌측 2.5D 디오라마 스테이지 */
+    @media (min-width: 980px) {
+      .top-tabs { grid-template-columns: repeat(6, 1fr); }
+      .main-grid {
+        grid-template-columns: 1.82fr 1fr;
+      }
+    }
+
     .diorama-card {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 22px;
-      box-shadow: var(--shadow-soft);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 8px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      min-height: 550px;
+      gap: 8px;
+      min-width: 0;
     }
 
     .diorama-stage {
       position: relative;
-      flex: 1;
       width: 100%;
-      min-height: 505px;
-      background: radial-gradient(circle at 50% 44%, #fbf6ee 0%, #eadcc8 100%);
+      flex: 1 1 auto;
+      min-height: 540px;
+      border-radius: 20px;
       overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #f4eadc 0%, #e7d8c2 100%);
+      border: 1px solid #e3d3bc;
+      user-select: none;
+      touch-action: manipulation;
     }
 
-    canvas#officeCanvas {
+    #officeCanvas {
       width: 100%;
       height: 100%;
       display: block;
@@ -145,2158 +128,2446 @@
 
     .room-pin {
       position: absolute;
-      transform: translate(-50%, -100%);
+      transform: translate(-50%, -50%);
       pointer-events: auto;
-      background: rgba(92, 61, 35, 0.94);
-      color: #fffaf3;
-      border: 1.5px solid rgba(255, 245, 230, 0.9);
+      appearance: none;
+      border: 1.5px solid #e2cfb2;
+      background: rgba(58, 41, 25, 0.88);
+      color: #fffaf2;
       border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 0.69rem;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       white-space: nowrap;
-      box-shadow: 0 3px 9px rgba(45, 30, 15, 0.24);
-      transition: transform 0.16s ease, background 0.16s ease;
+      box-shadow: 0 4px 10px rgba(42, 26, 12, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+      z-index: 5;
     }
-    .room-pin:hover, .room-pin.active {
-      background: #c06c28;
-      transform: translate(-50%, -108%) scale(1.06);
-      z-index: 10;
+
+    .room-pin:hover {
+      transform: translate(-50%, -56%) scale(1.05);
+      background: var(--wood);
+    }
+
+    .room-pin.active {
+      background: var(--wood);
+      border-color: #fff3dc;
+      box-shadow: 0 5px 14px rgba(124, 74, 33, 0.35);
     }
 
     .command-bar {
       display: flex;
       gap: 6px;
-      padding: 8px 12px;
-      background: #fbf5ec;
-      border-top: 1px solid var(--border-soft);
-    }
-    .command-bar input {
-      flex: 1;
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 0.81rem;
-      background: #fff;
-      color: var(--text-main);
-    }
-    .command-bar button {
-      background: var(--accent-brown);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 7px 13px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
+      background: #fbf6ee;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
     }
 
-    /* 우측 컴팩트 사이드 패널 */
-    .side-panel {
+    .right-panel {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      min-width: 280px;
+      min-width: 0;
     }
 
-    .card {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 12px 14px;
-      box-shadow: var(--shadow-soft);
-    }
-
-    .card-header {
+    .status-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 15px;
+      box-shadow: var(--shadow);
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card-header-row {
+      display: flex;
       align-items: center;
-      margin-bottom: 6px;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #2b1d12;
+      display: flex;
+      align-items: center;
       gap: 6px;
     }
-    .card-title { font-size: 0.92rem; font-weight: 800; color: var(--text-main); }
-    .card-sub { font-size: 0.75rem; color: var(--text-sub); margin-bottom: 8px; line-height: 1.4; }
 
-    .btn-sm {
-      border: 1px solid var(--border-soft);
-      background: #fff;
-      color: var(--text-main);
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
+    .card-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1.5px solid var(--gold-border);
+      background: #fbf3e4;
+      color: #5c3818;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      white-space: nowrap;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
     }
-    .btn-sm:hover { background: #f2e5d3; }
-    .btn-primary {
-      background: var(--accent-brown);
-      color: #fff;
-      border-color: var(--accent-brown);
-    }
-    .btn-google {
-      background: var(--accent-blue);
-      color: #fff;
-      border-color: var(--accent-blue);
-    }
+
+    .pill-btn:hover { background: #f3e4c7; }
+    .pill-btn:active { transform: scale(0.97); }
 
     .briefing-box {
-      background: #fffaf2;
-      border: 1px solid #e6d7c3;
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 0.76rem;
-      line-height: 1.45;
-      margin-bottom: 6px;
+      background: #fbf5ea;
+      border: 1px solid #e6d3b3;
+      border-radius: 14px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
     }
-    .briefing-item {
-      padding: 4px 0;
-      border-bottom: 1px dashed #e5d6c1;
-    }
-    .briefing-item:last-child { border-bottom: none; }
 
-    .todo-add { display: flex; gap: 5px; margin-bottom: 8px; }
-    .todo-add input {
-      flex: 1;
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 0.77rem;
-    }
-    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 5px; max-height: 145px; overflow-y: auto; }
-    .todo-list li {
+    .briefing-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #fff;
-      border: 1px solid #eadecf;
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 0.77rem;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #e5d4b8;
     }
-    .todo-list li.done span { text-decoration: line-through; color: #9c8a78; }
 
-    textarea.memo-area {
+    .briefing-row:last-child { border-bottom: none; }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid var(--border);
+      background: #fffdf9;
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .text-input:focus { border-color: var(--wood-light); }
+
+    .small-btn {
+      appearance: none;
+      border: none;
+      background: var(--wood);
+      color: #fffaf2;
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .small-btn:hover { background: var(--wood-dark); }
+
+    .todo-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #fbf7f0;
+      border: 1px solid #eadcc6;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .todo-left input[type="checkbox"] {
+      accent-color: var(--wood);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .todo-text.done {
+      text-decoration: line-through;
+      color: #9b8876;
+    }
+
+    .del-btn {
+      appearance: none;
+      border: 1px solid #e2d2b9;
+      background: #fff;
+      color: #7b6855;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .memo-area {
       width: 100%;
       min-height: 68px;
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.77rem;
-      font-family: inherit;
       resize: vertical;
-      background: #fff;
-      color: var(--text-main);
+      border: 1.5px solid var(--border);
+      background: #fbf7f0;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text);
+      outline: none;
     }
 
-    .notice-banner {
-      display: none;
-      background: #fff3cd;
-      color: #664d03;
-      border: 1px solid #ffecb5;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.75rem;
-      margin-bottom: 8px;
-    }
-    .notice-banner.show { display: block; }
+    .memo-area:focus { border-color: var(--wood-light); background: #fff; }
 
+    .status-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    /* OAuth Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(45, 32, 20, 0.45);
+      background: rgba(38, 24, 12, 0.45);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 100;
       padding: 16px;
+      z-index: 50;
     }
+
     .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #fffaf3;
-      border: 1px solid var(--border-soft);
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
       border-radius: 22px;
-      width: 100%;
-      max-width: 460px;
-      padding: 20px 22px;
-      box-shadow: 0 20px 50px rgba(35, 22, 10, 0.25);
-    }
-    .modal-head {
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(38, 24, 12, 0.25);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+      flex-direction: column;
+      gap: 11px;
     }
-    .modal-head h2 { font-size: 1.02rem; font-weight: 800; }
-    .close-btn {
-      background: none;
-      border: none;
-      font-size: 1.3rem;
-      cursor: pointer;
-      color: var(--text-sub);
-    }
-    .form-group { margin-bottom: 12px; }
-    .form-group label {
-      display: block;
-      font-size: 0.81rem;
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(14px);
+      background: #2f2116;
+      color: #fffaf2;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 12px;
       font-weight: 700;
-      margin-bottom: 5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
     }
-    .form-group input[type="text"],
-    .form-group input[type="file"] {
-      width: 100%;
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 8px 10px;
-      background: #fff;
-      font-size: 0.81rem;
-    }
-    .helper-text {
-      font-size: 0.74rem;
-      color: var(--text-sub);
-      margin-top: 4px;
-      line-height: 1.4;
-    }
-    .oauth-status-box {
-      background: #f4ece0;
-      border: 1px solid #e1d1bc;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.77rem;
-      margin-top: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .save-btn {
-      width: 100%;
-      background: var(--accent-brown);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 4px;
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>🏢 uspecial & 4everbae 합동 비서실</h1>
-      <span id="clockBadge">동기화 대기</span>
-    </div>
-    <nav class="room-tabs" id="roomTabs"></nav>
-    <button class="status-pill" id="openSettingsBtn">
-      <span class="dot" id="statusDot"></span>
-      <span id="statusText">6개 방 가동</span>
-    </button>
-  </header>
+  <div class="app-wrap">
+    <!-- 상단 구역 이동 탭 -->
+    <nav class="top-tabs" aria-label="비서실 구역 이동">
+      <button class="tab-btn active" data-zone="hq">🏛️ HQ 본부</button>
+      <button class="tab-btn" data-zone="gmail">📧 Gmail</button>
+      <button class="tab-btn" data-zone="tasks">✅ 할일</button>
+      <button class="tab-btn" data-zone="schedule">📅 일정</button>
+      <button class="tab-btn" data-zone="keep">💡 Keep</button>
+      <button class="tab-btn" data-zone="pantry">☕ 탕비실</button>
+    </nav>
 
-  <main class="main-grid">
-    <section class="diorama-card">
-      <div class="diorama-stage" id="dioramaStage">
-        <canvas id="officeCanvas"></canvas>
-        <div class="pin-layer" id="pinLayer"></div>
-      </div>
-      <form class="command-bar" id="commandForm">
-        <input type="text" id="commandInput" placeholder="지시 또는 메모 입력 (바닥을 클릭하면 캐릭터가 직접 이동합니다)..." />
-        <button type="submit">전달</button>
-      </form>
-    </section>
-
-    <aside class="side-panel">
-      <div class="notice-banner" id="noticeBanner"></div>
-      <div class="card" id="roomDetailCard"></div>
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">📝 구역별 체크리스트 & 메모</span>
-          <button class="btn-sm" id="syncNowBtn">🔄 지금 동기화</button>
+    <div class="main-grid">
+      <!-- 좌측 2.5D 아이소메트릭 합동 비서실 -->
+      <section class="diorama-card">
+        <div class="diorama-stage" id="dioramaStage">
+          <canvas id="officeCanvas"></canvas>
+          <div class="pin-layer" id="pinLayer"></div>
         </div>
-        <div class="todo-add">
-          <input type="text" id="newTodoInput" placeholder="새 할 일 추가..." />
-          <button class="btn-sm btn-primary" id="addTodoBtn">추가</button>
-        </div>
-        <ul class="todo-list" id="todoList"></ul>
-        <div style="margin-top: 8px;">
-          <textarea class="memo-area" id="roomMemoArea" placeholder="이 방의 빠른 메모를 적어두면 자동 저장됩니다..."></textarea>
-        </div>
-      </div>
-    </aside>
-  </main>
 
-  <!-- 연동 설정 & 캐릭터 커스텀 모달 -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h2>⚙️ 연동 설정 & 캐릭터 커스텀</h2>
-        <button class="close-btn" id="closeSettingsBtn">&times;</button>
-      </div>
+        <form class="command-bar" id="commandForm">
+          <input
+            type="text"
+            class="text-input"
+            id="commandInput"
+            placeholder="비서에게 지시하거나 빠른 메모를 남기세요 (예: 탕비실 이동, 브리핑 갱신)..."
+            autocomplete="off"
+          />
+          <button type="submit" class="small-btn">전달</button>
+        </form>
+      </section>
 
-      <div class="form-group">
-        <label for="googleClientIdInput">🌐 Google OAuth Client ID (최초 1회만 입력)</label>
-        <input type="text" id="googleClientIdInput" placeholder="예: 1234567890-abcde.apps.googleusercontent.com" />
-        <p class="helper-text">
-          매시간 임시 토큰을 입력할 필요 없이 Web Application Client ID만 1회 저장한 뒤 로그인 버튼을 누르면 자동 연동됩니다.
-        </p>
-        <div class="oauth-status-box">
-          <span id="oauthStateLabel">상태: Client ID 미등록</span>
-          <button type="button" class="btn-sm btn-google" id="googleLoginBtn">🔐 Google 로그인 연동</button>
-        </div>
-      </div>
+      <!-- 우측 슬림 정보 & 체크리스트 패널 -->
+      <aside class="right-panel">
+        <section class="status-card" id="zoneInfoCard"></section>
 
-      <div class="form-group">
-        <label for="uspecialFileInput">👦 uspecial PNG/GIF 교체 (기본: ./uspecial.png)</label>
-        <input type="file" id="uspecialFileInput" accept="image/png,image/gif,image/webp" />
-      </div>
+        <section class="status-card">
+          <div class="card-header-row">
+            <h3 class="card-title">📚 오늘의 생활영어 &amp; 일본어 단어</h3>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="pill-btn" id="btnRefreshStudy">🎲 새로 뽑기</button>
+              <button type="button" class="pill-btn" id="btnGoogleSync">🔄 동기화</button>
+            </div>
+          </div>
 
-      <div class="form-group">
-        <label for="foreverbaeFileInput">👧 4everbae PNG/GIF 교체 (기본: ./4everbae.png)</label>
-        <input type="file" id="foreverbaeFileInput" accept="image/png,image/gif,image/webp" />
-      </div>
+          <div style="font-size:12px; font-weight:800; color:var(--wood); margin-top:2px;">🇺🇸 민병철 생활영어 (랜덤 5문장)</div>
+          <ul class="todo-list" id="englishList" style="max-height:none; overflow-y:visible;"></ul>
 
-      <button type="button" class="save-btn" id="saveSettingsBtn">설정 저장하기</button>
+          <div style="font-size:12px; font-weight:800; color:var(--wood); margin-top:4px;" id="japaneseSectionTitle">🇯🇵 매일 일본어</div>
+          <ul class="todo-list" id="japaneseList" style="max-height:none; overflow-y:visible;"></ul>
+
+          <div class="status-footer">
+            <span><span class="live-dot"></span>개방형 HQ · 5개 독립 방</span>
+            <button type="button" class="pill-btn" id="btnOpenOAuthModal">⚙️ Google 연동 설정</button>
+          </div>
+        </section>
+      </aside>
     </div>
   </div>
 
+  <!-- 1회 Google OAuth Client ID 등록 모달 -->
+  <div class="modal-backdrop" id="oauthModal">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <h3 class="card-title">🔐 Google Workspace 1회 연동</h3>
+        <button type="button" class="del-btn" id="btnCloseOAuthModal">✕</button>
+      </div>
+      <p class="card-desc">
+        매시간 임시 토큰을 입력할 필요 없이 Google Cloud OAuth <strong>Client ID</strong>를 1회만 등록하면 자동 로그인 및 백그라운드 갱신이 작동합니다.
+      </p>
+      <input
+        type="text"
+        class="text-input"
+        id="clientIdInput"
+        placeholder="예: 1234567890-xxxx.apps.googleusercontent.com"
+        autocomplete="off"
+      />
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="small-btn" style="flex:1;" id="btnSaveClientId">저장 후 Google 로그인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    const STORAGE_KEY = 'uspecial_4everbae_office_v16';
+    (function () {
+      const STORAGE_KEY = "uspecial_4everbae_office_v10";
+      const GOOGLE_SCOPES = "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/tasks.readonly";
 
-    const ROOMS = [
-      {
-        id: 'hq',
-        label: '🏛️ HQ 본부',
-        pinText: '🏛️ HQ',
-        gx: -0.1, gy: -0.2, pinOffsetY: -44,
-        desc: '낮은 원목·유리 칸막이와 4인용 회의 테이블이 배치된 합동 비서실 중앙 본부입니다.',
-        linkLabel: 'Workspace ↗',
-        linkUrl: 'https://workspace.google.com/'
-      },
-      {
-        id: 'gmail',
-        label: '📮 Gmail',
-        pinText: '📮 Gmail',
-        gx: -3.1, gy: 1.5, pinOffsetY: -42,
-        desc: '우편 분류함(Pigeonhole Mail Sorter)과 메일 스탠딩 데스크가 설치된 메일 부스입니다.',
-        linkLabel: 'Gmail ↗',
-        linkUrl: 'https://mail.google.com/'
-      },
-      {
-        id: 'tasks',
-        label: '✅ 할일',
-        pinText: '✅ 할일',
-        gx: 2.3, gy: 2.0, pinOffsetY: -44,
-        desc: 'L자형 듀얼 모니터 워크스테이션과 바닥에 밀착된 5발 바퀴 회전의자가 있는 부스입니다.',
-        linkLabel: 'Tasks ↗',
-        linkUrl: 'https://tasks.google.com/'
-      },
-      {
-        id: 'schedule',
-        label: '📅 일정',
-        pinText: '📅 일정',
-        gx: -2.4, gy: -2.6, pinOffsetY: -40,
-        desc: '낮은 파티션 안쪽 패브릭 소파와 탁상 캘린더 테이블이 놓인 일정 라운지입니다.',
-        linkLabel: 'Calendar ↗',
-        linkUrl: 'https://calendar.google.com/'
-      },
-      {
-        id: 'keep',
-        label: '💡 Keep',
-        pinText: '💡 Keep',
-        gx: -0.4, gy: 2.9, pinOffsetY: -38,
-        desc: '컬러 바인더 책장과 스티키 노트 메모 보드, 아이디어 데스크가 구비된 아카이브 부스입니다.',
-        linkLabel: 'Keep ↗',
-        linkUrl: 'https://keep.google.com/'
-      },
-      {
-        id: 'pantry',
-        label: '☕ 탕비실',
-        pinText: '☕ 탕비실',
-        gx: 3.1, gy: -2.5, pinOffsetY: -44,
-        desc: '유리·원목 파티션과 출입구, 커피메이커, 피어오르는 찻잔과 둥근 바 스툴 2개가 있는 탕비실입니다.',
-        linkLabel: '휴식 10분',
-        linkUrl: '#pantry-break'
-      }
-    ];
-
-    const WALK_WAYPOINTS = [
-      { gx: -0.95, gy: 0.90 },
-      { gx: -1.75, gy: 1.35 },
-      { gx: -2.55, gy: 1.85 },
-      { gx: -1.75, gy: 1.35 },
-      { gx: -1.75, gy: -0.55 },
-      { gx: -2.25, gy: -1.85 },
-      { gx: -1.75, gy: -0.55 },
-      { gx: 0.85, gy: -1.65 },
-      { gx: 2.35, gy: -2.35 },
-      { gx: 0.85, gy: -1.65 },
-      { gx: 1.05, gy: 0.55 },
-      { gx: 1.85, gy: 1.65 },
-      { gx: 1.05, gy: 0.55 },
-      { gx: -0.15, gy: 1.75 },
-      { gx: -0.45, gy: 2.45 },
-      { gx: -0.15, gy: 1.75 }
-    ];
-
-    const defaultState = {
-      activeRoom: 'hq',
-      clientId: '',
-      todos: {
-        hq: [{ text: '오전 합동 브리핑 및 핵심 현안 점검', done: false }],
-        gmail: [{ text: '중요 발주처 및 프로젝트 수신 메일 확인', done: false }],
-        tasks: [{ text: '오늘 마감 기술 검토서 및 보고서 정리', done: false }],
-        schedule: [{ text: '주간 회의 및 외부 위원회 일정 확인', done: false }],
-        keep: [{ text: '아이디어 메모 분류 및 태그 정리', done: false }],
-        pantry: [{ text: '따뜻한 아메리카노 한 잔과 스트레칭', done: false }]
-      },
-      memos: {
-        hq: 'uspecial & 4everbae 합동 비서실 가동 중.',
-        gmail: '우편 분류함 및 발송 트레이 정리 완료',
-        tasks: '',
-        schedule: '',
-        keep: '',
-        pantry: '커피메이커 예열 완료 · 노란 프리지아 & 빨간 장미 화분 관리'
-      },
-      customImages: { uspecial: '', foreverbae: '' },
-      liveData: { mails: [], events: [], tasks: [], lastSync: '' }
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(defaultState));
-        const parsed = JSON.parse(raw);
-        return {
-          activeRoom: parsed.activeRoom || 'hq',
-          clientId: parsed.clientId || '',
-          todos: Object.assign({}, defaultState.todos, parsed.todos || {}),
-          memos: Object.assign({}, defaultState.memos, parsed.memos || {}),
-          customImages: Object.assign({}, defaultState.customImages, parsed.customImages || {}),
-          liveData: Object.assign({}, defaultState.liveData, parsed.liveData || {})
-        };
-      } catch (e) {
-        return JSON.parse(JSON.stringify(defaultState));
-      }
-    }
-
-    let state = loadState();
-    let accessToken = '';
-    let tokenExpiresAt = 0;
-    let tokenClient = null;
-    let refreshTimer = null;
-    let isInitialized = false;
-
-    function showBanner(msg) {
-      const el = document.getElementById('noticeBanner');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), 4500);
-    }
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    /* ================= Google Identity Services ================= */
-    function loadGsiScript() {
-      return new Promise((resolve) => {
-        if (window.google && google.accounts && google.accounts.oauth2) {
-          resolve(true);
-          return;
-        }
-        const existing = document.querySelector('script[data-gsi="1"]');
-        if (existing) {
-          existing.addEventListener('load', () => resolve(true));
-          existing.addEventListener('error', () => resolve(false));
-          return;
-        }
-        const s = document.createElement('script');
-        s.src = 'https://accounts.google.com/gsi/client';
-        s.async = true;
-        s.defer = true;
-        s.dataset.gsi = '1';
-        s.onload = () => resolve(true);
-        s.onerror = () => resolve(false);
-        document.head.appendChild(s);
-      });
-    }
-
-    async function initGoogleTokenClient(silent = false) {
-      const cid = (state.clientId || '').trim();
-      if (!cid) {
-        updateOAuthUI();
-        return;
-      }
-      const ready = await loadGsiScript();
-      if (!ready || !window.google || !google.accounts || !google.accounts.oauth2) {
-        if (!silent) showBanner('Google 로그인 모듈을 불러오지 못했습니다. 네트워크 상태를 확인해 주세요.');
-        return;
-      }
-
-      tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: cid,
-        scope: [
-          'https://www.googleapis.com/auth/gmail.readonly',
-          'https://www.googleapis.com/auth/calendar.readonly',
-          'https://www.googleapis.com/auth/tasks.readonly'
-        ].join(' '),
-        callback: async (resp) => {
-          if (resp && resp.access_token) {
-            accessToken = resp.access_token;
-            const expiresIn = Number(resp.expires_in || 3600);
-            tokenExpiresAt = Date.now() + (expiresIn - 180) * 1000;
-            scheduleSilentRefresh(expiresIn);
-            updateOAuthUI();
-            await syncGoogleData();
-          }
-        }
-      });
-
-      tokenClient.requestAccessToken({ prompt: silent ? 'none' : 'consent' });
-    }
-
-    function scheduleSilentRefresh(expiresInSec) {
-      if (refreshTimer) clearTimeout(refreshTimer);
-      const waitMs = Math.max(60000, (expiresInSec - 240) * 1000);
-      refreshTimer = setTimeout(() => {
-        if (state.clientId) initGoogleTokenClient(true);
-      }, waitMs);
-    }
-
-    function updateOAuthUI() {
-      const label = document.getElementById('oauthStateLabel');
-      const dot = document.getElementById('statusDot');
-      const statusText = document.getElementById('statusText');
-      if (!label || !dot || !statusText) return;
-
-      if (accessToken && Date.now() < tokenExpiresAt) {
-        label.textContent = '상태: Google 계정 연동 완료 (자동 갱신 활성)';
-        dot.classList.add('connected');
-        statusText.textContent = 'Google 연동됨';
-      } else if (state.clientId) {
-        label.textContent = '상태: Client ID 저장됨 (로그인 버튼 클릭 시 연동)';
-        dot.classList.remove('connected');
-        statusText.textContent = 'Client ID 준비됨';
-      } else {
-        label.textContent = '상태: Client ID 미등록';
-        dot.classList.remove('connected');
-        statusText.textContent = '6개 방 가동';
-      }
-    }
-
-    async function syncGoogleData() {
-      if (!accessToken) {
-        if (state.clientId) initGoogleTokenClient(false);
-        else openSettingsModal();
-        return;
-      }
-
-      const headers = { Authorization: `Bearer ${accessToken}` };
-      try {
-        const mailRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=3', { headers });
-        const mailList = await mailRes.json();
-        const mails = [];
-        if (mailList.messages) {
-          for (const m of mailList.messages) {
-            const detailRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=Subject`, { headers });
-            const detail = await detailRes.json();
-            const hdrs = (detail.payload && detail.payload.headers) || [];
-            const subj = (hdrs.find(h => h.name === 'Subject') || {}).value || '(제목 없음)';
-            mails.push(subj);
-          }
-        }
-
-        const nowIso = new Date().toISOString();
-        const calRes = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(nowIso)}&maxResults=3&singleEvents=true&orderBy=startTime`, { headers });
-        const calData = await calRes.json();
-        const events = (calData.items || []).map(ev => ev.summary || '(일정)');
-
-        const taskRes = await fetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?maxResults=5&showCompleted=false', { headers });
-        const taskData = await taskRes.json();
-        const tasks = (taskData.items || []).map(t => t.title).filter(Boolean).slice(0, 3);
-
-        state.liveData = {
-          mails,
-          events,
-          tasks,
-          lastSync: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
-        };
-        saveState();
-        renderRoomPanel();
-        showBanner('Google 최신 데이터가 동기화되었습니다.');
-      } catch (err) {
-        showBanner('동기화 중 오류가 발생했습니다. 로그인 상태를 확인해 주세요.');
-      }
-    }
-
-    /* ================= 2.5D 아이소메트릭 좌표 및 드로잉 헬퍼 ================= */
-    const canvas = document.getElementById('officeCanvas');
-    const ctx = canvas.getContext('2d');
-    let W = 960, H = 580;
-
-    function drawRoundedRectPath(x, y, w, h, r) {
-      const radius = Math.min(r, w / 2, h / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.arcTo(x + w, y, x + w, y + h, radius);
-      ctx.arcTo(x + w, y + h, x, y + h, radius);
-      ctx.arcTo(x, y + h, x, y, radius);
-      ctx.arcTo(x, y, x + w, y, radius);
-      ctx.closePath();
-    }
-
-    function getIsoMetrics() {
-      const aspect = 0.50;
-      const padX = 12;
-      const padY = 10;
-
-      // 전체 비서실(좌측 끝 ~ 우측 탕비실 끝, 뒷벽 상단 ~ 앞쪽 모서리)의 단위 좌표 투영 범위 계산
-      const corners = [
-        { gx: -4.5, gy: -4.5, gz: 3.15 }, // 북쪽 뒷벽 상단 꼭짓점
-        { gx: -4.5, gy: 4.5, gz: 3.15 },  // 좌측(서쪽) 뒷벽 상단
-        { gx: -4.5, gy: 4.5, gz: 0.0 },   // 좌측(서쪽) 바닥 꼭짓점
-        { gx: 4.5, gy: -4.5, gz: 3.15 },  // 우측(동쪽) 탕비실 뒷벽 상단
-        { gx: 4.5, gy: -4.5, gz: 0.0 },   // 우측(동쪽) 탕비실 바닥 꼭짓점
-        { gx: 4.5, gy: 4.5, gz: 0.0 }     // 남쪽 하단 꼭짓점
+      const MIN_ENGLISH_SENTENCES = [
+        { en: "It's on the tip of my tongue.", ko: "혀끝에서 맴도는데 생각이 안 나요." },
+        { en: "Let's call it a day.", ko: "오늘은 이만 마무리합시다." },
+        { en: "I couldn't agree with you more.", ko: "전적으로 동감합니다." },
+        { en: "That makes two of us.", ko: "나도 마찬가지예요." },
+        { en: "Better late than never.", ko: "안 하는 것보다 늦게라도 하는 게 낫죠." },
+        { en: "It's out of my hands.", ko: "제 소관이 아니에요 / 어쩔 수 없어요." },
+        { en: "Keep me posted on how it goes.", ko: "진행 상황을 계속 알려주세요." },
+        { en: "I'm running a little behind schedule.", ko: "일정이 조금 늦어지고 있어요." },
+        { en: "Let's play it by ear.", ko: "상황을 봐가면서 결정합시다." },
+        { en: "You took the words right out of my mouth.", ko: "제 말이 바로 그 말이에요." },
+        { en: "It's a piece of cake.", ko: "식은 죽 먹기죠." },
+        { en: "Don't take it personally.", ko: "너무 개인적으로 받아들이지 마세요." },
+        { en: "I'll take a rain check on that.", ko: "다음 기회로 미룰게요." },
+        { en: "Long story short, we made it!", ko: "요약하자면, 우리가 해냈어요!" },
+        { en: "Let's touch base tomorrow morning.", ko: "내일 아침에 다시 연락해서 확인합시다." },
+        { en: "I'm swamped with work right now.", ko: "지금 일이 산더미처럼 밀려 있어요." },
+        { en: "That rings a bell.", ko: "어디서 들어본 것 같아요." },
+        { en: "Hang in there! You're almost done.", ko: "조금만 더 힘내세요! 거의 다 끝났어요." },
+        { en: "It's worth a shot.", ko: "한번 시도해 볼 만한 가치가 있어요." },
+        { en: "I'll sleep on it and let you know.", ko: "하룻밤 자면서 생각해 보고 알려드릴게요." }
       ];
 
-      let minUx = Infinity, maxUx = -Infinity;
-      let minUy = Infinity, maxUy = -Infinity;
-      for (const c of corners) {
-        const ux = c.gx - c.gy;
-        const uy = (c.gx + c.gy - c.gz) * aspect;
-        if (ux < minUx) minUx = ux;
-        if (ux > maxUx) maxUx = ux;
-        if (uy < minUy) minUy = uy;
-        if (uy > maxUy) maxUy = uy;
+      const JAPANESE_WORDS = [
+        { kana: "ありがとう", type: "히라가나", romaji: "arigatou", ko: "고맙습니다" },
+        { kana: "おはよう", type: "히라가나", romaji: "ohayou", ko: "좋은 아침" },
+        { kana: "だいじょうぶ", type: "히라가나", romaji: "daijoubu", ko: "괜찮아요" },
+        { kana: "おつかれさま", type: "히라가나", romaji: "otsukaresama", ko: "수고하셨습니다" },
+        { kana: "がんばって", type: "히라가나", romaji: "ganbatte", ko: "힘내세요" },
+        { kana: "やくそく", type: "히라가나", romaji: "yakusoku", ko: "약속" },
+        { kana: "じかん", type: "히라가나", romaji: "jikan", ko: "시간" },
+        { kana: "しごと", type: "히라가나", romaji: "shigoto", ko: "일 / 업무" },
+        { kana: "てんき", type: "히라가나", romaji: "tenki", ko: "날씨" },
+        { kana: "おいしい", type: "히라가나", romaji: "oishii", ko: "맛있다" },
+        { kana: "コーヒー", type: "카타카나", romaji: "koohii", ko: "커피" },
+        { kana: "スケジュール", type: "카타카나", romaji: "sukejuuru", ko: "스케줄 / 일정" },
+        { kana: "パソコン", type: "카타카나", romaji: "pasokon", ko: "컴퓨터" },
+        { kana: "ミーティング", type: "카타카나", romaji: "miitingu", ko: "미팅 / 회의" },
+        { kana: "メモ", type: "카타카나", romaji: "memo", ko: "메모" },
+        { kana: "メール", type: "카타카나", romaji: "meeru", ko: "이메일" },
+        { kana: "プロジェクト", type: "카타카나", romaji: "purojekuto", ko: "프로젝트" },
+        { kana: "チェック", type: "카타카나", romaji: "chekku", ko: "체크 / 확인" },
+        { kana: "リラックス", type: "카타카나", romaji: "rirakkusu", ko: "휴식 / 릴랙스" },
+        { kana: "アイデア", type: "카타카나", romaji: "aidea", ko: "아이디어" }
+      ];
+
+      function pickRandomItems(list, count) {
+        const copy = list.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy.slice(0, count);
       }
 
-      const spanUx = maxUx - minUx;
-      const spanUy = maxUy - minUy;
-      const maxTileByW = (W - padX * 2) / spanUx;
-      const maxTileByH = (H - padY * 2) / spanUy;
-      const tileW = Math.max(24, Math.min(maxTileByW, maxTileByH));
-      const tileH = tileW * aspect;
+      function pickAmPmJapaneseSet() {
+        const isMorning = new Date().getHours() < 12;
+        const periodLabel = isMorning ? "🌅 오전" : "🌇 오후";
+        const hiraPool = pickRandomItems(
+          JAPANESE_WORDS.filter(function (w) { return w.type === "히라가나"; }),
+          1
+        );
+        const kataPool = pickRandomItems(
+          JAPANESE_WORDS.filter(function (w) { return w.type === "카타카나"; }),
+          1
+        );
+        return [
+          { period: periodLabel, hira: hiraPool[0], kata: kataPool[0] }
+        ];
+      }
 
-      const originX = (W - (minUx + maxUx) * tileW) * 0.5;
-      const originY = (H - (minUy + maxUy) * tileW) * 0.5;
-      return { tileW, tileH, originX, originY };
-    }
+      let currentEnglishSet = pickRandomItems(MIN_ENGLISH_SENTENCES, 5);
+      let currentJapaneseSet = pickAmPmJapaneseSet();
 
-    function iso(gx, gy, gz = 0) {
-      const m = getIsoMetrics();
-      return {
-        x: m.originX + (gx - gy) * m.tileW,
-        y: m.originY + (gx + gy) * m.tileH - gz * m.tileH
+      const ZONES = {
+        hq: {
+          id: "hq",
+          icon: "🏛️",
+          name: "HQ 본부",
+          title: "🏛️ HQ 중앙 합동 본부",
+          desc: "개방형 유리 탁자와 파스텔 의자가 놓인 중앙 브리핑 라운지입니다.",
+          url: "https://workspace.google.com/",
+          linkLabel: "Workspace 열기 ↗",
+          pinPos: { gx: -0.15, gy: -0.15, z: 1.45 },
+          spots: {
+            uspecial: { gx: -0.95, gy: 0.78 },
+            "4everbae": { gx: 0.92, gy: 0.78 }
+          }
+        },
+        gmail: {
+          id: "gmail",
+          icon: "📧",
+          name: "Gmail",
+          title: "📧 Gmail 우편 분류실",
+          desc: "우편 분류함과 원목 책꽂이가 배치된 메일 브리핑 방입니다.",
+          url: "https://mail.google.com/",
+          linkLabel: "Gmail 열기 ↗",
+          pinPos: { gx: -3.25, gy: 1.55, z: 1.65 },
+          spots: {
+            uspecial: { gx: -2.25, gy: 1.45 },
+            "4everbae": { gx: -2.25, gy: 1.85 }
+          }
+        },
+        tasks: {
+          id: "tasks",
+          icon: "✅",
+          name: "할일",
+          title: "✅ 할일 워크룸",
+          desc: "노트북 컴퓨터와 입체 프린터, 5발 회전의자가 놓인 실행 공간입니다.",
+          url: "https://tasks.google.com/",
+          linkLabel: "Google Tasks 열기 ↗",
+          pinPos: { gx: 2.85, gy: 2.35, z: 1.65 },
+          spots: {
+            uspecial: { gx: 1.85, gy: 1.85 },
+            "4everbae": { gx: 1.85, gy: 2.25 }
+          }
+        },
+        schedule: {
+          id: "schedule",
+          icon: "📅",
+          name: "일정",
+          title: "📅 일정 라운지",
+          desc: "그린 소파와 티 테이블, 플로어 램프가 있는 일정 브리핑 방입니다.",
+          url: "https://calendar.google.com/",
+          linkLabel: "Calendar 열기 ↗",
+          pinPos: { gx: -2.85, gy: -2.65, z: 1.65 },
+          spots: {
+            uspecial: { gx: -1.85, gy: -2.05 },
+            "4everbae": { gx: -2.15, gy: -1.85 }
+          }
+        },
+        keep: {
+          id: "keep",
+          icon: "💡",
+          name: "Keep",
+          title: "💡 Keep 아이디어 아카이브",
+          desc: "컬러 바인더 책장과 3단 철제 캐비닛, 스티키 노트 데스크가 배치된 메모 방입니다.",
+          url: "https://keep.google.com/",
+          linkLabel: "Google Keep 열기 ↗",
+          pinPos: { gx: -0.75, gy: 2.25, z: 1.55 },
+          spots: {
+            uspecial: { gx: -0.25, gy: 1.85 },
+            "4everbae": { gx: 0.35, gy: 1.85 }
+          }
+        },
+        pantry: {
+          id: "pantry",
+          icon: "☕",
+          name: "탕비실",
+          title: "☕ 탕비실 & 티 라운지",
+          desc: "상부 수납장, 커피메이커, 둥근 세라믹 머그잔, 바 스툴이 놓인 독립 휴식실입니다.",
+          url: "https://workspace.google.com/",
+          linkLabel: "휴식 알림 보내기",
+          pinPos: { gx: 2.85, gy: -2.45, z: 1.65 },
+          spots: {
+            uspecial: { gx: 2.22, gy: -2.05 },
+            "4everbae": { gx: 3.35, gy: -2.15 }
+          }
+        }
       };
-    }
 
-    function screenToIso(sx, sy, gz = 0.25) {
-      const m = getIsoMetrics();
-      const A = (sx - m.originX) / m.tileW;
-      const B = (sy - m.originY + gz * m.tileH) / m.tileH;
-      return {
-        gx: (A + B) * 0.5,
-        gy: (B - A) * 0.5
+      const defaultStateData = {
+        clientId: "",
+        activeZone: "hq",
+        lastSyncText: "대기 중",
+        gmailSummary: "연동 시 최신 수신 메일 표시",
+        calendarSummary: "연동 시 Google Calendar 일정 표시",
+        tasksSummary: "연동 시 Google Tasks 목록 표시",
+        zones: {
+          hq: {
+            todos: [{ id: "t1", text: "오전 합동 브리핑 및 핵심 현안 점검", done: false }],
+            memo: "uspecial & 4everbae 합동 비서실 가동 중."
+          },
+          gmail: {
+            todos: [{ id: "t2", text: "중요 수신 메일 분류 및 회신 초안 작성", done: false }],
+            memo: "우편 분류함 및 받은편지함 정기 점검."
+          },
+          tasks: {
+            todos: [{ id: "t3", text: "오늘 마감 태스크 우선순위 정리", done: false }],
+            memo: "듀얼 모니터 워크룸 실행 목록."
+          },
+          schedule: {
+            todos: [{ id: "t4", text: "주간 미팅 일정 및 리마인더 확인", done: false }],
+            memo: "소파 라운지 일정 브리핑 메모."
+          },
+          keep: {
+            todos: [{ id: "t5", text: "신규 프로젝트 아이디어 스티키 노트 정리", done: false }],
+            memo: "Keep 아카이브 핵심 메모 보관."
+          },
+          pantry: {
+            todos: [{ id: "t6", text: "원두 보충 및 티타임 휴식", done: false }],
+            memo: "따뜻한 아메리카노 & 라떼 준비 완료."
+          }
+        }
       };
-    }
 
-    function drawIsoBoxAtZ(gx, gy, zBase, w, d, h, topCol, leftCol, rightCol, strokeCol = null) {
-      const p0 = iso(gx, gy, zBase);
-      const p1 = iso(gx + w, gy, zBase);
-      const p2 = iso(gx + w, gy + d, zBase);
-      const p3 = iso(gx, gy + d, zBase);
-
-      const t0 = iso(gx, gy, zBase + h);
-      const t1 = iso(gx + w, gy, zBase + h);
-      const t2 = iso(gx + w, gy + d, zBase + h);
-      const t3 = iso(gx, gy + d, zBase + h);
-
-      ctx.beginPath();
-      ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y);
-      ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
-      ctx.closePath();
-      ctx.fillStyle = leftCol;
-      ctx.fill();
-      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.8; ctx.stroke(); }
-
-      ctx.beginPath();
-      ctx.moveTo(p2.x, p2.y); ctx.lineTo(p1.x, p1.y);
-      ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y);
-      ctx.closePath();
-      ctx.fillStyle = rightCol;
-      ctx.fill();
-      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.8; ctx.stroke(); }
-
-      ctx.beginPath();
-      ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y);
-      ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
-      ctx.closePath();
-      ctx.fillStyle = topCol;
-      ctx.fill();
-      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.8; ctx.stroke(); }
-    }
-
-    function drawIsoBox(gx, gy, w, d, h, topCol, leftCol, rightCol, strokeCol = null) {
-      drawIsoBoxAtZ(gx, gy, 0, w, d, h, topCol, leftCol, rightCol, strokeCol);
-    }
-
-    function drawLowPartition(gx, gy, w, d, woodH = 0.72, glassH = 0.96) {
-      drawIsoBox(gx, gy, w, d, woodH, '#d6b892', '#b9976d', '#a28056', 'rgba(95,68,38,0.28)');
-      drawIsoBox(gx, gy, w, d, glassH, 'rgba(210,238,250,0.48)', 'rgba(182,220,238,0.42)', 'rgba(160,204,225,0.42)', 'rgba(140,185,208,0.45)');
-    }
-
-    function resizeCanvas() {
-      const stage = document.getElementById('dioramaStage');
-      if (!stage) return;
-      const rect = stage.getBoundingClientRect();
-      const nextW = Math.max(340, Math.round(rect.width || 960));
-      const nextH = Math.max(505, Math.round(rect.height || 580));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const targetPixelW = Math.round(nextW * dpr);
-      const targetPixelH = Math.round(nextH * dpr);
-
-      if (nextW === W && nextH === H && canvas.width === targetPixelW && canvas.height === targetPixelH) {
-        layoutPins();
-        return;
+      function loadStateData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultStateData));
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign({}, JSON.parse(JSON.stringify(defaultStateData)), parsed);
+          Object.keys(ZONES).forEach(function (zk) {
+            if (!merged.zones[zk]) {
+              merged.zones[zk] = JSON.parse(JSON.stringify(defaultStateData.zones[zk]));
+            }
+          });
+          return merged;
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultStateData));
+        }
       }
 
-      W = nextW;
-      H = nextH;
-      canvas.width = targetPixelW;
-      canvas.height = targetPixelH;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      layoutPins();
-    }
-
-    /* ================= UI 렌더링 ================= */
-    function renderTabs() {
-      const container = document.getElementById('roomTabs');
-      if (!container) return;
-      container.innerHTML = ROOMS.map(r => `
-        <button class="tab-btn ${state.activeRoom === r.id ? 'active' : ''}" data-room="${r.id}">
-          ${r.label}
-        </button>
-      `).join('');
-
-      container.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => setActiveRoom(btn.dataset.room));
-      });
-    }
-
-    function setActiveRoom(roomId) {
-      state.activeRoom = roomId;
-      saveState();
-      renderTabs();
-      renderRoomPanel();
-      updatePinHighlight();
-      moveActorsToRoom(roomId);
-    }
-
-    function renderRoomPanel() {
-      const room = ROOMS.find(r => r.id === state.activeRoom) || ROOMS[0];
-      const card = document.getElementById('roomDetailCard');
-      if (!card) return;
-      const live = state.liveData || {};
-
-      let briefingHtml = '';
-      if (room.id === 'hq') {
-        briefingHtml = `
-          <div class="briefing-box">
-            <div class="briefing-item"><b>📮 Gmail:</b> ${live.mails?.length ? escapeHtml(live.mails.join(' / ')) : '연동 시 최신 수신 메일 표시'}</div>
-            <div class="briefing-item"><b>📅 일정:</b> ${live.events?.length ? escapeHtml(live.events.join(' / ')) : '연동 시 Google Calendar 일정 표시'}</div>
-            <div class="briefing-item"><b>✅ Tasks:</b> ${live.tasks?.length ? escapeHtml(live.tasks.join(' / ')) : '연동 시 Google Tasks 목록 표시'}</div>
-            <div style="font-size:0.7rem;color:#8b735b;margin-top:3px;">동기화: ${live.lastSync || '대기 중'}</div>
-          </div>
-        `;
-      } else if (room.id === 'gmail' && live.mails?.length) {
-        briefingHtml = `<div class="briefing-box">${live.mails.map(m => `<div class="briefing-item">✉️ ${escapeHtml(m)}</div>`).join('')}</div>`;
-      } else if (room.id === 'schedule' && live.events?.length) {
-        briefingHtml = `<div class="briefing-box">${live.events.map(e => `<div class="briefing-item">🗓️ ${escapeHtml(e)}</div>`).join('')}</div>`;
-      } else if (room.id === 'tasks' && live.tasks?.length) {
-        briefingHtml = `<div class="briefing-box">${live.tasks.map(t => `<div class="briefing-item">☑️ ${escapeHtml(t)}</div>`).join('')}</div>`;
+      let appData = loadStateData();
+      function saveStateData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (e) {}
       }
 
-      card.innerHTML = `
-        <div class="card-header">
-          <span class="card-title">${room.label}</span>
-          <a class="btn-sm" href="${room.linkUrl}" ${room.linkUrl.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} id="roomActionLink">${room.linkLabel}</a>
-        </div>
-        <p class="card-sub">${room.desc}</p>
-        ${briefingHtml}
-      `;
-
-      const actionLink = document.getElementById('roomActionLink');
-      if (actionLink && room.id === 'pantry') {
-        actionLink.addEventListener('click', (e) => {
-          e.preventDefault();
-          showBanner('☕ 탕비실 티타임 10분 휴식 알림이 설정되었습니다!');
-        });
-      }
-
-      const todoList = document.getElementById('todoList');
-      if (!todoList) return;
-      const items = state.todos[room.id] || [];
-      todoList.innerHTML = items.map((item, idx) => `
-        <li class="${item.done ? 'done' : ''}">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;flex:1;">
-            <input type="checkbox" ${item.done ? 'checked' : ''} data-idx="${idx}" />
-            <span>${escapeHtml(item.text)}</span>
-          </label>
-          <button class="btn-sm" data-del="${idx}" style="padding:2px 6px;">삭제</button>
-        </li>
-      `).join('');
-
-      todoList.querySelectorAll('input[type="checkbox"]').forEach(chk => {
-        chk.addEventListener('change', () => {
-          const i = Number(chk.dataset.idx);
-          state.todos[room.id][i].done = chk.checked;
-          saveState();
-          renderRoomPanel();
-        });
-      });
-
-      todoList.querySelectorAll('button[data-del]').forEach(del => {
-        del.addEventListener('click', () => {
-          const i = Number(del.dataset.del);
-          state.todos[room.id].splice(i, 1);
-          saveState();
-          renderRoomPanel();
-        });
-      });
-
-      const memoEl = document.getElementById('roomMemoArea');
-      if (memoEl) memoEl.value = state.memos[room.id] || '';
-    }
-
-    /* ================= 캐릭터 스프라이트 및 자율 이동 ================= */
-    const actorSprites = { uspecial: null, foreverbae: null };
-
-    function loadCharacterSprite(key, candidates) {
-      if (state.customImages[key]) {
-        const img = new Image();
-        img.onload = () => { actorSprites[key] = img; };
-        img.src = state.customImages[key];
-        return;
-      }
-      let idx = 0;
-      const tryNext = () => {
-        if (idx >= candidates.length) return;
-        const img = new Image();
-        img.onload = () => { actorSprites[key] = img; };
-        img.onerror = () => { idx++; tryNext(); };
-        img.src = candidates[idx];
+      // === Character Sprites (./uspecial.png & ./4everbae.png with clean fallback) ===
+      const sprites = {
+        uspecial: { img: new Image(), loaded: false },
+        "4everbae": { img: new Image(), loaded: false }
       };
-      tryNext();
-    }
+      sprites.uspecial.img.onload = function () { sprites.uspecial.loaded = true; };
+      sprites.uspecial.img.src = "./uspecial.png";
+      sprites["4everbae"].img.onload = function () { sprites["4everbae"].loaded = true; };
+      sprites["4everbae"].img.src = "./4everbae.png";
 
-    function reloadAllSprites() {
-      loadCharacterSprite('uspecial', ['./uspecial.png', 'uspecial.png', './assets/uspecial.png']);
-      loadCharacterSprite('foreverbae', ['./4everbae.png', '4everbae.png', './assets/4everbae.png']);
-    }
+      // === Obstacle Boxes & A* Grid Pathfinding ===
+      const OBSTACLE_BOXES = [
+        // 네 모서리 화분 (테라코타 + 잎 폭 포함)
+        [-4.40, -4.40, -3.38, -3.38],
+        [0.65, -4.40, 1.48, -3.38],
+        [-4.40, 3.38, -3.38, 4.40],
+        [3.52, 3.38, 4.40, 4.40],
+        // 독립된 방 벽체 (출입구 통로 개방, 중앙 HQ는 완전 개방)
+        // 1) 일정 라운지 남측 벽체 (우측 통로 gx: -2.25 ~ -1.45 개방)
+        [-4.25, -1.62, -2.25, -1.32],
+        // 2) 일정 라운지 우측 벽체 (하단 통로 gy: -2.35 ~ -1.45 개방)
+        [-1.55, -4.25, -1.28, -2.35],
+        // 4) Gmail 부스 상·하 벽체 (우측 출입구 개방)
+        [-4.25, 0.42, -2.12, 0.72],
+        [-2.18, 0.42, -1.92, 1.15],
+        [-2.18, 2.08, -1.92, 2.58],
+        // 5) Keep 아카이브 좌·우 독립 벽체
+        [-1.55, 2.02, -1.28, 4.20],
+        [0.72, 2.02, 0.98, 4.20],
+        // 6) 할일 독립 방 벽체 (좌측 출입구 gy: 1.55 ~ 2.45 개방)
+        [1.28, 1.08, 4.22, 1.38],
+        [1.28, 1.08, 1.55, 1.55],
+        [1.28, 2.45, 1.55, 3.85],
+        // HQ 중앙 강화유리 테이블 & 파스텔 의자 4개 전체 구역
+        [-1.08, -1.16, 1.08, 1.24],
+        // 탕비실 파티션 (출입구 gx: 2.52 ~ 3.48 구간만 통로로 개방)
+        [1.48, -4.25, 1.78, -1.32],
+        [1.48, -1.62, 2.52, -1.32],
+        [3.48, -1.62, 4.25, -1.32],
+        // 탕비실 카운터 및 바 스툴 2개
+        [1.78, -4.25, 4.25, -3.38],
+        [2.25, -2.78, 3.35, -2.32],
+        // 일정 라운지 소파 및 테이블 & 플로어 램프
+        [-3.95, -3.38, -1.88, -2.52],
+        [-3.12, -2.45, -2.10, -1.75],
+        // Gmail 책꽂이 및 우편 분류함 & 데스크
+        [-4.18, 0.78, -2.42, 2.52],
+        // Keep 책장 및 데스크 & 사이드 캐비닛
+        [-1.32, 2.38, 0.62, 4.10],
+        // 할일 L자형 워크스테이션 & 5발 회전의자 & 복합기 스테이션
+        [1.58, 1.52, 4.08, 3.38],
+        // 복도 비품 (정수기 & 코트 행거)
+        [0.08, -4.15, 0.56, -3.65],
+        [-4.15, 2.75, -3.65, 3.25]
+      ];
 
-    const actors = [
-      {
-        key: 'uspecial', name: 'uspecial',
-        gx: -0.95, gy: 0.90, tx: -1.75, ty: 1.35,
-        path: [],
-        wpIdx: 1, dir: 1, waitTimer: 0.8, walkCycle: 0, phase: 0, facingLeft: false
-      },
-      {
-        key: 'foreverbae', name: '4everbae',
-        gx: 1.05, gy: 0.55, tx: 0.85, ty: -1.65,
-        path: [],
-        wpIdx: 7, dir: -1, waitTimer: 1.4, walkCycle: 1.6, phase: 1.7, facingLeft: true
+      const ACTOR_RADIUS = 0.25;
+      const NAV_STEP = 0.20;
+      const NAV_MIN = -3.96;
+      const NAV_MAX = 3.96;
+
+      function isPointBlocked(gx, gy, pad) {
+        const margin = typeof pad === "number" ? pad : ACTOR_RADIUS;
+        if (gx < NAV_MIN || gx > NAV_MAX || gy < NAV_MIN || gy > NAV_MAX) return true;
+        for (let i = 0; i < OBSTACLE_BOXES.length; i++) {
+          const b = OBSTACLE_BOXES[i];
+          if (
+            gx >= b[0] - margin &&
+            gx <= b[2] + margin &&
+            gy >= b[1] - margin &&
+            gy <= b[3] + margin
+          ) {
+            return true;
+          }
+        }
+        return false;
       }
-    ];
 
-    let clickTargetRing = null;
-
-    /* ================= 장애물 회피 A* 경로 탐색 (칸막이·책상·의자 통과 방지) ================= */
-    const OBSTACLE_BOXES = [
-      // 외벽 및 모서리 화분
-      [-4.40, -4.40, -3.50, -3.50],
-      [0.72, -4.40, 1.42, -3.50],
-      [-4.40, 3.50, -3.50, 4.40],
-      [3.62, 3.50, 4.40, 4.40],
-      // 낮은 칸막이 벽체
-      [-1.48, -1.58, 1.22, -1.22],
-      [-1.48, -1.58, -1.12, 0.92],
-      [-4.28, -1.68, -1.78, -1.32],
-      [-4.28, 0.42, -1.88, 0.78],
-      [-2.20, 0.42, -1.85, 2.42],
-      [-1.58, 1.92, -1.22, 4.30],
-      [0.62, 1.92, 0.98, 4.30],
-      [1.22, 1.02, 4.30, 1.38],
-      [1.22, 1.02, 1.58, 3.92],
-      // HQ 중앙 유리 테이블 & 파스텔 의자 4개
-      [-0.95, -1.05, 0.95, 1.15],
-      // 탕비실 파티션 (출입구 gx: 2.55 ~ 3.45 구간은 통로로 개방)
-      [1.42, -4.40, 1.82, -1.28],
-      [1.42, -1.68, 2.56, -1.28],
-      [3.44, -1.68, 4.40, -1.28],
-      // 탕비실 카운터 및 바 스툴
-      [1.75, -4.40, 4.40, -3.35],
-      [2.25, -2.75, 3.35, -2.35],
-      // 일정 라운지 소파 및 테이블
-      [-3.50, -3.40, -1.85, -2.50],
-      [-3.15, -2.48, -2.08, -1.72],
-      // Gmail 우편 분류함 및 데스크
-      [-4.15, 0.85, -2.45, 1.78],
-      // Keep 책장 및 데스크
-      [-1.38, 2.35, -0.05, 4.15],
-      // 할일 L자형 워크스테이션 & 5발 회전의자
-      [1.52, 1.52, 3.45, 3.35]
-    ];
-
-    const NAV_STEP = 0.25;
-    const NAV_MIN = -3.75;
-    const NAV_MAX = 3.75;
-    const NAV_N = Math.round((NAV_MAX - NAV_MIN) / NAV_STEP) + 1;
-
-    function isPointBlocked(gx, gy) {
-      if (gx < -3.95 || gx > 3.95 || gy < -3.95 || gy > 3.95) return true;
-      for (let i = 0; i < OBSTACLE_BOXES.length; i++) {
-        const b = OBSTACLE_BOXES[i];
-        if (gx >= b[0] && gx <= b[2] && gy >= b[1] && gy <= b[3]) return true;
-      }
-      return false;
-    }
-
-    function toNavIdx(gx, gy) {
-      const ix = Math.max(0, Math.min(NAV_N - 1, Math.round((gx - NAV_MIN) / NAV_STEP)));
-      const iy = Math.max(0, Math.min(NAV_N - 1, Math.round((gy - NAV_MIN) / NAV_STEP)));
-      return { ix, iy };
-    }
-
-    function fromNavIdx(ix, iy) {
-      return {
-        gx: NAV_MIN + ix * NAV_STEP,
-        gy: NAV_MIN + iy * NAV_STEP
-      };
-    }
-
-    function findNearestWalkableNode(gx, gy) {
-      const start = toNavIdx(gx, gy);
-      const p0 = fromNavIdx(start.ix, start.iy);
-      if (!isPointBlocked(p0.gx, p0.gy)) return start;
-
-      for (let r = 1; r <= 12; r++) {
-        let best = null;
-        let bestDist = Infinity;
-        for (let dx = -r; dx <= r; dx++) {
-          for (let dy = -r; dy <= r; dy++) {
-            if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
-            const nx = start.ix + dx;
-            const ny = start.iy + dy;
-            if (nx < 0 || nx >= NAV_N || ny < 0 || ny >= NAV_N) continue;
-            const pt = fromNavIdx(nx, ny);
-            if (!isPointBlocked(pt.gx, pt.gy)) {
-              const d = Math.hypot(pt.gx - gx, pt.gy - gy);
-              if (d < bestDist) {
-                bestDist = d;
-                best = { ix: nx, iy: ny };
-              }
+      function findNearestWalkable(gx, gy) {
+        const clampedX = Math.max(NAV_MIN, Math.min(NAV_MAX, gx));
+        const clampedY = Math.max(NAV_MIN, Math.min(NAV_MAX, gy));
+        if (!isPointBlocked(clampedX, clampedY, ACTOR_RADIUS)) {
+          return { gx: clampedX, gy: clampedY };
+        }
+        for (let rad = 0.20; rad <= 2.6; rad += 0.20) {
+          for (let deg = 0; deg < 360; deg += 15) {
+            const radAng = (deg * Math.PI) / 180;
+            const nx = clampedX + Math.cos(radAng) * rad;
+            const ny = clampedY + Math.sin(radAng) * rad;
+            if (!isPointBlocked(nx, ny, ACTOR_RADIUS)) {
+              return { gx: nx, gy: ny };
             }
           }
         }
-        if (best) return best;
+        return { gx: -0.95, gy: 0.78 };
       }
-      return start;
-    }
 
-    function computePath(startGx, startGy, goalGx, goalGy) {
-      const sNode = findNearestWalkableNode(startGx, startGy);
-      const gNode = findNearestWalkableNode(goalGx, goalGy);
-      const total = NAV_N * NAV_N;
-      const gScore = new Float32Array(total);
-      const fScore = new Float32Array(total);
-      const cameFrom = new Int32Array(total);
-      const closed = new Uint8Array(total);
+      function hasLineOfSight(x1, y1, x2, y2) {
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const steps = Math.max(2, Math.ceil(dist / 0.08));
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          if (isPointBlocked(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, ACTOR_RADIUS)) {
+            return false;
+          }
+        }
+        return true;
+      }
 
-      gScore.fill(1e9);
-      fScore.fill(1e9);
-      cameFrom.fill(-1);
+      function computePath(startX, startY, endX, endY) {
+        const safeStart = findNearestWalkable(startX, startY);
+        const safeEnd = findNearestWalkable(endX, endY);
+        if (hasLineOfSight(safeStart.gx, safeStart.gy, safeEnd.gx, safeEnd.gy)) {
+          return [safeEnd];
+        }
 
-      const startId = sNode.iy * NAV_N + sNode.ix;
-      const goalId = gNode.iy * NAV_N + gNode.ix;
-      gScore[startId] = 0;
-      fScore[startId] = Math.hypot(gNode.ix - sNode.ix, gNode.iy - sNode.iy);
+        const cols = Math.round((NAV_MAX - NAV_MIN) / NAV_STEP) + 1;
 
-      const open = [startId];
-      const dirs = [
-        [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
-        [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]
+        function toIdx(val) {
+          return Math.max(0, Math.min(cols - 1, Math.round((val - NAV_MIN) / NAV_STEP)));
+        }
+        function toCoord(idx) {
+          return NAV_MIN + idx * NAV_STEP;
+        }
+
+        const sx = toIdx(safeStart.gx);
+        const sy = toIdx(safeStart.gy);
+        const ex = toIdx(safeEnd.gx);
+        const ey = toIdx(safeEnd.gy);
+
+        const open = [{ x: sx, y: sy, g: 0, f: Math.hypot(ex - sx, ey - sy), parent: null }];
+        const closed = new Set();
+        const bestG = new Map();
+        bestG.set(sx + "," + sy, 0);
+
+        const dirs = [
+          [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+          [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]
+        ];
+
+        let iterations = 0;
+        while (open.length > 0 && iterations < 3600) {
+          iterations++;
+          open.sort(function (a, b) { return a.f - b.f; });
+          const cur = open.shift();
+          const cKey = cur.x + "," + cur.y;
+          if (closed.has(cKey)) continue;
+          closed.add(cKey);
+
+          if (Math.abs(cur.x - ex) <= 1 && Math.abs(cur.y - ey) <= 1) {
+            const rawPath = [{ gx: safeEnd.gx, gy: safeEnd.gy }];
+            let node = cur;
+            while (node && node.parent) {
+              rawPath.unshift({ gx: toCoord(node.x), gy: toCoord(node.y) });
+              node = node.parent;
+            }
+            const smoothed = [];
+            let anchor = safeStart;
+            let idx = 0;
+            while (idx < rawPath.length) {
+              let furthest = idx;
+              for (let probe = rawPath.length - 1; probe > idx; probe--) {
+                if (hasLineOfSight(anchor.gx, anchor.gy, rawPath[probe].gx, rawPath[probe].gy)) {
+                  furthest = probe;
+                  break;
+                }
+              }
+              smoothed.push(rawPath[furthest]);
+              anchor = rawPath[furthest];
+              idx = furthest + 1;
+            }
+            return smoothed;
+          }
+
+          for (let d = 0; d < dirs.length; d++) {
+            const nx = cur.x + dirs[d][0];
+            const ny = cur.y + dirs[d][1];
+            if (nx < 0 || nx >= cols || ny < 0 || ny >= cols) continue;
+            const nKey = nx + "," + ny;
+            if (closed.has(nKey)) continue;
+
+            const wx = toCoord(nx);
+            const wy = toCoord(ny);
+            if (isPointBlocked(wx, wy, ACTOR_RADIUS)) continue;
+
+            if (dirs[d][0] !== 0 && dirs[d][1] !== 0) {
+              if (
+                isPointBlocked(toCoord(cur.x + dirs[d][0]), toCoord(cur.y), ACTOR_RADIUS) ||
+                isPointBlocked(toCoord(cur.x), toCoord(cur.y + dirs[d][1]), ACTOR_RADIUS)
+              ) {
+                continue;
+              }
+            }
+
+            const ng = cur.g + dirs[d][2];
+            if (!bestG.has(nKey) || ng < bestG.get(nKey)) {
+              bestG.set(nKey, ng);
+              const h = Math.hypot(ex - nx, ey - ny);
+              open.push({ x: nx, y: ny, g: ng, f: ng + h, parent: cur });
+            }
+          }
+        }
+
+        return [safeEnd];
+      }
+
+      const actors = [
+        {
+          id: "uspecial",
+          name: "uspecial",
+          gx: -0.95,
+          gy: 0.78,
+          waypoints: [],
+          facingLeft: false,
+          walkPhase: 0,
+          bubble: "",
+          bubbleUntil: 0,
+          nextRoamAt: 2200
+        },
+        {
+          id: "4everbae",
+          name: "4everbae",
+          gx: 0.92,
+          gy: 0.78,
+          waypoints: [],
+          facingLeft: true,
+          walkPhase: 1.4,
+          bubble: "",
+          bubbleUntil: 0,
+          nextRoamAt: 3600
+        }
       ];
 
-      while (open.length > 0) {
-        let bestPos = 0;
-        for (let i = 1; i < open.length; i++) {
-          if (fScore[open[i]] < fScore[open[bestPos]]) bestPos = i;
+      function assignActorDestination(actor, targetGx, targetGy, speechText) {
+        if (!actor) return;
+        const safe = findNearestWalkable(targetGx, targetGy);
+        actor.waypoints = computePath(actor.gx, actor.gy, safe.gx, safe.gy);
+        actor.nextRoamAt = performance.now() + 7500;
+        if (speechText) {
+          actor.bubble = speechText;
+          actor.bubbleUntil = performance.now() + 2600;
         }
-        const curr = open[bestPos];
-        open.splice(bestPos, 1);
+      }
 
-        if (curr === goalId) {
-          const pts = [];
-          let trace = curr;
-          while (trace !== -1 && trace !== startId) {
-            const tx = trace % NAV_N;
-            const ty = Math.floor(trace / NAV_N);
-            pts.push(fromNavIdx(tx, ty));
-            trace = cameFrom[trace];
-          }
-          pts.reverse();
-          return pts;
+      const stage = document.getElementById("dioramaStage");
+      const canvas = document.getElementById("officeCanvas");
+      const ctx = canvas.getContext("2d");
+      const pinLayer = document.getElementById("pinLayer");
+      const toastEl = document.getElementById("toast");
+
+      let canvasW = 900;
+      let canvasH = 620;
+      let clickRipple = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2600);
+      }
+
+      function drawRoundedRectPath(context, x, y, w, h, r) {
+        const radius = Math.min(r, Math.abs(w) * 0.5, Math.abs(h) * 0.5);
+        context.beginPath();
+        context.moveTo(x + radius, y);
+        context.lineTo(x + w - radius, y);
+        context.quadraticCurveTo(x + w, y, x + w, y + radius);
+        context.lineTo(x + w, y + h - radius);
+        context.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        context.lineTo(x + radius, y + h);
+        context.quadraticCurveTo(x, y + h, x, y + h - radius);
+        context.lineTo(x, y + radius);
+        context.quadraticCurveTo(x, y, x + radius, y);
+        context.closePath();
+      }
+
+      // === Isometric Projection with Exact Extreme-Corner Bounding-Box Scaling ===
+      function getIsoMetrics() {
+        const padX = 12;
+        const padY = 12;
+        const availW = Math.max(240, canvasW - padX * 2);
+        const availH = Math.max(220, canvasH - padY * 2);
+
+        const corners = [
+          { gx: -4.45, gy: -4.45, z: 3.15 },
+          { gx: 4.45, gy: -4.45, z: 3.15 },
+          { gx: -4.45, gy: 4.45, z: 3.15 },
+          { gx: 4.45, gy: 4.45, z: 0.0 },
+          { gx: -4.45, gy: 4.45, z: 0.0 },
+          { gx: 4.45, gy: -4.45, z: 0.0 }
+        ];
+
+        let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+        for (let i = 0; i < corners.length; i++) {
+          const c = corners[i];
+          const u = c.gx - c.gy;
+          const v = (c.gx + c.gy) * 0.56 - c.z * 0.78;
+          if (u < minU) minU = u;
+          if (u > maxU) maxU = u;
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
         }
 
-        if (closed[curr]) continue;
-        closed[curr] = 1;
+        const tileW = Math.min(availW / (maxU - minU), availH / (maxV - minV));
+        const tileH = tileW * 0.56;
+        const zScale = tileW * 0.78;
+        const originX = canvasW * 0.5 - ((minU + maxU) * 0.5) * tileW;
+        const originY = canvasH * 0.5 - ((minV + maxV) * 0.5) * tileW;
 
-        const cx = curr % NAV_N;
-        const cy = Math.floor(curr / NAV_N);
+        return { originX, originY, tileW, tileH, zScale };
+      }
 
-        for (let d = 0; d < dirs.length; d++) {
-          const nx = cx + dirs[d][0];
-          const ny = cy + dirs[d][1];
-          if (nx < 0 || nx >= NAV_N || ny < 0 || ny >= NAV_N) continue;
-          const nId = ny * NAV_N + nx;
-          if (closed[nId]) continue;
+      function iso(gx, gy, z) {
+        const m = getIsoMetrics();
+        return {
+          x: m.originX + (gx - gy) * m.tileW,
+          y: m.originY + (gx + gy) * m.tileH - (z || 0) * m.zScale
+        };
+      }
 
-          const nPt = fromNavIdx(nx, ny);
-          if (isPointBlocked(nPt.gx, nPt.gy)) continue;
+      function screenToIso(px, py) {
+        const m = getIsoMetrics();
+        const dx = (px - m.originX) / m.tileW;
+        const dy = (py - m.originY) / m.tileH;
+        return {
+          gx: (dx + dy) * 0.5,
+          gy: (dy - dx) * 0.5
+        };
+      }
 
-          // 대각선 이동 시 모서리 끼임 방지
-          if (dirs[d][0] !== 0 && dirs[d][1] !== 0) {
-            const pA = fromNavIdx(cx + dirs[d][0], cy);
-            const pB = fromNavIdx(cx, cy + dirs[d][1]);
-            if (isPointBlocked(pA.gx, pA.gy) || isPointBlocked(pB.gx, pB.gy)) continue;
+      // === 3D Box Drawing Helpers ===
+      function drawIsoBoxAtZ(gx, gy, z0, w, d, h, topCol, leftCol, rightCol, strokeCol) {
+        const z1 = z0 + h;
+        const p000 = iso(gx, gy, z0);
+        const p100 = iso(gx + w, gy, z0);
+        const p110 = iso(gx + w, gy + d, z0);
+        const p010 = iso(gx, gy + d, z0);
+
+        const p001 = iso(gx, gy, z1);
+        const p101 = iso(gx + w, gy, z1);
+        const p111 = iso(gx + w, gy + d, z1);
+        const p011 = iso(gx, gy + d, z1);
+
+        if (leftCol) {
+          ctx.beginPath();
+          ctx.moveTo(p010.x, p010.y);
+          ctx.lineTo(p110.x, p110.y);
+          ctx.lineTo(p111.x, p111.y);
+          ctx.lineTo(p011.x, p011.y);
+          ctx.closePath();
+          ctx.fillStyle = leftCol;
+          ctx.fill();
+          if (strokeCol) {
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 1;
+            ctx.stroke();
           }
+        }
 
-          const tentative = gScore[curr] + dirs[d][2];
-          if (tentative < gScore[nId]) {
-            cameFrom[nId] = curr;
-            gScore[nId] = tentative;
-            fScore[nId] = tentative + Math.hypot(gNode.ix - nx, gNode.iy - ny);
-            if (open.indexOf(nId) === -1) open.push(nId);
+        if (rightCol) {
+          ctx.beginPath();
+          ctx.moveTo(p100.x, p100.y);
+          ctx.lineTo(p110.x, p110.y);
+          ctx.lineTo(p111.x, p111.y);
+          ctx.lineTo(p101.x, p101.y);
+          ctx.closePath();
+          ctx.fillStyle = rightCol;
+          ctx.fill();
+          if (strokeCol) {
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        if (topCol) {
+          ctx.beginPath();
+          ctx.moveTo(p001.x, p001.y);
+          ctx.lineTo(p101.x, p101.y);
+          ctx.lineTo(p111.x, p111.y);
+          ctx.lineTo(p011.x, p011.y);
+          ctx.closePath();
+          ctx.fillStyle = topCol;
+          ctx.fill();
+          if (strokeCol) {
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 1;
+            ctx.stroke();
           }
         }
       }
 
-      const safeGoal = fromNavIdx(gNode.ix, gNode.iy);
-      return [safeGoal];
-    }
-
-    function assignActorDestination(actor, goalGx, goalGy, waitSec) {
-      const path = computePath(actor.gx, actor.gy, goalGx, goalGy);
-      actor.path = path;
-      if (path.length > 0) {
-        const last = path[path.length - 1];
-        actor.tx = last.gx;
-        actor.ty = last.gy;
-      } else {
-        actor.tx = actor.gx;
-        actor.ty = actor.gy;
+      function drawIsoBox(gx, gy, w, d, h, topCol, leftCol, rightCol, strokeCol) {
+        drawIsoBoxAtZ(gx, gy, 0, w, d, h, topCol, leftCol, rightCol, strokeCol);
       }
-      actor.waitTimer = waitSec;
-    }
 
-    function moveActorsToRoom(roomId) {
-      const roomSpots = {
-        hq: [{ gx: -0.75, gy: 1.45 }, { gx: 0.75, gy: 1.45 }],
-        gmail: [{ gx: -2.55, gy: 2.05 }, { gx: -3.25, gy: 2.15 }],
-        tasks: [{ gx: 1.15, gy: 1.95 }, { gx: 1.15, gy: 2.65 }],
-        schedule: [{ gx: -2.25, gy: -2.05 }, { gx: -1.75, gy: -2.25 }],
-        keep: [{ gx: -0.65, gy: 1.95 }, { gx: 0.15, gy: 2.15 }],
-        pantry: [{ gx: 2.15, gy: -2.05 }, { gx: 3.15, gy: -2.05 }]
-      };
-      const targets = roomSpots[roomId] || roomSpots.hq;
-      assignActorDestination(actors[0], targets[0].gx, targets[0].gy, 3.2);
-      assignActorDestination(actors[1], targets[1].gx, targets[1].gy, 3.6);
-    }
+      // === Detailed Daylight Windows (Left & Right Back Walls) ===
+      function drawDetailedLeftWindow(gyStart, gyEnd) {
+        const gx = -4.24;
+        const zBottom = 0.85;
+        const zTop = 2.68;
+        const zTransom = 2.15;
+        const gyMid = (gyStart + gyEnd) * 0.5;
 
-    function moveActorsToPoint(gx, gy) {
-      const safeCenter = fromNavIdx(findNearestWalkableNode(gx, gy).ix, findNearestWalkableNode(gx, gy).iy);
-      assignActorDestination(actors[0], safeCenter.gx - 0.25, safeCenter.gy + 0.12, 4.5);
-      assignActorDestination(actors[1], safeCenter.gx + 0.25, safeCenter.gy - 0.12, 4.8);
-      clickTargetRing = { gx: safeCenter.gx, gy: safeCenter.gy, ttl: 1.6 };
-    }
+        drawIsoBoxAtZ(-4.34, gyStart - 0.12, zBottom - 0.12, 0.24, (gyEnd - gyStart) + 0.24, 0.12, "#d8b48a", "#b68456", "#8d582c", "rgba(92,52,21,0.35)");
+        drawIsoBoxAtZ(-4.30, gyStart - 0.08, zBottom, 0.14, (gyEnd - gyStart) + 0.16, zTop - zBottom + 0.08, "#b68456", "#8d582c", "#6c401c", "rgba(92,52,21,0.35)");
 
-    function updateActors(dt) {
-      actors.forEach(a => {
-        if (a.path && a.path.length > 0) {
-          const nextStep = a.path[0];
-          const dx = nextStep.gx - a.gx;
-          const dy = nextStep.gy - a.gy;
-          const dist = Math.hypot(dx, dy);
+        const p00 = iso(gx, gyStart, zBottom);
+        const p10 = iso(gx, gyEnd, zBottom);
+        const p11 = iso(gx, gyEnd, zTop);
+        const p01 = iso(gx, gyStart, zTop);
 
-          if (dist > 0.04) {
-            const speed = 1.15;
-            const step = Math.min(dist, speed * dt);
-            a.gx += (dx / dist) * step;
-            a.gy += (dy / dist) * step;
-            a.walkCycle += dt * 9.5;
-            a.facingLeft = (dx - dy) < 0;
-          } else {
-            a.gx = nextStep.gx;
-            a.gy = nextStep.gy;
-            a.path.shift();
-          }
-        } else {
-          a.walkCycle = 0;
-          if (a.waitTimer > 0) {
-            a.waitTimer -= dt;
-          } else {
-            a.wpIdx = (a.wpIdx + a.dir + WALK_WAYPOINTS.length) % WALK_WAYPOINTS.length;
-            const nextWp = WALK_WAYPOINTS[a.wpIdx];
-            const jitterX = (Math.random() - 0.5) * 0.20;
-            const jitterY = (Math.random() - 0.5) * 0.20;
-            assignActorDestination(a, nextWp.gx + jitterX, nextWp.gy + jitterY, 1.2 + Math.random() * 1.8);
-          }
-        }
-      });
-    }
-
-    /* ================= 바닥, 벽면 장식(창문/세계지도/액자/벽시계) ================= */
-    function drawWallClock(gx, gy, gz) {
-      const c = iso(gx, gy, gz);
-      const rx = 14, ry = 18;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(c.x + 2, c.y + 2, rx + 2, ry + 2, -0.35, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(60, 40, 20, 0.18)';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.ellipse(c.x, c.y, rx + 2.5, ry + 2.5, -0.35, 0, Math.PI * 2);
-      ctx.fillStyle = '#7c5330';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.ellipse(c.x, c.y, rx, ry, -0.35, 0, Math.PI * 2);
-      ctx.fillStyle = '#fffdf8';
-      ctx.fill();
-      ctx.strokeStyle = '#d4af37';
-      ctx.lineWidth = 1.3;
-      ctx.stroke();
-
-      ctx.fillStyle = '#4a3520';
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-        const mx = c.x + Math.cos(a) * (rx * 0.76);
-        const my = c.y + Math.sin(a) * (ry * 0.76);
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(mx, my, i % 3 === 0 ? 1.3 : 0.8, 0, Math.PI * 2);
+        ctx.moveTo(p00.x, p00.y);
+        ctx.lineTo(p10.x, p10.y);
+        ctx.lineTo(p11.x, p11.y);
+        ctx.lineTo(p01.x, p01.y);
+        ctx.closePath();
+
+        const skyGrad = ctx.createLinearGradient(p01.x, p01.y, p00.x, p00.y);
+        skyGrad.addColorStop(0, "#bae6fd");
+        skyGrad.addColorStop(0.45, "#e0f2fe");
+        skyGrad.addColorStop(0.8, "#fef3c7");
+        skyGrad.addColorStop(1, "#fde68a");
+        ctx.fillStyle = skyGrad;
         ctx.fill();
-      }
+        ctx.strokeStyle = "#7c4a21";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
 
-      const now = new Date();
-      const sec = now.getSeconds();
-      const min = now.getMinutes() + sec / 60;
-      const hr = (now.getHours() % 12) + min / 60;
-
-      const hrAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
-      ctx.beginPath();
-      ctx.moveTo(c.x, c.y);
-      ctx.lineTo(c.x + Math.cos(hrAng) * (rx * 0.48), c.y + Math.sin(hrAng) * (ry * 0.48));
-      ctx.strokeStyle = '#2d1e12';
-      ctx.lineWidth = 2.0;
-      ctx.stroke();
-
-      const minAng = (min / 60) * Math.PI * 2 - Math.PI / 2;
-      ctx.beginPath();
-      ctx.moveTo(c.x, c.y);
-      ctx.lineTo(c.x + Math.cos(minAng) * (rx * 0.72), c.y + Math.sin(minAng) * (ry * 0.72));
-      ctx.strokeStyle = '#3e2e20';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      const secAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
-      ctx.beginPath();
-      ctx.moveTo(c.x, c.y);
-      ctx.lineTo(c.x + Math.cos(secAng) * (rx * 0.76), c.y + Math.sin(secAng) * (ry * 0.76));
-      ctx.strokeStyle = '#c53030';
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = '#c53030';
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawWallDecorations() {
-      // 1) 좌측 뒷벽(gx = -4.22): 풍경화 액자
-      const pL1 = iso(-4.22, -3.95, 1.35), pL2 = iso(-4.22, -2.85, 1.35), pL3 = iso(-4.22, -2.85, 2.38), pL4 = iso(-4.22, -3.95, 2.38);
-      ctx.save();
-      ctx.beginPath(); ctx.moveTo(pL1.x, pL1.y); ctx.lineTo(pL2.x, pL2.y); ctx.lineTo(pL3.x, pL3.y); ctx.lineTo(pL4.x, pL4.y); ctx.closePath();
-      const artGrad1 = ctx.createLinearGradient(pL4.x, pL4.y, pL2.x, pL2.y);
-      artGrad1.addColorStop(0, '#fbd38d');
-      artGrad1.addColorStop(0.55, '#f6ad55');
-      artGrad1.addColorStop(1, '#4a5568');
-      ctx.fillStyle = artGrad1;
-      ctx.fill();
-      ctx.strokeStyle = '#6b4423';
-      ctx.lineWidth = 2.6;
-      ctx.stroke();
-
-      const sunPt = iso(-4.22, -3.45, 2.02);
-      ctx.beginPath(); ctx.arc(sunPt.x, sunPt.y, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#fffbeb'; ctx.fill();
-      const m1 = iso(-4.22, -3.90, 1.40), m2 = iso(-4.22, -3.35, 1.88), m3 = iso(-4.22, -2.90, 1.40);
-      ctx.beginPath(); ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y); ctx.lineTo(m3.x, m3.y); ctx.closePath();
-      ctx.fillStyle = '#2d3748'; ctx.fill();
-      ctx.restore();
-
-      // 2) 좌측 뒷벽(gx = -4.22): 모던 기하학 아트 액자
-      const pL5 = iso(-4.22, 0.25, 1.35), pL6 = iso(-4.22, 1.35, 1.35), pL7 = iso(-4.22, 1.35, 2.35), pL8 = iso(-4.22, 0.25, 2.35);
-      ctx.save();
-      ctx.beginPath(); ctx.moveTo(pL5.x, pL5.y); ctx.lineTo(pL6.x, pL6.y); ctx.lineTo(pL7.x, pL7.y); ctx.lineTo(pL8.x, pL8.y); ctx.closePath();
-      ctx.fillStyle = '#fffdf9';
-      ctx.fill();
-      ctx.strokeStyle = '#7c5330';
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-
-      const cGeo1 = iso(-4.22, 0.62, 1.85);
-      const cGeo2 = iso(-4.22, 1.02, 1.75);
-      ctx.beginPath(); ctx.arc(cGeo1.x, cGeo1.y, 5.2, 0, Math.PI * 2); ctx.fillStyle = '#3182ce'; ctx.fill();
-      ctx.beginPath(); ctx.arc(cGeo2.x, cGeo2.y, 4.2, 0, Math.PI * 2); ctx.fillStyle = '#dd6b20'; ctx.fill();
-      ctx.restore();
-
-      // 3) 우측 뒷벽(gy = -4.22): 세계지도 액자(World Map) - 창문과 겹치지 않는 전용 위치
-      const mR1 = iso(-1.35, -4.22, 1.18), mR2 = iso(0.45, -4.22, 1.18), mR3 = iso(0.45, -4.22, 2.45), mR4 = iso(-1.35, -4.22, 2.45);
-      ctx.save();
-      ctx.beginPath(); ctx.moveTo(mR1.x, mR1.y); ctx.lineTo(mR2.x, mR2.y); ctx.lineTo(mR3.x, mR3.y); ctx.lineTo(mR4.x, mR4.y); ctx.closePath();
-      ctx.fillStyle = '#ebf8ff';
-      ctx.fill();
-      ctx.strokeStyle = '#6b4423';
-      ctx.lineWidth = 2.8;
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(49, 130, 206, 0.25)';
-      ctx.lineWidth = 0.8;
-      for (let g = -0.9; g <= 0.1; g += 0.45) {
-        const a = iso(g, -4.22, 1.22), b = iso(g, -4.22, 2.40);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      }
-      const eqA = iso(-1.30, -4.22, 1.82), eqB = iso(0.40, -4.22, 1.82);
-      ctx.beginPath(); ctx.moveTo(eqA.x, eqA.y); ctx.lineTo(eqB.x, eqB.y); ctx.stroke();
-
-      const continents = [
-        [[-1.12, 2.15], [-0.72, 2.22], [-0.68, 1.82], [-0.95, 1.72]],
-        [[-0.82, 1.65], [-0.58, 1.68], [-0.65, 1.32], [-0.85, 1.38]],
-        [[-0.38, 2.18], [0.22, 2.25], [0.28, 1.78], [-0.22, 1.75]],
-        [[-0.32, 1.72], [-0.08, 1.70], [-0.14, 1.34], [-0.34, 1.40]],
-        [[0.05, 1.56], [0.30, 1.58], [0.26, 1.34], [0.04, 1.36]]
-      ];
-      ctx.fillStyle = '#48bb78';
-      continents.forEach(poly => {
+        // Distant soft hills & clouds outside window
+        const h1 = iso(gx, gyStart + 0.08, zBottom + 0.05);
+        const h2 = iso(gx, gyStart + 0.75, zBottom + 0.42);
+        const h3 = iso(gx, gyMid, zBottom + 0.22);
+        const h4 = iso(gx, gyEnd - 0.55, zBottom + 0.48);
+        const h5 = iso(gx, gyEnd - 0.06, zBottom + 0.05);
+        ctx.fillStyle = "rgba(134, 179, 126, 0.55)";
         ctx.beginPath();
-        poly.forEach(([gx, gz], idx) => {
-          const pt = iso(gx, -4.22, gz);
-          if (idx === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        });
+        ctx.moveTo(h1.x, h1.y);
+        ctx.lineTo(h2.x, h2.y);
+        ctx.lineTo(h3.x, h3.y);
+        ctx.lineTo(h4.x, h4.y);
+        ctx.lineTo(h5.x, h5.y);
         ctx.closePath();
         ctx.fill();
-      });
-      ctx.restore();
-    }
 
-    function drawFloorAndWalls() {
-      drawIsoBox(-4.5, -4.5, 9, 9, 0.25, '#efe2cf', '#d7c3a8', '#c6b093');
-
-      ctx.strokeStyle = 'rgba(155, 125, 90, 0.16)';
-      ctx.lineWidth = 1;
-      for (let i = -3.5; i <= 4; i += 1.0) {
-        const a = iso(i, -4.4, 0.26);
-        const b = iso(i, 4.4, 0.26);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      }
-
-      // 탕비실 밝은 타일 바닥
-      drawIsoBox(1.56, -4.5, 2.94, 3.1, 0.27, '#f7f4ef', '#e2dbd0', '#d1c8bc');
-
-      // 좌·우 뒷벽
-      drawIsoBox(-4.5, -4.5, 0.25, 9, 3.1, '#e8d7c0', '#cbb496', '#dcc7ac');
-      drawIsoBox(-4.5, -4.5, 9, 0.25, 3.1, '#e8d7c0', '#d8c2a6', '#c2aa8b');
-
-      // 좌측 채광창 (원목 창틀 + 격자 창살 + 유리 반사광 + 창턱 선반)
-      const wL1 = iso(-4.22, -2.35, 1.05), wL2 = iso(-4.22, -0.25, 1.05), wL3 = iso(-4.22, -0.25, 2.55), wL4 = iso(-4.22, -2.35, 2.55);
-      ctx.save();
-      ctx.beginPath(); ctx.moveTo(wL1.x, wL1.y); ctx.lineTo(wL2.x, wL2.y); ctx.lineTo(wL3.x, wL3.y); ctx.lineTo(wL4.x, wL4.y); ctx.closePath();
-      const gradL = ctx.createLinearGradient(wL4.x, wL4.y, wL2.x, wL2.y);
-      gradL.addColorStop(0, '#bce3fa');
-      gradL.addColorStop(0.55, '#e6f4fd');
-      gradL.addColorStop(1, '#fde8c8');
-      ctx.fillStyle = gradL;
-      ctx.fill();
-
-      // 유리창 대각선 반사 하이라이트
-      ctx.save();
-      ctx.clip();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
-      const rL1 = iso(-4.22, -2.05, 1.05), rL2 = iso(-4.22, -1.55, 1.05), rL3 = iso(-4.22, -1.15, 2.55), rL4 = iso(-4.22, -1.65, 2.55);
-      ctx.beginPath(); ctx.moveTo(rL1.x, rL1.y); ctx.lineTo(rL2.x, rL2.y); ctx.lineTo(rL3.x, rL3.y); ctx.lineTo(rL4.x, rL4.y); ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // 내부 창살 (세로 2단 + 가로 트랜섬 바)
-      ctx.strokeStyle = '#8b6542';
-      ctx.lineWidth = 1.6;
-      [-1.65, -0.95].forEach(gy => {
-        const mBot = iso(-4.22, gy, 1.05), mTop = iso(-4.22, gy, 2.55);
-        ctx.beginPath(); ctx.moveTo(mBot.x, mBot.y); ctx.lineTo(mTop.x, mTop.y); ctx.stroke();
-      });
-      const tL1 = iso(-4.22, -2.35, 2.08), tL2 = iso(-4.22, -0.25, 2.08);
-      ctx.beginPath(); ctx.moveTo(tL1.x, tL1.y); ctx.lineTo(tL2.x, tL2.y); ctx.stroke();
-
-      // 외부 우드 프레임 & 입체 창턱
-      ctx.strokeStyle = '#7c5330';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(wL1.x, wL1.y); ctx.lineTo(wL2.x, wL2.y); ctx.lineTo(wL3.x, wL3.y); ctx.lineTo(wL4.x, wL4.y); ctx.closePath();
-      ctx.stroke();
-      ctx.restore();
-      drawIsoBoxAtZ(-4.25, -2.42, 0.98, 0.14, 2.24, 0.08, '#d4b28c', '#b38d65', '#96714b', 'rgba(85,55,28,0.3)');
-
-      // 우측 채광창 (원목 창틀 + 격자 창살 + 유리 반사광 + 창턱 선반)
-      const wR1 = iso(-3.75, -4.22, 1.05), wR2 = iso(-1.85, -4.22, 1.05), wR3 = iso(-1.85, -4.22, 2.55), wR4 = iso(-3.75, -4.22, 2.55);
-      ctx.save();
-      ctx.beginPath(); ctx.moveTo(wR1.x, wR1.y); ctx.lineTo(wR2.x, wR2.y); ctx.lineTo(wR3.x, wR3.y); ctx.lineTo(wR4.x, wR4.y); ctx.closePath();
-      const gradR = ctx.createLinearGradient(wR4.x, wR4.y, wR2.x, wR2.y);
-      gradR.addColorStop(0, '#c8e8fb');
-      gradR.addColorStop(0.55, '#eaf6fe');
-      gradR.addColorStop(1, '#fde8c8');
-      ctx.fillStyle = gradR;
-      ctx.fill();
-
-      // 유리창 대각선 반사 하이라이트
-      ctx.save();
-      ctx.clip();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
-      const rR1 = iso(-3.45, -4.22, 1.05), rR2 = iso(-2.98, -4.22, 1.05), rR3 = iso(-2.58, -4.22, 2.55), rR4 = iso(-3.05, -4.22, 2.55);
-      ctx.beginPath(); ctx.moveTo(rR1.x, rR1.y); ctx.lineTo(rR2.x, rR2.y); ctx.lineTo(rR3.x, rR3.y); ctx.lineTo(rR4.x, rR4.y); ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // 내부 창살 (세로 2단 + 가로 트랜섬 바)
-      ctx.strokeStyle = '#8b6542';
-      ctx.lineWidth = 1.6;
-      [-3.12, -2.48].forEach(gx => {
-        const mBot = iso(gx, -4.22, 1.05), mTop = iso(gx, -4.22, 2.55);
-        ctx.beginPath(); ctx.moveTo(mBot.x, mBot.y); ctx.lineTo(mTop.x, mTop.y); ctx.stroke();
-      });
-      const tR1 = iso(-3.75, -4.22, 2.08), tR2 = iso(-1.85, -4.22, 2.08);
-      ctx.beginPath(); ctx.moveTo(tR1.x, tR1.y); ctx.lineTo(tR2.x, tR2.y); ctx.stroke();
-
-      // 외부 우드 프레임 & 입체 창턱
-      ctx.strokeStyle = '#7c5330';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(wR1.x, wR1.y); ctx.lineTo(wR2.x, wR2.y); ctx.lineTo(wR3.x, wR3.y); ctx.lineTo(wR4.x, wR4.y); ctx.closePath();
-      ctx.stroke();
-      ctx.restore();
-      drawIsoBoxAtZ(-3.82, -4.25, 0.98, 2.04, 0.14, 0.08, '#d4b28c', '#b38d65', '#96714b', 'rgba(85,55,28,0.3)');
-
-      drawWallDecorations();
-      drawWallClock(1.05, -4.22, 1.95);
-    }
-
-    /* ================= 각 구역별 낮은 칸막이 ================= */
-    function drawZonePartitions() {
-      drawLowPartition(-1.35, -1.45, 2.45, 0.10, 0.85, 1.15);
-      drawLowPartition(-1.35, -1.45, 0.10, 2.25, 0.85, 1.15);
-      drawLowPartition(-4.15, -1.55, 2.25, 0.10, 0.72, 0.96);
-      drawLowPartition(-4.15, 0.55, 2.15, 0.10, 0.72, 0.96);
-      drawLowPartition(-2.08, 0.55, 0.10, 1.75, 0.72, 0.96);
-      drawLowPartition(-1.45, 2.05, 0.10, 2.15, 0.72, 0.96);
-      drawLowPartition(0.75, 2.05, 0.10, 2.15, 0.72, 0.96);
-      drawLowPartition(1.35, 1.15, 2.85, 0.10, 0.75, 1.00);
-      drawLowPartition(1.35, 1.15, 0.10, 2.65, 0.75, 1.00);
-    }
-
-    function drawPastelHQChair(ch) {
-      const zFloor = 0.26;
-      const legOffsets = [[-0.11, -0.10], [0.11, -0.10], [-0.11, 0.10], [0.11, 0.10]];
-      legOffsets.forEach(([lx, ly]) => {
-        const bPt = iso(ch.cx + lx, ch.cy + ly, zFloor);
-        const tPt = iso(ch.cx + lx * 0.82, ch.cy + ly * 0.82, zFloor + 0.21);
+        // Glass diagonal reflection
+        const r1 = iso(gx, gyStart + 0.25, zBottom + 0.15);
+        const r2 = iso(gx, gyStart + 0.65, zBottom + 0.15);
+        const r3 = iso(gx, gyStart + 1.15, zTop - 0.12);
+        const r4 = iso(gx, gyStart + 0.75, zTop - 0.12);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
         ctx.beginPath();
-        ctx.moveTo(bPt.x, bPt.y);
-        ctx.lineTo(tPt.x, tPt.y);
-        ctx.strokeStyle = ch.leg;
-        ctx.lineWidth = 2.1;
-        ctx.stroke();
-      });
-
-      const seatBot = iso(ch.cx, ch.cy, zFloor + 0.21);
-      const seatTop = iso(ch.cx, ch.cy, zFloor + 0.29);
-      ctx.beginPath();
-      ctx.ellipse(seatBot.x, seatBot.y, 12.2, 6.8, 0, 0, Math.PI * 2);
-      ctx.fillStyle = ch.shade;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.ellipse(seatTop.x, seatTop.y, 12.2, 6.8, 0, 0, Math.PI * 2);
-      ctx.fillStyle = ch.seat;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(95, 72, 52, 0.22)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      const backOffset = ch.facing === 'south' ? -0.14 : 0.14;
-      const backMid = iso(ch.cx, ch.cy + backOffset, zFloor + 0.47);
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(backMid.x, backMid.y, 11.8, 7.4, -0.22, 0, Math.PI * 2);
-      ctx.fillStyle = ch.back;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(95, 72, 52, 0.25)';
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.ellipse(backMid.x - 1, backMid.y - 2, 8.6, 4.0, -0.22, Math.PI * 1.05, Math.PI * 1.95);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawHQMeetingArea() {
-      const rug = iso(-0.02, 0.04, 0.26);
-      ctx.beginPath();
-      ctx.ellipse(rug.x, rug.y, 68, 36, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(214, 189, 158, 0.55)';
-      ctx.fill();
-
-      // 테이블(gy: -0.45 ~ 0.50)과 겹치지 않도록 앞·뒤 간격을 충분히 띄우고 깊이 순서대로 렌더링
-      const backChairs = [
-        { cx: -0.38, cy: -0.80, facing: 'south', seat: '#f6c5af', shade: '#e0a890', back: '#eeb49b', leg: '#7a583b' },
-        { cx: 0.42, cy: -0.80, facing: 'south', seat: '#c9c2f0', shade: '#ada4db', back: '#bab2e8', leg: '#7a583b' }
-      ];
-      const frontChairs = [
-        { cx: -0.38, cy: 0.88, facing: 'north', seat: '#b8dcf2', shade: '#99c2dc', back: '#a8d0ea', leg: '#7a583b' },
-        { cx: 0.42, cy: 0.88, facing: 'north', seat: '#bde4ce', shade: '#9ec9b1', back: '#add8c0', leg: '#7a583b' }
-      ];
-
-      // 1) 뒤쪽 파스텔 의자 먼저 그리기
-      backChairs.forEach(drawPastelHQChair);
-
-      // 2) 중앙 4인 반투명 강화유리 회의 테이블 & 하부 프레임
-      drawIsoBoxAtZ(-0.68, -0.38, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
-      drawIsoBoxAtZ(0.62, -0.38, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
-      drawIsoBoxAtZ(-0.68, 0.36, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
-      drawIsoBoxAtZ(0.62, 0.36, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
-
-      drawIsoBoxAtZ(
-        -0.75, -0.45, 0.68, 1.50, 0.95, 0.05,
-        'rgba(208, 241, 252, 0.54)',
-        'rgba(168, 218, 238, 0.65)',
-        'rgba(142, 198, 222, 0.65)',
-        'rgba(105, 168, 196, 0.78)'
-      );
-
-      // 유리 상판 빛 반사 하이라이트
-      const g1 = iso(-0.55, -0.35, 0.732);
-      const g2 = iso(-0.28, -0.35, 0.732);
-      const g3 = iso(0.12, 0.38, 0.732);
-      const g4 = iso(-0.15, 0.38, 0.732);
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(g1.x, g1.y);
-      ctx.lineTo(g2.x, g2.y);
-      ctx.lineTo(g3.x, g3.y);
-      ctx.lineTo(g4.x, g4.y);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
-      ctx.fill();
-      ctx.restore();
-
-      // 유리 탁자 위 노트북 & 서류
-      drawIsoBoxAtZ(-0.34, -0.14, 0.73, 0.32, 0.24, 0.04, '#4a5568', '#2d3748', '#1a202c');
-      drawIsoBoxAtZ(0.16, -0.04, 0.73, 0.28, 0.22, 0.03, '#ffffff', '#e2e8f0', '#cbd5e0');
-
-      // 3) 앞쪽 파스텔 의자를 테이블 앞에 배치해 겹침 없이 자연스럽게 표시
-      frontChairs.forEach(drawPastelHQChair);
-    }
-
-    /* ================= 독립된 방 형태의 탕비실 ================= */
-    function drawRoundBarStool(gx, gy) {
-      const zBase = 0.27;
-      const foot = iso(gx, gy, zBase + 0.02);
-      ctx.beginPath();
-      ctx.ellipse(foot.x, foot.y, 8, 4.2, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#a0aec0';
-      ctx.fill();
-      ctx.strokeStyle = '#4a5568';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      const stemTop = iso(gx, gy, zBase + 0.42);
-      ctx.beginPath();
-      ctx.moveTo(foot.x, foot.y);
-      ctx.lineTo(stemTop.x, stemTop.y);
-      ctx.strokeStyle = '#718096';
-      ctx.lineWidth = 3.2;
-      ctx.stroke();
-
-      const ring = iso(gx, gy, zBase + 0.20);
-      ctx.beginPath();
-      ctx.ellipse(ring.x, ring.y, 7.2, 3.8, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = '#cbd5e0';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      const seatBottom = iso(gx, gy, zBase + 0.42);
-      const seatTop = iso(gx, gy, zBase + 0.50);
-      ctx.beginPath();
-      ctx.ellipse(seatBottom.x, seatBottom.y, 10.5, 5.6, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#b7791f';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.ellipse(seatTop.x, seatTop.y, 10.5, 5.6, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#ecc94b';
-      ctx.fill();
-      ctx.strokeStyle = '#975a16';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-
-    function drawPantryRoom(timeSec) {
-      // 좌측 파티션 벽체 (원목 하부 + 반투명 유리 상부)
-      drawIsoBox(1.56, -4.45, 0.14, 3.05, 1.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)');
-      drawIsoBoxAtZ(1.58, -4.42, 1.05, 0.10, 3.00, 1.45, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,180,205,0.45)');
-
-      // 전면 칸막이 벽체 + 출입구 문틀
-      drawIsoBox(1.56, -1.50, 0.90, 0.14, 1.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)');
-      drawIsoBoxAtZ(1.58, -1.48, 1.05, 0.86, 0.10, 1.45, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,180,205,0.45)');
-
-      drawIsoBox(2.44, -1.52, 0.12, 0.18, 2.50, '#8b5a2b', '#6e451e', '#573515');
-      drawIsoBox(3.46, -1.52, 0.12, 0.18, 2.50, '#8b5a2b', '#6e451e', '#573515');
-
-      drawIsoBox(3.56, -1.50, 0.90, 0.14, 1.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)');
-      drawIsoBoxAtZ(3.58, -1.48, 1.05, 0.86, 0.10, 1.45, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,180,205,0.45)');
-
-      // 상부 수납장
-      drawIsoBox(2.0, -4.22, 2.1, 0.42, 2.55, '#efe6d8', '#d7cab6', '#c5b6a0');
-
-      // 카운터 & 싱크대
-      drawIsoBox(1.85, -4.22, 2.4, 0.75, 1.05, '#f7f3ec', '#ded4c5', '#cbbda9');
-      drawIsoBox(3.45, -4.10, 0.62, 0.50, 1.07, '#cbd5e0', '#a0aec0', '#718096');
-
-      // 커피메이커 + 물탱크 + 카라페 + 전원 LED
-      drawIsoBox(2.05, -4.08, 0.52, 0.45, 1.55, '#2d3748', '#1a202c', '#11161f');
-      drawIsoBox(2.40, -4.05, 0.14, 0.38, 1.52, 'rgba(179,229,252,0.75)', 'rgba(129,212,250,0.65)', 'rgba(79,195,247,0.65)');
-      drawIsoBox(2.12, -3.98, 0.24, 0.24, 1.24, '#4a2c18', '#361e0f', '#261409');
-
-      const led = iso(2.12, -3.62, 1.44);
-      ctx.beginPath(); ctx.arc(led.x, led.y, 2.6, 0, Math.PI * 2); ctx.fillStyle = '#48bb78'; ctx.fill();
-
-      // 찻잔 2개 & 피어오르는 김
-      const cups = [[2.78, -3.88], [3.10, -3.82]];
-      cups.forEach(([cx, cy], idx) => {
-        const saucer = iso(cx, cy, 1.07);
-        ctx.beginPath(); ctx.ellipse(saucer.x, saucer.y, 8.5, 4.5, 0, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e0'; ctx.stroke();
-
-        drawIsoBox(cx - 0.06, cy - 0.06, 0.13, 0.13, 1.19, '#6f4e37', '#ffffff', '#e2e8f0');
-
-        const steamBase = iso(cx, cy, 1.25);
-        for (let s = 0; s < 2; s++) {
-          const wave = Math.sin(timeSec * 2.4 + idx + s * 1.5) * 4;
-          const rise = ((timeSec * 14 + s * 10) % 22);
-          ctx.beginPath();
-          ctx.moveTo(steamBase.x + (s - 0.5) * 4, steamBase.y - rise * 0.3);
-          ctx.quadraticCurveTo(steamBase.x + wave, steamBase.y - 10 - rise * 0.6, steamBase.x - wave * 0.6, steamBase.y - 20 - rise);
-          ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, 0.72 - rise / 26)})`;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-        }
-      });
-
-      // 둥근 바 스툴 2개
-      drawRoundBarStool(2.45, -2.55);
-      drawRoundBarStool(3.15, -2.55);
-    }
-
-    function drawGmailMailStation() {
-      drawIsoBox(-3.95, 0.95, 1.35, 0.68, 0.78, '#f7fafc', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.2)');
-      drawIsoBox(-3.92, 0.98, 1.28, 0.34, 1.48, '#edf2f7', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.25)');
-
-      const slots = [
-        { gx: -3.82, col: '#4299e1' },
-        { gx: -3.52, col: '#e53e3e' },
-        { gx: -3.22, col: '#ecc94b' },
-        { gx: -2.92, col: '#48bb78' }
-      ];
-      slots.forEach(s => {
-        drawIsoBox(s.gx - 0.04, 1.00, 0.04, 0.32, 1.46, '#a0aec0', '#718096', '#4a5568');
-        drawIsoBox(s.gx + 0.03, 1.08, 0.18, 0.24, 1.34, '#ffffff', s.col, '#e2e8f0');
-        drawIsoBox(s.gx + 0.03, 1.08, 0.18, 0.24, 1.06, '#ffffff', '#ebf8ff', '#bee3f8');
-      });
-
-      drawIsoBox(-3.75, 1.34, 0.38, 0.24, 0.86, '#3182ce', '#2b6cb0', '#2c5282');
-      drawIsoBox(-3.72, 1.36, 0.32, 0.20, 0.89, '#ffffff', '#edf2f7', '#cbd5e0');
-      drawIsoBox(-3.18, 1.35, 0.30, 0.22, 0.82, '#2d3748', '#1a202c', '#63b3ed');
-    }
-
-    function drawTasksWorkstation() {
-      drawIsoBox(1.65, 1.65, 1.65, 0.78, 0.76, '#c69363', '#a67548', '#8c5e35');
-      drawIsoBox(2.52, 1.65, 0.78, 1.55, 0.76, '#c69363', '#a67548', '#8c5e35');
-      drawIsoBox(1.70, 1.72, 0.48, 0.64, 0.72, '#9c6b3e', '#7d522c', '#633f20');
-
-      drawIsoBox(1.92, 1.82, 0.48, 0.08, 1.16, '#2d3748', '#1a202c', '#4299e1');
-      drawIsoBox(2.46, 1.85, 0.46, 0.08, 1.16, '#2d3748', '#1a202c', '#48bb78');
-
-      // 바닥(z = 0.25)에 밀착된 5발 바퀴 회전의자
-      const cx = 2.02, cy = 2.56;
-      const zFloor = 0.25;
-      const basePt = iso(cx + 0.22, cy + 0.22, zFloor + 0.02);
-
-      ctx.strokeStyle = '#4a5568';
-      ctx.lineWidth = 2.4;
-      for (let k = 0; k < 5; k++) {
-        const ang = (k / 5) * Math.PI * 2 + 0.3;
-        const wx = basePt.x + Math.cos(ang) * 14;
-        const wy = basePt.y + Math.sin(ang) * 7.5;
-        ctx.beginPath();
-        ctx.moveTo(basePt.x, basePt.y);
-        ctx.lineTo(wx, wy);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(wx, wy + 1.5, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = '#1a202c';
+        ctx.moveTo(r1.x, r1.y);
+        ctx.lineTo(r2.x, r2.y);
+        ctx.lineTo(r3.x, r3.y);
+        ctx.lineTo(r4.x, r4.y);
+        ctx.closePath();
         ctx.fill();
-      }
 
-      drawIsoBoxAtZ(cx + 0.18, cy + 0.18, zFloor, 0.08, 0.08, 0.22, '#718096', '#4a5568', '#2d3748');
-      drawIsoBoxAtZ(cx, cy, zFloor + 0.22, 0.44, 0.42, 0.09, '#3b526b', '#2c3e50', '#1f2d3d');
-      drawIsoBoxAtZ(cx - 0.05, cy + 0.08, zFloor + 0.30, 0.06, 0.26, 0.18, '#2d3748', '#1a202c', '#11161f');
-      drawIsoBoxAtZ(cx + 0.43, cy + 0.08, zFloor + 0.30, 0.06, 0.26, 0.18, '#2d3748', '#1a202c', '#11161f');
-      drawIsoBoxAtZ(cx + 0.03, cy + 0.35, zFloor + 0.30, 0.38, 0.08, 0.44, '#4a6583', '#34495e', '#243342');
-      drawIsoBoxAtZ(cx + 0.10, cy + 0.36, zFloor + 0.74, 0.24, 0.07, 0.15, '#2d3748', '#1a202c', '#11161f');
-    }
+        // Grid mullions & transom bar
+        const mBot = iso(gx, gyMid, zBottom);
+        const mTop = iso(gx, gyMid, zTop);
+        const tLeft = iso(gx, gyStart, zTransom);
+        const tRight = iso(gx, gyEnd, zTransom);
+        const subBot = iso(gx, gyStart, (zBottom + zTransom) * 0.5);
+        const subTop = iso(gx, gyEnd, (zBottom + zTransom) * 0.5);
+        ctx.strokeStyle = "#8d582c";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(mBot.x, mBot.y);
+        ctx.lineTo(mTop.x, mTop.y);
+        ctx.moveTo(tLeft.x, tLeft.y);
+        ctx.lineTo(tRight.x, tRight.y);
+        ctx.stroke();
 
-    function drawScheduleLounge() {
-      drawIsoBox(-3.35, -3.25, 1.35, 0.62, 0.52, '#81b29a', '#65967e', '#4e7a64');
-      drawIsoBox(-3.35, -3.25, 1.35, 0.16, 0.88, '#81b29a', '#65967e', '#4e7a64');
-      drawIsoBox(-3.00, -2.35, 0.78, 0.52, 0.42, '#deb887', '#be9665', '#9e7748');
-      drawIsoBox(-2.78, -2.22, 0.24, 0.20, 0.48, '#ffffff', '#e53e3e', '#cbd5e0');
-    }
-
-    function drawKeepArchive() {
-      drawIsoBox(-1.25, 3.55, 1.15, 0.42, 1.35, '#c89b6e', '#a97d52', '#8f663e');
-      drawIsoBox(-1.15, 3.60, 0.22, 0.32, 0.85, '#4299e1', '#3182ce', '#2b6cb0');
-      drawIsoBox(-0.88, 3.60, 0.22, 0.32, 0.85, '#ed8936', '#dd6b20', '#c05621');
-      drawIsoBox(-0.60, 3.60, 0.22, 0.32, 0.85, '#48bb78', '#38a169', '#2f855a');
-
-      drawIsoBox(-1.15, 2.45, 0.95, 0.55, 0.68, '#e2b98a', '#c49a6c', '#a67c52');
-      drawIsoBox(-0.92, 2.58, 0.22, 0.20, 0.72, '#fefcbf', '#faf089', '#ecc94b');
-      drawIsoBox(-0.62, 2.60, 0.20, 0.18, 0.72, '#fed7e2', '#fbb6ce', '#f687b3');
-    }
-
-    function drawFlowerPots() {
-      const pots = [
-        { gx: -4.12, gy: -4.12, type: 'freesia' },
-        { gx: 0.78, gy: -4.12, type: 'rose' },
-        { gx: -4.12, gy: 3.55, type: 'rose' },
-        { gx: 3.68, gy: 3.55, type: 'freesia' }
-      ];
-
-      pots.forEach(p => {
-        // 더 크고 입체감 있는 테라코타 화분 & 상단 테두리 림(Rim)
-        drawIsoBox(p.gx, p.gy, 0.58, 0.58, 0.56, '#c8774d', '#a35933', '#824322', 'rgba(70,35,15,0.28)');
-        drawIsoBoxAtZ(p.gx - 0.03, p.gy - 0.03, 0.50, 0.64, 0.64, 0.09, '#d9885d', '#b5653c', '#914d29', 'rgba(70,35,15,0.28)');
-        drawIsoBoxAtZ(p.gx + 0.05, p.gy + 0.05, 0.57, 0.48, 0.48, 0.03, '#5c4028', '#4a321e', '#3b2717');
-
-        const base = iso(p.gx + 0.29, p.gy + 0.29, 0.60);
-        ctx.save();
-
-        if (p.type === 'freesia') {
-          // 프리지아: 길게 뻗은 칼 모양 잎사귀 + 우아하게 휘어진 줄기 위에 일렬로 피어난 노란 프리지아 꽃송이들
-          const bladeAngles = [-0.85, -0.45, -0.1, 0.35, 0.75];
-          bladeAngles.forEach((ang, idx) => {
-            const len = 24 + (idx % 2) * 5;
-            ctx.beginPath();
-            ctx.moveTo(base.x, base.y);
-            ctx.quadraticCurveTo(
-              base.x + Math.sin(ang) * len * 0.7,
-              base.y - len * 0.65,
-              base.x + Math.sin(ang) * len,
-              base.y - len
-            );
-            ctx.strokeStyle = idx % 2 === 0 ? '#38a169' : '#48bb78';
-            ctx.lineWidth = 3.0;
-            ctx.lineCap = 'round';
-            ctx.stroke();
-          });
-
-          // 아치형 꽃대 3줄기 + 계단식으로 피어난 종 모양 노란 프리지아 꽃
-          const stems = [
-            { sx: -11, sy: -26, cx: -6, cy: -14, buds: [[-3, -10], [-6, -16], [-9, -22], [-12, -27]] },
-            { sx: 2, sy: -31, cx: 1, cy: -16, buds: [[1, -12], [1, -19], [2, -25], [3, -31]] },
-            { sx: 13, sy: -24, cx: 7, cy: -13, buds: [[4, -10], [8, -16], [11, -21], [14, -26]] }
-          ];
-
-          stems.forEach(st => {
-            ctx.beginPath();
-            ctx.moveTo(base.x, base.y);
-            ctx.quadraticCurveTo(base.x + st.cx, base.y + st.cy, base.x + st.sx, base.y + st.sy);
-            ctx.strokeStyle = '#2f855a';
-            ctx.lineWidth = 2.0;
-            ctx.stroke();
-
-            st.buds.forEach(([bx, by], bIdx) => {
-              const r = 4.6 - bIdx * 0.45;
-              const fx = base.x + bx;
-              const fy = base.y + by;
-
-              // 나팔꽃/종 모양 프리지아 꽃잎
-              ctx.beginPath();
-              ctx.arc(fx, fy, r, 0, Math.PI * 2);
-              ctx.fillStyle = bIdx === 3 ? '#fef08a' : '#f6e05e';
-              ctx.fill();
-              ctx.strokeStyle = '#d69e2e';
-              ctx.lineWidth = 0.9;
-              ctx.stroke();
-
-              // 꽃 중심 주황빛 수술 포인트
-              ctx.beginPath();
-              ctx.arc(fx, fy, r * 0.38, 0, Math.PI * 2);
-              ctx.fillStyle = '#ed8936';
-              ctx.fill();
-            });
-          });
-        } else {
-          // 장미: 풍성한 진녹색 장미 잎덤불 + 겹겹이 말린 나선형 붉은 장미 송이들
-          ctx.beginPath();
-          ctx.ellipse(base.x, base.y - 11, 20, 14, 0, 0, Math.PI * 2);
-          ctx.fillStyle = '#276749';
-          ctx.fill();
-
-          const leafDirs = [[-16, -8], [16, -8], [-12, -19], [12, -19], [0, -23], [-18, -14], [18, -14]];
-          leafDirs.forEach(([lx, ly]) => {
-            ctx.beginPath();
-            ctx.ellipse(base.x + lx, base.y + ly, 6.2, 3.6, Math.atan2(ly, lx), 0, Math.PI * 2);
-            ctx.fillStyle = '#2f855a';
-            ctx.fill();
-          });
-
-          // 겹꽃잎이 표현된 장미 송이 6송이
-          const roses = [
-            { rx: 0, ry: -22, r: 6.8, col: '#e53e3e', inner: '#9b2c2c', hi: '#feb2b2' },
-            { rx: -11, ry: -16, r: 6.2, col: '#c53030', inner: '#742a2a', hi: '#fc8181' },
-            { rx: 11, ry: -16, r: 6.2, col: '#e53e3e', inner: '#9b2c2c', hi: '#feb2b2' },
-            { rx: -6, ry: -8, r: 5.8, col: '#f56565', inner: '#c53030', hi: '#fed7d7' },
-            { rx: 7, ry: -8, r: 5.8, col: '#c53030', inner: '#742a2a', hi: '#fc8181' },
-            { rx: 0, ry: -14, r: 6.5, col: '#e53e3e', inner: '#9b2c2c', hi: '#feb2b2' }
-          ];
-
-          roses.forEach(rs => {
-            const x = base.x + rs.rx;
-            const y = base.y + rs.ry;
-
-            // 바깥 꽃잎
-            ctx.beginPath();
-            ctx.arc(x, y, rs.r, 0, Math.PI * 2);
-            ctx.fillStyle = rs.col;
-            ctx.fill();
-            ctx.strokeStyle = rs.inner;
-            ctx.lineWidth = 1.0;
-            ctx.stroke();
-
-            // 안쪽 말린 장미 꽃잎 나선
-            ctx.beginPath();
-            ctx.arc(x, y, rs.r * 0.62, 0.2, Math.PI * 1.75);
-            ctx.strokeStyle = rs.hi;
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(x, y, rs.r * 0.28, 0, Math.PI * 2);
-            ctx.fillStyle = rs.inner;
-            ctx.fill();
-          });
-        }
-
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(subBot.x, subBot.y);
+        ctx.lineTo(subTop.x, subTop.y);
+        ctx.stroke();
         ctx.restore();
-      });
-    }
-
-    function drawClickTargetRing(dt) {
-      if (!clickTargetRing) return;
-      clickTargetRing.ttl -= dt;
-      if (clickTargetRing.ttl <= 0) {
-        clickTargetRing = null;
-        return;
       }
-      const p = iso(clickTargetRing.gx, clickTargetRing.gy, 0.27);
-      const progress = 1 - (clickTargetRing.ttl / 1.6);
-      const rx = 10 + progress * 22;
-      const ry = 5 + progress * 11;
-      const alpha = Math.max(0, 1 - progress);
 
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(192, 108, 40, ${alpha * 0.85})`;
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
+      function drawDetailedRightWindow(gxStart, gxEnd) {
+        const gy = -4.24;
+        const zBottom = 0.85;
+        const zTop = 2.68;
+        const zTransom = 2.15;
+        const gxMid = (gxStart + gxEnd) * 0.5;
 
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, 5, 2.6, 0, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(192, 108, 40, ${alpha * 0.7})`;
-      ctx.fill();
-      ctx.restore();
-    }
+        drawIsoBoxAtZ(gxStart - 0.12, -4.34, zBottom - 0.12, (gxEnd - gxStart) + 0.24, 0.24, 0.12, "#d8b48a", "#b68456", "#8d582c", "rgba(92,52,21,0.35)");
+        drawIsoBoxAtZ(gxStart - 0.08, -4.30, zBottom, (gxEnd - gxStart) + 0.16, 0.14, zTop - zBottom + 0.08, "#b68456", "#8d582c", "#6c401c", "rgba(92,52,21,0.35)");
 
-    function drawActors(timeSec) {
-      const sorted = [...actors].sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
-      const scale = 1.5;
+        const p00 = iso(gxStart, gy, zBottom);
+        const p10 = iso(gxEnd, gy, zBottom);
+        const p11 = iso(gxEnd, gy, zTop);
+        const p01 = iso(gxStart, gy, zTop);
 
-      sorted.forEach(a => {
-        const pos = iso(a.gx, a.gy, 0.28);
-        const isWalking = a.walkCycle > 0;
-        const bob = isWalking
-          ? -Math.abs(Math.sin(a.walkCycle)) * 6.5
-          : Math.sin(timeSec * 3.0 + a.phase) * 2.2;
-        const sway = isWalking ? Math.sin(a.walkCycle) * 0.05 : 0;
-
+        ctx.save();
         ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y + 3, (isWalking ? 13 : 16) * scale, (isWalking ? 6.5 : 8) * scale, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(45, 30, 15, 0.24)';
+        ctx.moveTo(p00.x, p00.y);
+        ctx.lineTo(p10.x, p10.y);
+        ctx.lineTo(p11.x, p11.y);
+        ctx.lineTo(p01.x, p01.y);
+        ctx.closePath();
+
+        const skyGrad = ctx.createLinearGradient(p01.x, p01.y, p00.x, p00.y);
+        skyGrad.addColorStop(0, "#bae6fd");
+        skyGrad.addColorStop(0.45, "#e0f2fe");
+        skyGrad.addColorStop(0.8, "#fef3c7");
+        skyGrad.addColorStop(1, "#fde68a");
+        ctx.fillStyle = skyGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#7c4a21";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Distant hills outside window
+        const h1 = iso(gxStart + 0.08, gy, zBottom + 0.05);
+        const h2 = iso(gxStart + 0.72, gy, zBottom + 0.45);
+        const h3 = iso(gxMid, gy, zBottom + 0.24);
+        const h4 = iso(gxEnd - 0.58, gy, zBottom + 0.40);
+        const h5 = iso(gxEnd - 0.06, gy, zBottom + 0.05);
+        ctx.fillStyle = "rgba(134, 179, 126, 0.55)";
+        ctx.beginPath();
+        ctx.moveTo(h1.x, h1.y);
+        ctx.lineTo(h2.x, h2.y);
+        ctx.lineTo(h3.x, h3.y);
+        ctx.lineTo(h4.x, h4.y);
+        ctx.lineTo(h5.x, h5.y);
+        ctx.closePath();
         ctx.fill();
 
-        const sprite = actorSprites[a.key];
+        const r1 = iso(gxStart + 0.25, gy, zBottom + 0.15);
+        const r2 = iso(gxStart + 0.65, gy, zBottom + 0.15);
+        const r3 = iso(gxStart + 1.15, gy, zTop - 0.12);
+        const r4 = iso(gxStart + 0.75, gy, zTop - 0.12);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
+        ctx.beginPath();
+        ctx.moveTo(r1.x, r1.y);
+        ctx.lineTo(r2.x, r2.y);
+        ctx.lineTo(r3.x, r3.y);
+        ctx.lineTo(r4.x, r4.y);
+        ctx.closePath();
+        ctx.fill();
+
+        const mBot = iso(gxMid, gy, zBottom);
+        const mTop = iso(gxMid, gy, zTop);
+        const tLeft = iso(gxStart, gy, zTransom);
+        const tRight = iso(gxEnd, gy, zTransom);
+        const subBot = iso(gxStart, gy, (zBottom + zTransom) * 0.5);
+        const subTop = iso(gxEnd, gy, (zBottom + zTransom) * 0.5);
+        ctx.strokeStyle = "#8d582c";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(mBot.x, mBot.y);
+        ctx.lineTo(mTop.x, mTop.y);
+        ctx.moveTo(tLeft.x, tLeft.y);
+        ctx.lineTo(tRight.x, tRight.y);
+        ctx.stroke();
+
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(subBot.x, subBot.y);
+        ctx.lineTo(subTop.x, subTop.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDetailedRightWindow(gxStart, gxEnd) {
+        const gy = -4.24;
+        const zBottom = 0.85;
+        const zTop = 2.68;
+        const zTransom = 2.15;
+        const gxMid = (gxStart + gxEnd) * 0.5;
+
+        drawIsoBoxAtZ(gxStart - 0.12, -4.34, zBottom - 0.12, (gxEnd - gxStart) + 0.24, 0.24, 0.12, "#d8b48a", "#b68456", "#8d582c", "rgba(92,52,21,0.35)");
+        drawIsoBoxAtZ(gxStart - 0.08, -4.30, zBottom, (gxEnd - gxStart) + 0.16, 0.14, zTop - zBottom + 0.08, "#b68456", "#8d582c", "#6c401c", "rgba(92,52,21,0.35)");
+
+        const p00 = iso(gxStart, gy, zBottom);
+        const p10 = iso(gxEnd, gy, zBottom);
+        const p11 = iso(gxEnd, gy, zTop);
+        const p01 = iso(gxStart, gy, zTop);
+
         ctx.save();
-        ctx.translate(pos.x, pos.y + bob);
-        if (a.facingLeft) ctx.scale(-1, 1);
-        ctx.rotate(sway);
+        ctx.beginPath();
+        ctx.moveTo(p00.x, p00.y);
+        ctx.lineTo(p10.x, p10.y);
+        ctx.lineTo(p11.x, p11.y);
+        ctx.lineTo(p01.x, p01.y);
+        ctx.closePath();
 
-        if (sprite && sprite.complete && sprite.naturalWidth > 0) {
-          const targetH = 82 * scale;
-          const targetW = targetH * (sprite.naturalWidth / sprite.naturalHeight);
-          ctx.drawImage(sprite, -targetW / 2, -targetH + 6, targetW, targetH);
-        } else {
-          ctx.scale(scale, scale);
-          const legSwing = isWalking ? Math.sin(a.walkCycle) * 4 : 0;
+        const skyGrad = ctx.createLinearGradient(p01.x, p01.y, p00.x, p00.y);
+        skyGrad.addColorStop(0, "#cfe9fa");
+        skyGrad.addColorStop(0.55, "#eaf6ff");
+        skyGrad.addColorStop(1, "#fff6db");
+        ctx.fillStyle = skyGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#7c4a21";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
 
-          if (a.key === 'uspecial') {
-            ctx.fillStyle = '#2d3748';
-            drawRoundedRectPath(-7, -14 + legSwing * 0.4, 5.5, 14, 2.5);
-            ctx.fill();
-            drawRoundedRectPath(1.5, -14 - legSwing * 0.4, 5.5, 14, 2.5);
-            ctx.fill();
+        const r1 = iso(gxStart + 0.25, gy, zBottom + 0.15);
+        const r2 = iso(gxStart + 0.65, gy, zBottom + 0.15);
+        const r3 = iso(gxStart + 1.15, gy, zTop - 0.12);
+        const r4 = iso(gxStart + 0.75, gy, zTop - 0.12);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.beginPath();
+        ctx.moveTo(r1.x, r1.y);
+        ctx.lineTo(r2.x, r2.y);
+        ctx.lineTo(r3.x, r3.y);
+        ctx.lineTo(r4.x, r4.y);
+        ctx.closePath();
+        ctx.fill();
 
-            ctx.fillStyle = '#4c6ef5';
-            drawRoundedRectPath(-12, -38, 24, 26, 6);
-            ctx.fill();
+        const mBot = iso(gxMid, gy, zBottom);
+        const mTop = iso(gxMid, gy, zTop);
+        const tLeft = iso(gxStart, gy, zTransom);
+        const tRight = iso(gxEnd, gy, zTransom);
+        ctx.strokeStyle = "#8d582c";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(mBot.x, mBot.y);
+        ctx.lineTo(mTop.x, mTop.y);
+        ctx.moveTo(tLeft.x, tLeft.y);
+        ctx.lineTo(tRight.x, tRight.y);
+        ctx.stroke();
+        ctx.restore();
+      }
 
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.moveTo(-4, -38); ctx.lineTo(4, -38); ctx.lineTo(0, -25); ctx.closePath();
-            ctx.fill();
+      // === Wall Art Frames & Real-Time Wall Clock ===
+      function drawLeftWallArt(gy1, gy2, style) {
+        const gx = -4.23;
+        const z1 = 1.25;
+        const z2 = 2.38;
+        const p00 = iso(gx, gy1, z1);
+        const p10 = iso(gx, gy2, z1);
+        const p11 = iso(gx, gy2, z2);
+        const p01 = iso(gx, gy1, z2);
 
-            ctx.fillStyle = '#2b6cb0';
-            ctx.beginPath();
-            ctx.moveTo(-1.5, -36); ctx.lineTo(1.5, -36); ctx.lineTo(2, -23); ctx.lineTo(0, -20); ctx.lineTo(-2, -23); ctx.closePath();
-            ctx.fill();
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p00.x, p00.y);
+        ctx.lineTo(p10.x, p10.y);
+        ctx.lineTo(p11.x, p11.y);
+        ctx.lineTo(p01.x, p01.y);
+        ctx.closePath();
+        ctx.fillStyle = "#fffdf8";
+        ctx.fill();
+        ctx.strokeStyle = "#7c4a21";
+        ctx.lineWidth = 3;
+        ctx.stroke();
 
-            ctx.fillStyle = '#fde2c4';
-            ctx.beginPath();
-            ctx.arc(0, -51, 14, 0, Math.PI * 2);
-            ctx.fill();
+        if (style === "geometric") {
+          const c1 = iso(gx, (gy1 + gy2) * 0.36, (z1 + z2) * 0.54);
+          const c2 = iso(gx, (gy1 + gy2) * 0.64, (z1 + z2) * 0.44);
+          ctx.fillStyle = "#2563eb";
+          ctx.beginPath();
+          ctx.arc(c1.x, c1.y, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#f97316";
+          ctx.beginPath();
+          ctx.arc(c2.x, c2.y, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
 
-            ctx.fillStyle = '#5a3825';
-            ctx.beginPath();
-            ctx.arc(0, -54, 14.8, Math.PI * 0.92, Math.PI * 2.08);
-            ctx.fill();
+      function drawRightWallArt(gx1, gx2, style) {
+        const gy = -4.23;
+        const z1 = 1.25;
+        const z2 = 2.38;
+        const p00 = iso(gx1, gy, z1);
+        const p10 = iso(gx2, gy, z1);
+        const p11 = iso(gx2, gy, z2);
+        const p01 = iso(gx1, gy, z2);
 
-            ctx.fillStyle = '#2d1e12';
-            ctx.beginPath();
-            ctx.arc(-4.5, -50, 1.7, 0, Math.PI * 2);
-            ctx.arc(4.5, -50, 1.7, 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            ctx.fillStyle = '#f3d9c6';
-            drawRoundedRectPath(-6, -13 + legSwing * 0.4, 4.8, 13, 2.2);
-            ctx.fill();
-            drawRoundedRectPath(1.2, -13 - legSwing * 0.4, 4.8, 13, 2.2);
-            ctx.fill();
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p00.x, p00.y);
+        ctx.lineTo(p10.x, p10.y);
+        ctx.lineTo(p11.x, p11.y);
+        ctx.lineTo(p01.x, p01.y);
+        ctx.closePath();
+        ctx.fillStyle = style === "landscape" ? "#fef3c7" : "#f8fafc";
+        ctx.fill();
+        ctx.strokeStyle = "#7c4a21";
+        ctx.lineWidth = 3;
+        ctx.stroke();
 
-            ctx.fillStyle = '#e6d3bd';
-            drawRoundedRectPath(-11, -23, 22, 11, 3);
-            ctx.fill();
+        if (style === "landscape") {
+          const m1 = iso(gx1 + 0.15, gy, z1 + 0.15);
+          const m2 = iso((gx1 + gx2) * 0.5, gy, z1 + 0.65);
+          const m3 = iso(gx2 - 0.15, gy, z1 + 0.15);
+          ctx.fillStyle = "#5c8d3e";
+          ctx.beginPath();
+          ctx.moveTo(m1.x, m1.y);
+          ctx.lineTo(m2.x, m2.y);
+          ctx.lineTo(m3.x, m3.y);
+          ctx.closePath();
+          ctx.fill();
+          const sun = iso(gx2 - 0.32, gy, z2 - 0.28);
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath();
+          ctx.arc(sun.x, sun.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (style === "worldmap") {
+          const w1 = iso(gx1 + 0.25, gy, z1 + 0.45);
+          const w2 = iso(gx1 + 0.72, gy, z1 + 0.72);
+          const w3 = iso(gx2 - 0.32, gy, z1 + 0.52);
+          ctx.fillStyle = "#4d7c5b";
+          ctx.beginPath();
+          ctx.ellipse(w1.x, w1.y, 10, 6, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(w2.x, w2.y, 11, 6, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(w3.x, w3.y, 9, 5, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
 
-            ctx.fillStyle = '#f5ebe0';
-            drawRoundedRectPath(-11.5, -38, 23, 17, 5.5);
-            ctx.fill();
+      function drawRealtimeWallClock(gx, zCenter) {
+        const c = iso(gx, -4.22, zCenter);
+        const r = Math.max(12, getIsoMetrics().tileW * 0.34);
+        const now = new Date();
+        const sec = now.getSeconds();
+        const min = now.getMinutes() + sec / 60;
+        const hr = (now.getHours() % 12) + min / 60;
 
-            ctx.fillStyle = '#4299e1';
-            drawRoundedRectPath(-9, -31, 9, 12, 2);
-            ctx.fill();
+        ctx.save();
+        ctx.fillStyle = "#fffdf9";
+        ctx.strokeStyle = "#6c401c";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
 
-            ctx.fillStyle = '#fde2c4';
-            ctx.beginPath();
-            ctx.arc(0, -51, 13.8, 0, Math.PI * 2);
-            ctx.fill();
+        // Hour hand
+        const hAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
+        ctx.strokeStyle = "#2b1d12";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y);
+        ctx.lineTo(c.x + Math.cos(hAng) * r * 0.5, c.y + Math.sin(hAng) * r * 0.5);
+        ctx.stroke();
 
-            ctx.fillStyle = '#4a2e1b';
-            ctx.beginPath();
-            ctx.arc(0, -52, 15.2, Math.PI * 0.82, Math.PI * 2.18);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(-12, -45, 5.5, 0, Math.PI * 2);
-            ctx.arc(12, -45, 5.5, 0, Math.PI * 2);
-            ctx.fill();
+        // Minute hand
+        const mAng = (min / 60) * Math.PI * 2 - Math.PI / 2;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y);
+        ctx.lineTo(c.x + Math.cos(mAng) * r * 0.74, c.y + Math.sin(mAng) * r * 0.74);
+        ctx.stroke();
 
-            ctx.fillStyle = '#2d1e12';
-            ctx.beginPath();
-            ctx.arc(-4.3, -50, 1.7, 0, Math.PI * 2);
-            ctx.arc(4.3, -50, 1.7, 0, Math.PI * 2);
-            ctx.fill();
+        // Second hand
+        const sAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y);
+        ctx.lineTo(c.x + Math.cos(sAng) * r * 0.8, c.y + Math.sin(sAng) * r * 0.8);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // === Independent Room Walls (Open-Concept HQ + 5 Enclosed Rooms with Doorways) ===
+      function drawRoomWalls() {
+        const wallH = 1.28;
+        const topC = "#d9b68c";
+        const leftC = "#9e6b3e";
+        const rightC = "#7c4e26";
+        const glassT = "rgba(186, 230, 253, 0.35)";
+
+        function drawWallSegment(gx, gy, w, d) {
+          drawIsoBox(gx, gy, w, d, 0.72, topC, leftC, rightC, "rgba(70,40,15,0.28)");
+          drawIsoBoxAtZ(gx + 0.03, gy + 0.03, 0.72, Math.max(0.08, w - 0.06), Math.max(0.08, d - 0.06), wallH - 0.72, glassT, glassT, glassT, "rgba(120,170,200,0.4)");
+        }
+
+        function drawDoorPost(gx, gy) {
+          drawIsoBox(gx, gy, 0.16, 0.16, wallH + 0.08, "#b68456", "#7c4a21", "#5c3415", "rgba(60,34,12,0.35)");
+        }
+
+        // 1. Schedule Room (Top-Left, doorway at gx: -2.25..-1.45 & gy: -2.35..-1.45)
+        drawWallSegment(-4.20, -1.55, 1.95, 0.16);
+        drawDoorPost(-2.25, -1.55);
+        drawWallSegment(-1.48, -4.20, 0.16, 1.85);
+        drawDoorPost(-1.48, -2.35);
+
+        // 2. Gmail Room (Mid-Left, doorway at gy: 1.15..2.08)
+        drawWallSegment(-4.20, 0.50, 2.08, 0.16);
+        drawWallSegment(-2.12, 0.50, 0.16, 0.65);
+        drawDoorPost(-2.12, 1.15);
+        drawDoorPost(-2.12, 2.08);
+        drawWallSegment(-2.12, 2.08, 0.16, 0.48);
+
+        // 3. Keep Room (Bottom-Left/Center, open top corridor, enclosed sides)
+        drawWallSegment(-1.48, 2.05, 0.16, 2.10);
+        drawDoorPost(-1.48, 2.05);
+        drawWallSegment(0.78, 2.05, 0.16, 2.10);
+        drawDoorPost(0.78, 2.05);
+
+        // 4. Tasks Room (Bottom-Right, doorway at gy: 1.55..2.45)
+        drawWallSegment(1.34, 1.16, 2.86, 0.16);
+        drawWallSegment(1.34, 1.16, 0.16, 0.39);
+        drawDoorPost(1.34, 1.55);
+        drawDoorPost(1.34, 2.45);
+        drawWallSegment(1.34, 2.45, 0.16, 1.38);
+
+        // 5. Pantry Room (Top-Right, doorway at gx: 2.52..3.48)
+        drawWallSegment(1.56, -4.20, 0.16, 2.80);
+        drawWallSegment(1.56, -1.55, 0.96, 0.16);
+        drawDoorPost(2.52, -1.55);
+        drawDoorPost(3.48, -1.55);
+        drawWallSegment(3.48, -1.55, 0.72, 0.16);
+      }
+
+      // === Central Open-Concept HQ (Enlarged Tempered Glass Table + Spaced Pastel Chairs) ===
+      function drawPastelChair(gx, gy, seatCol, backCol, facing) {
+        const s = iso(gx, gy, 0.02);
+        ctx.save();
+        // Slender wooden legs
+        ctx.strokeStyle = "#7c4a21";
+        ctx.lineWidth = 2;
+        [[-8, 3], [8, 3], [-5, 9], [5, 9]].forEach(function (off) {
+          ctx.beginPath();
+          ctx.moveTo(s.x + off[0] * 0.6, s.y - 6);
+          ctx.lineTo(s.x + off[0], s.y + off[1]);
+          ctx.stroke();
+        });
+
+        // Rounded cushion seat
+        ctx.fillStyle = seatCol;
+        ctx.strokeStyle = "rgba(80, 55, 35, 0.35)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(s.x, s.y - 8, 15, 9.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Curved backrest positioned by facing direction
+        let bx = s.x;
+        let by = s.y - 17;
+        if (facing === "N") { bx = s.x - 5; by = s.y - 19; }
+        else if (facing === "W") { bx = s.x - 8; by = s.y - 15; }
+        else if (facing === "E") { bx = s.x + 8; by = s.y - 15; }
+        else if (facing === "S") { bx = s.x + 5; by = s.y - 13; }
+
+        ctx.fillStyle = backCol;
+        drawRoundedRectPath(ctx, bx - 10, by - 7, 20, 12, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawHQMeetingArea() {
+        // Back chairs first (North = Mint, West = Lavender)
+        drawPastelChair(-0.22, -1.12, "#bbf7d0", "#86efac", "N");
+        drawPastelChair(-1.06, -0.14, "#e9d5ff", "#d8b4fe", "W");
+
+        // Enlarged Tempered Glass Table
+        const tLegs = [
+          [-0.60, -0.60], [0.52, -0.60], [-0.60, 0.62], [0.52, 0.62]
+        ];
+        tLegs.forEach(function (lp) {
+          drawIsoBox(lp[0], lp[1], 0.08, 0.08, 0.64, "#b68456", "#8d582c", "#6c401c");
+        });
+        drawIsoBoxAtZ(-0.58, -0.58, 0.58, 1.16, 1.20, 0.05, "#a67548", "#8d582c", "#6c401c");
+
+        drawIsoBoxAtZ(
+          -0.66, -0.66, 0.64, 1.32, 1.38, 0.05,
+          "rgba(219, 244, 255, 0.72)",
+          "rgba(165, 218, 245, 0.78)",
+          "rgba(135, 198, 232, 0.78)",
+          "rgba(80, 120, 150, 0.18)"
+        );
+
+        // Glass reflection highlight & briefing tablet
+        const g1 = iso(-0.48, -0.44, 0.695);
+        const g2 = iso(0.32, 0.36, 0.695);
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(g1.x, g1.y);
+        ctx.lineTo(g2.x, g2.y);
+        ctx.stroke();
+        ctx.restore();
+
+        drawIsoBoxAtZ(-0.15, -0.12, 0.69, 0.30, 0.24, 0.03, "#334155", "#1e293b", "#475569");
+
+        // Front chairs after table (East = Sky Blue, South = Peach)
+        drawPastelChair(0.76, -0.14, "#bae6fd", "#7dd3fc", "E");
+        drawPastelChair(-0.22, 0.84, "#fed7aa", "#fdba74", "S");
+      }
+
+      // === Pantry Room (Upper Cabinets, Coffee Maker, Rounded Ceramic Mugs with Saucers & Steam, Bar Stools) ===
+      function drawCeramicMug(gx, gy, zBase, tick) {
+        const p = iso(gx, gy, zBase);
+        ctx.save();
+        // Saucer
+        ctx.fillStyle = "#f1f5f9";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 1, 7.5, 4.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // D-shaped mug handle
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(p.x + 4.5, p.y - 3.5, 3, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.stroke();
+
+        // Rounded mug body
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.1;
+        drawRoundedRectPath(ctx, p.x - 4.5, p.y - 8, 9, 8.5, 2.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Dark coffee surface
+        ctx.fillStyle = "#5c3415";
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y - 7.5, 3.8, 1.9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Gentle rising steam
+        const wave = Math.sin(tick * 3.2 + gx * 4) * 2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(p.x - 1.5, p.y - 10);
+        ctx.quadraticCurveTo(p.x - 1.5 + wave, p.y - 15, p.x - 1.5, p.y - 20);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPantryRoom(tick) {
+        // Checkered pantry floor tiles
+        for (let ix = 0; ix < 4; ix++) {
+          for (let iy = 0; iy < 4; iy++) {
+            const gx = 1.72 + ix * 0.62;
+            const gy = -4.18 + iy * 0.65;
+            const isAlt = (ix + iy) % 2 === 0;
+            drawIsoBoxAtZ(gx, gy, 0.002, 0.62, 0.65, 0.005, isAlt ? "#f8fafc" : "#e2e8f0", null, null, null);
           }
         }
-        ctx.restore();
 
-        ctx.font = '700 12px Pretendard, sans-serif';
-        const tw = ctx.measureText(a.name).width;
-        ctx.fillStyle = 'rgba(255, 250, 242, 0.94)';
-        drawRoundedRectPath(pos.x - tw / 2 - 8, pos.y + 8, tw + 16, 18, 9);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(139, 90, 43, 0.25)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        // Upper wall cabinets
+        drawIsoBoxAtZ(1.88, -4.18, 1.78, 2.25, 0.45, 0.78, "#f5ebe0", "#e3d5ca", "#d5bdaf", "rgba(90,65,45,0.28)");
 
-        ctx.fillStyle = '#3e2e20';
-        ctx.textAlign = 'center';
-        ctx.fillText(a.name, pos.x, pos.y + 21);
-      });
-    }
+        // Kitchen counter
+        drawIsoBox(1.82, -4.18, 2.36, 0.72, 0.86, "#ffffff", "#e2e8f0", "#cbd5e1", "rgba(100,116,139,0.25)");
+        // Sink basin
+        drawIsoBoxAtZ(3.25, -4.05, 0.86, 0.68, 0.45, 0.02, "#94a3b8", "#64748b", "#475569");
+        // Espresso / Coffee Maker
+        drawIsoBoxAtZ(2.05, -4.05, 0.86, 0.48, 0.42, 0.46, "#334155", "#1e293b", "#0f172a");
+        drawIsoBoxAtZ(2.12, -3.98, 1.15, 0.34, 0.32, 0.06, "#38bdf8", "#0284c7", "#0369a1");
 
-    function buildPins() {
-      const layer = document.getElementById('pinLayer');
-      if (!layer) return;
-      layer.innerHTML = ROOMS.map(r => `
-        <button class="room-pin ${state.activeRoom === r.id ? 'active' : ''}" data-pin="${r.id}">
-          ${r.pinText}
-        </button>
-      `).join('');
+        // Two rounded ceramic mugs with saucers & steam
+        drawCeramicMug(2.74, -3.76, 0.86, tick);
+        drawCeramicMug(3.04, -3.76, 0.86, tick + 1.2);
 
-      layer.querySelectorAll('.room-pin').forEach(btn => {
-        btn.addEventListener('click', () => setActiveRoom(btn.dataset.pin));
-      });
-      layoutPins();
-    }
+        // Two round bar stools
+        [[2.48, -2.55], [3.08, -2.55]].forEach(function (sp) {
+          const c = iso(sp[0], sp[1], 0.02);
+          ctx.save();
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(c.x, c.y - 14);
+          ctx.lineTo(c.x, c.y + 4);
+          ctx.moveTo(c.x - 8, c.y + 5);
+          ctx.lineTo(c.x + 8, c.y + 3);
+          ctx.stroke();
 
-    function layoutPins() {
-      const layer = document.getElementById('pinLayer');
-      if (!layer) return;
-      ROOMS.forEach(r => {
-        const el = layer.querySelector(`[data-pin="${r.id}"]`);
-        if (!el) return;
-        const p = iso(r.gx, r.gy, 0.3);
-        el.style.left = `${p.x}px`;
-        el.style.top = `${p.y + (r.pinOffsetY || -42)}px`;
-      });
-    }
-
-    function updatePinHighlight() {
-      document.querySelectorAll('.room-pin').forEach(el => {
-        el.classList.toggle('active', el.dataset.pin === state.activeRoom);
-      });
-    }
-
-    let lastFrameMs = 0;
-
-    function animate(ms) {
-      try {
-        const dt = lastFrameMs ? Math.min(0.05, (ms - lastFrameMs) * 0.001) : 0.016;
-        lastFrameMs = ms;
-        const timeSec = ms * 0.001;
-
-        updateActors(dt);
-
-        ctx.clearRect(0, 0, W, H);
-        drawFloorAndWalls();
-        drawScheduleLounge();
-        drawPantryRoom(timeSec);
-        drawZonePartitions();
-        drawHQMeetingArea();
-        drawGmailMailStation();
-        drawKeepArchive();
-        drawTasksWorkstation();
-        drawFlowerPots();
-        drawClickTargetRing(dt);
-        drawActors(timeSec);
-      } catch (err) {
-        console.error('렌더링 프레임 오류:', err);
-      }
-      requestAnimationFrame(animate);
-    }
-
-    if (canvas) {
-      canvas.addEventListener('click', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const sx = e.clientX - rect.left;
-        const sy = e.clientY - rect.top;
-        const isoPos = screenToIso(sx, sy, 0.25);
-
-        if (isoPos.gx >= -4.2 && isoPos.gx <= 4.2 && isoPos.gy >= -4.2 && isoPos.gy <= 4.2) {
-          moveActorsToPoint(isoPos.gx, isoPos.gy);
-        }
-      });
-    }
-
-    /* ================= 모달 및 이벤트 바인딩 ================= */
-    function openSettingsModal() {
-      const inp = document.getElementById('googleClientIdInput');
-      if (inp) inp.value = state.clientId || '';
-      updateOAuthUI();
-      const modal = document.getElementById('settingsModal');
-      if (modal) modal.classList.add('open');
-    }
-
-    function closeSettingsModal() {
-      const modal = document.getElementById('settingsModal');
-      if (modal) modal.classList.remove('open');
-    }
-
-    function handleImageUpload(fileInput, key) {
-      const file = fileInput.files && fileInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.customImages[key] = reader.result;
-        saveState();
-        reloadAllSprites();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
-    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
-    document.getElementById('settingsModal').addEventListener('click', (e) => {
-      if (e.target.id === 'settingsModal') closeSettingsModal();
-    });
-
-    document.getElementById('googleLoginBtn').addEventListener('click', () => {
-      const val = document.getElementById('googleClientIdInput').value.trim();
-      if (!val) {
-        showBanner('먼저 Google OAuth Client ID(...apps.googleusercontent.com)를 입력해 주세요.');
-        return;
-      }
-      state.clientId = val;
-      saveState();
-      initGoogleTokenClient(false);
-    });
-
-    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-      state.clientId = document.getElementById('googleClientIdInput').value.trim();
-      saveState();
-      updateOAuthUI();
-      closeSettingsModal();
-    });
-
-    document.getElementById('uspecialFileInput').addEventListener('change', (e) => handleImageUpload(e.target, 'uspecial'));
-    document.getElementById('foreverbaeFileInput').addEventListener('change', (e) => handleImageUpload(e.target, 'foreverbae'));
-
-    document.getElementById('addTodoBtn').addEventListener('click', () => {
-      const inp = document.getElementById('newTodoInput');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      state.todos[state.activeRoom].push({ text: txt, done: false });
-      inp.value = '';
-      saveState();
-      renderRoomPanel();
-    });
-
-    document.getElementById('roomMemoArea').addEventListener('input', (e) => {
-      state.memos[state.activeRoom] = e.target.value;
-      saveState();
-    });
-
-    document.getElementById('syncNowBtn').addEventListener('click', syncGoogleData);
-
-    document.getElementById('commandForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const inp = document.getElementById('commandInput');
-      const cmd = inp.value.trim();
-      if (!cmd) return;
-      inp.value = '';
-
-      if (cmd.includes('탕비실')) return setActiveRoom('pantry');
-      if (cmd.includes('메일') || cmd.includes('지메일')) return setActiveRoom('gmail');
-      if (cmd.includes('일정') || cmd.includes('캘린더')) return setActiveRoom('schedule');
-      if (cmd.includes('할일')) return setActiveRoom('tasks');
-      if (cmd.includes('Keep') || cmd.includes('메모')) return setActiveRoom('keep');
-      if (cmd.includes('본부') || cmd.includes('HQ')) return setActiveRoom('hq');
-      if (cmd.includes('동기화') || cmd.includes('브리핑')) return syncGoogleData();
-
-      state.todos[state.activeRoom].push({ text: cmd, done: false });
-      saveState();
-      renderRoomPanel();
-    });
-
-    function updateClock() {
-      const now = new Date();
-      const badge = document.getElementById('clockBadge');
-      if (badge) {
-        badge.textContent = now.toLocaleTimeString('ko-KR', {
-          hour: '2-digit',
-          minute: '2-digit'
+          ctx.fillStyle = "#d97706";
+          ctx.strokeStyle = "#78350f";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(c.x, c.y - 15, 11, 6.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
         });
       }
-    }
 
-    const stageEl = document.getElementById('dioramaStage');
-    if (window.ResizeObserver && stageEl) {
-      new ResizeObserver(() => resizeCanvas()).observe(stageEl);
-    }
-    window.addEventListener('resize', resizeCanvas);
+      // === Other 4 Rooms & Props (Non-Overlapping) ===
+      function drawGmailRoom() {
+        // Pigeonhole Mail Sorter (top half of Gmail room)
+        drawIsoBox(-4.08, 0.82, 0.68, 0.78, 1.25, "#e2e8f0", "#cbd5e1", "#94a3b8", "rgba(71,85,105,0.28)");
+        const mailColors = ["#ef4444", "#3b82f6", "#f59e0b", "#10b981"];
+        for (let r = 0; r < 4; r++) {
+          drawIsoBoxAtZ(-3.98, 0.90 + r * 0.16, 0.82, 0.45, 0.11, 0.22, mailColors[r], mailColors[r], mailColors[r]);
+        }
+        // Wooden Bookshelf (separated cleanly below Mail Sorter)
+        drawIsoBox(-4.08, 1.82, 0.64, 0.68, 1.38, "#b68456", "#8d582c", "#6c401c", "rgba(70,40,15,0.3)");
+        const bCols = ["#dc2626", "#2563eb", "#16a34a", "#d97706"];
+        for (let i = 0; i < 4; i++) {
+          drawIsoBoxAtZ(-3.98, 1.88 + i * 0.14, 0.78, 0.42, 0.10, 0.38, bCols[i], bCols[i], bCols[i]);
+        }
+      }
 
-    function initApp() {
-      if (isInitialized) return;
-      isInitialized = true;
-      reloadAllSprites();
-      renderTabs();
-      renderRoomPanel();
-      buildPins();
-      resizeCanvas();
-      moveActorsToRoom(state.activeRoom);
-      updateOAuthUI();
-      updateClock();
-      setInterval(updateClock, 15000);
-      requestAnimationFrame(animate);
-    }
+      function drawKeepRoom() {
+        // Left binder bookcase
+        drawIsoBox(-1.26, 2.55, 0.48, 1.35, 1.35, "#b68456", "#8d582c", "#6c401c", "rgba(70,40,15,0.28)");
+        const kCols = ["#ef4444", "#3b82f6", "#22c55e", "#eab308"];
+        for (let i = 0; i < 4; i++) {
+          drawIsoBoxAtZ(-1.18, 2.66 + i * 0.28, 0.72, 0.34, 0.20, 0.42, kCols[i], kCols[i], kCols[i]);
+        }
+        // Sticky-note idea desk
+        drawIsoBox(-0.55, 2.55, 0.62, 1.15, 0.68, "#d9b68c", "#b68456", "#8d582c", "rgba(70,40,15,0.28)");
+        drawIsoBoxAtZ(-0.42, 2.75, 0.68, 0.24, 0.24, 0.03, "#fef08a", "#fde047", "#eab308");
+        drawIsoBoxAtZ(-0.32, 3.15, 0.68, 0.24, 0.24, 0.03, "#fbcfe8", "#f9a8d4", "#f472b6");
+        // Right 3-drawer metal filing cabinet (spaced cleanly from desk)
+        drawIsoBox(0.22, 2.65, 0.44, 0.56, 1.05, "#cbd5e1", "#94a3b8", "#64748b", "rgba(51,65,85,0.3)");
+      }
 
-    if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', initApp);
-    } else {
-      initApp();
-    }
+      function drawTasksRoom() {
+        // L-shaped workstation desk
+        drawIsoBox(2.25, 1.68, 1.45, 0.68, 0.74, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.28)");
+        drawIsoBox(3.02, 2.36, 0.68, 0.92, 0.74, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.28)");
+
+        // Laptop computer on desk (replacing the 2 black monitor boxes)
+        // Laptop base & keyboard deck
+        drawIsoBoxAtZ(2.58, 1.88, 0.74, 0.44, 0.34, 0.03, "#e2e8f0", "#94a3b8", "#64748b", "rgba(51,65,85,0.35)");
+        drawIsoBoxAtZ(2.63, 1.97, 0.77, 0.34, 0.18, 0.01, "#475569", "#334155", "#1e293b");
+        // Angled laptop display lid & glowing screen
+        const lpB0 = iso(2.58, 1.88, 0.77);
+        const lpB1 = iso(3.02, 1.88, 0.77);
+        const lpT1 = iso(3.02, 1.78, 1.07);
+        const lpT0 = iso(2.58, 1.78, 1.07);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(lpB0.x, lpB0.y);
+        ctx.lineTo(lpB1.x, lpB1.y);
+        ctx.lineTo(lpT1.x, lpT1.y);
+        ctx.lineTo(lpT0.x, lpT0.y);
+        ctx.closePath();
+        ctx.fillStyle = "#334155";
+        ctx.fill();
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Inner bright screen
+        const scB0 = iso(2.62, 1.875, 0.80);
+        const scB1 = iso(2.98, 1.875, 0.80);
+        const scT1 = iso(2.98, 1.79, 1.04);
+        const scT0 = iso(2.62, 1.79, 1.04);
+        ctx.beginPath();
+        ctx.moveTo(scB0.x, scB0.y);
+        ctx.lineTo(scB1.x, scB1.y);
+        ctx.lineTo(scT1.x, scT1.y);
+        ctx.lineTo(scT0.x, scT0.y);
+        ctx.closePath();
+        ctx.fillStyle = "#bae6fd";
+        ctx.fill();
+        ctx.restore();
+
+        // Grounded 5-star swivel chair
+        const ch = iso(2.45, 2.78, 0.02);
+        ctx.save();
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2;
+        [[-11, 2], [11, 2], [-7, 7], [7, 7], [0, -4]].forEach(function (leg) {
+          ctx.beginPath();
+          ctx.moveTo(ch.x, ch.y - 3);
+          ctx.lineTo(ch.x + leg[0], ch.y + leg[1]);
+          ctx.stroke();
+        });
+        ctx.fillStyle = "#334155";
+        drawRoundedRectPath(ctx, ch.x - 13, ch.y - 16, 26, 11, 5);
+        ctx.fill();
+        ctx.fillStyle = "#1e293b";
+        drawRoundedRectPath(ctx, ch.x - 11, ch.y - 32, 22, 18, 6);
+        ctx.fill();
+        ctx.restore();
+
+        // Office Printer on right stand (replacing the white box)
+        drawIsoBox(3.50, 1.66, 0.52, 0.58, 0.64, "#d9b68c", "#b68456", "#8d582c", "rgba(70,40,15,0.28)");
+        // Top paper feed tray & standing A4 sheets
+        drawIsoBoxAtZ(3.60, 1.72, 0.88, 0.28, 0.12, 0.14, "#475569", "#334155", "#1e293b");
+        drawIsoBoxAtZ(3.63, 1.75, 0.90, 0.22, 0.05, 0.18, "#ffffff", "#f1f5f9", "#e2e8f0", "rgba(100,116,139,0.35)");
+        // Main printer body & scanner lid
+        drawIsoBoxAtZ(3.54, 1.74, 0.64, 0.44, 0.44, 0.24, "#f8fafc", "#cbd5e1", "#94a3b8", "rgba(51,65,85,0.32)");
+        drawIsoBoxAtZ(3.54, 1.74, 0.88, 0.44, 0.44, 0.04, "#64748b", "#475569", "#334155");
+        // Front output slot & printed paper sheet
+        drawIsoBoxAtZ(3.60, 2.14, 0.70, 0.28, 0.06, 0.07, "#1e293b", "#0f172a", "#0f172a");
+        drawIsoBoxAtZ(3.63, 2.16, 0.71, 0.22, 0.16, 0.015, "#ffffff", "#e2e8f0", "#cbd5e1", "rgba(100,116,139,0.35)");
+        // Status LCD & buttons
+        drawIsoBoxAtZ(3.86, 2.08, 0.88, 0.09, 0.08, 0.02, "#38bdf8", "#0284c7", "#0369a1");
+      }
+
+      function drawScheduleRoom() {
+        // Green sofa with plush seat & back cushions
+        drawIsoBox(-3.82, -3.28, 1.65, 0.68, 0.44, "#4d7c5b", "#3b6147", "#2c4935", "rgba(30,50,35,0.28)");
+        drawIsoBoxAtZ(-3.82, -3.28, 0.44, 1.65, 0.24, 0.46, "#5c8d6b", "#4d7c5b", "#3b6147");
+        drawIsoBoxAtZ(-3.68, -2.98, 0.44, 0.42, 0.34, 0.14, "#fde68a", "#fcd34d", "#f59e0b");
+        drawIsoBoxAtZ(-2.72, -2.98, 0.44, 0.42, 0.34, 0.14, "#bae6fd", "#7dd3fc", "#38bdf8");
+        // Tea table with schedule planner & mug
+        drawIsoBox(-3.02, -2.35, 0.85, 0.52, 0.36, "#d9b68c", "#b68456", "#8d582c", "rgba(70,40,15,0.25)");
+        drawIsoBoxAtZ(-2.85, -2.22, 0.36, 0.34, 0.24, 0.03, "#ffffff", "#e2e8f0", "#cbd5e1");
+        // Warm floor lamp
+        const lp = iso(-1.95, -3.65, 0.02);
+        ctx.save();
+        ctx.strokeStyle = "#7c4a21";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(lp.x, lp.y);
+        ctx.lineTo(lp.x, lp.y - 38);
+        ctx.stroke();
+        ctx.fillStyle = "#fde68a";
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(lp.x - 10, lp.y - 34);
+        ctx.lineTo(lp.x + 10, lp.y - 34);
+        ctx.lineTo(lp.x + 6, lp.y - 46);
+        ctx.lineTo(lp.x - 6, lp.y - 46);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCorridorProps() {
+        // Water dispenser (top corridor between Schedule and Pantry)
+        drawIsoBox(0.16, -4.08, 0.36, 0.36, 0.82, "#f8fafc", "#e2e8f0", "#cbd5e1", "rgba(71,85,105,0.25)");
+        drawIsoBoxAtZ(0.22, -4.02, 0.82, 0.24, 0.24, 0.32, "#7dd3fc", "#38bdf8", "#0284c7");
+
+        // Coat rack (left corridor below Gmail)
+        const cr = iso(-3.92, 2.98, 0.02);
+        ctx.save();
+        ctx.strokeStyle = "#7c4a21";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(cr.x - 8, cr.y + 3);
+        ctx.lineTo(cr.x + 8, cr.y - 2);
+        ctx.moveTo(cr.x, cr.y);
+        ctx.lineTo(cr.x, cr.y - 42);
+        ctx.moveTo(cr.x, cr.y - 34);
+        ctx.lineTo(cr.x - 8, cr.y - 39);
+        ctx.moveTo(cr.x, cr.y - 32);
+        ctx.lineTo(cr.x + 8, cr.y - 37);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // === Enlarged & Recognizable Corner Freesia and Rose Pots ===
+      function drawCornerFlowerPot(gx, gy, flowerType) {
+        const p = iso(gx, gy, 0.04);
+        ctx.save();
+        // Shadow
+        ctx.fillStyle = "rgba(60, 36, 14, 0.2)";
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 4, 21, 11.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sculpted terracotta pot
+        ctx.fillStyle = "#c86d44";
+        ctx.strokeStyle = "#7c3a1d";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(p.x - 16, p.y - 16);
+        ctx.lineTo(p.x + 16, p.y - 16);
+        ctx.lineTo(p.x + 12, p.y + 2);
+        ctx.lineTo(p.x - 12, p.y + 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Pot rim
+        ctx.fillStyle = "#da7d52";
+        drawRoundedRectPath(ctx, p.x - 18, p.y - 20, 36, 6, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        if (flowerType === "freesia") {
+          // Sword-like leaves
+          ctx.strokeStyle = "#3f7d32";
+          ctx.lineWidth = 2.8;
+          [[-11, -38], [-5, -44], [6, -42], [12, -35]].forEach(function (lf) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y - 18);
+            ctx.quadraticCurveTo(p.x + lf[0] * 0.5, p.y - 28, p.x + lf[0], p.y + lf[1]);
+            ctx.stroke();
+          });
+          // Arched stems + tiered yellow trumpet freesia blossoms
+          const blooms = [
+            [-9, -36], [-4, -42], [2, -45], [8, -40], [13, -34]
+          ];
+          blooms.forEach(function (bl) {
+            ctx.fillStyle = "#facc15";
+            ctx.strokeStyle = "#ca8a04";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(p.x + bl[0], p.y + bl[1], 4.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#fef08a";
+            ctx.beginPath();
+            ctx.arc(p.x + bl[0] - 1, p.y + bl[1] - 1, 2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else {
+          // Lush dark-green rose foliage
+          ctx.fillStyle = "#2f6b2e";
+          [[-11, -24], [11, -24], [-6, -32], [6, -32], [0, -28]].forEach(function (lf) {
+            ctx.beginPath();
+            ctx.ellipse(p.x + lf[0], p.y + lf[1], 8.5, 5.5, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          // Multi-layered red rose blossoms with spiral highlights
+          const roses = [
+            [-9, -30], [9, -30], [0, -39], [-4, -24], [5, -24]
+          ];
+          roses.forEach(function (rs) {
+            ctx.fillStyle = "#dc2626";
+            ctx.strokeStyle = "#7f1d1d";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(p.x + rs[0], p.y + rs[1], 6.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = "#fca5a5";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(p.x + rs[0], p.y + rs[1], 3.1, 0.3, Math.PI * 1.65);
+            ctx.stroke();
+          });
+        }
+        ctx.restore();
+      }
+
+      // === Enlarged 1.5x Characters (uspecial & 4everbae) ===
+      function drawCharacter(actor, tick) {
+        const pos = iso(actor.gx, actor.gy, 0.02);
+        const moving = actor.waypoints && actor.waypoints.length > 0;
+        const bob = moving ? Math.abs(Math.sin(actor.walkPhase)) * 6 : Math.sin(tick * 2.5 + actor.walkPhase) * 1.6;
+        const sp = sprites[actor.id];
+
+        // Ground shadow
+        ctx.save();
+        ctx.fillStyle = "rgba(48, 30, 14, 0.24)";
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y + 3, 21, 10.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (sp && sp.loaded && sp.img.naturalWidth > 0) {
+          const drawH = 114;
+          const drawW = (sp.img.naturalWidth / sp.img.naturalHeight) * drawH;
+          ctx.save();
+          if (actor.facingLeft) {
+            ctx.translate(pos.x, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(sp.img, -drawW * 0.5, pos.y - drawH - bob + 6, drawW, drawH);
+          } else {
+            ctx.drawImage(sp.img, pos.x - drawW * 0.5, pos.y - drawH - bob + 6, drawW, drawH);
+          }
+          ctx.restore();
+        } else {
+          // 1.5x Vector Chibi Character
+          const isMale = actor.id === "uspecial";
+          const y0 = pos.y - bob;
+          ctx.save();
+
+          // Legs
+          ctx.fillStyle = isMale ? "#1e293b" : "#fde6d0";
+          ctx.fillRect(pos.x - 9, y0 - 16, 6, 16);
+          ctx.fillRect(pos.x + 3, y0 - 16, 6, 16);
+
+          // Outfit
+          ctx.fillStyle = isMale ? "#334155" : "#f5ebe0";
+          ctx.strokeStyle = "#36281c";
+          ctx.lineWidth = 1.8;
+          drawRoundedRectPath(ctx, pos.x - 16, y0 - 48, 32, 34, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          // Head
+          ctx.fillStyle = "#fde6d0";
+          ctx.beginPath();
+          ctx.arc(pos.x, y0 - 68, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Hair
+          ctx.fillStyle = isMale ? "#3b2314" : "#5c3418";
+          ctx.beginPath();
+          ctx.arc(pos.x, y0 - 72, 22.8, Math.PI, 0);
+          ctx.fill();
+
+          // Eyes
+          ctx.fillStyle = "#2b1d12";
+          ctx.beginPath();
+          ctx.arc(pos.x - 7, y0 - 67, 2.6, 0, Math.PI * 2);
+          ctx.arc(pos.x + 7, y0 - 67, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Name Tag Pill
+        ctx.save();
+        ctx.font = "800 12.5px -apple-system, sans-serif";
+        const tw = ctx.measureText(actor.name).width + 18;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.96)";
+        ctx.strokeStyle = "#d9c5a5";
+        ctx.lineWidth = 1.4;
+        drawRoundedRectPath(ctx, pos.x - tw * 0.5, pos.y + 8, tw, 21, 10.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#36281c";
+        ctx.textAlign = "center";
+        ctx.fillText(actor.name, pos.x, pos.y + 22.5);
+        ctx.restore();
+
+        // Speech bubble
+        if (actor.bubble && performance.now() < actor.bubbleUntil) {
+          ctx.save();
+          ctx.font = "700 12px -apple-system, sans-serif";
+          const bw = ctx.measureText(actor.bubble).width + 20;
+          const bx = pos.x - bw * 0.5;
+          const by = pos.y - 134 - bob;
+          ctx.fillStyle = "#fffdf9";
+          ctx.strokeStyle = "#7c4a21";
+          ctx.lineWidth = 1.5;
+          drawRoundedRectPath(ctx, bx, by, bw, 26, 13);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#2b1d12";
+          ctx.textAlign = "center";
+          ctx.fillText(actor.bubble, pos.x, by + 17);
+          ctx.restore();
+        }
+      }
+
+      // === Main Scene Render ===
+      function renderScene(tick) {
+        ctx.clearRect(0, 0, canvasW, canvasH);
+
+        // Floor slab & walnut wooden trim
+        drawIsoBox(-4.40, -4.40, 8.80, 8.80, -0.32, "#f3e7d3", "#c89d72", "#9e6b3e", "rgba(92,52,21,0.35)");
+
+        // Wood plank floor lines & subtle cross seams
+        ctx.save();
+        ctx.strokeStyle = "rgba(150, 110, 70, 0.16)";
+        ctx.lineWidth = 1;
+        for (let g = -4; g <= 4; g += 0.5) {
+          const a1 = iso(g, -4.3, 0.001);
+          const a2 = iso(g, 4.3, 0.001);
+          ctx.beginPath();
+          ctx.moveTo(a1.x, a1.y);
+          ctx.lineTo(a2.x, a2.y);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(150, 110, 70, 0.11)";
+        for (let g = -4; g <= 4; g += 1) {
+          const b1 = iso(-4.3, g, 0.001);
+          const b2 = iso(4.3, g, 0.001);
+          ctx.beginPath();
+          ctx.moveTo(b1.x, b1.y);
+          ctx.lineTo(b2.x, b2.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Warm diagonal sunlight beams from both windows
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 248, 224, 0.26)";
+        const sl1 = iso(-4.20, -2.20, 0.002);
+        const sl2 = iso(-4.20, 0.20, 0.002);
+        const sl3 = iso(-1.45, 0.35, 0.002);
+        const sl4 = iso(-1.45, -1.95, 0.002);
+        ctx.beginPath();
+        ctx.moveTo(sl1.x, sl1.y);
+        ctx.lineTo(sl2.x, sl2.y);
+        ctx.lineTo(sl3.x, sl3.y);
+        ctx.lineTo(sl4.x, sl4.y);
+        ctx.closePath();
+        ctx.fill();
+
+        const sr1 = iso(-2.10, -4.20, 0.002);
+        const sr2 = iso(0.30, -4.20, 0.002);
+        const sr3 = iso(0.45, -1.55, 0.002);
+        const sr4 = iso(-1.85, -1.55, 0.002);
+        ctx.beginPath();
+        ctx.moveTo(sr1.x, sr1.y);
+        ctx.lineTo(sr2.x, sr2.y);
+        ctx.lineTo(sr3.x, sr3.y);
+        ctx.lineTo(sr4.x, sr4.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Back-Left & Back-Right Outer Walls with Top Trim & Wainscoting Baseboard
+        drawIsoBox(-4.40, -4.40, 0.18, 8.80, 3.05, "#e7d3b8", "#b68456", "#d8b48a", "rgba(92,52,21,0.3)");
+        drawIsoBox(-4.22, -4.40, 8.62, 0.18, 3.05, "#e7d3b8", "#d8b48a", "#8d582c", "rgba(92,52,21,0.3)");
+        drawIsoBox(-4.22, -4.22, 0.06, 8.62, 0.45, "#c89d72", "#9e6b3e", "#b68456", "rgba(92,52,21,0.22)");
+        drawIsoBox(-4.22, -4.22, 8.62, 0.06, 0.45, "#c89d72", "#b68456", "#7c4a21", "rgba(92,52,21,0.22)");
+
+        // Windows, Wall Art Frames & Real-Time Wall Clock
+        drawDetailedLeftWindow(-2.25, 0.25);
+        drawDetailedRightWindow(-2.15, 0.35);
+        drawLeftWallArt(0.62, 1.98, "geometric");
+        drawRightWallArt(-3.55, -2.42, "landscape");
+        drawRightWallArt(0.58, 1.68, "worldmap");
+        drawRealtimeWallClock(2.12, 2.72);
+
+        // Back Corner Flower Pots (Top-Left Freesia, Top-Center Rose)
+        drawCornerFlowerPot(-3.88, -3.88, "freesia");
+        drawCornerFlowerPot(1.06, -3.88, "rose");
+
+        // Corridor Props (Water Dispenser & Coat Rack)
+        drawCorridorProps();
+
+        // 5 Independent Enclosed Rooms & Open-Concept Central HQ
+        drawScheduleRoom();
+        drawPantryRoom(tick);
+        drawRoomWalls();
+        drawHQMeetingArea();
+        drawGmailRoom();
+        drawKeepRoom();
+        drawTasksRoom();
+
+        // Front Corner Flower Pots (Bottom-Left Freesia, Bottom-Right Rose)
+        drawCornerFlowerPot(-3.88, 3.88, "freesia");
+        drawCornerFlowerPot(3.96, 3.88, "rose");
+
+        // Click target ripple ring
+        if (clickRipple && performance.now() < clickRipple.until) {
+          const rp = iso(clickRipple.gx, clickRipple.gy, 0.02);
+          const progress = 1 - (clickRipple.until - performance.now()) / 900;
+          ctx.save();
+          ctx.strokeStyle = "rgba(124, 74, 33, " + (1 - progress) * 0.75 + ")";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, 10 + progress * 24, 5.5 + progress * 13, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Depth-sort characters by (gx + gy)
+        const sortedActors = actors.slice().sort(function (a, b) {
+          return (a.gx + a.gy) - (b.gx + b.gy);
+        });
+        sortedActors.forEach(function (actor) {
+          drawCharacter(actor, tick);
+        });
+      }
+
+      // === Floating Room Pins & Responsive Resize ===
+      function buildPins() {
+        pinLayer.innerHTML = "";
+        Object.keys(ZONES).forEach(function (zk) {
+          const z = ZONES[zk];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "room-pin" + (appData.activeZone === zk ? " active" : "");
+          btn.setAttribute("data-pin", zk);
+          btn.textContent = z.icon + " " + z.name;
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            selectZone(zk);
+          });
+          pinLayer.appendChild(btn);
+        });
+        layoutPins();
+      }
+
+      function layoutPins() {
+        pinLayer.querySelectorAll(".room-pin").forEach(function (btn) {
+          const zk = btn.getAttribute("data-pin");
+          const z = ZONES[zk];
+          if (!z) return;
+          const pt = iso(z.pinPos.gx, z.pinPos.gy, z.pinPos.z);
+          btn.style.left = pt.x + "px";
+          btn.style.top = pt.y + "px";
+        });
+      }
+
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasW = rect.width;
+        canvasH = rect.height;
+        canvas.width = Math.round(canvasW * dpr);
+        canvas.height = Math.round(canvasH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        layoutPins();
+      }
+
+      function selectZone(zk, silentMove) {
+        if (!ZONES[zk]) zk = "hq";
+        appData.activeZone = zk;
+        saveStateData();
+
+        document.querySelectorAll(".tab-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-zone") === zk);
+        });
+        pinLayer.querySelectorAll(".room-pin").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-pin") === zk);
+        });
+
+        if (!silentMove) {
+          const z = ZONES[zk];
+          assignActorDestination(actors[0], z.spots.uspecial.gx, z.spots.uspecial.gy, z.icon + " " + z.name + " 구역으로 이동!");
+          assignActorDestination(actors[1], z.spots["4everbae"].gx, z.spots["4everbae"].gy);
+        }
+
+        renderRightPanel();
+      }
+
+      canvas.addEventListener("click", function (e) {
+        const rect = canvas.getBoundingClientRect();
+        const pt = screenToIso(e.clientX - rect.left, e.clientY - rect.top);
+        const safe = findNearestWalkable(pt.gx, pt.gy);
+        clickRipple = { gx: safe.gx, gy: safe.gy, until: performance.now() + 900 };
+
+        assignActorDestination(actors[0], safe.gx, safe.gy);
+        const companionTarget = findNearestWalkable(safe.gx + 0.55, safe.gy - 0.35);
+        assignActorDestination(actors[1], companionTarget.gx, companionTarget.gy);
+      });
+
+      let accessToken = "";
+      let tokenClient = null;
+
+      function initGoogleAuth(forcePrompt) {
+        const cid = (appData.clientId || "").trim();
+        if (!cid) {
+          showToast("⚙️ 먼저 Google OAuth Client ID를 등록해 주세요.");
+          document.getElementById("clientIdInput").value = "";
+          document.getElementById("oauthModal").classList.add("open");
+          return;
+        }
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          showToast("Google 인증 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.");
+          return;
+        }
+        try {
+          if (!tokenClient) {
+            tokenClient = google.accounts.oauth2.initTokenClient({
+              client_id: cid,
+              scope: GOOGLE_SCOPES,
+              callback: function (resp) {
+                if (resp && resp.access_token) {
+                  accessToken = resp.access_token;
+                  fetchGoogleWorkspaceBriefing();
+                } else {
+                  showToast("Google 인증이 완료되지 않았습니다.");
+                }
+              }
+            });
+          }
+          tokenClient.requestAccessToken({ prompt: forcePrompt ? "consent" : "" });
+        } catch (err) {
+          showToast("OAuth 설정을 확인해 주세요.");
+        }
+      }
+
+      // === Right Panel Rendering ===
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderRightPanel() {
+        const zk = appData.activeZone || "hq";
+        const z = ZONES[zk] || ZONES.hq;
+        const infoCard = document.getElementById("zoneInfoCard");
+
+        let summaryHtml = "";
+        if (zk === "hq") {
+          summaryHtml =
+            '<div class="briefing-box">' +
+              '<div class="briefing-row"><span>📧 최근 Gmail</span><strong>' + escapeHtml(appData.gmailSummary) + '</strong></div>' +
+              '<div class="briefing-row"><span>📅 다가오는 일정</span><strong>' + escapeHtml(appData.calendarSummary) + '</strong></div>' +
+              '<div class="briefing-row"><span>✅ 진행 중 Tasks</span><strong>' + escapeHtml(appData.tasksSummary) + '</strong></div>' +
+              '<div style="font-size:11px; color:var(--muted);">마지막 동기화: ' + escapeHtml(appData.lastSyncText) + '</div>' +
+            '</div>';
+        }
+
+        infoCard.innerHTML =
+          '<div class="card-header-row">' +
+            '<h2 class="card-title">' + escapeHtml(z.title) + '</h2>' +
+            '<button type="button" class="pill-btn" id="btnOpenZoneExternal">' + escapeHtml(z.linkLabel) + '</button>' +
+          '</div>' +
+          '<p class="card-desc">' + escapeHtml(z.desc) + '</p>' +
+          summaryHtml;
+
+        document.getElementById("btnOpenZoneExternal").addEventListener("click", function () {
+          if (zk === "pantry") {
+            assignActorDestination(actors[0], ZONES.pantry.spots.uspecial.gx, ZONES.pantry.spots.uspecial.gy, "☕ 따뜻한 커피 한 잔 준비할게요!");
+            assignActorDestination(actors[1], ZONES.pantry.spots["4everbae"].gx, ZONES.pantry.spots["4everbae"].gy);
+            showToast("☕ 탕비실 티타임 알림을 보냈어요!");
+          } else {
+            window.open(z.url, "_blank", "noopener");
+          }
+        });
+
+        const englishListEl = document.getElementById("englishList");
+        if (englishListEl) {
+          englishListEl.innerHTML = currentEnglishSet.map(function (item, idx) {
+            return (
+              '<li class="todo-item" style="flex-direction:column; align-items:flex-start; gap:1px; padding:5px 9px;">' +
+                '<div style="font-weight:800; color:#2b1d12; font-size:12px; line-height:1.3;">' + (idx + 1) + '. ' + escapeHtml(item.en) + '</div>' +
+                '<div style="font-size:11px; color:var(--muted); line-height:1.25;">' + escapeHtml(item.ko) + '</div>' +
+              '</li>'
+            );
+          }).join("");
+        }
+
+        const japaneseTitleEl = document.getElementById("japaneseSectionTitle");
+        if (japaneseTitleEl) {
+          japaneseTitleEl.textContent = "🇯🇵 매일 일본어";
+        }
+
+        const japaneseListEl = document.getElementById("japaneseList");
+        if (japaneseListEl) {
+          japaneseListEl.innerHTML = currentJapaneseSet.map(function (slot) {
+            return (
+              '<li class="todo-item" style="flex-direction:column; align-items:stretch; gap:5px;">' +
+                '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">' +
+                  '<div style="display:flex; align-items:center; gap:6px; min-width:0;">' +
+                    '<span style="font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:999px; background:#f5e6c8; color:#6b441e; white-space:nowrap;">' + escapeHtml(slot.hira.type) + '</span>' +
+                    '<strong style="font-size:13.5px; color:#2b1d12;">' + escapeHtml(slot.hira.kana) + '</strong>' +
+                    '<span style="font-size:11px; color:var(--muted);">(' + escapeHtml(slot.hira.romaji) + ')</span>' +
+                  '</div>' +
+                  '<span style="font-size:12px; font-weight:700; color:#5c3818; white-space:nowrap;">' + escapeHtml(slot.hira.ko) + '</span>' +
+                '</div>' +
+                '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; border-top:1px dashed #eadcc6; padding-top:4px;">' +
+                  '<div style="display:flex; align-items:center; gap:6px; min-width:0;">' +
+                    '<span style="font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:999px; background:#e0f2fe; color:#075985; white-space:nowrap;">' + escapeHtml(slot.kata.type) + '</span>' +
+                    '<strong style="font-size:13.5px; color:#2b1d12;">' + escapeHtml(slot.kata.kana) + '</strong>' +
+                    '<span style="font-size:11px; color:var(--muted);">(' + escapeHtml(slot.kata.romaji) + ')</span>' +
+                  '</div>' +
+                  '<span style="font-size:12px; font-weight:700; color:#5c3818; white-space:nowrap;">' + escapeHtml(slot.kata.ko) + '</span>' +
+                '</div>' +
+              '</li>'
+            );
+          }).join("");
+        }
+      }
+
+      async function fetchGoogleWorkspaceBriefing() {
+        if (!accessToken) return;
+        showToast("🔄 Gmail · Calendar · Tasks 브리핑 동기화 중...");
+        try {
+          const [gRes, cRes, tRes] = await Promise.all([
+            fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=3&q=in:inbox", {
+              headers: { Authorization: "Bearer " + accessToken }
+            }),
+            fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=3&timeMin=" + encodeURIComponent(new Date().toISOString()), {
+              headers: { Authorization: "Bearer " + accessToken }
+            }),
+            fetch("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?showCompleted=false&maxResults=5", {
+              headers: { Authorization: "Bearer " + accessToken }
+            })
+          ]);
+
+          if (gRes.ok) {
+            const gJson = await gRes.json();
+            const count = Array.isArray(gJson.messages) ? gJson.messages.length : 0;
+            appData.gmailSummary = count > 0 ? "받은편지함 최신 메일 " + count + "건 확인됨" : "새 수신 메일 없음";
+          }
+          if (cRes.ok) {
+            const cJson = await cRes.json();
+            const evs = Array.isArray(cJson.items) ? cJson.items : [];
+            appData.calendarSummary = evs[0] ? (evs[0].summary || "예정된 일정 있음") : "오늘 예정 일정 없음";
+          }
+          if (tRes.ok) {
+            const tJson = await tRes.json();
+            const tks = Array.isArray(tJson.items) ? tJson.items : [];
+            appData.tasksSummary = tks[0] ? (tks[0].title || "할 일 " + tks.length + "건") : "남은 할 일 없음";
+          }
+
+          const now = new Date();
+          appData.lastSyncText = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+          saveStateData();
+          renderRightPanel();
+          showToast("✅ Google Workspace 동기화 완료!");
+        } catch (err) {
+          showToast("동기화 중 네트워크 오류가 발생했습니다.");
+        }
+      }
+
+      // === Event Bindings ===
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectZone(btn.getAttribute("data-zone"));
+        });
+      });
+
+      const btnRefreshStudy = document.getElementById("btnRefreshStudy");
+      if (btnRefreshStudy) {
+        btnRefreshStudy.addEventListener("click", function () {
+          currentEnglishSet = pickRandomItems(MIN_ENGLISH_SENTENCES, 5);
+          currentJapaneseSet = pickAmPmJapaneseSet();
+          renderRightPanel();
+          showToast("🎲 새로운 생활영어 5문장 & 오전/오후 일본어 단어를 뽑았어요!");
+        });
+      }
+
+      document.getElementById("commandForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const inp = document.getElementById("commandInput");
+        const text = inp.value.trim();
+        if (!text) return;
+        inp.value = "";
+
+        if (text.indexOf("탕비실") !== -1) selectZone("pantry");
+        else if (text.indexOf("메일") !== -1 || text.toLowerCase().indexOf("gmail") !== -1) selectZone("gmail");
+        else if (text.indexOf("할일") !== -1) selectZone("tasks");
+        else if (text.indexOf("일정") !== -1) selectZone("schedule");
+        else if (text.toLowerCase().indexOf("keep") !== -1) selectZone("keep");
+        else if (text.toLowerCase().indexOf("hq") !== -1 || text.indexOf("본부") !== -1) selectZone("hq");
+        else if (text.indexOf("영어") !== -1 || text.indexOf("일본어") !== -1 || text.indexOf("단어") !== -1 || text.indexOf("새로") !== -1) {
+          currentEnglishSet = pickRandomItems(MIN_ENGLISH_SENTENCES, 5);
+          currentJapaneseSet = pickAmPmJapaneseSet();
+          renderRightPanel();
+          actors[0].bubble = "📚 새 영어·일본어 단어 갱신 완료!";
+          actors[0].bubbleUntil = performance.now() + 2600;
+        } else {
+          actors[0].bubble = "💬 '" + text.slice(0, 14) + "' 전달 완료!";
+          actors[0].bubbleUntil = performance.now() + 2600;
+        }
+      });
+
+      document.getElementById("btnGoogleSync").addEventListener("click", function () {
+        if (accessToken) fetchGoogleWorkspaceBriefing();
+        else initGoogleAuth(false);
+      });
+
+      document.getElementById("btnOpenOAuthModal").addEventListener("click", function () {
+        document.getElementById("clientIdInput").value = appData.clientId || "";
+        document.getElementById("oauthModal").classList.add("open");
+      });
+
+      document.getElementById("btnCloseOAuthModal").addEventListener("click", function () {
+        document.getElementById("oauthModal").classList.remove("open");
+      });
+
+      document.getElementById("btnSaveClientId").addEventListener("click", function () {
+        const val = document.getElementById("clientIdInput").value.trim();
+        if (!val) {
+          showToast("Google OAuth Client ID를 입력해 주세요.");
+          return;
+        }
+        appData.clientId = val;
+        saveStateData();
+        document.getElementById("oauthModal").classList.remove("open");
+        initGoogleAuth(true);
+      });
+
+      // === Animation & Autonomous Patrol Loop ===
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const tick = now * 0.001;
+
+        try {
+          actors.forEach(function (actor, idx) {
+            if (actor.waypoints && actor.waypoints.length > 0) {
+              const target = actor.waypoints[0];
+              const dx = target.gx - actor.gx;
+              const dy = target.gy - actor.gy;
+              const dist = Math.hypot(dx, dy);
+
+              if (dist < 0.06) {
+                actor.gx = target.gx;
+                actor.gy = target.gy;
+                actor.waypoints.shift();
+              } else {
+                const speed = 1.85;
+                const step = Math.min(dist, speed * dt);
+                const nextX = actor.gx + (dx / dist) * step;
+                const nextY = actor.gy + (dy / dist) * step;
+                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.9)) {
+                  actor.gx = nextX;
+                  actor.gy = nextY;
+                } else {
+                  const finalGoal = actor.waypoints[actor.waypoints.length - 1];
+                  actor.waypoints = finalGoal ? computePath(actor.gx, actor.gy, finalGoal.gx, finalGoal.gy) : [];
+                }
+                actor.facingLeft = (dx - dy) < 0;
+                actor.walkPhase += dt * 11;
+              }
+            } else if (now > actor.nextRoamAt) {
+              const zoneKeys = Object.keys(ZONES);
+              const pick = ZONES[zoneKeys[Math.floor(Math.random() * zoneKeys.length)]];
+              const spot = idx === 0 ? pick.spots.uspecial : pick.spots["4everbae"];
+              assignActorDestination(actor, spot.gx, spot.gy);
+              actor.nextRoamAt = now + 7000 + Math.random() * 4000;
+            }
+          });
+
+          renderScene(tick);
+        } catch (err) {}
+
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+
+      let initialized = false;
+      function initApp() {
+        if (initialized) return;
+        initialized = true;
+        buildPins();
+        resizeCanvas();
+        selectZone(appData.activeZone || "hq", true);
+        requestAnimationFrame(loop);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
   </script>
 </body>
 </html>
