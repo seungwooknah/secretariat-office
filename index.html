@@ -267,6 +267,40 @@
 
     .briefing-row:last-child { border-bottom: none; }
 
+    .weather-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .weather-chip {
+      flex: 1 1 132px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background: #fffdf9;
+      border: 1px solid #e6d3b3;
+      border-radius: 10px;
+      padding: 5px 9px;
+      line-height: 1.35;
+    }
+
+    .weather-chip-city {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--wood);
+      white-space: nowrap;
+    }
+
+    .weather-chip-value {
+      font-size: 13px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .text-input {
       flex: 1;
       min-width: 0;
@@ -1318,11 +1352,15 @@
       }
 
       // === 2. Open-Meteo 실시간 날씨 & D-Day 계산 ===
+      const WEATHER_CITIES = [
+        { key: "seoul", label: "서울", latitude: 37.5665, longitude: 126.9780 },
+        { key: "jeju", label: "제주", latitude: 33.4996, longitude: 126.5312 }
+      ];
+
       let weatherState = {
         loading: true,
-        temp: null,
-        desc: "날씨 불러오는 중...",
-        icon: "🌤️"
+        seoul: { label: "서울", temp: null, desc: "날씨 불러오는 중...", icon: "🌤️" },
+        jeju: { label: "제주", temp: null, desc: "날씨 불러오는 중...", icon: "🌤️" }
       };
 
       function mapWeatherCode(code) {
@@ -1336,31 +1374,36 @@
         return { icon: "🌤️", desc: "쾌적함" };
       }
 
-      async function fetchSeoulWeather() {
-        try {
-          const url = "https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,weather_code&timezone=Asia%2FSeoul";
-          const res = await fetch(url);
-          if (!res.ok) throw new Error("weather fetch failed");
-          const data = await res.json();
-          if (data && data.current) {
-            const mapped = mapWeatherCode(Number(data.current.weather_code));
-            weatherState = {
-              loading: false,
-              temp: Math.round(Number(data.current.temperature_2m) * 10) / 10,
-              desc: mapped.desc,
-              icon: mapped.icon
-            };
-            if ((appData.activeZone || "hq") === "hq") {
-              renderRightPanel();
-            }
-          }
-        } catch (e) {
-          weatherState = {
-            loading: false,
-            temp: null,
-            desc: "서울 기준 조회 대기",
-            icon: "🌤️"
-          };
+      async function fetchOneCityWeather(city) {
+        const url =
+          "https://api.open-meteo.com/v1/forecast?latitude=" + city.latitude +
+          "&longitude=" + city.longitude +
+          "&current=temperature_2m,weather_code&timezone=Asia%2FSeoul";
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(city.key + " weather fetch failed");
+        const data = await res.json();
+        if (!data || !data.current) throw new Error(city.key + " weather payload missing");
+        const mapped = mapWeatherCode(Number(data.current.weather_code));
+        return {
+          label: city.label,
+          temp: Math.round(Number(data.current.temperature_2m) * 10) / 10,
+          desc: mapped.desc,
+          icon: mapped.icon
+        };
+      }
+
+      // 서울·제주를 동시에 조회하고, 한쪽이 실패해도 나머지는 그대로 표시한다.
+      async function fetchWeather() {
+        const results = await Promise.allSettled(WEATHER_CITIES.map(fetchOneCityWeather));
+        results.forEach(function (result, idx) {
+          const city = WEATHER_CITIES[idx];
+          weatherState[city.key] = result.status === "fulfilled"
+            ? result.value
+            : { label: city.label, temp: null, desc: "조회 대기", icon: "🌤️" };
+        });
+        weatherState.loading = false;
+        if ((appData.activeZone || "hq") === "hq") {
+          renderRightPanel();
         }
       }
 
@@ -2799,9 +2842,18 @@
 
         let summaryHtml = "";
         if (zk === "hq") {
-          const weatherDisplay = weatherState.temp !== null
-            ? weatherState.icon + " 서울 " + weatherState.temp + "°C · " + weatherState.desc
-            : weatherState.icon + " " + weatherState.desc;
+          const weatherChipsHtml = WEATHER_CITIES.map(function (city) {
+            const w = weatherState[city.key] || { temp: null, desc: "날씨 불러오는 중...", icon: "🌤️" };
+            const valueHtml = w.temp !== null && w.temp !== undefined
+              ? "<strong>" + escapeHtml(w.temp) + "°C</strong> · " + escapeHtml(w.desc)
+              : escapeHtml(w.desc);
+            return (
+              '<div class="weather-chip">' +
+                '<span class="weather-chip-city">' + escapeHtml(w.icon + " " + city.label) + '</span>' +
+                '<span class="weather-chip-value">' + valueHtml + '</span>' +
+              '</div>'
+            );
+          }).join("");
           const sortedDDays = sortDDaysByDate(appData.ddays);
           appData.ddays = sortedDDays;
           const todayIsoStr = getTodayLocalISO();
@@ -2821,10 +2873,8 @@
 
           summaryHtml =
             '<div class="briefing-box" style="background:#f7f2e7;">' +
-              '<div class="briefing-row">' +
-                '<span>🌍 실시간 날씨</span>' +
-                '<strong>' + escapeHtml(weatherDisplay) + '</strong>' +
-              '</div>' +
+              '<div style="font-weight:800; color:var(--wood); font-size:13px;">🌍 실시간 날씨</div>' +
+              '<div class="weather-chips">' + weatherChipsHtml + '</div>' +
               ddayItemsHtml +
               '<form id="ddayAddForm" style="display:flex; gap:5px; margin-top:2px; flex-wrap:wrap;">' +
                 '<input type="date" class="text-input" id="ddayDateInput" value="' + todayIsoStr + '" style="flex:0 0 132px; padding:6px 8px; font-size:12.5px;" />' +
@@ -3396,7 +3446,7 @@
         buildPins();
         resizeCanvas();
         selectZone(appData.activeZone || "hq", true);
-        fetchSeoulWeather();
+        fetchWeather();
         const startA = findNearestWalkable(-0.95, 0.78);
         const startB = findNearestWalkable(0.92, 0.78);
         actors[0].gx = startA.gx;
