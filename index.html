@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="robots" content="noindex, nofollow" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -30,17 +29,18 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
-      line-height: 1.45;
+      line-height: 1.5;
       overflow-x: hidden;
     }
 
     .app-wrap {
-      max-width: 1760px;
+      width: 100%;
+      max-width: none;
       margin: 0 auto;
-      padding: 10px 14px 22px;
+      padding: 8px 8px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .top-tabs {
@@ -56,7 +56,7 @@
       color: var(--text);
       border-radius: 999px;
       padding: 7px 10px;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -78,26 +78,26 @@
     .main-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 8px;
       align-items: stretch;
     }
 
     @media (min-width: 980px) {
       .top-tabs { grid-template-columns: repeat(6, 1fr); }
       .main-grid {
-        grid-template-columns: 1.82fr 1fr;
+        grid-template-columns: 2.15fr 1fr;
       }
     }
 
     .diorama-card {
       background: var(--card);
       border: 1.5px solid var(--border);
-      border-radius: 24px;
-      padding: 8px;
+      border-radius: 22px;
+      padding: 6px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
 
@@ -105,8 +105,8 @@
       position: relative;
       width: 100%;
       flex: 1 1 auto;
-      min-height: 540px;
-      border-radius: 20px;
+      min-height: 600px;
+      border-radius: 18px;
       overflow: hidden;
       background: radial-gradient(circle at 50% 42%, #f4eadc 0%, #e7d8c2 100%);
       border: 1px solid #e3d3bc;
@@ -137,7 +137,7 @@
       color: #fffaf2;
       border-radius: 999px;
       padding: 4px 10px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -172,19 +172,19 @@
     .right-panel {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
     .status-card {
       background: var(--card);
       border: 1.5px solid var(--border);
-      border-radius: 22px;
-      padding: 14px 15px;
+      border-radius: 20px;
+      padding: 14px 16px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
     }
 
     .card-header-row {
@@ -197,7 +197,7 @@
 
     .card-title {
       margin: 0;
-      font-size: 17px;
+      font-size: 19px;
       font-weight: 800;
       color: #2b1d12;
       display: flex;
@@ -207,7 +207,7 @@
 
     .card-desc {
       margin: 0;
-      font-size: 12.5px;
+      font-size: 13.5px;
       color: var(--muted);
     }
 
@@ -217,8 +217,8 @@
       background: #fbf3e4;
       color: #5c3818;
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 11.5px;
+      padding: 6px 12px;
+      font-size: 12.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -234,11 +234,11 @@
       background: #fbf5ea;
       border: 1px solid #e6d3b3;
       border-radius: 14px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
+      gap: 7px;
+      font-size: 13.5px;
     }
 
     .briefing-row {
@@ -246,8 +246,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 4px 0;
+      padding: 5px 0;
       border-bottom: 1px dashed #e5d4b8;
+      font-size: 13.5px;
+      line-height: 1.45;
     }
 
     .briefing-row:last-child { border-bottom: none; }
@@ -258,8 +260,8 @@
       border: 1.5px solid var(--border);
       background: #fffdf9;
       border-radius: 11px;
-      padding: 7px 10px;
-      font-size: 12.5px;
+      padding: 8px 11px;
+      font-size: 13.5px;
       color: var(--text);
       outline: none;
     }
@@ -272,8 +274,8 @@
       background: var(--wood);
       color: #fffaf2;
       border-radius: 11px;
-      padding: 7px 12px;
-      font-size: 12px;
+      padding: 8px 13px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -287,8 +289,8 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      max-height: 150px;
+      gap: 6px;
+      max-height: 160px;
       overflow-y: auto;
     }
 
@@ -296,12 +298,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       background: #fbf7f0;
       border: 1px solid #eadcc6;
-      border-radius: 10px;
-      padding: 6px 9px;
-      font-size: 12.5px;
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 13.5px;
     }
 
     .del-btn {
@@ -309,9 +311,9 @@
       border: 1px solid #e2d2b9;
       background: #fff;
       color: #7b6855;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 7px;
       cursor: pointer;
     }
@@ -320,17 +322,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 12.5px;
       color: var(--muted);
     }
 
     .live-dot {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--green);
       display: inline-block;
-      margin-right: 4px;
+      margin-right: 5px;
     }
 
     /* OAuth Modal */
@@ -367,9 +369,9 @@
       transform: translateX(-50%) translateY(14px);
       background: #2f2116;
       color: #fffaf2;
-      padding: 8px 15px;
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
@@ -429,10 +431,10 @@
             </div>
           </div>
 
-          <div style="font-size:12px; font-weight:800; color:var(--wood); margin-top:2px;">🇺🇸 민병철 생활영어 (랜덤 5문장)</div>
+          <div style="font-size:13.5px; font-weight:800; color:var(--wood); margin-top:2px;">🇺🇸 민병철 생활영어 (랜덤 5문장)</div>
           <ul class="todo-list" id="englishList" style="max-height:none; overflow-y:visible;"></ul>
 
-          <div style="font-size:12px; font-weight:800; color:var(--wood); margin-top:4px;" id="japaneseSectionTitle">🇯🇵 매일 일본어</div>
+          <div style="font-size:13.5px; font-weight:800; color:var(--wood); margin-top:4px;" id="japaneseSectionTitle">🇯🇵 매일 일본어</div>
           <ul class="todo-list" id="japaneseList" style="max-height:none; overflow-y:visible;"></ul>
 
           <div class="status-footer">
@@ -930,8 +932,9 @@
       function assignActorDestination(actor, targetGx, targetGy, speechText) {
         if (!actor) return;
         const safe = findNearestWalkable(targetGx, targetGy);
-        actor.waypoints = computePath(actor.gx, actor.gy, safe.gx, safe.gy);
-        actor.nextRoamAt = performance.now() + 4500;
+        const computed = computePath(actor.gx, actor.gy, safe.gx, safe.gy);
+        actor.waypoints = (computed && computed.length > 0) ? computed : [{ gx: safe.gx, gy: safe.gy }];
+        actor.nextRoamAt = performance.now() + 2600;
         if (speechText) {
           actor.bubble = speechText;
           actor.bubbleUntil = performance.now() + 2600;
@@ -952,26 +955,30 @@
           { gx: 0.0, gy: -3.10 }
         ];
 
-        for (let attempt = 0; attempt < 8; attempt++) {
-          const base = roamCandidates[Math.floor(Math.random() * roamCandidates.length)];
-          const offsetScale = attempt === 0 ? 0.25 : 0.65;
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const base = roamCandidates[(actorIdx + attempt + Math.floor(Math.random() * roamCandidates.length)) % roamCandidates.length];
+          const offsetScale = attempt === 0 ? 0.35 : 0.75;
           const candidate = findNearestWalkable(
             base.gx + (Math.random() - 0.5) * offsetScale,
             base.gy + (Math.random() - 0.5) * offsetScale
           );
           const distFromCurrent = Math.hypot(candidate.gx - actor.gx, candidate.gy - actor.gy);
           const path = computePath(actor.gx, actor.gy, candidate.gx, candidate.gy);
-          if (distFromCurrent > 0.45 && path.length > 0) {
-            return { target: candidate, path: path };
+          if (distFromCurrent > 0.35) {
+            return {
+              target: candidate,
+              path: (path && path.length > 0) ? path : [candidate]
+            };
           }
         }
 
         const fallback = actorIdx === 0
           ? findNearestWalkable(-1.85, 1.35)
           : findNearestWalkable(1.15, 0.45);
+        const fallbackPath = computePath(actor.gx, actor.gy, fallback.gx, fallback.gy);
         return {
           target: fallback,
-          path: computePath(actor.gx, actor.gy, fallback.gx, fallback.gy)
+          path: (fallbackPath && fallbackPath.length > 0) ? fallbackPath : [fallback]
         };
       }
 
@@ -1012,8 +1019,8 @@
       }
 
       function getIsoMetrics() {
-        const padX = 12;
-        const padY = 12;
+        const padX = 4;
+        const padY = 4;
         const availW = Math.max(240, canvasW - padX * 2);
         const availH = Math.max(220, canvasH - padY * 2);
 
@@ -1389,7 +1396,7 @@
 
       function drawRealtimeWallClock(gx, zCenter) {
         const c = iso(gx, -4.22, zCenter);
-        const r = Math.max(12, getIsoMetrics().tileW * 0.34);
+        const r = Math.max(18, getIsoMetrics().tileW * 0.51);
         const now = new Date();
         const sec = now.getSeconds();
         const min = now.getMinutes() + sec / 60;
@@ -1398,7 +1405,7 @@
         ctx.save();
         ctx.fillStyle = "#fffdf9";
         ctx.strokeStyle = "#6c401c";
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
         ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
         ctx.fill();
@@ -1406,14 +1413,14 @@
 
         const hAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
         ctx.strokeStyle = "#2b1d12";
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(c.x, c.y);
         ctx.lineTo(c.x + Math.cos(hAng) * r * 0.5, c.y + Math.sin(hAng) * r * 0.5);
         ctx.stroke();
 
         const mAng = (min / 60) * Math.PI * 2 - Math.PI / 2;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(c.x, c.y);
         ctx.lineTo(c.x + Math.cos(mAng) * r * 0.74, c.y + Math.sin(mAng) * r * 0.74);
@@ -1421,7 +1428,7 @@
 
         const sAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
         ctx.strokeStyle = "#dc2626";
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(c.x, c.y);
         ctx.lineTo(c.x + Math.cos(sAng) * r * 0.8, c.y + Math.sin(sAng) * r * 0.8);
@@ -1723,8 +1730,8 @@
       }
 
       function drawScheduleRoom() {
-        drawIsoBox(-3.82, -3.28, 1.65, 0.68, 0.44, "#4d7c5b", "#3b6147", "#2c4935", "rgba(30,50,35,0.28)");
-        drawIsoBoxAtZ(-3.82, -3.28, 0.44, 1.65, 0.24, 0.46, "#5c8d6b", "#4d7c5b", "#3b6147");
+        drawIsoBox(-3.82, -3.28, 1.65, 0.68, 0.44, "#a7d7c5", "#8ec5b2", "#75b09c", "rgba(75, 110, 98, 0.25)");
+        drawIsoBoxAtZ(-3.82, -3.28, 0.44, 1.65, 0.24, 0.46, "#bce3d5", "#a7d7c5", "#8ec5b2");
         drawIsoBoxAtZ(-3.68, -2.98, 0.44, 0.42, 0.34, 0.14, "#fde68a", "#fcd34d", "#f59e0b");
         drawIsoBoxAtZ(-2.72, -2.98, 0.44, 0.42, 0.34, 0.14, "#bae6fd", "#7dd3fc", "#38bdf8");
         drawIsoBox(-3.02, -2.35, 0.85, 0.52, 0.36, "#d9b68c", "#b68456", "#8d582c", "rgba(70,40,15,0.25)");
@@ -1853,9 +1860,7 @@
 
       function drawCharacter(actor, tick) {
         const pos = iso(actor.gx, actor.gy, 0.02);
-        const moving = actor.waypoints && actor.waypoints.length > 0;
-        // 위아래 바운스 진폭을 매우 작게 제한해 실제 배포 환경에서도 과도하게 튀지 않도록 유지
-        const bob = moving ? Math.abs(Math.sin(actor.walkPhase)) * 0.55 : Math.sin(tick * 1.6 + actor.walkPhase) * 0.25;
+        const bob = 0;
         const sp = sprites[actor.id];
 
         ctx.save();
@@ -1931,7 +1936,7 @@
           ctx.font = "700 12px -apple-system, sans-serif";
           const bw = ctx.measureText(actor.bubble).width + 20;
           const bx = pos.x - bw * 0.5;
-          const by = pos.y - 134 - bob;
+          const by = pos.y - 134;
           ctx.fillStyle = "#fffdf9";
           ctx.strokeStyle = "#7c4a21";
           ctx.lineWidth = 1.5;
@@ -2009,7 +2014,7 @@
         drawLeftWallArt(0.62, 1.98, "geometric");
         drawRightWallArt(-3.55, -2.42, "landscape");
         drawRightWallArt(0.58, 1.68, "worldmap");
-        drawRealtimeWallClock(2.12, 2.72);
+        drawRealtimeWallClock(2.58, 1.78);
 
         drawCornerFlowerPot(-3.88, -3.88, "freesia");
         drawCornerFlowerPot(1.06, -3.88, "rose");
@@ -2116,7 +2121,7 @@
         clickRipple = { gx: safe.gx, gy: safe.gy, until: performance.now() + 900 };
 
         assignActorDestination(actors[0], safe.gx, safe.gy);
-        const companionTarget = findNearestWalkable(safe.gx + 0.55, safe.gy - 0.35);
+        const companionTarget = findNearestWalkable(safe.gx + 0.65, safe.gy - 0.35);
         assignActorDestination(actors[1], companionTarget.gx, companionTarget.gy);
       });
 
@@ -2177,13 +2182,13 @@
               '<div class="briefing-row"><span>📅 다가오는 일정</span><strong>' + escapeHtml(appData.calendarSummary) + '</strong></div>' +
               '<div class="briefing-row"><span>✅ 진행 중 Tasks</span><strong>' + escapeHtml(appData.tasksSummary) + '</strong></div>' +
               '<div class="briefing-row"><span>💡 Keep 메모</span><strong>' + escapeHtml((appData.keepItems && appData.keepItems[0]) || "메모 대기 중") + '</strong></div>' +
-              '<div style="font-size:11px; color:var(--muted);">마지막 동기화: ' + escapeHtml(appData.lastSyncText) + '</div>' +
+              '<div style="font-size:12px; color:var(--muted);">마지막 동기화: ' + escapeHtml(appData.lastSyncText) + '</div>' +
             '</div>';
         } else if (zk === "gmail") {
           const gList = Array.isArray(appData.gmailItems) ? appData.gmailItems : [appData.gmailSummary];
           summaryHtml =
             '<div class="briefing-box">' +
-              '<div style="font-weight:800; color:var(--wood);">📥 받은편지함 목록 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
+              '<div style="font-weight:800; color:var(--wood); font-size:14px;">📥 받은편지함 목록 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
               gList.map(function (line, idx) {
                 return '<div class="briefing-row"><span>' + (idx + 1) + '. ' + escapeHtml(line) + '</span></div>';
               }).join("") +
@@ -2192,7 +2197,7 @@
           const tList = Array.isArray(appData.tasksItems) ? appData.tasksItems : [appData.tasksSummary];
           summaryHtml =
             '<div class="briefing-box">' +
-              '<div style="font-weight:800; color:var(--wood);">📌 Google Tasks 항목 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
+              '<div style="font-weight:800; color:var(--wood); font-size:14px;">📌 Google Tasks 항목 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
               tList.map(function (line) {
                 return '<div class="briefing-row"><span>☐ ' + escapeHtml(line) + '</span></div>';
               }).join("") +
@@ -2201,7 +2206,7 @@
           const cList = Array.isArray(appData.calendarItems) ? appData.calendarItems : [appData.calendarSummary];
           summaryHtml =
             '<div class="briefing-box">' +
-              '<div style="font-weight:800; color:var(--wood);">🗓️ Google Calendar 일정 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
+              '<div style="font-weight:800; color:var(--wood); font-size:14px;">🗓️ Google Calendar 일정 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
               cList.map(function (line) {
                 return '<div class="briefing-row"><span>• ' + escapeHtml(line) + '</span></div>';
               }).join("") +
@@ -2210,7 +2215,7 @@
           const kList = Array.isArray(appData.keepItems) ? appData.keepItems : [];
           summaryHtml =
             '<div class="briefing-box">' +
-              '<div style="font-weight:800; color:var(--wood);">📝 Keep 메모 노트</div>' +
+              '<div style="font-weight:800; color:var(--wood); font-size:14px;">📝 Keep 메모 노트</div>' +
               kList.map(function (line, idx) {
                 return (
                   '<div class="briefing-row">' +
@@ -2275,9 +2280,9 @@
         if (englishListEl) {
           englishListEl.innerHTML = currentEnglishSet.map(function (item, idx) {
             return (
-              '<li class="todo-item" style="flex-direction:column; align-items:flex-start; gap:1px; padding:5px 9px;">' +
-                '<div style="font-weight:800; color:#2b1d12; font-size:12px; line-height:1.3;">' + (idx + 1) + '. ' + escapeHtml(item.en) + '</div>' +
-                '<div style="font-size:11px; color:var(--muted); line-height:1.25;">' + escapeHtml(item.ko) + '</div>' +
+              '<li class="todo-item" style="flex-direction:column; align-items:flex-start; gap:2px; padding:7px 11px;">' +
+                '<div style="font-weight:800; color:#2b1d12; font-size:14px; line-height:1.35;">' + (idx + 1) + '. ' + escapeHtml(item.en) + '</div>' +
+                '<div style="font-size:12.5px; color:var(--muted); line-height:1.35;">' + escapeHtml(item.ko) + '</div>' +
               '</li>'
             );
           }).join("");
@@ -2292,22 +2297,22 @@
         if (japaneseListEl) {
           japaneseListEl.innerHTML = currentJapaneseSet.map(function (slot) {
             return (
-              '<li class="todo-item" style="flex-direction:column; align-items:stretch; gap:5px;">' +
+              '<li class="todo-item" style="flex-direction:column; align-items:stretch; gap:6px; padding:8px 11px;">' +
                 '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">' +
-                  '<div style="display:flex; align-items:center; gap:6px; min-width:0;">' +
-                    '<span style="font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:999px; background:#f5e6c8; color:#6b441e; white-space:nowrap;">' + escapeHtml(slot.hira.type) + '</span>' +
-                    '<strong style="font-size:13.5px; color:#2b1d12;">' + escapeHtml(slot.hira.kana) + '</strong>' +
-                    '<span style="font-size:11px; color:var(--muted);">(' + escapeHtml(slot.hira.romaji) + ')</span>' +
+                  '<div style="display:flex; align-items:center; gap:7px; min-width:0;">' +
+                    '<span style="font-size:11.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:#f5e6c8; color:#6b441e; white-space:nowrap;">' + escapeHtml(slot.hira.type) + '</span>' +
+                    '<strong style="font-size:15px; color:#2b1d12;">' + escapeHtml(slot.hira.kana) + '</strong>' +
+                    '<span style="font-size:12px; color:var(--muted);">(' + escapeHtml(slot.hira.romaji) + ')</span>' +
                   '</div>' +
-                  '<span style="font-size:12px; font-weight:700; color:#5c3818; white-space:nowrap;">' + escapeHtml(slot.hira.ko) + '</span>' +
+                  '<span style="font-size:13.5px; font-weight:700; color:#5c3818; white-space:nowrap;">' + escapeHtml(slot.hira.ko) + '</span>' +
                 '</div>' +
-                '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; border-top:1px dashed #eadcc6; padding-top:4px;">' +
-                  '<div style="display:flex; align-items:center; gap:6px; min-width:0;">' +
-                    '<span style="font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:999px; background:#e0f2fe; color:#075985; white-space:nowrap;">' + escapeHtml(slot.kata.type) + '</span>' +
-                    '<strong style="font-size:13.5px; color:#2b1d12;">' + escapeHtml(slot.kata.kana) + '</strong>' +
-                    '<span style="font-size:11px; color:var(--muted);">(' + escapeHtml(slot.kata.romaji) + ')</span>' +
+                '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; border-top:1px dashed #eadcc6; padding-top:5px;">' +
+                  '<div style="display:flex; align-items:center; gap:7px; min-width:0;">' +
+                    '<span style="font-size:11.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:#e0f2fe; color:#075985; white-space:nowrap;">' + escapeHtml(slot.kata.type) + '</span>' +
+                    '<strong style="font-size:15px; color:#2b1d12;">' + escapeHtml(slot.kata.kana) + '</strong>' +
+                    '<span style="font-size:12px; color:var(--muted);">(' + escapeHtml(slot.kata.romaji) + ')</span>' +
                   '</div>' +
-                  '<span style="font-size:12px; font-weight:700; color:#5c3818; white-space:nowrap;">' + escapeHtml(slot.kata.ko) + '</span>' +
+                  '<span style="font-size:13.5px; font-weight:700; color:#5c3818; white-space:nowrap;">' + escapeHtml(slot.kata.ko) + '</span>' +
                 '</div>' +
               '</li>'
             );
@@ -2464,23 +2469,9 @@
       let lastTime = performance.now();
       let lastFrameNow = performance.now();
       let fallbackRoamTicker = 0;
-      let rafPending = false;
-
-      // 렌더 루프의 rAF 재등록을 1회로 제한한다.
-      // 백업 setInterval이 loop()를 직접 호출할 때마다 requestAnimationFrame(loop)이 또 등록되면
-      // 백그라운드 탭/화면 잠금 후 복귀 시 렌더 루프가 여러 개로 늘어나 과도한 CPU를 쓰게 된다.
-      function scheduleRender() {
-        if (rafPending) return;
-        rafPending = true;
-        requestAnimationFrame(function (ts) {
-          rafPending = false;
-          loop(ts);
-        });
-      }
 
       function loop(now) {
         const safeNow = (typeof now === "number" && isFinite(now)) ? now : performance.now();
-        // 실제 브라우저 및 GitHub Pages 환경에서 타임스탬프 점프/정체로 dt가 과도하게 커지거나 0이 되는 현상 방지
         const rawDelta = (safeNow - lastFrameNow) / 1000;
         lastFrameNow = safeNow;
         const dt = (rawDelta > 0 && rawDelta < 0.25) ? Math.min(0.033, rawDelta) : 0.016;
@@ -2491,7 +2482,7 @@
           actors.forEach(function (actor, idx) {
             if (!Array.isArray(actor.waypoints)) actor.waypoints = [];
             if (typeof actor.nextRoamAt !== "number" || !isFinite(actor.nextRoamAt)) {
-              actor.nextRoamAt = safeNow + 400 + idx * 500;
+              actor.nextRoamAt = safeNow + 300 + idx * 400;
             }
 
             if (actor.waypoints.length > 0) {
@@ -2504,15 +2495,17 @@
               const dy = target.gy - actor.gy;
               const dist = Math.hypot(dx, dy);
 
-              if (dist < 0.08) {
+              if (dist < 0.06) {
                 actor.gx = target.gx;
                 actor.gy = target.gy;
                 actor.waypoints.shift();
                 if (actor.waypoints.length === 0) {
-                  actor.nextRoamAt = safeNow + 900 + idx * 450;
+                  const nextPicked = pickAutonomousRoamTarget(actor, idx);
+                  actor.waypoints = nextPicked.path;
+                  actor.nextRoamAt = safeNow + 1200 + idx * 350;
                 }
               } else {
-                const speed = 2.35;
+                const speed = 2.4;
                 const step = Math.min(dist, speed * dt);
                 const nextX = actor.gx + (dx / dist) * step;
                 const nextY = actor.gy + (dy / dist) * step;
@@ -2520,12 +2513,12 @@
                 const prevX = actor.gx;
                 const prevY = actor.gy;
 
-                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.72)) {
+                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.55)) {
                   actor.gx = nextX;
                   actor.gy = nextY;
-                } else if (!isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.72)) {
+                } else if (!isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.55)) {
                   actor.gx = nextX;
-                } else if (!isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.72)) {
+                } else if (!isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.55)) {
                   actor.gy = nextY;
                 } else {
                   const picked = pickAutonomousRoamTarget(actor, idx);
@@ -2533,17 +2526,20 @@
                 }
 
                 if (Math.hypot(actor.gx - prevX, actor.gy - prevY) < 0.0005 && actor.waypoints.length > 0) {
-                  actor.waypoints.shift();
+                  const rePicked = pickAutonomousRoamTarget(actor, idx);
+                  actor.waypoints = rePicked.path;
                 }
 
                 actor.facingLeft = (dx - dy) < 0;
                 actor.walkPhase += dt * 7.5;
               }
-            } else if (safeNow >= actor.nextRoamAt || fallbackRoamTicker >= 2.2) {
-              const picked = pickAutonomousRoamTarget(actor, idx);
-              actor.waypoints = picked.path;
-              actor.nextRoamAt = safeNow + 1400 + Math.random() * 1100;
-              fallbackRoamTicker = 0;
+            } else {
+              if (safeNow >= actor.nextRoamAt || fallbackRoamTicker >= 1.2) {
+                const picked = pickAutonomousRoamTarget(actor, idx);
+                actor.waypoints = picked.path;
+                actor.nextRoamAt = safeNow + 1200 + Math.random() * 900;
+                fallbackRoamTicker = 0;
+              }
             }
           });
 
@@ -2552,10 +2548,9 @@
           console.error("Office loop error:", err);
         }
 
-        scheduleRender();
+        requestAnimationFrame(loop);
       }
 
-      // 일부 환경에서 requestAnimationFrame 콜백 타이밍이 늦어질 경우를 대비한 안전 백업 루프
       setInterval(function () {
         if (performance.now() - lastFrameNow > 120) {
           loop(performance.now());
@@ -2586,7 +2581,7 @@
         lastFrameNow = nowInit;
         actors[0].nextRoamAt = nowInit + 100;
         actors[1].nextRoamAt = nowInit + 250;
-        scheduleRender();
+        requestAnimationFrame(loop);
       }
 
       if (document.readyState === "loading") {
