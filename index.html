@@ -329,6 +329,9 @@
       border-radius: 50%;
       background: var(--green);
       display: inline-block;
+      margin-right: 4px;
+    }
+
     /* OAuth Modal */
     .modal-backdrop {
       position: fixed;
@@ -338,14 +341,15 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 1000;
+      z-index: 2147483000;
+      pointer-events: auto;
     }
 
     .modal-backdrop.open { display: flex; }
 
     .modal-card {
       position: relative;
-      z-index: 1001;
+      z-index: 2147483001;
       width: 100%;
       max-width: 440px;
       background: var(--card);
@@ -356,6 +360,16 @@
       display: flex;
       flex-direction: column;
       gap: 11px;
+      pointer-events: auto;
+    }
+
+    #btnSaveClientId,
+    #btnCloseOAuthModal,
+    #clientIdInput {
+      position: relative;
+      z-index: 2147483002;
+      pointer-events: auto;
+      touch-action: manipulation;
     }
 
     .toast {
@@ -372,7 +386,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 60;
+      z-index: 2147483100;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
     }
 
@@ -439,11 +453,11 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="oauthModal">
-    <div class="modal-card">
+  <div class="modal-backdrop" id="oauthModal" role="dialog" aria-modal="true" aria-labelledby="oauthModalTitle">
+    <div class="modal-card" id="oauthModalCard">
       <div class="card-header-row">
-        <h3 class="card-title">🔐 Google Workspace 1회 연동</h3>
-        <button type="button" class="del-btn" id="btnCloseOAuthModal">✕</button>
+        <h3 class="card-title" id="oauthModalTitle">🔐 Google Workspace 1회 연동</h3>
+        <button type="button" class="del-btn" id="btnCloseOAuthModal" aria-label="닫기">✕</button>
       </div>
       <p class="card-desc">
         매시간 임시 토큰을 입력할 필요 없이 Google Cloud OAuth <strong>Client ID</strong>를 1회만 등록하면 자동 로그인 및 백그라운드 갱신이 작동합니다.
@@ -904,7 +918,6 @@
       }
 
       function pickAutonomousRoamTarget(actor, actorIdx) {
-        // 회의실(HQ 중앙 라운지) 내 보행 가능한 주변 웨이포인트 목록
         const roamCandidates = [
           { gx: -1.25, gy: 0.95 },
           { gx: 1.22, gy: 0.85 },
@@ -959,7 +972,7 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toastEl.classList.remove("show");
-        }, 2600);
+        }, 2800);
       }
 
       function drawRoundedRectPath(context, x, y, w, h, r) {
@@ -1816,11 +1829,9 @@
         ctx.restore();
       }
 
-      // === Enlarged 1.5x Characters (uspecial & 4everbae) ===
       function drawCharacter(actor, tick) {
         const pos = iso(actor.gx, actor.gy, 0.02);
         const moving = Boolean(actor.waypoints && actor.waypoints.length > 0 && !actor.isStalled);
-        // 통통 튀는 느낌을 최소화한 잔잔한 보행·대기 수직 움직임
         const bob = moving ? Math.abs(Math.sin(actor.walkPhase)) * 1.1 : Math.sin(tick * 1.6 + actor.walkPhase) * 0.25;
         const sp = sprites[actor.id];
 
@@ -2093,17 +2104,19 @@
         const cid = (appData.clientId || "").trim();
         if (!cid) {
           showToast("⚙️ 먼저 Google OAuth Client ID를 등록해 주세요.");
-          document.getElementById("clientIdInput").value = "";
-          document.getElementById("oauthModal").classList.add("open");
+          const modalEl = document.getElementById("oauthModal");
+          const inputEl = document.getElementById("clientIdInput");
+          if (inputEl) inputEl.value = "";
+          if (modalEl) modalEl.classList.add("open");
           return;
         }
-        if (!window.google || !google.accounts || !google.accounts.oauth2) {
-          showToast("Google 인증 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.");
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          showToast("🔐 Client ID가 저장되었습니다. (미리보기 샌드박스에서 Google 스크립트가 제한된 경우 새 탭이나 로컬 서버에서 로그인 팝업이 열립니다.)");
           return;
         }
         try {
           if (!tokenClient) {
-            tokenClient = google.accounts.oauth2.initTokenClient({
+            tokenClient = window.google.accounts.oauth2.initTokenClient({
               client_id: cid,
               scope: GOOGLE_SCOPES,
               callback: function (resp) {
@@ -2297,18 +2310,20 @@
       });
 
       document.getElementById("btnOpenOAuthModal").addEventListener("click", function () {
-        document.getElementById("clientIdInput").value = appData.clientId || "";
-        document.getElementById("oauthModal").classList.add("open");
+        const inputEl = document.getElementById("clientIdInput");
+        const modalEl = document.getElementById("oauthModal");
+        if (inputEl) inputEl.value = appData.clientId || "";
+        if (modalEl) modalEl.classList.add("open");
       });
 
-      document.getElementById("btnCloseOAuthModal").addEventListener("click", function () {
-        document.getElementById("oauthModal").classList.remove("open");
-      });
+      function closeOAuthModal() {
+        const modalEl = document.getElementById("oauthModal");
+        if (modalEl) modalEl.classList.remove("open");
+      }
 
       // Client ID 저장 및 Google 인증 시작 공통 처리 함수
       function saveClientIdAndStartLogin() {
         const inputEl = document.getElementById("clientIdInput");
-        const modalEl = document.getElementById("oauthModal");
         const val = (inputEl ? inputEl.value : "").trim();
         if (!val) {
           showToast("Google OAuth Client ID를 입력해 주세요.");
@@ -2318,32 +2333,45 @@
         appData.clientId = val;
         tokenClient = null;
         saveStateData();
-        if (modalEl) {
-          modalEl.classList.remove("open");
-        }
+        closeOAuthModal();
         showToast("🔐 Client ID가 저장되었습니다. Google 로그인을 진행합니다...");
         initGoogleAuth(true);
       }
 
-      const saveClientIdBtn = document.getElementById("btnSaveClientId");
-      if (saveClientIdBtn) {
-        saveClientIdBtn.addEventListener("click", function (e) {
+      // 모달 내부 클릭·키보드 이벤트를 캡처 단계에서 처리해 다른 핸들러의 방해 방지
+      document.addEventListener("click", function (e) {
+        const modalEl = document.getElementById("oauthModal");
+        if (!modalEl || !modalEl.classList.contains("open")) return;
+        const target = e.target;
+        if (!target) return;
+
+        if (target.id === "btnSaveClientId" || (target.closest && target.closest("#btnSaveClientId"))) {
           e.preventDefault();
           e.stopPropagation();
           saveClientIdAndStartLogin();
-        });
-      }
+        } else if (target.id === "btnCloseOAuthModal" || (target.closest && target.closest("#btnCloseOAuthModal"))) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeOAuthModal();
+        } else if (target === modalEl) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeOAuthModal();
+        }
+      }, true);
 
-      const clientIdInputField = document.getElementById("clientIdInput");
-      if (clientIdInputField) {
-        clientIdInputField.addEventListener("keydown", function (e) {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            e.stopPropagation();
-            saveClientIdAndStartLogin();
-          }
-        });
-      }
+      document.addEventListener("keydown", function (e) {
+        const modalEl = document.getElementById("oauthModal");
+        if (!modalEl || !modalEl.classList.contains("open")) return;
+        if (e.key === "Enter" && document.activeElement && document.activeElement.id === "clientIdInput") {
+          e.preventDefault();
+          e.stopPropagation();
+          saveClientIdAndStartLogin();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          closeOAuthModal();
+        }
+      }, true);
 
       // === Animation & Autonomous Patrol Loop ===
       let lastTime = performance.now();
@@ -2378,7 +2406,6 @@
                 actor.lastMoveCheckAt = now;
                 actor.lastMoveCheckX = actor.gx;
                 actor.lastMoveCheckY = actor.gy;
-                // 최종 목적지 도착 시 즉시 다음 자율 순회 경로를 이어받아 멈추지 않도록 처리
                 if (actor.waypoints.length === 0) {
                   const nextRoam = pickAutonomousRoamTarget(actor, idx);
                   if (nextRoam && Array.isArray(nextRoam.path) && nextRoam.path.length > 0) {
@@ -2404,7 +2431,6 @@
                   actor.gy = nextY;
                   movedThisFrame = true;
                 } else {
-                  // 경계나 장애물에 막혀 진전이 없으면 현재 웨이포인트를 넘기거나 새 순회 경로로 전환
                   actor.waypoints.shift();
                   if (actor.waypoints.length === 0) {
                     const recovery = pickAutonomousRoamTarget(actor, idx);
@@ -2413,7 +2439,6 @@
                   }
                 }
 
-                // 약 1.2초 동안 실제로 이동한 거리가 거의 없으면 제자리 정체로 간주하고 새 경로로 즉시 전환
                 if (now - actor.lastMoveCheckAt > 1200) {
                   const progressDist = Math.hypot(actor.gx - actor.lastMoveCheckX, actor.gy - actor.lastMoveCheckY);
                   if (progressDist < 0.08) {
