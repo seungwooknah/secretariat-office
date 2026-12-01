@@ -303,27 +303,6 @@
       font-size: 12.5px;
     }
 
-    .todo-left {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .todo-left input[type="checkbox"] {
-      accent-color: var(--wood);
-      width: 15px;
-      height: 15px;
-      cursor: pointer;
-    }
-
-    .todo-text.done {
-      text-decoration: line-through;
-      color: #9b8876;
-    }
-
     .del-btn {
       appearance: none;
       border: 1px solid #e2d2b9;
@@ -335,22 +314,6 @@
       border-radius: 7px;
       cursor: pointer;
     }
-
-    .memo-area {
-      width: 100%;
-      min-height: 68px;
-      resize: vertical;
-      border: 1.5px solid var(--border);
-      background: #fbf7f0;
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 12.5px;
-      color: var(--text);
-      outline: none;
-    }
-
-    .memo-area:focus { border-color: var(--wood-light); background: #fff; }
 
     .status-footer {
       display: flex;
@@ -369,7 +332,6 @@
       margin-right: 4px;
     }
 
-    /* OAuth Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -452,7 +414,7 @@
         </form>
       </section>
 
-      <!-- 우측 슬림 정보 & 체크리스트 패널 -->
+      <!-- 우측 슬림 정보 & 학습 패널 -->
       <aside class="right-panel">
         <section class="status-card" id="zoneInfoCard"></section>
 
@@ -732,7 +694,6 @@
         } catch (e) {}
       }
 
-      // === Character Sprites (./uspecial.png & ./4everbae.png with clean fallback) ===
       const sprites = {
         uspecial: { img: new Image(), loaded: false },
         "4everbae": { img: new Image(), loaded: false }
@@ -742,48 +703,32 @@
       sprites["4everbae"].img.onload = function () { sprites["4everbae"].loaded = true; };
       sprites["4everbae"].img.src = "./4everbae.png";
 
-      // === Obstacle Boxes & A* Grid Pathfinding ===
       const OBSTACLE_BOXES = [
-        // 네 모서리 화분 (테라코타 + 잎 폭 포함)
         [-4.40, -4.40, -3.38, -3.38],
         [0.65, -4.40, 1.48, -3.38],
         [-4.40, 3.38, -3.38, 4.40],
         [3.52, 3.38, 4.40, 4.40],
-        // 독립된 방 벽체 (출입구 통로 개방, 중앙 HQ는 완전 개방)
-        // 1) 일정 라운지 남측 벽체 (우측 통로 gx: -2.25 ~ -1.45 개방)
         [-4.25, -1.62, -2.25, -1.32],
-        // 2) 일정 라운지 우측 벽체 (하단 통로 gy: -2.35 ~ -1.45 개방)
         [-1.55, -4.25, -1.28, -2.35],
-        // 4) Gmail 부스 상·하 벽체 (우측 출입구 개방)
         [-4.25, 0.42, -2.12, 0.72],
         [-2.18, 0.42, -1.92, 1.15],
         [-2.18, 2.08, -1.92, 2.58],
-        // 5) Keep 아카이브 좌·우 독립 벽체
         [-1.55, 2.02, -1.28, 4.20],
         [0.72, 2.02, 0.98, 4.20],
-        // 6) 할일 독립 방 벽체 (좌측 출입구 gy: 1.55 ~ 2.45 개방)
         [1.28, 1.08, 4.22, 1.38],
         [1.28, 1.08, 1.55, 1.55],
         [1.28, 2.45, 1.55, 3.85],
-        // HQ 중앙 강화유리 테이블 & 파스텔 의자 4개 전체 구역
         [-1.08, -1.16, 1.08, 1.24],
-        // 탕비실 파티션 (출입구 gx: 2.52 ~ 3.48 구간만 통로로 개방)
         [1.48, -4.25, 1.78, -1.32],
         [1.48, -1.62, 2.52, -1.32],
         [3.48, -1.62, 4.25, -1.32],
-        // 탕비실 카운터 및 바 스툴 2개
         [1.78, -4.25, 4.25, -3.38],
         [2.25, -2.78, 3.35, -2.32],
-        // 일정 라운지 소파 및 테이블 & 플로어 램프
         [-3.95, -3.38, -1.88, -2.52],
         [-3.12, -2.45, -2.10, -1.75],
-        // Gmail 책꽂이 및 우편 분류함 & 데스크
         [-4.18, 0.78, -2.42, 2.52],
-        // Keep 책장 및 데스크 & 사이드 캐비닛
         [-1.32, 2.38, 0.62, 4.10],
-        // 할일 L자형 워크스테이션 & 5발 회전의자 & 복합기 스테이션
         [1.58, 1.52, 4.08, 3.38],
-        // 복도 비품 (정수기 & 코트 행거)
         [0.08, -4.15, 0.56, -3.65],
         [-4.15, 2.75, -3.65, 3.25]
       ];
@@ -816,8 +761,8 @@
         if (!isPointBlocked(clampedX, clampedY, ACTOR_RADIUS)) {
           return { gx: clampedX, gy: clampedY };
         }
-        for (let rad = 0.20; rad <= 2.6; rad += 0.20) {
-          for (let deg = 0; deg < 360; deg += 15) {
+        for (let rad = 0.16; rad <= 3.0; rad += 0.16) {
+          for (let deg = 0; deg < 360; deg += 12) {
             const radAng = (deg * Math.PI) / 180;
             const nx = clampedX + Math.cos(radAng) * rad;
             const ny = clampedY + Math.sin(radAng) * rad;
@@ -949,7 +894,7 @@
           walkPhase: 0,
           bubble: "",
           bubbleUntil: 0,
-          nextRoamAt: 2200
+          nextRoamAt: 450
         },
         {
           id: "4everbae",
@@ -961,18 +906,24 @@
           walkPhase: 1.4,
           bubble: "",
           bubbleUntil: 0,
-          nextRoamAt: 3600
+          nextRoamAt: 1150
         }
       ];
 
       function assignActorDestination(actor, targetGx, targetGy, speechText) {
         if (!actor) return;
         const safe = findNearestWalkable(targetGx, targetGy);
-        actor.waypoints = computePath(actor.gx, actor.gy, safe.gx, safe.gy);
-        actor.nextRoamAt = performance.now() + 7500;
+        const startPt = { gx: actor.gx, gy: actor.gy };
+        const path = computePath(actor.gx, actor.gy, safe.gx, safe.gy);
+        actor.waypoints = path.length > 0 ? path : [safe];
+        actor.nextRoamAt = performance.now() + 5500;
         if (speechText) {
           actor.bubble = speechText;
           actor.bubbleUntil = performance.now() + 2600;
+        }
+        if (Math.abs(safe.gx - startPt.gx) < 0.05 && Math.abs(safe.gy - startPt.gy) < 0.05) {
+          const nudge = findNearestWalkable(safe.gx + 0.35, safe.gy + 0.25);
+          actor.waypoints = computePath(actor.gx, actor.gy, nudge.gx, nudge.gy);
         }
       }
 
@@ -1012,7 +963,6 @@
         context.closePath();
       }
 
-      // === Isometric Projection with Exact Extreme-Corner Bounding-Box Scaling ===
       function getIsoMetrics() {
         const padX = 12;
         const padY = 12;
@@ -1066,18 +1016,17 @@
         };
       }
 
-      // === 3D Box Drawing Helpers ===
       function drawIsoBoxAtZ(gx, gy, z0, w, d, h, topCol, leftCol, rightCol, strokeCol) {
         const z1 = z0 + h;
-        const p000 = iso(gx, gy, z0);
-        const p100 = iso(gx + w, gy, z0);
-        const p110 = iso(gx + w, gy + d, z0);
         const p010 = iso(gx, gy + d, z0);
-
-        const p001 = iso(gx, gy, z1);
-        const p101 = iso(gx + w, gy, z1);
+        const p110 = iso(gx + w, gy + d, z0);
         const p111 = iso(gx + w, gy + d, z1);
         const p011 = iso(gx, gy + d, z1);
+
+        const p100 = iso(gx + w, gy, z0);
+        const p101 = iso(gx + w, gy, z1);
+
+        const p001 = iso(gx, gy, z1);
 
         if (leftCol) {
           ctx.beginPath();
@@ -1132,7 +1081,6 @@
         drawIsoBoxAtZ(gx, gy, 0, w, d, h, topCol, leftCol, rightCol, strokeCol);
       }
 
-      // === Detailed Daylight Windows (Left & Right Back Walls) ===
       function drawDetailedLeftWindow(gyStart, gyEnd) {
         const gx = -4.24;
         const zBottom = 0.85;
@@ -1167,7 +1115,6 @@
         ctx.lineWidth = 2.4;
         ctx.stroke();
 
-        // Distant soft hills & clouds outside window
         const h1 = iso(gx, gyStart + 0.08, zBottom + 0.05);
         const h2 = iso(gx, gyStart + 0.75, zBottom + 0.42);
         const h3 = iso(gx, gyMid, zBottom + 0.22);
@@ -1183,7 +1130,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Glass diagonal reflection
         const r1 = iso(gx, gyStart + 0.25, zBottom + 0.15);
         const r2 = iso(gx, gyStart + 0.65, zBottom + 0.15);
         const r3 = iso(gx, gyStart + 1.15, zTop - 0.12);
@@ -1197,99 +1143,12 @@
         ctx.closePath();
         ctx.fill();
 
-        // Grid mullions & transom bar
         const mBot = iso(gx, gyMid, zBottom);
         const mTop = iso(gx, gyMid, zTop);
         const tLeft = iso(gx, gyStart, zTransom);
         const tRight = iso(gx, gyEnd, zTransom);
         const subBot = iso(gx, gyStart, (zBottom + zTransom) * 0.5);
         const subTop = iso(gx, gyEnd, (zBottom + zTransom) * 0.5);
-        ctx.strokeStyle = "#8d582c";
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(mBot.x, mBot.y);
-        ctx.lineTo(mTop.x, mTop.y);
-        ctx.moveTo(tLeft.x, tLeft.y);
-        ctx.lineTo(tRight.x, tRight.y);
-        ctx.stroke();
-
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(subBot.x, subBot.y);
-        ctx.lineTo(subTop.x, subTop.y);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawDetailedRightWindow(gxStart, gxEnd) {
-        const gy = -4.24;
-        const zBottom = 0.85;
-        const zTop = 2.68;
-        const zTransom = 2.15;
-        const gxMid = (gxStart + gxEnd) * 0.5;
-
-        drawIsoBoxAtZ(gxStart - 0.12, -4.34, zBottom - 0.12, (gxEnd - gxStart) + 0.24, 0.24, 0.12, "#d8b48a", "#b68456", "#8d582c", "rgba(92,52,21,0.35)");
-        drawIsoBoxAtZ(gxStart - 0.08, -4.30, zBottom, (gxEnd - gxStart) + 0.16, 0.14, zTop - zBottom + 0.08, "#b68456", "#8d582c", "#6c401c", "rgba(92,52,21,0.35)");
-
-        const p00 = iso(gxStart, gy, zBottom);
-        const p10 = iso(gxEnd, gy, zBottom);
-        const p11 = iso(gxEnd, gy, zTop);
-        const p01 = iso(gxStart, gy, zTop);
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(p00.x, p00.y);
-        ctx.lineTo(p10.x, p10.y);
-        ctx.lineTo(p11.x, p11.y);
-        ctx.lineTo(p01.x, p01.y);
-        ctx.closePath();
-
-        const skyGrad = ctx.createLinearGradient(p01.x, p01.y, p00.x, p00.y);
-        skyGrad.addColorStop(0, "#bae6fd");
-        skyGrad.addColorStop(0.45, "#e0f2fe");
-        skyGrad.addColorStop(0.8, "#fef3c7");
-        skyGrad.addColorStop(1, "#fde68a");
-        ctx.fillStyle = skyGrad;
-        ctx.fill();
-        ctx.strokeStyle = "#7c4a21";
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-
-        // Distant hills outside window
-        const h1 = iso(gxStart + 0.08, gy, zBottom + 0.05);
-        const h2 = iso(gxStart + 0.72, gy, zBottom + 0.45);
-        const h3 = iso(gxMid, gy, zBottom + 0.24);
-        const h4 = iso(gxEnd - 0.58, gy, zBottom + 0.40);
-        const h5 = iso(gxEnd - 0.06, gy, zBottom + 0.05);
-        ctx.fillStyle = "rgba(134, 179, 126, 0.55)";
-        ctx.beginPath();
-        ctx.moveTo(h1.x, h1.y);
-        ctx.lineTo(h2.x, h2.y);
-        ctx.lineTo(h3.x, h3.y);
-        ctx.lineTo(h4.x, h4.y);
-        ctx.lineTo(h5.x, h5.y);
-        ctx.closePath();
-        ctx.fill();
-
-        const r1 = iso(gxStart + 0.25, gy, zBottom + 0.15);
-        const r2 = iso(gxStart + 0.65, gy, zBottom + 0.15);
-        const r3 = iso(gxStart + 1.15, gy, zTop - 0.12);
-        const r4 = iso(gxStart + 0.75, gy, zTop - 0.12);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
-        ctx.beginPath();
-        ctx.moveTo(r1.x, r1.y);
-        ctx.lineTo(r2.x, r2.y);
-        ctx.lineTo(r3.x, r3.y);
-        ctx.lineTo(r4.x, r4.y);
-        ctx.closePath();
-        ctx.fill();
-
-        const mBot = iso(gxMid, gy, zBottom);
-        const mTop = iso(gxMid, gy, zTop);
-        const tLeft = iso(gxStart, gy, zTransom);
-        const tRight = iso(gxEnd, gy, zTransom);
-        const subBot = iso(gxStart, gy, (zBottom + zTransom) * 0.5);
-        const subTop = iso(gxEnd, gy, (zBottom + zTransom) * 0.5);
         ctx.strokeStyle = "#8d582c";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -1340,6 +1199,21 @@
         ctx.lineWidth = 2.4;
         ctx.stroke();
 
+        const h1 = iso(gxStart + 0.08, gy, zBottom + 0.05);
+        const h2 = iso(gxStart + 0.72, gy, zBottom + 0.45);
+        const h3 = iso(gxMid, gy, zBottom + 0.24);
+        const h4 = iso(gxEnd - 0.58, gy, zBottom + 0.40);
+        const h5 = iso(gxEnd - 0.06, gy, zBottom + 0.05);
+        ctx.fillStyle = "rgba(134, 179, 126, 0.55)";
+        ctx.beginPath();
+        ctx.moveTo(h1.x, h1.y);
+        ctx.lineTo(h2.x, h2.y);
+        ctx.lineTo(h3.x, h3.y);
+        ctx.lineTo(h4.x, h4.y);
+        ctx.lineTo(h5.x, h5.y);
+        ctx.closePath();
+        ctx.fill();
+
         const r1 = iso(gxStart + 0.25, gy, zBottom + 0.15);
         const r2 = iso(gxStart + 0.65, gy, zBottom + 0.15);
         const r3 = iso(gxStart + 1.15, gy, zTop - 0.12);
@@ -1357,6 +1231,8 @@
         const mTop = iso(gxMid, gy, zTop);
         const tLeft = iso(gxStart, gy, zTransom);
         const tRight = iso(gxEnd, gy, zTransom);
+        const subBot = iso(gxStart, gy, (zBottom + zTransom) * 0.5);
+        const subTop = iso(gxEnd, gy, (zBottom + zTransom) * 0.5);
         ctx.strokeStyle = "#8d582c";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -1365,10 +1241,15 @@
         ctx.moveTo(tLeft.x, tLeft.y);
         ctx.lineTo(tRight.x, tRight.y);
         ctx.stroke();
+
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(subBot.x, subBot.y);
+        ctx.lineTo(subTop.x, subTop.y);
+        ctx.stroke();
         ctx.restore();
       }
 
-      // === Wall Art Frames & Real-Time Wall Clock ===
       function drawLeftWallArt(gy1, gy2, style) {
         const gx = -4.23;
         const z1 = 1.25;
@@ -1460,50 +1341,76 @@
 
       function drawRealtimeWallClock(gx, zCenter) {
         const c = iso(gx, -4.22, zCenter);
-        const r = Math.max(12, getIsoMetrics().tileW * 0.34);
+        const r = Math.max(16, getIsoMetrics().tileW * 0.44);
         const now = new Date();
         const sec = now.getSeconds();
         const min = now.getMinutes() + sec / 60;
         const hr = (now.getHours() % 12) + min / 60;
 
         ctx.save();
+        ctx.fillStyle = "rgba(42, 24, 10, 0.18)";
+        ctx.beginPath();
+        ctx.arc(c.x + 2, c.y + 3, r + 1, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.fillStyle = "#fffdf9";
         ctx.strokeStyle = "#6c401c";
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
         ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // Hour hand
+        ctx.strokeStyle = "#e6d5b8";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, r * 0.84, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let i = 0; i < 12; i++) {
+          const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
+          const isMajor = i % 3 === 0;
+          const rInner = r * (isMajor ? 0.64 : 0.72);
+          const rOuter = r * 0.84;
+          ctx.strokeStyle = isMajor ? "#4a2c14" : "#8d6846";
+          ctx.lineWidth = isMajor ? 2.1 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(c.x + Math.cos(ang) * rInner, c.y + Math.sin(ang) * rInner);
+          ctx.lineTo(c.x + Math.cos(ang) * rOuter, c.y + Math.sin(ang) * rOuter);
+          ctx.stroke();
+        }
+
         const hAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
         ctx.strokeStyle = "#2b1d12";
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(c.x, c.y);
         ctx.lineTo(c.x + Math.cos(hAng) * r * 0.5, c.y + Math.sin(hAng) * r * 0.5);
         ctx.stroke();
 
-        // Minute hand
         const mAng = (min / 60) * Math.PI * 2 - Math.PI / 2;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(c.x, c.y);
         ctx.lineTo(c.x + Math.cos(mAng) * r * 0.74, c.y + Math.sin(mAng) * r * 0.74);
         ctx.stroke();
 
-        // Second hand
         const sAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
         ctx.strokeStyle = "#dc2626";
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(c.x, c.y);
-        ctx.lineTo(c.x + Math.cos(sAng) * r * 0.8, c.y + Math.sin(sAng) * r * 0.8);
+        ctx.lineTo(c.x + Math.cos(sAng) * r * 0.82, c.y + Math.sin(sAng) * r * 0.82);
         ctx.stroke();
+
+        ctx.fillStyle = "#6c401c";
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
-      // === Independent Room Walls (Open-Concept HQ + 5 Enclosed Rooms with Doorways) ===
       function drawRoomWalls() {
         const wallH = 1.28;
         const topC = "#d9b68c";
@@ -1520,33 +1427,28 @@
           drawIsoBox(gx, gy, 0.16, 0.16, wallH + 0.08, "#b68456", "#7c4a21", "#5c3415", "rgba(60,34,12,0.35)");
         }
 
-        // 1. Schedule Room (Top-Left, doorway at gx: -2.25..-1.45 & gy: -2.35..-1.45)
         drawWallSegment(-4.20, -1.55, 1.95, 0.16);
         drawDoorPost(-2.25, -1.55);
         drawWallSegment(-1.48, -4.20, 0.16, 1.85);
         drawDoorPost(-1.48, -2.35);
 
-        // 2. Gmail Room (Mid-Left, doorway at gy: 1.15..2.08)
         drawWallSegment(-4.20, 0.50, 2.08, 0.16);
         drawWallSegment(-2.12, 0.50, 0.16, 0.65);
         drawDoorPost(-2.12, 1.15);
         drawDoorPost(-2.12, 2.08);
         drawWallSegment(-2.12, 2.08, 0.16, 0.48);
 
-        // 3. Keep Room (Bottom-Left/Center, open top corridor, enclosed sides)
         drawWallSegment(-1.48, 2.05, 0.16, 2.10);
         drawDoorPost(-1.48, 2.05);
         drawWallSegment(0.78, 2.05, 0.16, 2.10);
         drawDoorPost(0.78, 2.05);
 
-        // 4. Tasks Room (Bottom-Right, doorway at gy: 1.55..2.45)
         drawWallSegment(1.34, 1.16, 2.86, 0.16);
         drawWallSegment(1.34, 1.16, 0.16, 0.39);
         drawDoorPost(1.34, 1.55);
         drawDoorPost(1.34, 2.45);
         drawWallSegment(1.34, 2.45, 0.16, 1.38);
 
-        // 5. Pantry Room (Top-Right, doorway at gx: 2.52..3.48)
         drawWallSegment(1.56, -4.20, 0.16, 2.80);
         drawWallSegment(1.56, -1.55, 0.96, 0.16);
         drawDoorPost(2.52, -1.55);
@@ -1554,11 +1456,9 @@
         drawWallSegment(3.48, -1.55, 0.72, 0.16);
       }
 
-      // === Central Open-Concept HQ (Enlarged Tempered Glass Table + Spaced Pastel Chairs) ===
       function drawPastelChair(gx, gy, seatCol, backCol, facing) {
         const s = iso(gx, gy, 0.02);
         ctx.save();
-        // Slender wooden legs
         ctx.strokeStyle = "#7c4a21";
         ctx.lineWidth = 2;
         [[-8, 3], [8, 3], [-5, 9], [5, 9]].forEach(function (off) {
@@ -1568,7 +1468,6 @@
           ctx.stroke();
         });
 
-        // Rounded cushion seat
         ctx.fillStyle = seatCol;
         ctx.strokeStyle = "rgba(80, 55, 35, 0.35)";
         ctx.lineWidth = 1.4;
@@ -1577,7 +1476,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Curved backrest positioned by facing direction
         let bx = s.x;
         let by = s.y - 17;
         if (facing === "N") { bx = s.x - 5; by = s.y - 19; }
@@ -1593,11 +1491,9 @@
       }
 
       function drawHQMeetingArea() {
-        // Back chairs first (North = Mint, West = Lavender)
         drawPastelChair(-0.22, -1.12, "#bbf7d0", "#86efac", "N");
         drawPastelChair(-1.06, -0.14, "#e9d5ff", "#d8b4fe", "W");
 
-        // Enlarged Tempered Glass Table
         const tLegs = [
           [-0.60, -0.60], [0.52, -0.60], [-0.60, 0.62], [0.52, 0.62]
         ];
@@ -1614,7 +1510,6 @@
           "rgba(80, 120, 150, 0.18)"
         );
 
-        // Glass reflection highlight & briefing tablet
         const g1 = iso(-0.48, -0.44, 0.695);
         const g2 = iso(0.32, 0.36, 0.695);
         ctx.save();
@@ -1628,16 +1523,13 @@
 
         drawIsoBoxAtZ(-0.15, -0.12, 0.69, 0.30, 0.24, 0.03, "#334155", "#1e293b", "#475569");
 
-        // Front chairs after table (East = Sky Blue, South = Peach)
         drawPastelChair(0.76, -0.14, "#bae6fd", "#7dd3fc", "E");
         drawPastelChair(-0.22, 0.84, "#fed7aa", "#fdba74", "S");
       }
 
-      // === Pantry Room (Upper Cabinets, Coffee Maker, Rounded Ceramic Mugs with Saucers & Steam, Bar Stools) ===
       function drawCeramicMug(gx, gy, zBase, tick) {
         const p = iso(gx, gy, zBase);
         ctx.save();
-        // Saucer
         ctx.fillStyle = "#f1f5f9";
         ctx.strokeStyle = "#94a3b8";
         ctx.lineWidth = 1;
@@ -1646,14 +1538,12 @@
         ctx.fill();
         ctx.stroke();
 
-        // D-shaped mug handle
         ctx.strokeStyle = "#e2e8f0";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(p.x + 4.5, p.y - 3.5, 3, -Math.PI * 0.5, Math.PI * 0.5);
         ctx.stroke();
 
-        // Rounded mug body
         ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = "#cbd5e1";
         ctx.lineWidth = 1.1;
@@ -1661,13 +1551,11 @@
         ctx.fill();
         ctx.stroke();
 
-        // Dark coffee surface
         ctx.fillStyle = "#5c3415";
         ctx.beginPath();
         ctx.ellipse(p.x, p.y - 7.5, 3.8, 1.9, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Gentle rising steam
         const wave = Math.sin(tick * 3.2 + gx * 4) * 2;
         ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
         ctx.lineWidth = 1.3;
@@ -1679,7 +1567,6 @@
       }
 
       function drawPantryRoom(tick) {
-        // Checkered pantry floor tiles
         for (let ix = 0; ix < 4; ix++) {
           for (let iy = 0; iy < 4; iy++) {
             const gx = 1.72 + ix * 0.62;
@@ -1689,22 +1576,21 @@
           }
         }
 
-        // Upper wall cabinets
-        drawIsoBoxAtZ(1.88, -4.18, 1.78, 2.25, 0.45, 0.78, "#f5ebe0", "#e3d5ca", "#d5bdaf", "rgba(90,65,45,0.28)");
+        drawIsoBoxAtZ(3.52, -4.18, 1.72, 0.52, 0.22, 0.05, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.28)");
+        drawIsoBoxAtZ(3.52, -4.18, 2.06, 0.52, 0.22, 0.05, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.28)");
+        drawIsoBoxAtZ(3.52, -4.18, 1.72, 0.05, 0.22, 0.39, "#b68456", "#8d582c", "#6c401c", null);
+        drawIsoBoxAtZ(3.99, -4.18, 1.72, 0.05, 0.22, 0.39, "#b68456", "#8d582c", "#6c401c", null);
+        drawIsoBoxAtZ(3.60, -4.12, 1.77, 0.13, 0.13, 0.20, "#f59e0b", "#d97706", "#b45309", null);
+        drawIsoBoxAtZ(3.78, -4.12, 1.77, 0.15, 0.13, 0.17, "#38bdf8", "#0284c7", "#0369a1", null);
 
-        // Kitchen counter
         drawIsoBox(1.82, -4.18, 2.36, 0.72, 0.86, "#ffffff", "#e2e8f0", "#cbd5e1", "rgba(100,116,139,0.25)");
-        // Sink basin
         drawIsoBoxAtZ(3.25, -4.05, 0.86, 0.68, 0.45, 0.02, "#94a3b8", "#64748b", "#475569");
-        // Espresso / Coffee Maker
         drawIsoBoxAtZ(2.05, -4.05, 0.86, 0.48, 0.42, 0.46, "#334155", "#1e293b", "#0f172a");
         drawIsoBoxAtZ(2.12, -3.98, 1.15, 0.34, 0.32, 0.06, "#38bdf8", "#0284c7", "#0369a1");
 
-        // Two rounded ceramic mugs with saucers & steam
         drawCeramicMug(2.74, -3.76, 0.86, tick);
         drawCeramicMug(3.04, -3.76, 0.86, tick + 1.2);
 
-        // Two round bar stools
         [[2.48, -2.55], [3.08, -2.55]].forEach(function (sp) {
           const c = iso(sp[0], sp[1], 0.02);
           ctx.save();
@@ -1728,15 +1614,12 @@
         });
       }
 
-      // === Other 4 Rooms & Props (Non-Overlapping) ===
       function drawGmailRoom() {
-        // Pigeonhole Mail Sorter (top half of Gmail room)
         drawIsoBox(-4.08, 0.82, 0.68, 0.78, 1.25, "#e2e8f0", "#cbd5e1", "#94a3b8", "rgba(71,85,105,0.28)");
         const mailColors = ["#ef4444", "#3b82f6", "#f59e0b", "#10b981"];
         for (let r = 0; r < 4; r++) {
           drawIsoBoxAtZ(-3.98, 0.90 + r * 0.16, 0.82, 0.45, 0.11, 0.22, mailColors[r], mailColors[r], mailColors[r]);
         }
-        // Wooden Bookshelf (separated cleanly below Mail Sorter)
         drawIsoBox(-4.08, 1.82, 0.64, 0.68, 1.38, "#b68456", "#8d582c", "#6c401c", "rgba(70,40,15,0.3)");
         const bCols = ["#dc2626", "#2563eb", "#16a34a", "#d97706"];
         for (let i = 0; i < 4; i++) {
@@ -1745,30 +1628,23 @@
       }
 
       function drawKeepRoom() {
-        // Left binder bookcase
         drawIsoBox(-1.26, 2.55, 0.48, 1.35, 1.35, "#b68456", "#8d582c", "#6c401c", "rgba(70,40,15,0.28)");
         const kCols = ["#ef4444", "#3b82f6", "#22c55e", "#eab308"];
         for (let i = 0; i < 4; i++) {
           drawIsoBoxAtZ(-1.18, 2.66 + i * 0.28, 0.72, 0.34, 0.20, 0.42, kCols[i], kCols[i], kCols[i]);
         }
-        // Sticky-note idea desk
         drawIsoBox(-0.55, 2.55, 0.62, 1.15, 0.68, "#d9b68c", "#b68456", "#8d582c", "rgba(70,40,15,0.28)");
         drawIsoBoxAtZ(-0.42, 2.75, 0.68, 0.24, 0.24, 0.03, "#fef08a", "#fde047", "#eab308");
         drawIsoBoxAtZ(-0.32, 3.15, 0.68, 0.24, 0.24, 0.03, "#fbcfe8", "#f9a8d4", "#f472b6");
-        // Right 3-drawer metal filing cabinet (spaced cleanly from desk)
         drawIsoBox(0.22, 2.65, 0.44, 0.56, 1.05, "#cbd5e1", "#94a3b8", "#64748b", "rgba(51,65,85,0.3)");
       }
 
       function drawTasksRoom() {
-        // L-shaped workstation desk
         drawIsoBox(2.25, 1.68, 1.45, 0.68, 0.74, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.28)");
         drawIsoBox(3.02, 2.36, 0.68, 0.92, 0.74, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.28)");
 
-        // Laptop computer on desk (replacing the 2 black monitor boxes)
-        // Laptop base & keyboard deck
         drawIsoBoxAtZ(2.58, 1.88, 0.74, 0.44, 0.34, 0.03, "#e2e8f0", "#94a3b8", "#64748b", "rgba(51,65,85,0.35)");
         drawIsoBoxAtZ(2.63, 1.97, 0.77, 0.34, 0.18, 0.01, "#475569", "#334155", "#1e293b");
-        // Angled laptop display lid & glowing screen
         const lpB0 = iso(2.58, 1.88, 0.77);
         const lpB1 = iso(3.02, 1.88, 0.77);
         const lpT1 = iso(3.02, 1.78, 1.07);
@@ -1786,7 +1662,6 @@
         ctx.lineWidth = 1.6;
         ctx.stroke();
 
-        // Inner bright screen
         const scB0 = iso(2.62, 1.875, 0.80);
         const scB1 = iso(2.98, 1.875, 0.80);
         const scT1 = iso(2.98, 1.79, 1.04);
@@ -1801,7 +1676,6 @@
         ctx.fill();
         ctx.restore();
 
-        // Grounded 5-star swivel chair
         const ch = iso(2.45, 2.78, 0.02);
         ctx.save();
         ctx.strokeStyle = "#1e293b";
@@ -1820,31 +1694,23 @@
         ctx.fill();
         ctx.restore();
 
-        // Office Printer on right stand (replacing the white box)
         drawIsoBox(3.50, 1.66, 0.52, 0.58, 0.64, "#d9b68c", "#b68456", "#8d582c", "rgba(70,40,15,0.28)");
-        // Top paper feed tray & standing A4 sheets
         drawIsoBoxAtZ(3.60, 1.72, 0.88, 0.28, 0.12, 0.14, "#475569", "#334155", "#1e293b");
         drawIsoBoxAtZ(3.63, 1.75, 0.90, 0.22, 0.05, 0.18, "#ffffff", "#f1f5f9", "#e2e8f0", "rgba(100,116,139,0.35)");
-        // Main printer body & scanner lid
         drawIsoBoxAtZ(3.54, 1.74, 0.64, 0.44, 0.44, 0.24, "#f8fafc", "#cbd5e1", "#94a3b8", "rgba(51,65,85,0.32)");
         drawIsoBoxAtZ(3.54, 1.74, 0.88, 0.44, 0.44, 0.04, "#64748b", "#475569", "#334155");
-        // Front output slot & printed paper sheet
         drawIsoBoxAtZ(3.60, 2.14, 0.70, 0.28, 0.06, 0.07, "#1e293b", "#0f172a", "#0f172a");
         drawIsoBoxAtZ(3.63, 2.16, 0.71, 0.22, 0.16, 0.015, "#ffffff", "#e2e8f0", "#cbd5e1", "rgba(100,116,139,0.35)");
-        // Status LCD & buttons
         drawIsoBoxAtZ(3.86, 2.08, 0.88, 0.09, 0.08, 0.02, "#38bdf8", "#0284c7", "#0369a1");
       }
 
       function drawScheduleRoom() {
-        // Green sofa with plush seat & back cushions
         drawIsoBox(-3.82, -3.28, 1.65, 0.68, 0.44, "#4d7c5b", "#3b6147", "#2c4935", "rgba(30,50,35,0.28)");
         drawIsoBoxAtZ(-3.82, -3.28, 0.44, 1.65, 0.24, 0.46, "#5c8d6b", "#4d7c5b", "#3b6147");
         drawIsoBoxAtZ(-3.68, -2.98, 0.44, 0.42, 0.34, 0.14, "#fde68a", "#fcd34d", "#f59e0b");
         drawIsoBoxAtZ(-2.72, -2.98, 0.44, 0.42, 0.34, 0.14, "#bae6fd", "#7dd3fc", "#38bdf8");
-        // Tea table with schedule planner & mug
         drawIsoBox(-3.02, -2.35, 0.85, 0.52, 0.36, "#d9b68c", "#b68456", "#8d582c", "rgba(70,40,15,0.25)");
         drawIsoBoxAtZ(-2.85, -2.22, 0.36, 0.34, 0.24, 0.03, "#ffffff", "#e2e8f0", "#cbd5e1");
-        // Warm floor lamp
         const lp = iso(-1.95, -3.65, 0.02);
         ctx.save();
         ctx.strokeStyle = "#7c4a21";
@@ -1868,11 +1734,9 @@
       }
 
       function drawCorridorProps() {
-        // Water dispenser (top corridor between Schedule and Pantry)
         drawIsoBox(0.16, -4.08, 0.36, 0.36, 0.82, "#f8fafc", "#e2e8f0", "#cbd5e1", "rgba(71,85,105,0.25)");
         drawIsoBoxAtZ(0.22, -4.02, 0.82, 0.24, 0.24, 0.32, "#7dd3fc", "#38bdf8", "#0284c7");
 
-        // Coat rack (left corridor below Gmail)
         const cr = iso(-3.92, 2.98, 0.02);
         ctx.save();
         ctx.strokeStyle = "#7c4a21";
@@ -1890,17 +1754,14 @@
         ctx.restore();
       }
 
-      // === Enlarged & Recognizable Corner Freesia and Rose Pots ===
       function drawCornerFlowerPot(gx, gy, flowerType) {
         const p = iso(gx, gy, 0.04);
         ctx.save();
-        // Shadow
         ctx.fillStyle = "rgba(60, 36, 14, 0.2)";
         ctx.beginPath();
         ctx.ellipse(p.x, p.y + 4, 21, 11.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Sculpted terracotta pot
         ctx.fillStyle = "#c86d44";
         ctx.strokeStyle = "#7c3a1d";
         ctx.lineWidth = 1.6;
@@ -1913,14 +1774,12 @@
         ctx.fill();
         ctx.stroke();
 
-        // Pot rim
         ctx.fillStyle = "#da7d52";
         drawRoundedRectPath(ctx, p.x - 18, p.y - 20, 36, 6, 3);
         ctx.fill();
         ctx.stroke();
 
         if (flowerType === "freesia") {
-          // Sword-like leaves
           ctx.strokeStyle = "#3f7d32";
           ctx.lineWidth = 2.8;
           [[-11, -38], [-5, -44], [6, -42], [12, -35]].forEach(function (lf) {
@@ -1929,7 +1788,6 @@
             ctx.quadraticCurveTo(p.x + lf[0] * 0.5, p.y - 28, p.x + lf[0], p.y + lf[1]);
             ctx.stroke();
           });
-          // Arched stems + tiered yellow trumpet freesia blossoms
           const blooms = [
             [-9, -36], [-4, -42], [2, -45], [8, -40], [13, -34]
           ];
@@ -1947,14 +1805,12 @@
             ctx.fill();
           });
         } else {
-          // Lush dark-green rose foliage
           ctx.fillStyle = "#2f6b2e";
           [[-11, -24], [11, -24], [-6, -32], [6, -32], [0, -28]].forEach(function (lf) {
             ctx.beginPath();
             ctx.ellipse(p.x + lf[0], p.y + lf[1], 8.5, 5.5, 0.3, 0, Math.PI * 2);
             ctx.fill();
           });
-          // Multi-layered red rose blossoms with spiral highlights
           const roses = [
             [-9, -30], [9, -30], [0, -39], [-4, -24], [5, -24]
           ];
@@ -1977,14 +1833,12 @@
         ctx.restore();
       }
 
-      // === Enlarged 1.5x Characters (uspecial & 4everbae) ===
       function drawCharacter(actor, tick) {
         const pos = iso(actor.gx, actor.gy, 0.02);
         const moving = actor.waypoints && actor.waypoints.length > 0;
         const bob = moving ? Math.abs(Math.sin(actor.walkPhase)) * 6 : Math.sin(tick * 2.5 + actor.walkPhase) * 1.6;
         const sp = sprites[actor.id];
 
-        // Ground shadow
         ctx.save();
         ctx.fillStyle = "rgba(48, 30, 14, 0.24)";
         ctx.beginPath();
@@ -2005,17 +1859,14 @@
           }
           ctx.restore();
         } else {
-          // 1.5x Vector Chibi Character
           const isMale = actor.id === "uspecial";
           const y0 = pos.y - bob;
           ctx.save();
 
-          // Legs
           ctx.fillStyle = isMale ? "#1e293b" : "#fde6d0";
           ctx.fillRect(pos.x - 9, y0 - 16, 6, 16);
           ctx.fillRect(pos.x + 3, y0 - 16, 6, 16);
 
-          // Outfit
           ctx.fillStyle = isMale ? "#334155" : "#f5ebe0";
           ctx.strokeStyle = "#36281c";
           ctx.lineWidth = 1.8;
@@ -2023,20 +1874,17 @@
           ctx.fill();
           ctx.stroke();
 
-          // Head
           ctx.fillStyle = "#fde6d0";
           ctx.beginPath();
           ctx.arc(pos.x, y0 - 68, 22, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
-          // Hair
           ctx.fillStyle = isMale ? "#3b2314" : "#5c3418";
           ctx.beginPath();
           ctx.arc(pos.x, y0 - 72, 22.8, Math.PI, 0);
           ctx.fill();
 
-          // Eyes
           ctx.fillStyle = "#2b1d12";
           ctx.beginPath();
           ctx.arc(pos.x - 7, y0 - 67, 2.6, 0, Math.PI * 2);
@@ -2045,7 +1893,6 @@
           ctx.restore();
         }
 
-        // Name Tag Pill
         ctx.save();
         ctx.font = "800 12.5px -apple-system, sans-serif";
         const tw = ctx.measureText(actor.name).width + 18;
@@ -2060,7 +1907,6 @@
         ctx.fillText(actor.name, pos.x, pos.y + 22.5);
         ctx.restore();
 
-        // Speech bubble
         if (actor.bubble && performance.now() < actor.bubbleUntil) {
           ctx.save();
           ctx.font = "700 12px -apple-system, sans-serif";
@@ -2080,14 +1926,11 @@
         }
       }
 
-      // === Main Scene Render ===
       function renderScene(tick) {
         ctx.clearRect(0, 0, canvasW, canvasH);
 
-        // Floor slab & walnut wooden trim
         drawIsoBox(-4.40, -4.40, 8.80, 8.80, -0.32, "#f3e7d3", "#c89d72", "#9e6b3e", "rgba(92,52,21,0.35)");
 
-        // Wood plank floor lines & subtle cross seams
         ctx.save();
         ctx.strokeStyle = "rgba(150, 110, 70, 0.16)";
         ctx.lineWidth = 1;
@@ -2110,7 +1953,6 @@
         }
         ctx.restore();
 
-        // Warm diagonal sunlight beams from both windows
         ctx.save();
         ctx.fillStyle = "rgba(255, 248, 224, 0.26)";
         const sl1 = iso(-4.20, -2.20, 0.002);
@@ -2138,28 +1980,23 @@
         ctx.fill();
         ctx.restore();
 
-        // Back-Left & Back-Right Outer Walls with Top Trim & Wainscoting Baseboard
         drawIsoBox(-4.40, -4.40, 0.18, 8.80, 3.05, "#e7d3b8", "#b68456", "#d8b48a", "rgba(92,52,21,0.3)");
         drawIsoBox(-4.22, -4.40, 8.62, 0.18, 3.05, "#e7d3b8", "#d8b48a", "#8d582c", "rgba(92,52,21,0.3)");
         drawIsoBox(-4.22, -4.22, 0.06, 8.62, 0.45, "#c89d72", "#9e6b3e", "#b68456", "rgba(92,52,21,0.22)");
         drawIsoBox(-4.22, -4.22, 8.62, 0.06, 0.45, "#c89d72", "#b68456", "#7c4a21", "rgba(92,52,21,0.22)");
 
-        // Windows, Wall Art Frames & Real-Time Wall Clock
         drawDetailedLeftWindow(-2.25, 0.25);
         drawDetailedRightWindow(-2.15, 0.35);
         drawLeftWallArt(0.62, 1.98, "geometric");
         drawRightWallArt(-3.55, -2.42, "landscape");
         drawRightWallArt(0.58, 1.68, "worldmap");
-        drawRealtimeWallClock(2.12, 2.72);
+        drawRealtimeWallClock(2.12, 2.34);
 
-        // Back Corner Flower Pots (Top-Left Freesia, Top-Center Rose)
         drawCornerFlowerPot(-3.88, -3.88, "freesia");
         drawCornerFlowerPot(1.06, -3.88, "rose");
 
-        // Corridor Props (Water Dispenser & Coat Rack)
         drawCorridorProps();
 
-        // 5 Independent Enclosed Rooms & Open-Concept Central HQ
         drawScheduleRoom();
         drawPantryRoom(tick);
         drawRoomWalls();
@@ -2168,11 +2005,9 @@
         drawKeepRoom();
         drawTasksRoom();
 
-        // Front Corner Flower Pots (Bottom-Left Freesia, Bottom-Right Rose)
         drawCornerFlowerPot(-3.88, 3.88, "freesia");
         drawCornerFlowerPot(3.96, 3.88, "rose");
 
-        // Click target ripple ring
         if (clickRipple && performance.now() < clickRipple.until) {
           const rp = iso(clickRipple.gx, clickRipple.gy, 0.02);
           const progress = 1 - (clickRipple.until - performance.now()) / 900;
@@ -2185,7 +2020,6 @@
           ctx.restore();
         }
 
-        // Depth-sort characters by (gx + gy)
         const sortedActors = actors.slice().sort(function (a, b) {
           return (a.gx + a.gy) - (b.gx + b.gy);
         });
@@ -2194,7 +2028,6 @@
         });
       }
 
-      // === Floating Room Pins & Responsive Resize ===
       function buildPins() {
         pinLayer.innerHTML = "";
         Object.keys(ZONES).forEach(function (zk) {
@@ -2263,7 +2096,7 @@
         const safe = findNearestWalkable(pt.gx, pt.gy);
         clickRipple = { gx: safe.gx, gy: safe.gy, until: performance.now() + 900 };
 
-        assignActorDestination(actors[0], safe.gx, safe.gy);
+        assignActorDestination(actors[0], safe.gx, safe.gy, "📍 이동할게요!");
         const companionTarget = findNearestWalkable(safe.gx + 0.55, safe.gy - 0.35);
         assignActorDestination(actors[1], companionTarget.gx, companionTarget.gy);
       });
@@ -2304,7 +2137,6 @@
         }
       }
 
-      // === Right Panel Rendering ===
       function escapeHtml(str) {
         return String(str || "")
           .replace(/&/g, "&amp;")
@@ -2433,7 +2265,6 @@
         }
       }
 
-      // === Event Bindings ===
       document.querySelectorAll(".tab-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           selectZone(btn.getAttribute("data-zone"));
@@ -2504,7 +2335,7 @@
       // === Animation & Autonomous Patrol Loop ===
       let lastTime = performance.now();
       function loop(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        const dt = Math.min(0.05, Math.max(0.008, (now - lastTime) / 1000));
         lastTime = now;
         const tick = now * 0.001;
 
@@ -2516,36 +2347,54 @@
               const dy = target.gy - actor.gy;
               const dist = Math.hypot(dx, dy);
 
-              if (dist < 0.06) {
+              if (dist < 0.075) {
                 actor.gx = target.gx;
                 actor.gy = target.gy;
                 actor.waypoints.shift();
               } else {
-                const speed = 1.85;
+                const speed = 2.15;
                 const step = Math.min(dist, speed * dt);
                 const nextX = actor.gx + (dx / dist) * step;
                 const nextY = actor.gy + (dy / dist) * step;
-                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.9)) {
+
+                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.82)) {
                   actor.gx = nextX;
                   actor.gy = nextY;
                 } else {
-                  const finalGoal = actor.waypoints[actor.waypoints.length - 1];
-                  actor.waypoints = finalGoal ? computePath(actor.gx, actor.gy, finalGoal.gx, finalGoal.gy) : [];
+                  const canSlideX = !isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.82);
+                  const canSlideY = !isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.82);
+                  if (canSlideX) {
+                    actor.gx = nextX;
+                  } else if (canSlideY) {
+                    actor.gy = nextY;
+                  } else {
+                    const finalGoal = actor.waypoints[actor.waypoints.length - 1];
+                    actor.waypoints = finalGoal ? computePath(actor.gx, actor.gy, finalGoal.gx, finalGoal.gy) : [];
+                  }
                 }
-                actor.facingLeft = (dx - dy) < 0;
-                actor.walkPhase += dt * 11;
+
+                if (Math.abs(dx - dy) > 0.015) {
+                  actor.facingLeft = (dx - dy) < 0;
+                }
+                actor.walkPhase += dt * 12;
               }
-            } else if (now > actor.nextRoamAt) {
+            } else if (now >= actor.nextRoamAt) {
               const zoneKeys = Object.keys(ZONES);
               const pick = ZONES[zoneKeys[Math.floor(Math.random() * zoneKeys.length)]];
               const spot = idx === 0 ? pick.spots.uspecial : pick.spots["4everbae"];
-              assignActorDestination(actor, spot.gx, spot.gy);
-              actor.nextRoamAt = now + 7000 + Math.random() * 4000;
+              const jitter = findNearestWalkable(
+                spot.gx + (Math.random() - 0.5) * 0.55,
+                spot.gy + (Math.random() - 0.5) * 0.55
+              );
+              assignActorDestination(actor, jitter.gx, jitter.gy);
+              actor.nextRoamAt = now + 4500 + Math.random() * 2500;
             }
           });
 
           renderScene(tick);
-        } catch (err) {}
+        } catch (err) {
+          console.error(err);
+        }
 
         requestAnimationFrame(loop);
       }
