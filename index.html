@@ -5,7 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:; manifest-src 'self';" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="합동 비서실" />
+  <meta name="theme-color" content="#7c4a21" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -1056,24 +1064,89 @@
         return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
       }
 
-      function playChimeSound(isReturnAlert) {
+      // === Web Audio 기반 휴식 종료 벨소리 ===
+      // iOS Safari는 사용자 조작이 있었던 시점에 만든 AudioContext만 소리를 낼 수 있으므로,
+      // 하나의 컨텍스트를 공유하고 Pantry 버튼·탭 상호작용 때 미리 깨워(unlock) 둡니다.
+      let sharedAudioCtx = null;
+
+      function getAudioContext() {
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const actx = new AudioCtx();
+          if (!AudioCtx) return null;
+          if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+            sharedAudioCtx = new AudioCtx();
+          }
+          return sharedAudioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function unlockAudioContext() {
+        const actx = getAudioContext();
+        if (!actx) return;
+        try {
+          if (actx.state === "suspended" && typeof actx.resume === "function") {
+            const resumed = actx.resume();
+            if (resumed && typeof resumed.catch === "function") resumed.catch(function () {});
+          }
+        } catch (e) {}
+      }
+
+      // 2음(도-미) 벨소리: 부드럽게 울린 뒤 약 0.6초에 걸쳐 사라집니다.
+      function playPantryBellChime() {
+        try {
+          const actx = getAudioContext();
+          if (!actx) return;
+          if (typeof actx.resume === "function") {
+            const resumed = actx.resume();
+            if (resumed && typeof resumed.catch === "function") resumed.catch(function () {});
+          }
+          const startAt = actx.currentTime + 0.02;
+          const notes = [
+            { freq: 523.25, offset: 0.0 },   // C5
+            { freq: 659.25, offset: 0.34 }   // E5
+          ];
+          notes.forEach(function (note) {
+            const osc = actx.createOscillator();
+            const gain = actx.createGain();
+            const noteAt = startAt + note.offset;
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(note.freq, noteAt);
+            gain.gain.setValueAtTime(0.0001, noteAt);
+            gain.gain.exponentialRampToValueAtTime(0.18, noteAt + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, noteAt + 0.6);
+            osc.connect(gain);
+            gain.connect(actx.destination);
+            osc.start(noteAt);
+            osc.stop(noteAt + 0.64);
+          });
+        } catch (e) {}
+      }
+
+      function playChimeSound(isReturnAlert) {
+        try {
+          const actx = getAudioContext();
+          if (!actx) return;
+          if (typeof actx.resume === "function") {
+            const resumed = actx.resume();
+            if (resumed && typeof resumed.catch === "function") resumed.catch(function () {});
+          }
+          const baseAt = actx.currentTime + 0.02;
           const notes = isReturnAlert ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25];
           notes.forEach(function (freq, i) {
             const osc = actx.createOscillator();
             const gain = actx.createGain();
+            const at = baseAt + i * 0.16;
             osc.type = "sine";
-            osc.frequency.setValueAtTime(freq, actx.currentTime + i * 0.16);
-            gain.gain.setValueAtTime(0.001, actx.currentTime + i * 0.16);
-            gain.gain.exponentialRampToValueAtTime(0.14, actx.currentTime + i * 0.16 + 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + i * 0.16 + 0.42);
+            osc.frequency.setValueAtTime(freq, at);
+            gain.gain.setValueAtTime(0.001, at);
+            gain.gain.exponentialRampToValueAtTime(0.14, at + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, at + 0.42);
             osc.connect(gain);
             gain.connect(actx.destination);
-            osc.start(actx.currentTime + i * 0.16);
-            osc.stop(actx.currentTime + i * 0.16 + 0.45);
+            osc.start(at);
+            osc.stop(at + 0.45);
           });
         } catch (e) {}
       }
@@ -1128,7 +1201,8 @@
             breakIntervalId = null;
             breakRemainingSec = 0;
             breakFinished = true;
-            playChimeSound(true);
+            unlockAudioContext();
+            playPantryBellChime();
             updateBreakUI();
             showToast("🔔 15분 휴식이 끝났어요! 자리로 복귀할 시간입니다.");
             assignActorDestination(actors[0], ZONES.hq.spots.uspecial.gx, ZONES.hq.spots.uspecial.gy, "🔔 15분 휴식 끝! 다시 집중해 볼까요?");
@@ -2910,6 +2984,7 @@
 
         document.getElementById("btnOpenZoneExternal").addEventListener("click", function () {
           if (zk === "pantry") {
+            unlockAudioContext();
             triggerCoffeeBreakDialogueAndTimer();
           } else {
             window.open(z.url, "_blank", "noopener");
@@ -3090,8 +3165,17 @@
 
       document.querySelectorAll(".tab-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
+          if (btn.getAttribute("data-zone") === "pantry") unlockAudioContext();
           selectZone(btn.getAttribute("data-zone"));
         });
+      });
+
+      // 첫 사용자 조작 시 Web Audio 컨텍스트를 미리 깨워 두어 15분 뒤 종료 벨소리가 날 수 있게 합니다.
+      ["pointerdown", "touchstart", "keydown"].forEach(function (evtName) {
+        window.addEventListener(evtName, unlockAudioContext, { passive: true });
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") unlockAudioContext();
       });
 
       const btnRefreshStudy = document.getElementById("btnRefreshStudy");
