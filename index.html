@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>uspecial & 4everbae 합동 비서실 미리보기</title>
+  <title>uspecial & 4everbae 합동 비서실</title>
+  <!-- Google Identity Services (최초 1회 Client ID 등록용 공식 스크립트) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg-cream: #f7f1e7;
@@ -18,33 +20,38 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
       background: linear-gradient(135deg, var(--bg-cream), var(--bg-warm));
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
 
+    /* 상단 헤더 및 탭 네비게이션 */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 20px;
-      background: rgba(255, 251, 245, 0.92);
+      padding: 12px 22px;
+      background: rgba(255, 251, 245, 0.94);
       border-bottom: 1px solid var(--border-soft);
+      backdrop-filter: blur(8px);
       flex-wrap: wrap;
       gap: 10px;
+      z-index: 20;
     }
 
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.05rem; font-weight: 800; }
-    .badge {
-      font-size: 0.76rem;
+    .brand h1 { font-size: 1.06rem; font-weight: 800; color: var(--text-main); }
+    .brand span {
+      font-size: 0.78rem;
       background: #efe3d2;
       color: var(--accent-brown);
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-weight: 700;
     }
@@ -54,16 +61,19 @@
       border: 1px solid var(--border-soft);
       background: #fffaf3;
       color: var(--text-main);
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
+    .tab-btn:hover { background: #f3e7d6; }
     .tab-btn.active {
       background: var(--accent-brown);
       color: #fff;
       border-color: var(--accent-brown);
+      box-shadow: 0 3px 10px rgba(139, 90, 43, 0.25);
     }
 
     .status-pill {
@@ -72,35 +82,39 @@
       gap: 6px;
       background: #fff;
       border: 1px solid var(--border-soft);
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       color: var(--text-main);
     }
+    .status-pill:hover { background: #f5ebd9; }
     .dot {
       width: 9px;
       height: 9px;
       border-radius: 50%;
       background: #38a169;
+      box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.2);
     }
-    .dot.ready { background: #2b6cb0; }
+    .dot.connected { background: #2b6cb0; box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.22); }
 
+    /* 메인 2단 그리드 */
     .main-grid {
       flex: 1;
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
+      grid-template-columns: 1.58fr 1fr;
       gap: 16px;
       padding: 16px 20px;
-      max-width: 1480px;
+      max-width: 1520px;
       width: 100%;
       margin: 0 auto;
     }
-    @media (max-width: 980px) {
+    @media (max-width: 1024px) {
       .main-grid { grid-template-columns: 1fr; }
     }
 
+    /* 좌측 2.5D 디오라마 스테이지 */
     .diorama-card {
       background: var(--panel-bg);
       border: 1px solid var(--border-soft);
@@ -109,15 +123,16 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      min-height: 520px;
+      min-height: 560px;
     }
 
     .diorama-stage {
       position: relative;
       flex: 1;
       width: 100%;
-      min-height: 460px;
+      min-height: 500px;
       background: radial-gradient(circle at 50% 42%, #fbf6ee 0%, #eadcc8 100%);
+      overflow: hidden;
     }
 
     canvas#officeCanvas {
@@ -132,6 +147,7 @@
       pointer-events: none;
     }
 
+    /* 20% 축소된 겹침 방지 공간 핀 */
     .room-pin {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -141,44 +157,54 @@
       border: 1.5px solid rgba(255, 245, 230, 0.85);
       border-radius: 999px;
       padding: 3px 9px;
-      font-size: 0.7rem;
+      font-size: 0.70rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 4px 10px rgba(45, 30, 15, 0.2);
+      box-shadow: 0 4px 10px rgba(45, 30, 15, 0.22);
+      transition: transform 0.16s ease, background 0.16s ease;
     }
-    .room-pin.active, .room-pin:hover {
+    .room-pin:hover, .room-pin.active {
       background: #c06c28;
-      transform: translate(-50%, -106%) scale(1.05);
+      transform: translate(-50%, -108%) scale(1.06);
+      z-index: 10;
     }
 
+    /* 하단 비서 지시 입력바 */
     .command-bar {
       display: flex;
       gap: 8px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       background: #fbf5ec;
       border-top: 1px solid var(--border-soft);
     }
     .command-bar input {
       flex: 1;
       border: 1px solid var(--border-soft);
-      border-radius: 11px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 0.86rem;
       background: #fff;
+      color: var(--text-main);
     }
     .command-bar button {
       background: var(--accent-brown);
       color: #fff;
       border: none;
-      border-radius: 11px;
-      padding: 8px 15px;
-      font-size: 0.84rem;
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .side-panel { display: flex; flex-direction: column; gap: 14px; }
+    /* 우측 패널 */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
     .card {
       background: var(--panel-bg);
       border: 1px solid var(--border-soft);
@@ -186,14 +212,15 @@
       padding: 16px 18px;
       box-shadow: var(--shadow-soft);
     }
+
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       gap: 8px;
     }
-    .card-title { font-size: 0.98rem; font-weight: 800; }
+    .card-title { font-size: 1rem; font-weight: 800; color: var(--text-main); }
     .card-sub { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 12px; line-height: 1.45; }
 
     .btn-sm {
@@ -210,6 +237,7 @@
       align-items: center;
       gap: 4px;
     }
+    .btn-sm:hover { background: #f2e5d3; }
     .btn-primary {
       background: var(--accent-brown);
       color: #fff;
@@ -221,6 +249,34 @@
       border-color: var(--accent-blue);
     }
 
+    .briefing-box {
+      background: #fffaf2;
+      border: 1px solid #e6d7c3;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      margin-bottom: 6px;
+    }
+    .briefing-item {
+      padding: 6px 0;
+      border-bottom: 1px dashed #e5d6c1;
+    }
+    .briefing-item:last-child { border-bottom: none; }
+
+    .toast-banner {
+      background: #fefcbf;
+      border: 1px solid #ecc94b;
+      color: #744210;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .toast-banner.show { display: block; }
+
     .todo-add { display: flex; gap: 6px; margin-bottom: 10px; }
     .todo-add input {
       flex: 1;
@@ -229,7 +285,14 @@
       padding: 7px 10px;
       font-size: 0.83rem;
     }
-    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; }
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
     .todo-list li {
       display: flex;
       align-items: center;
@@ -244,7 +307,7 @@
 
     textarea.memo-area {
       width: 100%;
-      min-height: 86px;
+      min-height: 92px;
       border: 1px solid var(--border-soft);
       border-radius: 12px;
       padding: 10px 12px;
@@ -252,8 +315,10 @@
       font-family: inherit;
       resize: vertical;
       background: #fff;
+      color: var(--text-main);
     }
 
+    /* 설정 모달 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -268,37 +333,54 @@
     .modal-box {
       background: #fffaf3;
       border: 1px solid var(--border-soft);
-      border-radius: 22px;
+      border-radius: 24px;
       width: 100%;
-      max-width: 450px;
-      padding: 22px;
+      max-width: 470px;
+      padding: 22px 24px;
       box-shadow: 0 20px 50px rgba(35, 22, 10, 0.25);
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
-    .close-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; }
+    .modal-head h2 { font-size: 1.08rem; font-weight: 800; }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.35rem;
+      cursor: pointer;
+      color: var(--text-sub);
+    }
     .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.83rem; font-weight: 700; margin-bottom: 6px; }
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
     .form-group input[type="text"],
     .form-group input[type="file"] {
       width: 100%;
       border: 1px solid var(--border-soft);
-      border-radius: 11px;
-      padding: 9px 12px;
+      border-radius: 12px;
+      padding: 10px 12px;
       background: #fff;
-      font-size: 0.83rem;
+      font-size: 0.84rem;
     }
-    .helper-text { font-size: 0.75rem; color: var(--text-sub); margin-top: 5px; line-height: 1.45; }
-    .oauth-box {
+    .helper-text {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+    .oauth-status-box {
       background: #f4ece0;
       border: 1px solid #e1d1bc;
-      border-radius: 11px;
-      padding: 9px 11px;
-      font-size: 0.78rem;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
       margin-top: 8px;
       display: flex;
       justify-content: space-between;
@@ -310,11 +392,12 @@
       background: var(--accent-brown);
       color: #fff;
       border: none;
-      border-radius: 13px;
-      padding: 11px;
-      font-size: 0.9rem;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.92rem;
       font-weight: 800;
       cursor: pointer;
+      margin-top: 6px;
     }
   </style>
 </head>
@@ -322,10 +405,10 @@
   <header>
     <div class="brand">
       <h1>🏢 uspecial & 4everbae 합동 비서실</h1>
-      <span class="badge" id="clockBadge">--:--</span>
+      <span id="clockBadge">--:--</span>
     </div>
     <nav class="room-tabs" id="roomTabs"></nav>
-    <button class="status-pill" id="openSettingsBtn">
+    <button class="status-pill" id="openSettingsBtn" title="Google OAuth Client ID 1회 등록 및 캐릭터 설정">
       <span class="dot" id="statusDot"></span>
       <span id="statusText">6개 방 가동</span>
     </button>
@@ -338,57 +421,59 @@
         <div class="pin-layer" id="pinLayer"></div>
       </div>
       <form class="command-bar" id="commandForm">
-        <input type="text" id="commandInput" placeholder="예: 탕비실 이동, 일정 확인, 새 할 일 입력..." />
+        <input type="text" id="commandInput" placeholder="비서에게 지시하거나 빠른 메모를 남기세요 (예: 탕비실 이동, 브리핑 갱신)..." />
         <button type="submit">전달</button>
       </form>
     </section>
 
     <aside class="side-panel">
+      <div class="toast-banner" id="toastBanner"></div>
       <div class="card" id="roomDetailCard"></div>
       <div class="card">
         <div class="card-header">
           <span class="card-title">📝 구역별 체크리스트 & 메모</span>
-          <button class="btn-sm" id="resetDemoBtn">초기화</button>
+          <button class="btn-sm" id="syncNowBtn">🔄 지금 동기화</button>
         </div>
         <div class="todo-add">
           <input type="text" id="newTodoInput" placeholder="새 할 일 추가..." />
           <button class="btn-sm btn-primary" id="addTodoBtn">추가</button>
         </div>
         <ul class="todo-list" id="todoList"></ul>
-        <div style="margin-top: 10px;">
-          <textarea class="memo-area" id="roomMemoArea" placeholder="이 방의 메모를 입력하세요..."></textarea>
+        <div style="margin-top: 12px;">
+          <textarea class="memo-area" id="roomMemoArea" placeholder="이 방의 빠른 메모를 적어두면 자동 저장됩니다..."></textarea>
         </div>
       </div>
     </aside>
   </main>
 
+  <!-- 연동 설정 & 캐릭터 커스텀 모달 (최초 1회 Client ID 등록) -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-head">
         <h2>⚙️ 연동 설정 & 캐릭터 커스텀</h2>
-        <button class="close-btn" id="closeSettingsBtn">×</button>
+        <button class="close-btn" id="closeSettingsBtn">&times;</button>
       </div>
 
       <div class="form-group">
-        <label for="googleClientIdInput">🌐 Google OAuth Client ID (1회 등록)</label>
+        <label for="googleClientIdInput">🌐 Google OAuth Client ID (최초 1회만 입력)</label>
         <input type="text" id="googleClientIdInput" placeholder="예: 1234567890-abcde.apps.googleusercontent.com" />
         <p class="helper-text">
-          임시 토큰을 매시간 넣지 않고 Client ID만 1회 저장해 관리합니다.
+          매시간 토큰을 새로 넣을 필요 없이 Web Application Client ID만 1회 저장한 뒤 로그인 버튼을 누르면 자동 연동됩니다.
         </p>
-        <div class="oauth-box">
+        <div class="oauth-status-box">
           <span id="oauthStateLabel">상태: Client ID 미등록</span>
-          <button type="button" class="btn-sm btn-google" id="saveClientIdBtn">Client ID 저장</button>
+          <button type="button" class="btn-sm btn-google" id="googleLoginBtn">🔐 Google 로그인 연동</button>
         </div>
       </div>
 
       <div class="form-group">
-        <label for="uspecialFileInput">👦 uspecial 이미지 교체 (./uspecial.png)</label>
-        <input type="file" id="uspecialFileInput" accept="image/*" />
+        <label for="uspecialFileInput">👦 uspecial PNG/GIF 교체 (기본: ./uspecial.png)</label>
+        <input type="file" id="uspecialFileInput" accept="image/png,image/gif,image/webp" />
       </div>
 
       <div class="form-group">
-        <label for="foreverbaeFileInput">👧 4everbae 이미지 교체 (./4everbae.png)</label>
-        <input type="file" id="foreverbaeFileInput" accept="image/*" />
+        <label for="foreverbaeFileInput">👧 4everbae PNG/GIF 교체 (기본: ./4everbae.png)</label>
+        <input type="file" id="foreverbaeFileInput" accept="image/png,image/gif,image/webp" />
       </div>
 
       <button type="button" class="save-btn" id="saveSettingsBtn">설정 저장하기</button>
@@ -396,9 +481,1029 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'uspecial_4everbae_preview_v1';
+    const STORAGE_KEY = 'uspecial_4everbae_office_v10';
 
     const ROOMS = [
-      { id: 'hq', label: '🏛️ HQ 본부', pinText: '🏛️ HQ', gx: -0.2, gy: -0.2, py: -60, desc: '칸막이와 4인용 회의 테이블이 있는 중앙 본부입니다.', url: 'https://workspace.google.com/', linkLabel: 'Workspace 열기 ↗' },
-      { id: 'gmail', label: '📮 Gmail', pinText: '📮 Gmail', gx: -3.2, gy: 1.5, py: -52, desc: '사내 우체통 구역입니다. 메일 함과 회신 일정을 관리합니다.', url: 'https://mail.google.com/', linkLabel: 'Gmail 열기 ↗' },
-      { id: 'tasks', label: '✅ 할일', pinText: '✅ 할일', gx: 2.3, gy: 2.1, py: -56, desc: 'L자형 듀얼 모니터 책상 구역입니다. 오늘 할 일을 정리합니다.', url: '
+      {
+        id: 'hq',
+        label: '🏛️ HQ 본부',
+        pinText: '🏛️ HQ',
+        gx: -0.1, gy: -0.2, pinOffsetY: -62,
+        desc: '낮은 원목·유리 칸막이와 4인용 회의 테이블이 배치된 합동 비서실 중앙 본부입니다.',
+        linkLabel: 'Google Workspace 열기 ↗',
+        linkUrl: 'https://workspace.google.com/'
+      },
+      {
+        id: 'gmail',
+        label: '📮 Gmail',
+        pinText: '📮 Gmail',
+        gx: -3.1, gy: 1.5, pinOffsetY: -56,
+        desc: '우편 분류함(Pigeonhole Mail Sorter)과 메일 스탠딩 데스크가 설치된 메일 커뮤니케이션 부스입니다.',
+        linkLabel: 'Gmail 열기 ↗',
+        linkUrl: 'https://mail.google.com/'
+      },
+      {
+        id: 'tasks',
+        label: '✅ 할일',
+        pinText: '✅ 할일',
+        gx: 2.3, gy: 2.0, pinOffsetY: -60,
+        desc: 'L자형 듀얼 모니터 워크스테이션과 바닥에 밀착된 인체공학 회전의자가 갖춰진 집중 업무 부스입니다.',
+        linkLabel: 'Google Tasks 열기 ↗',
+        linkUrl: 'https://tasks.google.com/'
+      },
+      {
+        id: 'schedule',
+        label: '📅 일정',
+        pinText: '📅 일정',
+        gx: -2.4, gy: -2.6, pinOffsetY: -54,
+        desc: '낮은 파티션 안쪽 패브릭 소파와 탁상 캘린더 테이블이 놓인 일정 라운지입니다.',
+        linkLabel: 'Google Calendar 열기 ↗',
+        linkUrl: 'https://calendar.google.com/'
+      },
+      {
+        id: 'keep',
+        label: '💡 Keep',
+        pinText: '💡 Keep',
+        gx: -0.4, gy: 2.9, pinOffsetY: -50,
+        desc: '컬러 바인더 책장과 스티키 노트 데스크가 구비된 아이디어 아카이브 부스입니다.',
+        linkLabel: 'Google Keep 열기 ↗',
+        linkUrl: 'https://keep.google.com/'
+      },
+      {
+        id: 'pantry',
+        label: '☕ 탕비실',
+        pinText: '☕ 탕비실',
+        gx: 3.1, gy: -2.5, pinOffsetY: -60,
+        desc: '독립된 우드·유리 파티션 방 안에 상부 수납장, 싱크대, 커피메이커, 찻잔과 피어오르는 김, 둥근 바 스툴이 구비된 전용 탕비실입니다.',
+        linkLabel: '휴식 타이머(10분) 시작',
+        linkUrl: '#pantry-break'
+      }
+    ];
+
+    const defaultState = {
+      activeRoom: 'hq',
+      clientId: '',
+      todos: {
+        hq: [{ text: '오전 합동 브리핑 및 핵심 현안 점검', done: false }],
+        gmail: [{ text: '중요 발주처 및 프로젝트 수신 메일 확인', done: false }],
+        tasks: [{ text: '오늘 마감 기술 검토서 및 보고서 정리', done: false }],
+        schedule: [{ text: '주간 회의 및 외부 위원회 일정 확인', done: false }],
+        keep: [{ text: '아이디어 메모 분류 및 태그 정리', done: false }],
+        pantry: [{ text: '따뜻한 아메리카노 한 잔과 스트레칭', done: false }]
+      },
+      memos: {
+        hq: 'uspecial & 4everbae 합동 비서실 가동 중.',
+        gmail: '우편 분류함 및 발송 트레이 정리 완료',
+        tasks: '',
+        schedule: '',
+        keep: '',
+        pantry: '전용 탕비실 커피메이커 예열 완료 · 노란 프리지아 & 빨간 장미 화분 관리'
+      },
+      customImages: { uspecial: '', foreverbae: '' },
+      liveData: { mails: [], events: [], tasks: [], lastSync: '' }
+    };
+
+    let state = loadState();
+    let accessToken = '';
+    let tokenExpiresAt = 0;
+    let tokenClient = null;
+    let refreshTimer = null;
+
+    function showBanner(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          todos: { ...defaultState.todos, ...(parsed.todos || {}) },
+          memos: { ...defaultState.memos, ...(parsed.memos || {}) },
+          customImages: { ...defaultState.customImages, ...(parsed.customImages || {}) },
+          liveData: { ...defaultState.liveData, ...(parsed.liveData || {}) }
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ================= Google Identity Services ================= */
+    function initGoogleTokenClient(silent = false) {
+      const cid = (state.clientId || '').trim();
+      if (!cid) {
+        updateOAuthUI();
+        return;
+      }
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        if (!silent) showBanner('⏳ Google 로그인 스크립트를 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
+        return;
+      }
+
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: cid,
+        scope: [
+          'https://www.googleapis.com/auth/gmail.readonly',
+          'https://www.googleapis.com/auth/calendar.readonly',
+          'https://www.googleapis.com/auth/tasks.readonly'
+        ].join(' '),
+        callback: async (resp) => {
+          if (resp && resp.access_token) {
+            accessToken = resp.access_token;
+            const expiresIn = Number(resp.expires_in || 3600);
+            tokenExpiresAt = Date.now() + (expiresIn - 180) * 1000;
+            scheduleSilentRefresh(expiresIn);
+            updateOAuthUI();
+            showBanner('✅ Google 계정 연동 및 자동 갱신이 활성화되었습니다.');
+            await syncGoogleData();
+          }
+        }
+      });
+
+      tokenClient.requestAccessToken({ prompt: silent ? 'none' : 'consent' });
+    }
+
+    function scheduleSilentRefresh(expiresInSec) {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      const waitMs = Math.max(60000, (expiresInSec - 240) * 1000);
+      refreshTimer = setTimeout(() => {
+        if (state.clientId) initGoogleTokenClient(true);
+      }, waitMs);
+    }
+
+    function updateOAuthUI() {
+      const label = document.getElementById('oauthStateLabel');
+      const dot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+
+      if (accessToken && Date.now() < tokenExpiresAt) {
+        label.textContent = '상태: Google 계정 연동 완료 (자동 갱신 활성)';
+        dot.classList.add('connected');
+        statusText.textContent = 'Google 연동됨';
+      } else if (state.clientId) {
+        label.textContent = '상태: Client ID 저장됨 (로그인 버튼 클릭 시 연동)';
+        dot.classList.remove('connected');
+        statusText.textContent = 'Client ID 준비됨';
+      } else {
+        label.textContent = '상태: Client ID 미등록';
+        dot.classList.remove('connected');
+        statusText.textContent = '6개 방 가동';
+      }
+    }
+
+    async function syncGoogleData() {
+      if (!accessToken) {
+        if (state.clientId) initGoogleTokenClient(false);
+        else openSettingsModal();
+        return;
+      }
+
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      try {
+        const mailRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=3', { headers });
+        const mailList = await mailRes.json();
+        const mails = [];
+        if (mailList.messages) {
+          for (const m of mailList.messages) {
+            const detailRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=Subject`, { headers });
+            const detail = await detailRes.json();
+            const hdrs = (detail.payload && detail.payload.headers) || [];
+            const subj = (hdrs.find(h => h.name === 'Subject') || {}).value || '(제목 없음)';
+            mails.push(subj);
+          }
+        }
+
+        const nowIso = new Date().toISOString();
+        const calRes = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(nowIso)}&maxResults=3&singleEvents=true&orderBy=startTime`, { headers });
+        const calData = await calRes.json();
+        const events = (calData.items || []).map(ev => ev.summary || '(일정)');
+
+        const taskRes = await fetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?maxResults=5&showCompleted=false', { headers });
+        const taskData = await taskRes.json();
+        const tasks = (taskData.items || []).map(t => t.title).filter(Boolean).slice(0, 3);
+
+        state.liveData = {
+          mails,
+          events,
+          tasks,
+          lastSync: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+        };
+        saveState();
+        renderRoomPanel();
+      } catch (err) {
+        console.error('Google 동기화 오류:', err);
+      }
+    }
+
+    /* ================= UI 렌더링 ================= */
+    function renderTabs() {
+      const container = document.getElementById('roomTabs');
+      container.innerHTML = ROOMS.map(r => `
+        <button class="tab-btn ${state.activeRoom === r.id ? 'active' : ''}" data-room="${r.id}">
+          ${r.label}
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setActiveRoom(btn.dataset.room));
+      });
+    }
+
+    function setActiveRoom(roomId) {
+      state.activeRoom = roomId;
+      saveState();
+      renderTabs();
+      renderRoomPanel();
+      updatePinHighlight();
+      moveActorsToRoom(roomId);
+    }
+
+    function renderRoomPanel() {
+      const room = ROOMS.find(r => r.id === state.activeRoom) || ROOMS[0];
+      const card = document.getElementById('roomDetailCard');
+      const live = state.liveData || {};
+
+      let briefingHtml = '';
+      if (room.id === 'hq') {
+        briefingHtml = `
+          <div class="briefing-box">
+            <div class="briefing-item"><b>📮 최근 Gmail:</b> ${live.mails?.length ? escapeHtml(live.mails.join(' / ')) : '연동 시 최신 수신 메일 표시'}</div>
+            <div class="briefing-item"><b>📅 다가오는 일정:</b> ${live.events?.length ? escapeHtml(live.events.join(' / ')) : '연동 시 Google Calendar 일정 표시'}</div>
+            <div class="briefing-item"><b>✅ 진행 중 Tasks:</b> ${live.tasks?.length ? escapeHtml(live.tasks.join(' / ')) : '연동 시 Google Tasks 목록 표시'}</div>
+            <div style="font-size:0.74rem;color:#8b735b;margin-top:4px;">마지막 동기화: ${live.lastSync || '대기 중'}</div>
+          </div>
+        `;
+      } else if (room.id === 'gmail' && live.mails?.length) {
+        briefingHtml = `<div class="briefing-box">${live.mails.map(m => `<div class="briefing-item">✉️ ${escapeHtml(m)}</div>`).join('')}</div>`;
+      } else if (room.id === 'schedule' && live.events?.length) {
+        briefingHtml = `<div class="briefing-box">${live.events.map(e => `<div class="briefing-item">🗓️ ${escapeHtml(e)}</div>`).join('')}</div>`;
+      } else if (room.id === 'tasks' && live.tasks?.length) {
+        briefingHtml = `<div class="briefing-box">${live.tasks.map(t => `<div class="briefing-item">☑️ ${escapeHtml(t)}</div>`).join('')}</div>`;
+      }
+
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="card-title">${room.label}</span>
+          <a class="btn-sm" href="${room.linkUrl}" ${room.linkUrl.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} id="roomActionLink">${room.linkLabel}</a>
+        </div>
+        <p class="card-sub">${room.desc}</p>
+        ${briefingHtml}
+      `;
+
+      const actionLink = document.getElementById('roomActionLink');
+      if (actionLink && room.id === 'pantry') {
+        actionLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          showBanner('☕ 탕비실 티타임 10분 휴식 알림이 설정되었습니다!');
+        });
+      }
+
+      const todoList = document.getElementById('todoList');
+      const items = state.todos[room.id] || [];
+      todoList.innerHTML = items.map((item, idx) => `
+        <li class="${item.done ? 'done' : ''}">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;">
+            <input type="checkbox" ${item.done ? 'checked' : ''} data-idx="${idx}" />
+            <span>${escapeHtml(item.text)}</span>
+          </label>
+          <button class="btn-sm" data-del="${idx}" style="padding:2px 7px;">삭제</button>
+        </li>
+      `).join('');
+
+      todoList.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const i = Number(chk.dataset.idx);
+          state.todos[room.id][i].done = chk.checked;
+          saveState();
+          renderRoomPanel();
+        });
+      });
+
+      todoList.querySelectorAll('button[data-del]').forEach(del => {
+        del.addEventListener('click', () => {
+          const i = Number(del.dataset.del);
+          state.todos[room.id].splice(i, 1);
+          saveState();
+          renderRoomPanel();
+        });
+      });
+
+      document.getElementById('roomMemoArea').value = state.memos[room.id] || '';
+    }
+
+    /* ================= 2.5D 아이소메트릭 캔버스 ================= */
+    const canvas = document.getElementById('officeCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 800, H = 560;
+
+    function resizeCanvas() {
+      const stage = document.getElementById('dioramaStage');
+      const rect = stage.getBoundingClientRect();
+      W = Math.max(340, rect.width || 800);
+      H = Math.max(480, rect.height || 560);
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      layoutPins();
+    }
+
+    function iso(gx, gy, gz = 0) {
+      const tileW = Math.min(W, H * 1.35) * 0.088;
+      const tileH = tileW * 0.52;
+      const originX = W * 0.50;
+      const originY = H * 0.54;
+      return {
+        x: originX + (gx - gy) * tileW,
+        y: originY + (gx + gy) * tileH - gz * tileH
+      };
+    }
+
+    /* zBase 파라미터를 지원해 모든 가구·의자가 바닥(z=0.25)에 정확히 접지되도록 렌더링 */
+    function drawIsoBox(gx, gy, w, d, h, topCol, leftCol, rightCol, strokeCol = null, zBase = 0) {
+      const p0 = iso(gx, gy, zBase);
+      const p1 = iso(gx + w, gy, zBase);
+      const p2 = iso(gx + w, gy + d, zBase);
+      const p3 = iso(gx, gy + d, zBase);
+
+      const t0 = iso(gx, gy, h);
+      const t1 = iso(gx + w, gy, h);
+      const t2 = iso(gx + w, gy + d, h);
+      const t3 = iso(gx, gy + d, h);
+
+      ctx.beginPath();
+      ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
+      ctx.closePath();
+      ctx.fillStyle = leftCol;
+      ctx.fill();
+      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
+
+      ctx.beginPath();
+      ctx.moveTo(p2.x, p2.y); ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y);
+      ctx.closePath();
+      ctx.fillStyle = rightCol;
+      ctx.fill();
+      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
+
+      ctx.beginPath();
+      ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y);
+      ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
+      ctx.closePath();
+      ctx.fillStyle = topCol;
+      ctx.fill();
+      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
+    }
+
+    /* 둥근 원기둥 / 탕비실 둥근 바 스툴 헬퍼 */
+    function drawIsoCylinder(gx, gy, rx, ry, zBottom, zTop, topCol, sideCol, strokeCol = null) {
+      const b = iso(gx, gy, zBottom);
+      const t = iso(gx, gy, zTop);
+
+      ctx.beginPath();
+      ctx.ellipse(b.x, b.y, rx, ry, 0, 0, Math.PI);
+      ctx.lineTo(t.x - rx, t.y);
+      ctx.ellipse(t.x, t.y, rx, ry, 0, Math.PI, 0, true);
+      ctx.closePath();
+      ctx.fillStyle = sideCol;
+      ctx.fill();
+      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
+
+      ctx.beginPath();
+      ctx.ellipse(t.x, t.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = topCol;
+      ctx.fill();
+      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
+    }
+
+    /* 낮은 원목·유리 파티션(Low Cubicle Partition) 헬퍼 */
+    function drawLowPartition(gx, gy, w, d, woodH = 0.74, glassH = 0.98) {
+      drawIsoBox(gx, gy, w, d, woodH, '#d6b892', '#b9976d', '#a28056', 'rgba(95,68,38,0.28)', 0.25);
+      drawIsoBox(gx, gy, w, d, glassH, 'rgba(210,238,250,0.48)', 'rgba(182,220,238,0.42)', 'rgba(160,204,225,0.42)', 'rgba(140,185,208,0.45)', woodH);
+    }
+
+    /* 캐릭터 스프라이트 */
+    const actorSprites = { uspecial: null, foreverbae: null };
+
+    function loadCharacterSprite(key, candidates) {
+      if (state.customImages[key]) {
+        const img = new Image();
+        img.onload = () => { actorSprites[key] = img; };
+        img.src = state.customImages[key];
+        return;
+      }
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= candidates.length) return;
+        const img = new Image();
+        img.onload = () => { actorSprites[key] = img; };
+        img.onerror = () => { idx++; tryNext(); };
+        img.src = candidates[idx];
+      };
+      tryNext();
+    }
+
+    function reloadAllSprites() {
+      loadCharacterSprite('uspecial', ['./uspecial.png', 'uspecial.png', './assets/uspecial.png']);
+      loadCharacterSprite('foreverbae', ['./4everbae.png', '4everbae.png', './assets/4everbae.png']);
+    }
+
+    const actors = [
+      { key: 'uspecial', name: 'uspecial', gx: -0.65, gy: 0.4, tx: -0.65, ty: 0.4, phase: 0 },
+      { key: 'foreverbae', name: '4everbae', gx: 0.55, gy: 0.45, tx: 0.55, ty: 0.45, phase: 1.7 }
+    ];
+
+    function moveActorsToRoom(roomId) {
+      const r = ROOMS.find(item => item.id === roomId) || ROOMS[0];
+      actors[0].tx = r.gx - 0.42;
+      actors[0].ty = r.gy + 0.35;
+      actors[1].tx = r.gx + 0.42;
+      actors[1].ty = r.gy + 0.25;
+    }
+
+    /* 1. 바닥, 마루 결, 뒷벽, 채광창, 실시간 아날로그 벽시계 */
+    function drawFloorAndWalls() {
+      drawIsoBox(-4.5, -4.5, 9, 9, 0.25, '#efe2cf', '#d7c3a8', '#c6b093', null, 0);
+
+      // 마루 널빤지 결 라인
+      ctx.strokeStyle = 'rgba(155, 125, 90, 0.16)';
+      ctx.lineWidth = 1;
+      for (let i = -3.5; i <= 4; i += 1.0) {
+        const a = iso(i, -4.4, 0.26);
+        const b = iso(i, 4.4, 0.26);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+
+      // 탕비실 밝은 타일 바닥 & 격자 줄눈
+      drawIsoBox(1.6, -4.5, 2.9, 3.1, 0.27, '#f7f4ef', '#e2dbd0', '#d1c8bc', null, 0.24);
+      ctx.strokeStyle = 'rgba(160, 148, 134, 0.22)';
+      ctx.lineWidth = 0.8;
+      for (let tx = 2.0; tx <= 4.3; tx += 0.58) {
+        const pA = iso(tx, -4.45, 0.275);
+        const pB = iso(tx, -1.45, 0.275);
+        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+      }
+      for (let ty = -4.0; ty <= -1.6; ty += 0.6) {
+        const pA = iso(1.65, ty, 0.275);
+        const pB = iso(4.45, ty, 0.275);
+        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+      }
+
+      // 좌·우 뒷벽
+      drawIsoBox(-4.5, -4.5, 0.25, 9, 3.1, '#e8d7c0', '#cbb496', '#dcc7ac', null, 0.25);
+      drawIsoBox(-4.5, -4.5, 9, 0.25, 3.1, '#e8d7c0', '#d8c2a6', '#c2aa8b', null, 0.25);
+
+      // 좌측 채광창
+      const wL1 = iso(-4.22, -2.5, 1.05), wL2 = iso(-4.22, -0.3, 1.05), wL3 = iso(-4.22, -0.3, 2.55), wL4 = iso(-4.22, -2.5, 2.55);
+      ctx.beginPath(); ctx.moveTo(wL1.x, wL1.y); ctx.lineTo(wL2.x, wL2.y); ctx.lineTo(wL3.x, wL3.y); ctx.lineTo(wL4.x, wL4.y); ctx.closePath();
+      const gradL = ctx.createLinearGradient(wL4.x, wL4.y, wL2.x, wL2.y);
+      gradL.addColorStop(0, '#cce7f8'); gradL.addColorStop(1, '#f9e5c8');
+      ctx.fillStyle = gradL; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
+
+      // 우측 채광창
+      const wR1 = iso(-2.2, -4.22, 1.05), wR2 = iso(0.3, -4.22, 1.05), wR3 = iso(0.3, -4.22, 2.55), wR4 = iso(-2.2, -4.22, 2.55);
+      ctx.beginPath(); ctx.moveTo(wR1.x, wR1.y); ctx.lineTo(wR2.x, wR2.y); ctx.lineTo(wR3.x, wR3.y); ctx.lineTo(wR4.x, wR4.y); ctx.closePath();
+      const gradR = ctx.createLinearGradient(wR4.x, wR4.y, wR2.x, wR2.y);
+      gradR.addColorStop(0, '#d7ecfa'); gradR.addColorStop(1, '#fbe6c9');
+      ctx.fillStyle = gradR; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
+
+      // 우측 뒷벽 중앙 아날로그 벽시계 (창문과 탕비실 사이 벽면 gx: 0.92, gy: -4.22, gz: 2.08)
+      drawWallClock(0.92, -4.22, 2.08);
+    }
+
+    /* 뒷벽 아날로그 벽시계 (현재 시각 시침·분침·초침 실시간 작동) */
+    function drawWallClock(gx, gy, gz) {
+      const c = iso(gx, gy, gz);
+      const rx = 15, ry = 17;
+
+      // 시계 입체 그림자 & 우드·브라스 베젤
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(c.x - 1.5, c.y + 1.5, rx + 2.5, ry + 2.5, -0.22, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(62, 46, 32, 0.25)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, rx + 2.2, ry + 2.2, -0.22, 0, Math.PI * 2);
+      ctx.fillStyle = '#7a4b24';
+      ctx.fill();
+      ctx.strokeStyle = '#d69e2e';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // 흰색 시계 문자판
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, rx - 1.2, ry - 1.2, -0.22, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffdf9';
+      ctx.fill();
+
+      // 12시간 눈금
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
+        const r1 = i % 3 === 0 ? 0.68 : 0.78;
+        const r2 = 0.88;
+        ctx.beginPath();
+        ctx.moveTo(c.x + Math.cos(ang) * (rx * r1), c.y + Math.sin(ang) * (ry * r1));
+        ctx.lineTo(c.x + Math.cos(ang) * (rx * r2), c.y + Math.sin(ang) * (ry * r2));
+        ctx.strokeStyle = i % 3 === 0 ? '#3e2e20' : '#a0aec0';
+        ctx.lineWidth = i % 3 === 0 ? 1.5 : 0.9;
+        ctx.stroke();
+      }
+
+      // 현재 시간 바늘 계산
+      const now = new Date();
+      const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+      const min = now.getMinutes() + sec / 60;
+      const hr = (now.getHours() % 12) + min / 60;
+
+      const hrAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
+      const minAng = (min / 60) * Math.PI * 2 - Math.PI / 2;
+      const secAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
+
+      // 시침
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + Math.cos(hrAng) * (rx * 0.48), c.y + Math.sin(hrAng) * (ry * 0.48));
+      ctx.strokeStyle = '#2d3748';
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // 분침
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + Math.cos(minAng) * (rx * 0.72), c.y + Math.sin(minAng) * (ry * 0.72));
+      ctx.strokeStyle = '#2d3748';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // 초침
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + Math.cos(secAng) * (rx * 0.78), c.y + Math.sin(secAng) * (ry * 0.78));
+      ctx.strokeStyle = '#e53e3e';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      // 중심 핀
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#8b5a2b';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* 2. 모든 구역 낮은 칸막이(Low Partitions) */
+    function drawZonePartitions() {
+      // HQ 본부
+      drawLowPartition(-1.35, -1.45, 2.45, 0.10, 0.85, 1.15);
+      drawLowPartition(-1.35, -1.45, 0.10, 2.25, 0.85, 1.15);
+      // 일정 라운지
+      drawLowPartition(-4.15, -1.55, 2.25, 0.10, 0.72, 0.96);
+      // Gmail 메일 부스
+      drawLowPartition(-4.15, 0.55, 2.15, 0.10, 0.72, 0.96);
+      drawLowPartition(-2.08, 0.55, 0.10, 1.75, 0.72, 0.96);
+      // Keep 아카이브 부스
+      drawLowPartition(-1.45, 2.05, 0.10, 2.15, 0.72, 0.96);
+      drawLowPartition(0.75, 2.05, 0.10, 2.15, 0.72, 0.96);
+      // 할일 워크스테이션
+      drawLowPartition(1.35, 1.15, 2.85, 0.10, 0.75, 1.00);
+      drawLowPartition(1.35, 1.15, 0.10, 2.65, 0.75, 1.00);
+    }
+
+    /* 3. HQ 본부 */
+    function drawHQMeetingArea() {
+      const rug = iso(-0.1, -0.1, 0.26);
+      ctx.beginPath();
+      ctx.ellipse(rug.x, rug.y, 68, 36, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(214, 189, 158, 0.55)';
+      ctx.fill();
+
+      const chairs = [[-0.55, -0.75], [0.35, -0.75], [-0.55, 0.55], [0.35, 0.55]];
+      chairs.forEach(([cx, cy]) => {
+        drawIsoBox(cx, cy, 0.36, 0.36, 0.54, '#7a9e7e', '#618265', '#4f6d53', null, 0.25);
+        drawIsoBox(cx, cy, 0.36, 0.08, 0.96, '#7a9e7e', '#618265', '#4f6d53', null, 0.54);
+      });
+
+      drawIsoBox(-0.75, -0.45, 1.45, 0.95, 0.74, '#c89b6e', '#a97d52', '#8f663e', null, 0.25);
+      drawIsoBox(-0.35, -0.15, 0.32, 0.24, 0.80, '#4a5568', '#2d3748', '#1a202c', null, 0.74);
+      drawIsoBox(0.15, -0.05, 0.28, 0.22, 0.78, '#ffffff', '#e2e8f0', '#cbd5e0', null, 0.74);
+    }
+
+    /* 4. 탕비실 (출입구가 있는 독립된 방 형태의 칸막이 + 상부 수납장, 싱크대, 커피메이커·LED, 찻잔·김, 둥근 바 스툴 2개) */
+    function drawPantryRoom(timeSec) {
+      // [좌측 벽체] 뒷벽(gy: -4.45)부터 전면 경계(gy: -1.40)까지 이어지는 높은 원목+유리 칸막이
+      drawIsoBox(1.56, -4.45, 0.14, 3.08, 2.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)', 0.27);
+      drawIsoBox(1.58, -4.42, 0.10, 3.02, 2.55, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,175,200,0.45)', 2.05);
+
+      // [전면 벽체 + 출입구 개구부] 좌측 코너(gx: 1.56~2.65) 칸막이 + 우측 끝(gx: 3.72~4.45) 칸막이 (사이 gx: 2.65~3.72는 출입구 통로)
+      // 전면 좌측 벽
+      drawIsoBox(1.56, -1.48, 1.12, 0.14, 2.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)', 0.27);
+      drawIsoBox(1.58, -1.46, 1.08, 0.10, 2.55, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,175,200,0.45)', 2.05);
+      // 출입구 문틀 기둥
+      drawIsoBox(2.64, -1.49, 0.08, 0.16, 2.58, '#8b5a2b', '#6f451e', '#593616', null, 0.27);
+      drawIsoBox(3.68, -1.49, 0.08, 0.16, 2.58, '#8b5a2b', '#6f451e', '#593616', null, 0.27);
+      // 전면 우측 벽
+      drawIsoBox(3.72, -1.48, 0.74, 0.14, 2.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)', 0.27);
+      drawIsoBox(3.74, -1.46, 0.70, 0.10, 2.55, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,175,200,0.45)', 2.05);
+
+      // 상부 수납장
+      drawIsoBox(2.0, -4.22, 2.1, 0.42, 2.55, '#efe6d8', '#d7cab6', '#c5b6a0', null, 1.95);
+
+      // 원목 카운터 & 싱크대
+      drawIsoBox(1.85, -4.22, 2.4, 0.75, 1.05, '#f7f3ec', '#ded4c5', '#cbbda9', null, 0.27);
+      drawIsoBox(3.45, -4.10, 0.62, 0.50, 1.07, '#cbd5e0', '#a0aec0', '#718096', null, 1.04);
+
+      // 커피메이커 + 물탱크 + 유리 카라페 + 전원 LED
+      drawIsoBox(2.05, -4.08, 0.52, 0.45, 1.55, '#2d3748', '#1a202c', '#11161f', null, 1.05);
+      drawIsoBox(2.40, -4.05, 0.14, 0.38, 1.52, 'rgba(179,229,252,0.75)', 'rgba(129,212,250,0.65)', 'rgba(79,195,247,0.65)', null, 1.08);
+      drawIsoBox(2.12, -3.98, 0.24, 0.24, 1.24, '#4a2c18', '#361e0f', '#261409', null, 1.08);
+
+      const led = iso(2.12, -3.62, 1.44);
+      ctx.beginPath(); ctx.arc(led.x, led.y, 2.6, 0, Math.PI * 2); ctx.fillStyle = '#48bb78'; ctx.fill();
+
+      // 받침접시 찻잔 2개 & 피어오르는 김
+      const cups = [[2.78, -3.88], [3.10, -3.82]];
+      cups.forEach(([cx, cy], idx) => {
+        const saucer = iso(cx, cy, 1.07);
+        ctx.beginPath(); ctx.ellipse(saucer.x, saucer.y, 9, 4.8, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e0'; ctx.stroke();
+
+        drawIsoBox(cx - 0.06, cy - 0.06, 0.13, 0.13, 1.19, '#6f4e37', '#ffffff', '#e2e8f0', null, 1.07);
+
+        const steamBase = iso(cx, cy, 1.25);
+        for (let s = 0; s < 2; s++) {
+          const wave = Math.sin(timeSec * 2.4 + idx + s * 1.5) * 4;
+          const rise = ((timeSec * 14 + s * 10) % 22);
+          ctx.beginPath();
+          ctx.moveTo(steamBase.x + (s - 0.5) * 4, steamBase.y - rise * 0.3);
+          ctx.quadraticCurveTo(steamBase.x + wave, steamBase.y - 10 - rise * 0.6, steamBase.x - wave * 0.6, steamBase.y - 20 - rise);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, 0.72 - rise / 26)})`;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      });
+
+      // 둥근 바 스툴 2개 (원형 바닥판 + 스틸 기둥 + 크롬 발걸이 링 + 둥근 쿠션 좌판)
+      [[2.38, -2.68], [3.22, -2.68]].forEach(([sx, sy]) => {
+        const floorZ = 0.27;
+        drawIsoCylinder(sx, sy, 10, 5.2, floorZ, floorZ + 0.04, '#a0aec0', '#718096', '#4a5568');
+        drawIsoCylinder(sx, sy, 2.6, 1.5, floorZ + 0.04, floorZ + 0.44, '#cbd5e0', '#718096');
+        const ringPt = iso(sx, sy, floorZ + 0.20);
+        ctx.beginPath();
+        ctx.ellipse(ringPt.x, ringPt.y, 8.5, 4.4, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#a0aec0';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        drawIsoCylinder(sx, sy, 12.5, 6.6, floorZ + 0.42, floorZ + 0.54, '#e6b44c', '#b7791f', '#8c5a14');
+      });
+    }
+
+    /* 5. Gmail: 우편 분류함(Pigeonhole Mail Sorter) & 스탠딩 메일 카운터 */
+    function drawGmailMailStation() {
+      drawIsoBox(-3.95, 0.95, 1.35, 0.68, 0.78, '#f7fafc', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.2)', 0.25);
+      drawIsoBox(-3.92, 0.98, 1.28, 0.34, 1.48, '#edf2f7', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.25)', 0.78);
+
+      const slots = [
+        { gx: -3.82, col: '#4299e1' },
+        { gx: -3.52, col: '#e53e3e' },
+        { gx: -3.22, col: '#ecc94b' },
+        { gx: -2.92, col: '#48bb78' }
+      ];
+      slots.forEach(s => {
+        drawIsoBox(s.gx - 0.04, 1.00, 0.04, 0.32, 1.46, '#a0aec0', '#718096', '#4a5568', null, 0.80);
+        drawIsoBox(s.gx + 0.03, 1.08, 0.18, 0.24, 1.34, '#ffffff', s.col, '#e2e8f0', null, 1.18);
+        drawIsoBox(s.gx + 0.03, 1.08, 0.18, 0.24, 1.06, '#ffffff', '#ebf8ff', '#bee3f8', null, 0.86);
+      });
+
+      drawIsoBox(-3.75, 1.34, 0.38, 0.24, 0.86, '#3182ce', '#2b6cb0', '#2c5282', null, 0.78);
+      drawIsoBox(-3.72, 1.36, 0.32, 0.20, 0.89, '#ffffff', '#edf2f7', '#cbd5e0', null, 0.86);
+      drawIsoBox(-3.18, 1.35, 0.30, 0.22, 0.82, '#2d3748', '#1a202c', '#63b3ed', null, 0.78);
+    }
+
+    /* 6. 할일: L자형 듀얼 모니터 책상 + 바닥(z=0.25)에 완벽히 접지된 5발 바퀴 회전의자 */
+    function drawTasksWorkstation() {
+      drawIsoBox(1.65, 1.65, 1.65, 0.78, 0.78, '#c69363', '#a67548', '#8c5e35', null, 0.25);
+      drawIsoBox(2.52, 1.65, 0.78, 1.55, 0.78, '#c69363', '#a67548', '#8c5e35', null, 0.25);
+      drawIsoBox(1.70, 1.72, 0.48, 0.64, 0.74, '#9c6b3e', '#7d522c', '#633f20', null, 0.25);
+
+      // 듀얼 모니터
+      drawIsoBox(1.92, 1.82, 0.48, 0.08, 1.18, '#2d3748', '#1a202c', '#4299e1', null, 0.78);
+      drawIsoBox(2.46, 1.85, 0.46, 0.08, 1.18, '#2d3748', '#1a202c', '#48bb78', null, 0.78);
+
+      // 바닥(floorZ = 0.25)에 밀착된 5발 바퀴 오피스 회전의자
+      const floorZ = 0.25;
+      const cx = 2.02, cy = 2.50;
+      const basePt = iso(cx + 0.22, cy + 0.22, floorZ);
+
+      ctx.strokeStyle = '#4a5568';
+      ctx.lineWidth = 2.4;
+      for (let k = 0; k < 5; k++) {
+        const ang = (k / 5) * Math.PI * 2 + 0.3;
+        const wx = basePt.x + Math.cos(ang) * 14;
+        const wy = basePt.y + Math.sin(ang) * 7.2;
+        ctx.beginPath();
+        ctx.moveTo(basePt.x, basePt.y);
+        ctx.lineTo(wx, wy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(wx, wy + 1.0, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#1a202c';
+        ctx.fill();
+      }
+
+      // 가스 실린더 기둥
+      drawIsoBox(cx + 0.18, cy + 0.18, 0.08, 0.08, floorZ + 0.24, '#718096', '#4a5568', '#2d3748', null, floorZ);
+      // 쿠션 좌판
+      drawIsoBox(cx, cy, 0.44, 0.42, floorZ + 0.30, '#3b526b', '#2c3e50', '#1f2d3d', 'rgba(20,30,45,0.35)', floorZ + 0.22);
+      // 좌우 팔걸이
+      drawIsoBox(cx - 0.05, cy + 0.08, 0.06, 0.26, floorZ + 0.46, '#2d3748', '#1a202c', '#11161f', null, floorZ + 0.26);
+      drawIsoBox(cx + 0.43, cy + 0.08, 0.06, 0.26, floorZ + 0.46, '#2d3748', '#1a202c', '#11161f', null, floorZ + 0.26);
+      // 곡면 메쉬 등받이 & 헤드레스트
+      drawIsoBox(cx + 0.03, cy + 0.35, 0.38, 0.08, floorZ + 0.72, '#4a6583', '#34495e', '#243342', 'rgba(20,30,45,0.35)', floorZ + 0.28);
+      drawIsoBox(cx + 0.10, cy + 0.36, 0.24, 0.07, floorZ + 0.88, '#2d3748', '#1a202c', '#11161f', null, floorZ + 0.72);
+    }
+
+    /* 7. 일정: 깔끔한 그린 소파(소파 위 노란 박스 제거 완료) + 커피 테이블 & 탁상 캘린더 */
+    function drawScheduleLounge() {
+      drawIsoBox(-3.30, -3.20, 1.40, 0.64, 0.54, '#81b29a', '#65967e', '#4e7a64', 'rgba(45,75,60,0.25)', 0.25);
+      drawIsoBox(-3.30, -3.20, 1.40, 0.16, 0.92, '#81b29a', '#65967e', '#4e7a64', 'rgba(45,75,60,0.25)', 0.25);
+
+      drawIsoBox(-2.98, -2.26, 0.82, 0.54, 0.46, '#deb887', '#be9665', '#9e7748', null, 0.25);
+      drawIsoBox(-2.74, -2.12, 0.26, 0.20, 0.54, '#ffffff', '#e53e3e', '#cbd5e0', null, 0.46);
+      drawIsoBox(-2.36, -2.06, 0.10, 0.10, 0.53, '#ffffff', '#cbd5e0', '#a0aec0', null, 0.46);
+    }
+
+    /* 8. Keep: 컬러 바인더 책장 + 스티키 노트 메모 데스크 */
+    function drawKeepArchive() {
+      drawIsoBox(-1.25, 3.55, 1.15, 0.42, 1.35, '#c89b6e', '#a97d52', '#8f663e', null, 0.25);
+      drawIsoBox(-1.15, 3.60, 0.22, 0.32, 0.85, '#4299e1', '#3182ce', '#2b6cb0', null, 0.32);
+      drawIsoBox(-0.88, 3.60, 0.22, 0.32, 0.85, '#ed8936', '#dd6b20', '#c05621', null, 0.32);
+      drawIsoBox(-0.60, 3.60, 0.22, 0.32, 0.85, '#48bb78', '#38a169', '#2f855a', null, 0.32);
+
+      drawIsoBox(-1.15, 2.45, 0.95, 0.55, 0.70, '#e2b98a', '#c49a6c', '#a67c52', null, 0.25);
+      drawIsoBox(-0.92, 2.58, 0.22, 0.20, 0.74, '#fefcbf', '#faf089', '#ecc94b', null, 0.70);
+      drawIsoBox(-0.62, 2.60, 0.20, 0.18, 0.74, '#fed7e2', '#fbb6ce', '#f687b3', null, 0.70);
+    }
+
+    /* 9. 외곽 모서리 화분 (절반 노란 프리지아, 절반 빨간 장미) */
+    function drawFlowerPots() {
+      const pots = [
+        { gx: -4.12, gy: -4.12, type: 'freesia' },
+        { gx: 1.02,  gy: -4.12, type: 'rose' },
+        { gx: -4.12, gy: 3.85,  type: 'rose' },
+        { gx: 3.92,  gy: 3.85,  type: 'freesia' }
+      ];
+
+      pots.forEach(p => {
+        drawIsoBox(p.gx, p.gy, 0.42, 0.42, 0.48, '#b86b43', '#965230', '#783e21', null, 0.25);
+        const c = iso(p.gx + 0.21, p.gy + 0.21, 0.56);
+
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 12.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#38a169';
+        ctx.fill();
+
+        const offsets = [[-6, -4], [5, -5], [0, 3], [-4, 5], [6, 2]];
+        offsets.forEach(([ox, oy]) => {
+          ctx.beginPath();
+          ctx.arc(c.x + ox, c.y + oy, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = p.type === 'freesia' ? '#f6e05e' : '#e53e3e';
+          ctx.fill();
+        });
+      });
+    }
+
+    /* 10. uspecial & 4everbae 캐릭터 렌더링 */
+    function drawActors(timeSec) {
+      actors.forEach(a => {
+        a.gx += (a.tx - a.gx) * 0.05;
+        a.gy += (a.ty - a.gy) * 0.05;
+
+        const pos = iso(a.gx, a.gy, 0.28);
+        const bob = Math.sin(timeSec * 3.2 + a.phase) * 2.5;
+
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y + 2, 16, 8, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(45, 30, 15, 0.22)';
+        ctx.fill();
+
+        const sprite = actorSprites[a.key];
+        if (sprite && sprite.complete && sprite.naturalWidth > 0) {
+          const targetH = 78;
+          const targetW = targetH * (sprite.naturalWidth / sprite.naturalHeight);
+          ctx.drawImage(sprite, pos.x - targetW / 2, pos.y - targetH + 6 + bob, targetW, targetH);
+        } else {
+          const yBase = pos.y + bob;
+          ctx.fillStyle = a.key === 'uspecial' ? '#5a7696' : '#f3e5d0';
+          ctx.beginPath();
+          ctx.roundRect(pos.x - 11, yBase - 34, 22, 24, 6);
+          ctx.fill();
+
+          ctx.fillStyle = '#fde2c4';
+          ctx.beginPath();
+          ctx.arc(pos.x, yBase - 46, 13, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#4a3222';
+          ctx.beginPath();
+          ctx.arc(pos.x, yBase - 49, 13.5, Math.PI, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.font = '700 11px Pretendard, sans-serif';
+        const tw = ctx.measureText(a.name).width;
+        ctx.fillStyle = 'rgba(255, 250, 242, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(pos.x - tw / 2 - 7, pos.y + 8, tw + 14, 17, 8);
+        ctx.fill();
+        ctx.fillStyle = '#3e2e20';
+        ctx.textAlign = 'center';
+        ctx.fillText(a.name, pos.x, pos.y + 20);
+      });
+    }
+
+    function buildPins() {
+      const layer = document.getElementById('pinLayer');
+      layer.innerHTML = ROOMS.map(r => `
+        <button class="room-pin ${state.activeRoom === r.id ? 'active' : ''}" data-pin="${r.id}">
+          ${r.pinText}
+        </button>
+      `).join('');
+
+      layer.querySelectorAll('.room-pin').forEach(btn => {
+        btn.addEventListener('click', () => setActiveRoom(btn.dataset.pin));
+      });
+      layoutPins();
+    }
+
+    function layoutPins() {
+      const layer = document.getElementById('pinLayer');
+      ROOMS.forEach(r => {
+        const el = layer.querySelector(`[data-pin="${r.id}"]`);
+        if (!el) return;
+        const p = iso(r.gx, r.gy, 0.3);
+        el.style.left = `${p.x}px`;
+        el.style.top = `${p.y + (r.pinOffsetY || -54)}px`;
+      });
+    }
+
+    function updatePinHighlight() {
+      document.querySelectorAll('.room-pin').forEach(el => {
+        el.classList.toggle('active', el.dataset.pin === state.activeRoom);
+      });
+    }
+
+    function animate(ms) {
+      const timeSec = ms * 0.001;
+      ctx.clearRect(0, 0, W, H);
+      drawFloorAndWalls();
+      drawScheduleLounge();
+      drawPantryRoom(timeSec);
+      drawZonePartitions();
+      drawHQMeetingArea();
+      drawGmailMailStation();
+      drawKeepArchive();
+      drawTasksWorkstation();
+      drawFlowerPots();
+      drawActors(timeSec);
+      requestAnimationFrame(animate);
+    }
+
+    /* ================= 모달 및 이벤트 바인딩 ================= */
+    function openSettingsModal() {
+      document.getElementById('googleClientIdInput').value = state.clientId || '';
+      updateOAuthUI();
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    function handleImageUpload(fileInput, key) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.customImages[key] = reader.result;
+        saveState();
+        reloadAllSprites();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
+    document.getElementById('settingsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'settingsModal') closeSettingsModal();
+    });
+
+    document.getElementById('googleLoginBtn').addEventListener('click', () => {
+      const val = document.getElementById('googleClientIdInput').value.trim();
+      if (!val) {
+        showBanner('⚠️ 먼저 Google OAuth Client ID(...apps.googleusercontent.com)를 입력해 주세요.');
+        return;
+      }
+      state.clientId = val;
+      saveState();
+      initGoogleTokenClient(false);
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      state.clientId = document.getElementById('googleClientIdInput').value.trim();
+      saveState();
+      updateOAuthUI();
+      closeSettingsModal();
+      showBanner('💾 설정이 저장되었습니다.');
+    });
+
+    document.getElementById('uspecialFileInput').addEventListener('change', (e) => handleImageUpload(e.target, 'uspecial'));
+    document.getElementById('foreverbaeFileInput').addEventListener('change', (e) => handleImageUpload(e.target, 'foreverbae'));
+
+    document.getElementById('addTodoBtn').addEventListener('click', () => {
+      const inp = document.getElementById('newTodoInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      state.todos[state.activeRoom].push({ text: txt, done: false });
+      inp.value = '';
+      saveState();
+      renderRoomPanel();
+    });
+
+    document.getElementById('roomMemoArea').addEventListener('input', (e) => {
+      state.memos[state.activeRoom] = e.target.value;
+      saveState();
+    });
+
+    document.getElementById('syncNowBtn').addEventListener('click', syncGoogleData);
+
+    document.getElementById('commandForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('commandInput');
+      const cmd = inp.value.trim();
+      if (!cmd) return;
+      inp.value = '';
+
+      if (cmd.includes('탕비실')) return setActiveRoom('pantry');
+      if (cmd.includes('메일') || cmd.includes('지메일')) return setActiveRoom('gmail');
+      if (cmd.includes('일정') || cmd.includes('캘린더')) return setActiveRoom('schedule');
+      if (cmd.includes('할일')) return setActiveRoom('tasks');
+      if (cmd.includes('Keep') || cmd.includes('메모')) return setActiveRoom('keep');
+      if (cmd.includes('본부') || cmd.includes('HQ')) return setActiveRoom('hq');
+      if (cmd.includes('동기화') || cmd.includes('브리핑')) return syncGoogleData();
+
+      state.todos[state.activeRoom].push({ text: cmd, done: false });
+      saveState();
+      renderRoomPanel();
+    });
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clockBadge').textContent = now.toLocaleTimeString('ko-KR', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    const stageEl = document.getElementById('dioramaStage');
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => resizeCanvas()).observe(stageEl);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // 초기화 및 실행
+    reloadAllSprites();
+    renderTabs();
+    renderRoomPanel();
+    buildPins();
+    resizeCanvas();
+    moveActorsToRoom(state.activeRoom);
+    updateOAuthUI();
+    updateClock();
+    setInterval(updateClock, 15000);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
