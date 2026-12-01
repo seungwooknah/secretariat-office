@@ -148,7 +148,7 @@
       pointer-events: none;
     }
 
-    /* 20% 축소된 겹침 방지 공간 핀 */
+    /* 겹침 방지 공간 핀 */
     .room-pin {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -482,7 +482,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'uspecial_4everbae_office_v11';
+    const STORAGE_KEY = 'uspecial_4everbae_office_v12';
 
     const ROOMS = [
       {
@@ -564,35 +564,26 @@
       liveData: { mails: [], events: [], tasks: [], lastSync: '' }
     };
 
-    let state = loadState();
-    let accessToken = '';
-    let tokenExpiresAt = 0;
-    let tokenClient = null;
-    let refreshTimer = null;
-
-    function showBanner(msg) {
-      const el = document.getElementById('toastBanner');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 3600);
+    function cloneDefaultState() {
+      return JSON.parse(JSON.stringify(defaultState));
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        if (!raw) return cloneDefaultState();
         const parsed = JSON.parse(raw);
+        const base = cloneDefaultState();
         return {
-          ...structuredClone(defaultState),
+          ...base,
           ...parsed,
-          todos: { ...defaultState.todos, ...(parsed.todos || {}) },
-          memos: { ...defaultState.memos, ...(parsed.memos || {}) },
-          customImages: { ...defaultState.customImages, ...(parsed.customImages || {}) },
-          liveData: { ...defaultState.liveData, ...(parsed.liveData || {}) }
+          todos: { ...base.todos, ...(parsed.todos || {}) },
+          memos: { ...base.memos, ...(parsed.memos || {}) },
+          customImages: { ...base.customImages, ...(parsed.customImages || {}) },
+          liveData: { ...base.liveData, ...(parsed.liveData || {}) }
         };
       } catch (e) {
-        return structuredClone(defaultState);
+        return cloneDefaultState();
       }
     }
 
@@ -608,6 +599,21 @@
         .replace(/"/g, '&quot;');
     }
 
+    let state = loadState();
+    let accessToken = '';
+    let tokenExpiresAt = 0;
+    let tokenClient = null;
+    let refreshTimer = null;
+
+    function showBanner(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
     /* ================= Google Identity Services ================= */
     function initGoogleTokenClient(silent = false) {
       const cid = (state.clientId || '').trim();
@@ -620,27 +626,32 @@
         return;
       }
 
-      tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: cid,
-        scope: [
-          'https://www.googleapis.com/auth/gmail.readonly',
-          'https://www.googleapis.com/auth/calendar.readonly',
-          'https://www.googleapis.com/auth/tasks.readonly'
-        ].join(' '),
-        callback: async (resp) => {
-          if (resp && resp.access_token) {
-            accessToken = resp.access_token;
-            const expiresIn = Number(resp.expires_in || 3600);
-            tokenExpiresAt = Date.now() + (expiresIn - 180) * 1000;
-            scheduleSilentRefresh(expiresIn);
-            updateOAuthUI();
-            showBanner('✅ Google 계정 연동 및 자동 갱신이 활성화되었습니다.');
-            await syncGoogleData();
+      try {
+        tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: cid,
+          scope: [
+            'https://www.googleapis.com/auth/gmail.readonly',
+            'https://www.googleapis.com/auth/calendar.readonly',
+            'https://www.googleapis.com/auth/tasks.readonly'
+          ].join(' '),
+          callback: async (resp) => {
+            if (resp && resp.access_token) {
+              accessToken = resp.access_token;
+              const expiresIn = Number(resp.expires_in || 3600);
+              tokenExpiresAt = Date.now() + (expiresIn - 180) * 1000;
+              scheduleSilentRefresh(expiresIn);
+              updateOAuthUI();
+              showBanner('✅ Google 계정 연동 및 자동 갱신이 활성화되었습니다.');
+              await syncGoogleData();
+            }
           }
-        }
-      });
+        });
 
-      tokenClient.requestAccessToken({ prompt: silent ? 'none' : 'consent' });
+        tokenClient.requestAccessToken({ prompt: silent ? 'none' : 'consent' });
+      } catch (err) {
+        console.error('GIS 초기화 오류:', err);
+        if (!silent) showBanner('⚠️ Google 인증 클라이언트 초기화 중 문제가 발생했습니다.');
+      }
     }
 
     function scheduleSilentRefresh(expiresInSec) {
@@ -655,6 +666,8 @@
       const label = document.getElementById('oauthStateLabel');
       const dot = document.getElementById('statusDot');
       const statusText = document.getElementById('statusText');
+
+      if (!label || !dot || !statusText) return;
 
       if (accessToken && Date.now() < tokenExpiresAt) {
         label.textContent = '상태: Google 계정 연동 완료 (자동 갱신 활성)';
@@ -681,11 +694,13 @@
       const headers = { Authorization: `Bearer ${accessToken}` };
       try {
         const mailRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=3', { headers });
+        if (!mailRes.ok) throw new Error(`Gmail API ${mailRes.status}`);
         const mailList = await mailRes.json();
         const mails = [];
-        if (mailList.messages) {
+        if (Array.isArray(mailList.messages)) {
           for (const m of mailList.messages) {
             const detailRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=Subject`, { headers });
+            if (!detailRes.ok) continue;
             const detail = await detailRes.json();
             const hdrs = (detail.payload && detail.payload.headers) || [];
             const subj = (hdrs.find(h => h.name === 'Subject') || {}).value || '(제목 없음)';
@@ -695,10 +710,12 @@
 
         const nowIso = new Date().toISOString();
         const calRes = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(nowIso)}&maxResults=3&singleEvents=true&orderBy=startTime`, { headers });
+        if (!calRes.ok) throw new Error(`Calendar API ${calRes.status}`);
         const calData = await calRes.json();
         const events = (calData.items || []).map(ev => ev.summary || '(일정)');
 
         const taskRes = await fetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?maxResults=5&showCompleted=false', { headers });
+        if (!taskRes.ok) throw new Error(`Tasks API ${taskRes.status}`);
         const taskData = await taskRes.json();
         const tasks = (taskData.items || []).map(t => t.title).filter(Boolean).slice(0, 3);
 
@@ -712,109 +729,14 @@
         renderRoomPanel();
       } catch (err) {
         console.error('Google 동기화 오류:', err);
+        showBanner('⚠️ Google 데이터 동기화 중 오류가 발생했습니다.');
       }
     }
 
-    /* ================= UI 렌더링 ================= */
-    function renderTabs() {
-      const container = document.getElementById('roomTabs');
-      container.innerHTML = ROOMS.map(r => `
-        <button class="tab-btn ${state.activeRoom === r.id ? 'active' : ''}" data-room="${r.id}">
-          ${r.label}
-        </button>
-      `).join('');
-
-      container.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => setActiveRoom(btn.dataset.room));
-      });
-    }
-
-    function setActiveRoom(roomId) {
-      state.activeRoom = roomId;
-      saveState();
-      renderTabs();
-      renderRoomPanel();
-      updatePinHighlight();
-      moveActorsToRoom(roomId);
-    }
-
-    function renderRoomPanel() {
-      const room = ROOMS.find(r => r.id === state.activeRoom) || ROOMS[0];
-      const card = document.getElementById('roomDetailCard');
-      const live = state.liveData || {};
-
-      let briefingHtml = '';
-      if (room.id === 'hq') {
-        briefingHtml = `
-          <div class="briefing-box">
-            <div class="briefing-item"><b>📮 최근 Gmail:</b> ${live.mails?.length ? escapeHtml(live.mails.join(' / ')) : '연동 시 최신 수신 메일 표시'}</div>
-            <div class="briefing-item"><b>📅 다가오는 일정:</b> ${live.events?.length ? escapeHtml(live.events.join(' / ')) : '연동 시 Google Calendar 일정 표시'}</div>
-            <div class="briefing-item"><b>✅ 진행 중 Tasks:</b> ${live.tasks?.length ? escapeHtml(live.tasks.join(' / ')) : '연동 시 Google Tasks 목록 표시'}</div>
-            <div style="font-size:0.74rem;color:#8b735b;margin-top:4px;">마지막 동기화: ${live.lastSync || '대기 중'}</div>
-          </div>
-        `;
-      } else if (room.id === 'gmail' && live.mails?.length) {
-        briefingHtml = `<div class="briefing-box">${live.mails.map(m => `<div class="briefing-item">✉️ ${escapeHtml(m)}</div>`).join('')}</div>`;
-      } else if (room.id === 'schedule' && live.events?.length) {
-        briefingHtml = `<div class="briefing-box">${live.events.map(e => `<div class="briefing-item">🗓️ ${escapeHtml(e)}</div>`).join('')}</div>`;
-      } else if (room.id === 'tasks' && live.tasks?.length) {
-        briefingHtml = `<div class="briefing-box">${live.tasks.map(t => `<div class="briefing-item">☑️ ${escapeHtml(t)}</div>`).join('')}</div>`;
-      }
-
-      card.innerHTML = `
-        <div class="card-header">
-          <span class="card-title">${room.label}</span>
-          <a class="btn-sm" href="${room.linkUrl}" ${room.linkUrl.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} id="roomActionLink">${room.linkLabel}</a>
-        </div>
-        <p class="card-sub">${room.desc}</p>
-        ${briefingHtml}
-      `;
-
-      const actionLink = document.getElementById('roomActionLink');
-      if (actionLink && room.id === 'pantry') {
-        actionLink.addEventListener('click', (e) => {
-          e.preventDefault();
-          showBanner('☕ 탕비실 티타임 10분 휴식 알림이 설정되었습니다!');
-        });
-      }
-
-      const todoList = document.getElementById('todoList');
-      const items = state.todos[room.id] || [];
-      todoList.innerHTML = items.map((item, idx) => `
-        <li class="${item.done ? 'done' : ''}">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;">
-            <input type="checkbox" ${item.done ? 'checked' : ''} data-idx="${idx}" />
-            <span>${escapeHtml(item.text)}</span>
-          </label>
-          <button class="btn-sm" data-del="${idx}" style="padding:2px 7px;">삭제</button>
-        </li>
-      `).join('');
-
-      todoList.querySelectorAll('input[type="checkbox"]').forEach(chk => {
-        chk.addEventListener('change', () => {
-          const i = Number(chk.dataset.idx);
-          state.todos[room.id][i].done = chk.checked;
-          saveState();
-          renderRoomPanel();
-        });
-      });
-
-      todoList.querySelectorAll('button[data-del]').forEach(del => {
-        del.addEventListener('click', () => {
-          const i = Number(del.dataset.del);
-          state.todos[room.id].splice(i, 1);
-          saveState();
-          renderRoomPanel();
-        });
-      });
-
-      document.getElementById('roomMemoArea').value = state.memos[room.id] || '';
-    }
-
-    /* ================= 2.5D 아이소메트릭 캔버스 ================= */
+    /* ================= 2.5D 아이소메트릭 캔버스 & 헬퍼 ================= */
     const canvas = document.getElementById('officeCanvas');
     const ctx = canvas.getContext('2d');
-    let W = 800, H = 580;
+    let W = 960, H = 620;
 
     function drawRoundedRectPath(x, y, w, h, r) {
       const radius = Math.min(r, w / 2, h / 2);
@@ -827,27 +749,14 @@
       ctx.closePath();
     }
 
-    function resizeCanvas() {
-      const stage = document.getElementById('dioramaStage');
-      const rect = stage.getBoundingClientRect();
-      W = Math.max(340, rect.width || 960);
-      H = Math.max(540, rect.height || 620);
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      layoutPins();
-    }
-
     /* 전체 방 바운딩(-4.5 ~ +4.5, 높이 3.2) 기준 동적 스케일 계산으로 우측 탕비실까지 잘림 없이 완벽 수용 */
     function getIsoMetrics() {
-      // 전체 마름모 폭은 18 * tileW, 전체 높이는 (9 + 3.2) * tileH = 12.2 * 0.52 * tileW = 6.344 * tileW
-      const maxTileByW = (W * 0.92) / 18.0;
-      const maxTileByH = (H * 0.90) / 6.35;
-      const tileW = Math.min(maxTileByW, maxTileByH);
+      const maxTileByW = (W * 0.84) / 18.0;
+      const maxTileByH = (H * 0.80) / 6.65;
+      const tileW = Math.max(18, Math.min(maxTileByW, maxTileByH));
       const tileH = tileW * 0.52;
-      const originX = W * 0.475;
-      const originY = H * 0.565;
+      const originX = W * 0.455;
+      const originY = H * 0.615;
       return { tileW, tileH, originX, originY };
     }
 
@@ -871,7 +780,6 @@
     }
 
     function drawIsoBox(gx, gy, w, d, h, topCol, leftCol, rightCol, strokeCol = null, zBase = 0) {
-      const p0 = iso(gx, gy, zBase);
       const p1 = iso(gx + w, gy, zBase);
       const p2 = iso(gx + w, gy + d, zBase);
       const p3 = iso(gx, gy + d, zBase);
@@ -906,6 +814,16 @@
       if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
     }
 
+    function drawIsoBoxAtZ(gx, gy, w, d, zBottom, zTop, topCol, leftCol, rightCol, strokeCol = null) {
+      drawIsoBox(gx, gy, w, d, zTop, topCol, leftCol, rightCol, strokeCol, zBottom);
+    }
+
+    /* 낮은 구역별 칸막이(Low Partition) 헬퍼 */
+    function drawLowPartition(gx, gy, w, d, woodH = 0.72, glassH = 0.98) {
+      drawIsoBoxAtZ(gx, gy, w, d, 0.25, woodH, '#d6b892', '#b9976d', '#a28056', 'rgba(95,68,38,0.28)');
+      drawIsoBoxAtZ(gx, gy, w, d, woodH, glassH, 'rgba(210,238,250,0.48)', 'rgba(182,220,238,0.42)', 'rgba(160,204,225,0.42)', 'rgba(140,185,208,0.45)');
+    }
+
     /* 둥근 원기둥 / 탕비실 둥근 바 스툴 헬퍼 */
     function drawIsoCylinder(gx, gy, rx, ry, zBottom, zTop, topCol, sideCol, strokeCol = null) {
       const b = iso(gx, gy, zBottom);
@@ -927,13 +845,7 @@
       if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
     }
 
-    /* 낮은 원목·유리 파티션(Low Cubicle Partition) 헬퍼 */
-    function drawLowPartition(gx, gy, w, d, woodH = 0.74, glassH = 0.98) {
-      drawIsoBox(gx, gy, w, d, woodH, '#d6b892', '#b9976d', '#a28056', 'rgba(95,68,38,0.28)', 0.25);
-      drawIsoBox(gx, gy, w, d, glassH, 'rgba(210,238,250,0.48)', 'rgba(182,220,238,0.42)', 'rgba(160,204,225,0.42)', 'rgba(140,185,208,0.45)', woodH);
-    }
-
-    /* 캐릭터 스프라이트 */
+    /* ================= 캐릭터 스프라이트 & 자율 순회/클릭 이동 ================= */
     const actorSprites = { uspecial: null, foreverbae: null };
 
     function loadCharacterSprite(key, candidates) {
@@ -959,129 +871,88 @@
       loadCharacterSprite('foreverbae', ['./4everbae.png', '4everbae.png', './assets/4everbae.png']);
     }
 
-    /* 사무실 복도 및 6개 구역 순회용 안전 웨이포인트 */
     const WALK_WAYPOINTS = {
-      hubCenter:    { gx: -0.20, gy: 1.35 },
-      hubRight:     { gx: 1.05,  gy: 0.65 },
-      hubUpper:     { gx: 0.45,  gy: -1.10 },
-      pantryDoor:   { gx: 3.15,  gy: -1.10 },
-      pantryInside: { gx: 2.85,  gy: -2.05 },
-      hqSpot:       { gx: -0.35, gy: 0.85 },
-      gmailSpot:    { gx: -2.55, gy: 1.85 },
-      tasksSpot:    { gx: 1.85,  gy: 2.35 },
-      scheduleSpot: { gx: -2.45, gy: -1.95 },
-      keepSpot:     { gx: -0.35, gy: 2.65 }
-    };
-
-    const ZONE_ROUTE_MAP = {
-      hq:       ['hubCenter', 'hqSpot'],
-      gmail:    ['hubCenter', 'gmailSpot'],
-      tasks:    ['hubCenter', 'hubRight', 'tasksSpot'],
-      schedule: ['hubCenter', 'hubUpper', 'scheduleSpot'],
-      keep:     ['hubCenter', 'keepSpot'],
-      pantry:   ['hubCenter', 'hubUpper', 'pantryDoor', 'pantryInside']
+      hubCenter:    { gx: -0.25, gy:  1.15 },
+      hallUpper:    { gx:  0.45, gy: -1.65 },
+      hallLower:    { gx:  0.15, gy:  1.65 },
+      hqApproach:   { gx: -0.25, gy:  0.85 },
+      hqSpots:      [{ gx: -0.68, gy: 0.25 }, { gx: 0.45, gy: 0.15 }],
+      gmailApproach:{ gx: -1.75, gy:  1.35 },
+      gmailSpots:   [{ gx: -2.75, gy: 1.45 }, { gx: -2.45, gy: 1.15 }],
+      tasksApproach:{ gx:  1.05, gy:  1.75 },
+      tasksSpots:   [{ gx:  1.65, gy: 2.85 }, { gx:  2.15, gy: 3.15 }],
+      schedApproach:{ gx: -1.85, gy: -1.95 },
+      schedSpots:   [{ gx: -2.75, gy: -2.65 }, { gx: -2.25, gy: -2.85 }],
+      keepApproach: { gx: -0.35, gy:  1.75 },
+      keepSpots:    [{ gx: -0.55, gy: 2.55 }, { gx:  0.15, gy: 2.65 }],
+      pantryDoor:   { gx:  2.95, gy: -1.25 },
+      pantrySpots:  [{ gx:  2.75, gy: -2.05 }, { gx:  3.45, gy: -2.15 }]
     };
 
     const PATROL_ZONES = ['hq', 'gmail', 'tasks', 'schedule', 'keep', 'pantry'];
-    let clickTargetRing = null;
 
     const actors = [
       {
         key: 'uspecial',
         name: 'uspecial',
-        gx: -0.55,
-        gy: 1.15,
-        facing: 1,
-        speed: 0.88,
+        gx: -0.68,
+        gy: 0.25,
         route: [],
-        dwellTimer: 1.0,
+        lastZone: 'hq',
+        dwellTimer: 1.6,
+        speed: 1.15,
+        facing: 1,
         walkCycle: 0,
         isMoving: false,
-        phase: 0,
-        lastZone: 'hq'
+        phase: 0
       },
       {
         key: 'foreverbae',
         name: '4everbae',
-        gx: 0.75,
-        gy: 0.85,
-        facing: -1,
-        speed: 0.80,
+        gx: 0.45,
+        gy: 0.15,
         route: [],
-        dwellTimer: 2.1,
-        walkCycle: 1.2,
+        lastZone: 'hq',
+        dwellTimer: 2.3,
+        speed: 1.10,
+        facing: -1,
+        walkCycle: 1.4,
         isMoving: false,
-        phase: 1.7,
-        lastZone: 'tasks'
+        phase: 1.7
       }
     ];
 
-    function assignRouteToActor(actor, zoneId, offsetIndex = 0, immediate = false) {
-      const keys = ZONE_ROUTE_MAP[zoneId] || ['hubCenter'];
-      const spreadX = offsetIndex === 0 ? -0.32 : 0.34;
-      const spreadY = offsetIndex === 0 ? 0.14 : -0.12;
+    let clickTargetRing = null;
 
-      actor.route = keys.map((k, idx) => {
-        const base = WALK_WAYPOINTS[k];
-        if (idx === keys.length - 1) {
-          return { gx: base.gx + spreadX, gy: base.gy + spreadY };
-        }
-        return { gx: base.gx + spreadX * 0.45, gy: base.gy + spreadY * 0.45 };
-      });
+    function buildZoneRoute(zoneId, slotIdx) {
+      switch (zoneId) {
+        case 'hq':
+          return [WALK_WAYPOINTS.hallLower, WALK_WAYPOINTS.hqApproach, WALK_WAYPOINTS.hqSpots[slotIdx % 2]];
+        case 'gmail':
+          return [WALK_WAYPOINTS.hubCenter, WALK_WAYPOINTS.gmailApproach, WALK_WAYPOINTS.gmailSpots[slotIdx % 2]];
+        case 'tasks':
+          return [WALK_WAYPOINTS.hubCenter, WALK_WAYPOINTS.tasksApproach, WALK_WAYPOINTS.tasksSpots[slotIdx % 2]];
+        case 'schedule':
+          return [WALK_WAYPOINTS.hallUpper, WALK_WAYPOINTS.schedApproach, WALK_WAYPOINTS.schedSpots[slotIdx % 2]];
+        case 'keep':
+          return [WALK_WAYPOINTS.hallLower, WALK_WAYPOINTS.keepApproach, WALK_WAYPOINTS.keepSpots[slotIdx % 2]];
+        case 'pantry':
+          return [WALK_WAYPOINTS.hallUpper, WALK_WAYPOINTS.pantryDoor, WALK_WAYPOINTS.pantrySpots[slotIdx % 2]];
+        default:
+          return [WALK_WAYPOINTS.hubCenter];
+      }
+    }
+
+    function assignRouteToActor(actor, zoneId, slotIdx, pauseAfterArrival = true) {
       actor.lastZone = zoneId;
-      if (immediate) actor.dwellTimer = 0;
+      actor.route = buildZoneRoute(zoneId, slotIdx);
+      actor.dwellTimer = pauseAfterArrival ? (5.5 + slotIdx * 1.1) : 0;
     }
 
     function moveActorsToRoom(roomId) {
       actors.forEach((a, idx) => {
         assignRouteToActor(a, roomId, idx, true);
-        a.dwellTimer = 5.5 + idx * 1.1;
       });
-    }
-
-    /* 캔버스 바닥 클릭 시 해당 지점으로 두 캐릭터 이동 */
-    function moveActorsToPoint(gx, gy) {
-      const clampedX = Math.max(-3.65, Math.min(3.65, gx));
-      const clampedY = Math.max(-3.55, Math.min(3.75, gy));
-      clickTargetRing = { gx: clampedX, gy: clampedY, life: 1.0 };
-
-      actors.forEach((a, idx) => {
-        const offsetX = idx === 0 ? -0.32 : 0.34;
-        const offsetY = idx === 0 ? 0.14 : -0.14;
-        const destX = Math.max(-3.8, Math.min(3.8, clampedX + offsetX));
-        const destY = Math.max(-3.7, Math.min(3.85, clampedY + offsetY));
-        a.route = [
-          { gx: WALK_WAYPOINTS.hubCenter.gx + offsetX * 0.4, gy: WALK_WAYPOINTS.hubCenter.gy + offsetY * 0.4 },
-          { gx: destX, gy: destY }
-        ];
-        a.dwellTimer = 6.5 + idx * 1.2;
-      });
-    }
-
-    function drawClickTargetRing(dt) {
-      if (!clickTargetRing) return;
-      clickTargetRing.life -= dt * 0.65;
-      if (clickTargetRing.life <= 0) {
-        clickTargetRing = null;
-        return;
-      }
-      const p = iso(clickTargetRing.gx, clickTargetRing.gy, 0.27);
-      const progress = 1 - clickTargetRing.life;
-      const rx = 10 + progress * 24;
-      const ry = 5.2 + progress * 12.5;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(192, 108, 40, ${clickTargetRing.life * 0.85})`;
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, 5, 2.6, 0, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(192, 108, 40, ${clickTargetRing.life * 0.65})`;
-      ctx.fill();
-      ctx.restore();
     }
 
     function pickNextPatrolZone(actor, otherActor) {
@@ -1135,192 +1006,52 @@
       });
     }
 
-    /* 1. 바닥, 채광창, 실시간 아날로그 벽시계 */
-    function drawFloorAndWalls() {
-      // 메인 원목 플로어
-      drawIsoBox(-4.5, -4.5, 9, 9, 0.25, '#efe2cf', '#d7c3a8', '#c6b093', null, 0);
+    /* 캔버스 바닥 클릭 시 해당 지점으로 두 캐릭터 이동 */
+    function moveActorsToPoint(gx, gy) {
+      const clampedX = Math.max(-3.65, Math.min(3.65, gx));
+      const clampedY = Math.max(-3.55, Math.min(3.75, gy));
+      clickTargetRing = { gx: clampedX, gy: clampedY, life: 1.0 };
 
-      // 마루 널빤지 결 라인
-      ctx.strokeStyle = 'rgba(155, 125, 90, 0.16)';
-      ctx.lineWidth = 1;
-      for (let i = -3.5; i <= 4; i += 1.0) {
-        const a = iso(i, -4.4, 0.26);
-        const b = iso(i, 4.4, 0.26);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      }
-
-      // 탕비실 밝은 타일 바닥
-      drawIsoBox(1.6, -4.5, 2.9, 3.1, 0.27, '#f7f4ef', '#e2dbd0', '#d1c8bc', null, 0);
-      ctx.strokeStyle = 'rgba(160, 150, 138, 0.25)';
-      for (let tx = 2.1; tx <= 4.2; tx += 0.6) {
-        const pA = iso(tx, -4.4, 0.275), pB = iso(tx, -1.5, 0.275);
-        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
-      }
-      for (let ty = -3.9; ty <= -1.6; ty += 0.6) {
-        const pA = iso(1.7, ty, 0.275), pB = iso(4.4, ty, 0.275);
-        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
-      }
-
-      // 좌·우 뒷벽
-      drawIsoBox(-4.5, -4.5, 0.25, 9, 2.95, '#e8d7c0', '#cbb496', '#dcc7ac', null, 0);
-      drawIsoBox(-4.5, -4.5, 9, 0.25, 2.95, '#e8d7c0', '#d8c2a6', '#c2aa8b', null, 0);
-
-      // 좌측 채광창 (gy: -2.35 ~ -0.25, z: 1.05 ~ 2.55)
-      const wL1 = iso(-4.22, -2.35, 1.05), wL2 = iso(-4.22, -0.25, 1.05), wL3 = iso(-4.22, -0.25, 2.55), wL4 = iso(-4.22, -2.35, 2.55);
-      ctx.beginPath(); ctx.moveTo(wL1.x, wL1.y); ctx.lineTo(wL2.x, wL2.y); ctx.lineTo(wL3.x, wL3.y); ctx.lineTo(wL4.x, wL4.y); ctx.closePath();
-      const gradL = ctx.createLinearGradient(wL4.x, wL4.y, wL2.x, wL2.y);
-      gradL.addColorStop(0, '#cce7f8'); gradL.addColorStop(1, '#f9e5c8');
-      ctx.fillStyle = gradL; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
-
-      // 좌측 채광창 십자 창살
-      const wLMidV1 = iso(-4.22, -1.30, 1.05), wLMidV2 = iso(-4.22, -1.30, 2.55);
-      const wLMidH1 = iso(-4.22, -2.35, 1.80), wLMidH2 = iso(-4.22, -0.25, 1.80);
-      ctx.beginPath();
-      ctx.moveTo(wLMidV1.x, wLMidV1.y); ctx.lineTo(wLMidV2.x, wLMidV2.y);
-      ctx.moveTo(wLMidH1.x, wLMidH1.y); ctx.lineTo(wLMidH2.x, wLMidH2.y);
-      ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 1.4; ctx.stroke();
-
-      // 우측 채광창 (gx: -3.75 ~ -1.85, z: 1.05 ~ 2.55) - 세계지도와 완전히 분리
-      const wR1 = iso(-3.75, -4.22, 1.05), wR2 = iso(-1.85, -4.22, 1.05), wR3 = iso(-1.85, -4.22, 2.55), wR4 = iso(-3.75, -4.22, 2.55);
-      ctx.beginPath(); ctx.moveTo(wR1.x, wR1.y); ctx.lineTo(wR2.x, wR2.y); ctx.lineTo(wR3.x, wR3.y); ctx.lineTo(wR4.x, wR4.y); ctx.closePath();
-      const gradR = ctx.createLinearGradient(wR4.x, wR4.y, wR2.x, wR2.y);
-      gradR.addColorStop(0, '#d7ecfa'); gradR.addColorStop(1, '#fbe6c9');
-      ctx.fillStyle = gradR; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
-
-      // 우측 채광창 십자 창살
-      const wRMidV1 = iso(-2.80, -4.22, 1.05), wRMidV2 = iso(-2.80, -4.22, 2.55);
-      const wRMidH1 = iso(-3.75, -4.22, 1.80), wRMidH2 = iso(-1.85, -4.22, 1.80);
-      ctx.beginPath();
-      ctx.moveTo(wRMidV1.x, wRMidV1.y); ctx.lineTo(wRMidV2.x, wRMidV2.y);
-      ctx.moveTo(wRMidH1.x, wRMidH1.y); ctx.lineTo(wRMidH2.x, wRMidH2.y);
-      ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 1.4; ctx.stroke();
-
-      // 뒷벽 실시간 아날로그 벽시계
-      drawWallClock();
-      // 좌·우 뒷벽 액자 및 세계지도 장식
-      drawWallDecorations();
-    }
-
-    /* 좌·우 뒷벽 장식: 원목 프레임 세계지도(우측 벽 독립 배치), 석양 풍경화, 모던 기하학 아트 */
-    function drawWallDecorations() {
-      // 1. 우측 뒷벽(gy = -4.22) 세계지도 패널 (gx: -1.35 ~ 0.45, z: 1.15 ~ 2.45) - 채광창(-3.75~-1.85)과 벽시계(1.05) 사이 독립 공간
-      const m1 = iso(-1.35, -4.22, 1.15);
-      const m2 = iso(0.45,  -4.22, 1.15);
-      const m3 = iso(0.45,  -4.22, 2.45);
-      const m4 = iso(-1.35, -4.22, 2.45);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y);
-      ctx.lineTo(m3.x, m3.y); ctx.lineTo(m4.x, m4.y);
-      ctx.closePath();
-      ctx.fillStyle = '#e6f2f8';
-      ctx.fill();
-      ctx.strokeStyle = '#7c4d25';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // 세계지도 위도·경도 그리드 및 대륙 실루엣 (클리핑 영역 내부)
-      ctx.clip();
-      ctx.strokeStyle = 'rgba(66, 153, 225, 0.28)';
-      ctx.lineWidth = 0.8;
-      for (let g = -1.10; g <= 0.25; g += 0.30) {
-        const ga = iso(g, -4.22, 1.15), gb = iso(g, -4.22, 2.45);
-        ctx.beginPath(); ctx.moveTo(ga.x, ga.y); ctx.lineTo(gb.x, gb.y); ctx.stroke();
-      }
-      for (let z = 1.45; z <= 2.15; z += 0.35) {
-        const za = iso(-1.35, -4.22, z), zb = iso(0.45, -4.22, z);
-        ctx.beginPath(); ctx.moveTo(za.x, za.y); ctx.lineTo(zb.x, zb.y); ctx.stroke();
-      }
-
-      // 대륙 패치 (아메리카 / 유라시아·아프리카 / 오세아니아)
-      const continents = [
-        [[-1.12, 2.12], [-0.78, 2.22], [-0.72, 1.84], [-0.88, 1.40], [-1.05, 1.64]],
-        [[-0.44, 2.18], [0.16, 2.24], [0.24, 1.82], [-0.08, 1.38], [-0.40, 1.62]],
-        [[0.08, 1.54], [0.32, 1.56], [0.30, 1.30], [0.10, 1.32]]
-      ];
-      continents.forEach(poly => {
-        ctx.beginPath();
-        poly.forEach(([gx, gz], idx) => {
-          const pt = iso(gx, -4.22, gz);
-          if (idx === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        });
-        ctx.closePath();
-        ctx.fillStyle = '#68a375';
-        ctx.fill();
+      actors.forEach((a, idx) => {
+        const offsetX = idx === 0 ? -0.32 : 0.34;
+        const offsetY = idx === 0 ? 0.14 : -0.14;
+        const destX = Math.max(-3.8, Math.min(3.8, clampedX + offsetX));
+        const destY = Math.max(-3.7, Math.min(3.85, clampedY + offsetY));
+        a.route = [
+          { gx: WALK_WAYPOINTS.hubCenter.gx + offsetX * 0.4, gy: WALK_WAYPOINTS.hubCenter.gy + offsetY * 0.4 },
+          { gx: destX, gy: destY }
+        ];
+        a.dwellTimer = 6.5 + idx * 1.2;
       });
-      ctx.restore();
+    }
 
-      // 2. 좌측 뒷벽(gx = -4.22) 석양 풍경화 액자 (gy: -3.95 ~ -2.85, z: 1.25 ~ 2.35)
-      const p1 = iso(-4.22, -3.95, 1.25);
-      const p2 = iso(-4.22, -2.85, 1.25);
-      const p3 = iso(-4.22, -2.85, 2.35);
-      const p4 = iso(-4.22, -3.95, 2.35);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
-      ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
-      ctx.closePath();
-      const skyGrad = ctx.createLinearGradient(p4.x, p4.y, p2.x, p2.y);
-      skyGrad.addColorStop(0, '#fbd38d');
-      skyGrad.addColorStop(0.55, '#f6ad55');
-      skyGrad.addColorStop(1, '#90cdf4');
-      ctx.fillStyle = skyGrad;
-      ctx.fill();
-      ctx.strokeStyle = '#6b4226';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.clip();
-      const sunPt = iso(-4.22, -3.40, 1.96);
-      ctx.beginPath();
-      ctx.arc(sunPt.x, sunPt.y, 8.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#fffaf0';
-      ctx.fill();
-
-      const mtn1 = iso(-4.22, -3.95, 1.25);
-      const mtnPeak1 = iso(-4.22, -3.52, 1.78);
-      const mtnMid = iso(-4.22, -3.22, 1.52);
-      const mtnPeak2 = iso(-4.22, -3.02, 1.72);
-      const mtn2 = iso(-4.22, -2.85, 1.25);
-      ctx.beginPath();
-      ctx.moveTo(mtn1.x, mtn1.y); ctx.lineTo(mtnPeak1.x, mtnPeak1.y);
-      ctx.lineTo(mtnMid.x, mtnMid.y); ctx.lineTo(mtnPeak2.x, mtnPeak2.y);
-      ctx.lineTo(mtn2.x, mtn2.y); ctx.closePath();
-      ctx.fillStyle = '#5a7d6c';
-      ctx.fill();
-      ctx.restore();
-
-      // 3. 좌측 뒷벽(gx = -4.22) 모던 기하학 아트 액자 (gy: 0.25 ~ 1.35, z: 1.25 ~ 2.35)
-      const g1 = iso(-4.22, 0.25, 1.25);
-      const g2 = iso(-4.22, 1.35, 1.25);
-      const g3 = iso(-4.22, 1.35, 2.35);
-      const g4 = iso(-4.22, 0.25, 2.35);
+    function drawClickTargetRing(dt) {
+      if (!clickTargetRing) return;
+      clickTargetRing.life -= dt * 0.65;
+      if (clickTargetRing.life <= 0) {
+        clickTargetRing = null;
+        return;
+      }
+      const p = iso(clickTargetRing.gx, clickTargetRing.gy, 0.27);
+      const progress = 1 - clickTargetRing.life;
+      const rx = 10 + progress * 24;
+      const ry = 5.2 + progress * 12.5;
 
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y);
-      ctx.lineTo(g3.x, g3.y); ctx.lineTo(g4.x, g4.y);
-      ctx.closePath();
-      ctx.fillStyle = '#fffaf0';
-      ctx.fill();
-      ctx.strokeStyle = '#8b5a2b';
-      ctx.lineWidth = 2.8;
+      ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(192, 108, 40, ${clickTargetRing.life * 0.85})`;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
-      ctx.clip();
-      const cA = iso(-4.22, 0.64, 1.92);
-      ctx.beginPath(); ctx.arc(cA.x, cA.y, 8, 0, Math.PI * 2);
-      ctx.fillStyle = '#dd6b20'; ctx.fill();
-
-      const cB = iso(-4.22, 0.98, 1.62);
-      ctx.beginPath(); ctx.arc(cB.x, cB.y, 7, 0, Math.PI * 2);
-      ctx.fillStyle = '#3182ce'; ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, 5, 2.6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(192, 108, 40, ${clickTargetRing.life * 0.65})`;
+      ctx.fill();
       ctx.restore();
     }
 
+    /* ================= 2.5D 배경 렌더링 ================= */
     function drawWallClock() {
       const c = iso(1.05, -4.22, 1.85);
       const rx = 14, ry = 16;
@@ -1397,47 +1128,208 @@
       ctx.restore();
     }
 
-    /* 2. 독립된 방 형태의 탕비실(상부 수납장, 커피메이커, 찻잔+스팀, 둥근 바 스툴 2개, 출입구 파티션) */
+    /* 좌·우 뒷벽 장식: 원목 프레임 세계지도(우측 벽 독립 배치), 석양 풍경화, 모던 기하학 아트 */
+    function drawWallDecorations() {
+      const m1 = iso(-1.35, -4.22, 1.15);
+      const m2 = iso(0.45,  -4.22, 1.15);
+      const m3 = iso(0.45,  -4.22, 2.45);
+      const m4 = iso(-1.35, -4.22, 2.45);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y);
+      ctx.lineTo(m3.x, m3.y); ctx.lineTo(m4.x, m4.y);
+      ctx.closePath();
+      ctx.fillStyle = '#e6f2f8';
+      ctx.fill();
+      ctx.strokeStyle = '#7c4d25';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(66, 153, 225, 0.28)';
+      ctx.lineWidth = 0.8;
+      for (let g = -1.10; g <= 0.25; g += 0.30) {
+        const ga = iso(g, -4.22, 1.15), gb = iso(g, -4.22, 2.45);
+        ctx.beginPath(); ctx.moveTo(ga.x, ga.y); ctx.lineTo(gb.x, gb.y); ctx.stroke();
+      }
+      for (let z = 1.45; z <= 2.15; z += 0.35) {
+        const za = iso(-1.35, -4.22, z), zb = iso(0.45, -4.22, z);
+        ctx.beginPath(); ctx.moveTo(za.x, za.y); ctx.lineTo(zb.x, zb.y); ctx.stroke();
+      }
+
+      const continents = [
+        [[-1.12, 2.12], [-0.78, 2.22], [-0.72, 1.84], [-0.88, 1.40], [-1.05, 1.64]],
+        [[-0.44, 2.18], [0.16, 2.24], [0.24, 1.82], [-0.08, 1.38], [-0.40, 1.62]],
+        [[0.08, 1.54], [0.32, 1.56], [0.30, 1.30], [0.10, 1.32]]
+      ];
+      continents.forEach(poly => {
+        ctx.beginPath();
+        poly.forEach(([gx, gz], idx) => {
+          const pt = iso(gx, -4.22, gz);
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = '#68a375';
+        ctx.fill();
+      });
+      ctx.restore();
+
+      const p1 = iso(-4.22, -3.95, 1.25);
+      const p2 = iso(-4.22, -2.85, 1.25);
+      const p3 = iso(-4.22, -2.85, 2.35);
+      const p4 = iso(-4.22, -3.95, 2.35);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+      ctx.closePath();
+      const skyGrad = ctx.createLinearGradient(p4.x, p4.y, p2.x, p2.y);
+      skyGrad.addColorStop(0, '#fbd38d');
+      skyGrad.addColorStop(0.55, '#f6ad55');
+      skyGrad.addColorStop(1, '#90cdf4');
+      ctx.fillStyle = skyGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#6b4226';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.clip();
+      const sunPt = iso(-4.22, -3.40, 1.96);
+      ctx.beginPath();
+      ctx.arc(sunPt.x, sunPt.y, 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffaf0';
+      ctx.fill();
+
+      const mtn1 = iso(-4.22, -3.95, 1.25);
+      const mtnPeak1 = iso(-4.22, -3.52, 1.78);
+      const mtnMid = iso(-4.22, -3.22, 1.52);
+      const mtnPeak2 = iso(-4.22, -3.02, 1.72);
+      const mtn2 = iso(-4.22, -2.85, 1.25);
+      ctx.beginPath();
+      ctx.moveTo(mtn1.x, mtn1.y); ctx.lineTo(mtnPeak1.x, mtnPeak1.y);
+      ctx.lineTo(mtnMid.x, mtnMid.y); ctx.lineTo(mtnPeak2.x, mtnPeak2.y);
+      ctx.lineTo(mtn2.x, mtn2.y); ctx.closePath();
+      ctx.fillStyle = '#5a7d6c';
+      ctx.fill();
+      ctx.restore();
+
+      const g1 = iso(-4.22, 0.25, 1.25);
+      const g2 = iso(-4.22, 1.35, 1.25);
+      const g3 = iso(-4.22, 1.35, 2.35);
+      const g4 = iso(-4.22, 0.25, 2.35);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y);
+      ctx.lineTo(g3.x, g3.y); ctx.lineTo(g4.x, g4.y);
+      ctx.closePath();
+      ctx.fillStyle = '#fffaf0';
+      ctx.fill();
+      ctx.strokeStyle = '#8b5a2b';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      ctx.clip();
+      const cA = iso(-4.22, 0.64, 1.92);
+      ctx.beginPath(); ctx.arc(cA.x, cA.y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#dd6b20'; ctx.fill();
+
+      const cB = iso(-4.22, 0.98, 1.62);
+      ctx.beginPath(); ctx.arc(cB.x, cB.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#3182ce'; ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFloorAndWalls() {
+      drawIsoBox(-4.5, -4.5, 9, 9, 0.25, '#efe2cf', '#d7c3a8', '#c6b093', null, 0);
+
+      ctx.strokeStyle = 'rgba(155, 125, 90, 0.16)';
+      ctx.lineWidth = 1;
+      for (let i = -3.5; i <= 4; i += 1.0) {
+        const a = iso(i, -4.4, 0.26);
+        const b = iso(i, 4.4, 0.26);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+
+      drawIsoBox(1.6, -4.5, 2.9, 3.1, 0.27, '#f7f4ef', '#e2dbd0', '#d1c8bc', null, 0);
+      ctx.strokeStyle = 'rgba(160, 150, 138, 0.25)';
+      for (let tx = 2.1; tx <= 4.2; tx += 0.6) {
+        const pA = iso(tx, -4.4, 0.275), pB = iso(tx, -1.5, 0.275);
+        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+      }
+      for (let ty = -3.9; ty <= -1.6; ty += 0.6) {
+        const pA = iso(1.7, ty, 0.275), pB = iso(4.4, ty, 0.275);
+        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+      }
+
+      drawIsoBox(-4.5, -4.5, 0.25, 9, 2.95, '#e8d7c0', '#cbb496', '#dcc7ac', null, 0);
+      drawIsoBox(-4.5, -4.5, 9, 0.25, 2.95, '#e8d7c0', '#d8c2a6', '#c2aa8b', null, 0);
+
+      const wL1 = iso(-4.22, -2.35, 1.05), wL2 = iso(-4.22, -0.25, 1.05), wL3 = iso(-4.22, -0.25, 2.55), wL4 = iso(-4.22, -2.35, 2.55);
+      ctx.beginPath(); ctx.moveTo(wL1.x, wL1.y); ctx.lineTo(wL2.x, wL2.y); ctx.lineTo(wL3.x, wL3.y); ctx.lineTo(wL4.x, wL4.y); ctx.closePath();
+      const gradL = ctx.createLinearGradient(wL4.x, wL4.y, wL2.x, wL2.y);
+      gradL.addColorStop(0, '#cce7f8'); gradL.addColorStop(1, '#f9e5c8');
+      ctx.fillStyle = gradL; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
+
+      const wLMidV1 = iso(-4.22, -1.30, 1.05), wLMidV2 = iso(-4.22, -1.30, 2.55);
+      const wLMidH1 = iso(-4.22, -2.35, 1.80), wLMidH2 = iso(-4.22, -0.25, 1.80);
+      ctx.beginPath();
+      ctx.moveTo(wLMidV1.x, wLMidV1.y); ctx.lineTo(wLMidV2.x, wLMidV2.y);
+      ctx.moveTo(wLMidH1.x, wLMidH1.y); ctx.lineTo(wLMidH2.x, wLMidH2.y);
+      ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 1.4; ctx.stroke();
+
+      const wR1 = iso(-3.75, -4.22, 1.05), wR2 = iso(-1.85, -4.22, 1.05), wR3 = iso(-1.85, -4.22, 2.55), wR4 = iso(-3.75, -4.22, 2.55);
+      ctx.beginPath(); ctx.moveTo(wR1.x, wR1.y); ctx.lineTo(wR2.x, wR2.y); ctx.lineTo(wR3.x, wR3.y); ctx.lineTo(wR4.x, wR4.y); ctx.closePath();
+      const gradR = ctx.createLinearGradient(wR4.x, wR4.y, wR2.x, wR2.y);
+      gradR.addColorStop(0, '#d7ecfa'); gradR.addColorStop(1, '#fbe6c9');
+      ctx.fillStyle = gradR; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
+
+      const wRMidV1 = iso(-2.80, -4.22, 1.05), wRMidV2 = iso(-2.80, -4.22, 2.55);
+      const wRMidH1 = iso(-3.75, -4.22, 1.80), wRMidH2 = iso(-1.85, -4.22, 1.80);
+      ctx.beginPath();
+      ctx.moveTo(wRMidV1.x, wRMidV1.y); ctx.lineTo(wRMidV2.x, wRMidV2.y);
+      ctx.moveTo(wRMidH1.x, wRMidH1.y); ctx.lineTo(wRMidH2.x, wRMidH2.y);
+      ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 1.4; ctx.stroke();
+
+      drawWallClock();
+      drawWallDecorations();
+    }
+
     function drawPantryRoom(timeSec) {
-      // 탕비실 좌측 경계 파티션 (gx = 1.56, gy = -4.45 ~ -1.40)
-      drawIsoBox(1.56, -4.45, 0.14, 3.05, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)', 0.25);
-      drawIsoBox(1.58, -4.42, 0.10, 3.00, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)', 1.45);
+      drawIsoBoxAtZ(1.56, -4.45, 0.14, 3.05, 0.25, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)');
+      drawIsoBoxAtZ(1.58, -4.42, 0.10, 3.00, 1.45, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)');
 
-      // 탕비실 전면 파티션 + 출입구 개구부
-      drawIsoBox(1.56, -1.46, 1.05, 0.14, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)', 0.25);
-      drawIsoBox(1.58, -1.44, 1.02, 0.10, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)', 1.45);
+      drawIsoBoxAtZ(1.56, -1.46, 1.05, 0.14, 0.25, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)');
+      drawIsoBoxAtZ(1.58, -1.44, 1.02, 0.10, 1.45, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)');
 
-      // 출입구 좌·우 문틀 기둥
-      drawIsoBox(2.58, -1.48, 0.10, 0.18, 2.32, '#8b5a2b', '#734820', '#5c3818', null, 0.25);
-      drawIsoBox(3.72, -1.48, 0.10, 0.18, 2.32, '#8b5a2b', '#734820', '#5c3818', null, 0.25);
+      drawIsoBoxAtZ(2.58, -1.48, 0.10, 0.18, 0.25, 2.32, '#8b5a2b', '#734820', '#5c3818', null);
+      drawIsoBoxAtZ(3.72, -1.48, 0.10, 0.18, 0.25, 2.32, '#8b5a2b', '#734820', '#5c3818', null);
 
-      // 우측 끝 마감 파티션
-      drawIsoBox(3.80, -1.46, 0.66, 0.14, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)', 0.25);
-      drawIsoBox(3.81, -1.44, 0.64, 0.10, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)', 1.45);
+      drawIsoBoxAtZ(3.80, -1.46, 0.66, 0.14, 0.25, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)');
+      drawIsoBoxAtZ(3.81, -1.44, 0.64, 0.10, 1.45, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)');
 
-      // 상부 수납장
-      drawIsoBox(1.98, -4.22, 2.15, 0.42, 2.48, '#efe6d8', '#d7cab6', '#c5b6a0', 'rgba(120,100,80,0.25)', 1.82);
+      drawIsoBoxAtZ(1.98, -4.22, 2.15, 0.42, 1.82, 2.48, '#efe6d8', '#d7cab6', '#c5b6a0', 'rgba(120,100,80,0.25)');
 
-      // 카운터 & 싱크대
-      drawIsoBox(1.85, -4.22, 2.42, 0.76, 1.06, '#f7f3ec', '#ded4c5', '#cbbda9', 'rgba(120,100,80,0.2)', 0.25);
-      drawIsoBox(3.45, -4.10, 0.62, 0.50, 1.08, '#cbd5e0', '#a0aec0', '#718096', null, 1.02);
+      drawIsoBoxAtZ(1.85, -4.22, 2.42, 0.76, 0.25, 1.06, '#f7f3ec', '#ded4c5', '#cbbda9', 'rgba(120,100,80,0.2)');
+      drawIsoBoxAtZ(3.45, -4.10, 0.62, 0.50, 1.02, 1.08, '#cbd5e0', '#a0aec0', '#718096', null);
 
-      // 커피메이커 + 물탱크 + 유리 카라페 + 전원 LED
-      drawIsoBox(2.05, -4.08, 0.52, 0.45, 1.55, '#2d3748', '#1a202c', '#11161f', null, 1.06);
-      drawIsoBox(2.40, -4.05, 0.14, 0.38, 1.52, 'rgba(179,229,252,0.75)', 'rgba(129,212,250,0.65)', 'rgba(79,195,247,0.65)', null, 1.08);
-      drawIsoBox(2.12, -3.98, 0.24, 0.24, 1.24, '#4a2c18', '#361e0f', '#261409', null, 1.07);
+      drawIsoBoxAtZ(2.05, -4.08, 0.52, 0.45, 1.06, 1.55, '#2d3748', '#1a202c', '#11161f', null);
+      drawIsoBoxAtZ(2.40, -4.05, 0.14, 0.38, 1.08, 1.52, 'rgba(179,229,252,0.75)', 'rgba(129,212,250,0.65)', 'rgba(79,195,247,0.65)', null);
+      drawIsoBoxAtZ(2.12, -3.98, 0.24, 0.24, 1.07, 1.24, '#4a2c18', '#361e0f', '#261409', null);
 
       const led = iso(2.12, -3.62, 1.44);
       ctx.beginPath(); ctx.arc(led.x, led.y, 2.6, 0, Math.PI * 2); ctx.fillStyle = '#48bb78'; ctx.fill();
 
-      // 찻잔 2개 & 피어오르는 다중 스팀
       const cups = [[2.78, -3.88], [3.10, -3.82]];
       cups.forEach(([cx, cy], idx) => {
         const saucer = iso(cx, cy, 1.07);
         ctx.beginPath(); ctx.ellipse(saucer.x, saucer.y, 9, 4.8, 0, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e0'; ctx.stroke();
 
-        drawIsoBox(cx - 0.06, cy - 0.06, 0.13, 0.13, 1.19, '#6f4e37', '#ffffff', '#e2e8f0', null, 1.07);
+        drawIsoBoxAtZ(cx - 0.06, cy - 0.06, 0.13, 0.13, 1.07, 1.19, '#6f4e37', '#ffffff', '#e2e8f0', null);
 
         const steamBase = iso(cx, cy, 1.25);
         for (let s = 0; s < 2; s++) {
@@ -1452,7 +1344,6 @@
         }
       });
 
-      // 둥근 바 스툴 2개
       const stools = [[2.42, -2.78], [3.18, -2.72]];
       stools.forEach(([sx, sy]) => {
         drawIsoCylinder(sx, sy, 9.5, 5.0, 0.27, 0.30, '#a0aec0', '#718096');
@@ -1467,7 +1358,6 @@
       });
     }
 
-    /* 3. 나머지 5개 구역의 낮은 원목·유리 칸막이 */
     function drawZonePartitions() {
       drawLowPartition(-1.35, -1.45, 2.45, 0.10, 0.85, 1.15);
       drawLowPartition(-1.35, -1.45, 0.10, 2.25, 0.85, 1.15);
@@ -1480,7 +1370,6 @@
       drawLowPartition(1.35, 1.15, 0.10, 2.65, 0.75, 1.00);
     }
 
-    /* 4. HQ 본부 4인 회의 테이블 & 의자 */
     function drawHQMeetingArea() {
       const rug = iso(-0.1, -0.1, 0.26);
       ctx.beginPath();
@@ -1490,19 +1379,18 @@
 
       const chairs = [[-0.55, -0.75], [0.35, -0.75], [-0.55, 0.55], [0.35, 0.55]];
       chairs.forEach(([cx, cy]) => {
-        drawIsoBox(cx, cy, 0.36, 0.36, 0.50, '#7a9e7e', '#618265', '#4f6d53', null, 0.25);
-        drawIsoBox(cx, cy, 0.36, 0.08, 0.92, '#7a9e7e', '#618265', '#4f6d53', null, 0.50);
+        drawIsoBoxAtZ(cx, cy, 0.36, 0.36, 0.25, 0.50, '#7a9e7e', '#618265', '#4f6d53', null);
+        drawIsoBoxAtZ(cx, cy, 0.36, 0.08, 0.50, 0.92, '#7a9e7e', '#618265', '#4f6d53', null);
       });
 
-      drawIsoBox(-0.75, -0.45, 1.45, 0.95, 0.74, '#c89b6e', '#a97d52', '#8f663e', null, 0.25);
-      drawIsoBox(-0.35, -0.15, 0.32, 0.24, 0.78, '#4a5568', '#2d3748', '#1a202c', null, 0.74);
-      drawIsoBox(0.15, -0.05, 0.28, 0.22, 0.77, '#ffffff', '#e2e8f0', '#cbd5e0', null, 0.74);
+      drawIsoBoxAtZ(-0.75, -0.45, 1.45, 0.95, 0.25, 0.74, '#c89b6e', '#a97d52', '#8f663e', null);
+      drawIsoBoxAtZ(-0.35, -0.15, 0.32, 0.24, 0.74, 0.78, '#4a5568', '#2d3748', '#1a202c', null);
+      drawIsoBoxAtZ(0.15, -0.05, 0.28, 0.22, 0.74, 0.77, '#ffffff', '#e2e8f0', '#cbd5e0', null);
     }
 
-    /* 5. Gmail: 우편 분류함(Pigeonhole Mail Sorter) & 스탠딩 메일 카운터 */
     function drawGmailMailStation() {
-      drawIsoBox(-3.95, 0.95, 1.35, 0.68, 0.78, '#f7fafc', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.2)', 0.25);
-      drawIsoBox(-3.92, 0.98, 1.28, 0.34, 1.48, '#edf2f7', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.25)', 0.78);
+      drawIsoBoxAtZ(-3.95, 0.95, 1.35, 0.68, 0.25, 0.78, '#f7fafc', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.2)');
+      drawIsoBoxAtZ(-3.92, 0.98, 1.28, 0.34, 0.78, 1.48, '#edf2f7', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.25)');
 
       const slots = [
         { gx: -3.82, col: '#4299e1' },
@@ -1511,24 +1399,23 @@
         { gx: -2.92, col: '#48bb78' }
       ];
       slots.forEach(s => {
-        drawIsoBox(s.gx - 0.04, 1.00, 0.04, 0.32, 1.46, '#a0aec0', '#718096', '#4a5568', null, 0.80);
-        drawIsoBox(s.gx + 0.03, 1.08, 0.18, 0.24, 1.34, '#ffffff', s.col, '#e2e8f0', null, 1.18);
-        drawIsoBox(s.gx + 0.03, 1.08, 0.18, 0.24, 1.06, '#ffffff', '#ebf8ff', '#bee3f8', null, 0.86);
+        drawIsoBoxAtZ(s.gx - 0.04, 1.00, 0.04, 0.32, 0.80, 1.46, '#a0aec0', '#718096', '#4a5568', null);
+        drawIsoBoxAtZ(s.gx + 0.03, 1.08, 0.18, 0.24, 1.18, 1.34, '#ffffff', s.col, '#e2e8f0', null);
+        drawIsoBoxAtZ(s.gx + 0.03, 1.08, 0.18, 0.24, 0.86, 1.06, '#ffffff', '#ebf8ff', '#bee3f8', null);
       });
 
-      drawIsoBox(-3.75, 1.34, 0.38, 0.24, 0.86, '#3182ce', '#2b6cb0', '#2c5282', null, 0.78);
-      drawIsoBox(-3.72, 1.36, 0.32, 0.20, 0.89, '#ffffff', '#edf2f7', '#cbd5e0', null, 0.86);
-      drawIsoBox(-3.18, 1.35, 0.30, 0.22, 0.82, '#2d3748', '#1a202c', '#63b3ed', null, 0.78);
+      drawIsoBoxAtZ(-3.75, 1.34, 0.38, 0.24, 0.78, 0.86, '#3182ce', '#2b6cb0', '#2c5282', null);
+      drawIsoBoxAtZ(-3.72, 1.36, 0.32, 0.20, 0.86, 0.89, '#ffffff', '#edf2f7', '#cbd5e0', null);
+      drawIsoBoxAtZ(-3.18, 1.35, 0.30, 0.22, 0.78, 0.82, '#2d3748', '#1a202c', '#63b3ed', null);
     }
 
-    /* 6. 할일: L자형 듀얼 모니터 책상 + 바닥(z=0.25)에 완벽히 접지된 5발 바퀴 회전의자 */
     function drawTasksWorkstation() {
-      drawIsoBox(1.65, 1.65, 1.65, 0.78, 0.78, '#c69363', '#a67548', '#8c5e35', null, 0.25);
-      drawIsoBox(2.52, 1.65, 0.78, 1.55, 0.78, '#c69363', '#a67548', '#8c5e35', null, 0.25);
-      drawIsoBox(1.70, 1.72, 0.48, 0.64, 0.74, '#9c6b3e', '#7d522c', '#633f20', null, 0.25);
+      drawIsoBoxAtZ(1.65, 1.65, 1.65, 0.78, 0.25, 0.78, '#c69363', '#a67548', '#8c5e35', null);
+      drawIsoBoxAtZ(2.52, 1.65, 0.78, 1.55, 0.25, 0.78, '#c69363', '#a67548', '#8c5e35', null);
+      drawIsoBoxAtZ(1.70, 1.72, 0.48, 0.64, 0.25, 0.74, '#9c6b3e', '#7d522c', '#633f20', null);
 
-      drawIsoBox(1.92, 1.82, 0.48, 0.08, 1.18, '#2d3748', '#1a202c', '#4299e1', null, 0.78);
-      drawIsoBox(2.46, 1.85, 0.46, 0.08, 1.18, '#2d3748', '#1a202c', '#48bb78', null, 0.78);
+      drawIsoBoxAtZ(1.92, 1.82, 0.48, 0.08, 0.78, 1.18, '#2d3748', '#1a202c', '#4299e1', null);
+      drawIsoBoxAtZ(2.46, 1.85, 0.46, 0.08, 0.78, 1.18, '#2d3748', '#1a202c', '#48bb78', null);
 
       const floorZ = 0.25;
       const cx = 2.02, cy = 2.50;
@@ -1551,37 +1438,34 @@
         ctx.fill();
       }
 
-      drawIsoBox(cx + 0.18, cy + 0.18, 0.08, 0.08, floorZ + 0.24, '#718096', '#4a5568', '#2d3748', null, floorZ);
-      drawIsoBox(cx, cy, 0.44, 0.42, floorZ + 0.30, '#3b526b', '#2c3e50', '#1f2d3d', 'rgba(20,30,45,0.35)', floorZ + 0.22);
-      drawIsoBox(cx - 0.05, cy + 0.08, 0.06, 0.26, floorZ + 0.46, '#2d3748', '#1a202c', '#11161f', null, floorZ + 0.26);
-      drawIsoBox(cx + 0.43, cy + 0.08, 0.06, 0.26, floorZ + 0.46, '#2d3748', '#1a202c', '#11161f', null, floorZ + 0.26);
-      drawIsoBox(cx + 0.03, cy + 0.35, 0.38, 0.08, floorZ + 0.72, '#4a6583', '#34495e', '#243342', 'rgba(20,30,45,0.35)', floorZ + 0.28);
-      drawIsoBox(cx + 0.10, cy + 0.36, 0.24, 0.07, floorZ + 0.88, '#2d3748', '#1a202c', '#11161f', null, floorZ + 0.72);
+      drawIsoBoxAtZ(cx + 0.18, cy + 0.18, 0.08, 0.08, floorZ, floorZ + 0.24, '#718096', '#4a5568', '#2d3748', null);
+      drawIsoBoxAtZ(cx, cy, 0.44, 0.42, floorZ + 0.22, floorZ + 0.30, '#3b526b', '#2c3e50', '#1f2d3d', 'rgba(20,30,45,0.35)');
+      drawIsoBoxAtZ(cx - 0.05, cy + 0.08, 0.06, 0.26, floorZ + 0.26, floorZ + 0.46, '#2d3748', '#1a202c', '#11161f', null);
+      drawIsoBoxAtZ(cx + 0.43, cy + 0.08, 0.06, 0.26, floorZ + 0.26, floorZ + 0.46, '#2d3748', '#1a202c', '#11161f', null);
+      drawIsoBoxAtZ(cx + 0.03, cy + 0.35, 0.38, 0.08, floorZ + 0.28, floorZ + 0.72, '#4a6583', '#34495e', '#243342', 'rgba(20,30,45,0.35)');
+      drawIsoBoxAtZ(cx + 0.10, cy + 0.36, 0.24, 0.07, floorZ + 0.72, floorZ + 0.88, '#2d3748', '#1a202c', '#11161f', null);
     }
 
-    /* 7. 일정: 깔끔한 그린 소파(노란 박스 제거) + 커피 테이블 & 탁상 캘린더 */
     function drawScheduleLounge() {
-      drawIsoBox(-3.30, -3.20, 1.40, 0.64, 0.54, '#81b29a', '#65967e', '#4e7a64', 'rgba(45,75,60,0.25)', 0.25);
-      drawIsoBox(-3.30, -3.20, 1.40, 0.16, 0.92, '#81b29a', '#65967e', '#4e7a64', 'rgba(45,75,60,0.25)', 0.25);
+      drawIsoBoxAtZ(-3.30, -3.20, 1.40, 0.64, 0.25, 0.54, '#81b29a', '#65967e', '#4e7a64', 'rgba(45,75,60,0.25)');
+      drawIsoBoxAtZ(-3.30, -3.20, 1.40, 0.16, 0.25, 0.92, '#81b29a', '#65967e', '#4e7a64', 'rgba(45,75,60,0.25)');
 
-      drawIsoBox(-2.98, -2.26, 0.82, 0.54, 0.46, '#deb887', '#be9665', '#9e7748', null, 0.25);
-      drawIsoBox(-2.74, -2.12, 0.26, 0.20, 0.54, '#ffffff', '#e53e3e', '#cbd5e0', null, 0.46);
-      drawIsoBox(-2.36, -2.06, 0.10, 0.10, 0.53, '#ffffff', '#cbd5e0', '#a0aec0', null, 0.46);
+      drawIsoBoxAtZ(-2.98, -2.26, 0.82, 0.54, 0.25, 0.46, '#deb887', '#be9665', '#9e7748', null);
+      drawIsoBoxAtZ(-2.74, -2.12, 0.26, 0.20, 0.46, 0.54, '#ffffff', '#e53e3e', '#cbd5e0', null);
+      drawIsoBoxAtZ(-2.36, -2.06, 0.10, 0.10, 0.46, 0.53, '#ffffff', '#cbd5e0', '#a0aec0', null);
     }
 
-    /* 8. Keep: 컬러 바인더 책장 + 스티키 노트 메모 데스크 */
     function drawKeepArchive() {
-      drawIsoBox(-1.25, 3.55, 1.15, 0.42, 1.35, '#c89b6e', '#a97d52', '#8f663e', null, 0.25);
-      drawIsoBox(-1.15, 3.60, 0.22, 0.32, 0.85, '#4299e1', '#3182ce', '#2b6cb0', null, 0.32);
-      drawIsoBox(-0.88, 3.60, 0.22, 0.32, 0.85, '#ed8936', '#dd6b20', '#c05621', null, 0.32);
-      drawIsoBox(-0.60, 3.60, 0.22, 0.32, 0.85, '#48bb78', '#38a169', '#2f855a', null, 0.32);
+      drawIsoBoxAtZ(-1.25, 3.55, 1.15, 0.42, 0.25, 1.35, '#c89b6e', '#a97d52', '#8f663e', null);
+      drawIsoBoxAtZ(-1.15, 3.60, 0.22, 0.32, 0.32, 0.85, '#4299e1', '#3182ce', '#2b6cb0', null);
+      drawIsoBoxAtZ(-0.88, 3.60, 0.22, 0.32, 0.32, 0.85, '#ed8936', '#dd6b20', '#c05621', null);
+      drawIsoBoxAtZ(-0.60, 3.60, 0.22, 0.32, 0.32, 0.85, '#48bb78', '#38a169', '#2f855a', null);
 
-      drawIsoBox(-1.15, 2.45, 0.95, 0.55, 0.70, '#e2b98a', '#c49a6c', '#a67c52', null, 0.25);
-      drawIsoBox(-0.92, 2.58, 0.22, 0.20, 0.74, '#fefcbf', '#faf089', '#ecc94b', null, 0.70);
-      drawIsoBox(-0.62, 2.60, 0.20, 0.18, 0.74, '#fed7e2', '#fbb6ce', '#f687b3', null, 0.70);
+      drawIsoBoxAtZ(-1.15, 2.45, 0.95, 0.55, 0.25, 0.70, '#e2b98a', '#c49a6c', '#a67c52', null);
+      drawIsoBoxAtZ(-0.92, 2.58, 0.22, 0.20, 0.70, 0.74, '#fefcbf', '#faf089', '#ecc94b', null);
+      drawIsoBoxAtZ(-0.62, 2.60, 0.20, 0.18, 0.70, 0.74, '#fed7e2', '#fbb6ce', '#f687b3', null);
     }
 
-    /* 9. 외곽 모서리 화분 (절반 노란 프리지아, 절반 빨간 장미) */
     function drawFlowerPots() {
       const pots = [
         { gx: -4.12, gy: -4.12, type: 'freesia' },
@@ -1591,7 +1475,7 @@
       ];
 
       pots.forEach(p => {
-        drawIsoBox(p.gx, p.gy, 0.42, 0.42, 0.48, '#b86b43', '#965230', '#783e21', null, 0.25);
+        drawIsoBoxAtZ(p.gx, p.gy, 0.42, 0.42, 0.25, 0.48, '#b86b43', '#965230', '#783e21', null);
         const c = iso(p.gx + 0.21, p.gy + 0.21, 0.56);
 
         ctx.beginPath();
@@ -1609,37 +1493,38 @@
       });
     }
 
-    /* 10. uspecial & 4everbae 캐릭터 렌더링 (자연스러운 보행 바운스, 기울기, 시선 전환) */
+    /* uspecial & 4everbae 캐릭터 렌더링 (기존 대비 1.5배 확대, 자연스러운 보행 바운스, 기울기, 시선 전환) */
     function drawActors(timeSec) {
       actors.forEach(a => {
         const pos = iso(a.gx, a.gy, 0.28);
         const bob = a.isMoving
-          ? Math.abs(Math.sin(a.walkCycle)) * -5.2
-          : Math.sin(timeSec * 3.0 + a.phase) * 1.8;
+          ? Math.abs(Math.sin(a.walkCycle)) * -7.2
+          : Math.sin(timeSec * 3.0 + a.phase) * 2.4;
         const tilt = a.isMoving
           ? Math.sin(a.walkCycle) * 0.045
           : 0;
 
         const shadowScale = a.isMoving ? 1 - Math.abs(Math.sin(a.walkCycle)) * 0.14 : 1;
         ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y + 2, 16 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(pos.x, pos.y + 3, 24 * shadowScale, 12 * shadowScale, 0, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(45, 30, 15, 0.22)';
         ctx.fill();
 
         const sprite = actorSprites[a.key];
         ctx.save();
-        ctx.translate(pos.x, pos.y + 6 + bob);
+        ctx.translate(pos.x, pos.y + 8 + bob);
         ctx.rotate(tilt);
         ctx.scale(a.facing, 1);
 
         if (sprite && sprite.complete && sprite.naturalWidth > 0) {
-          const targetH = 76;
+          const targetH = 117;
           const targetW = targetH * (sprite.naturalWidth / sprite.naturalHeight);
           ctx.drawImage(sprite, -targetW / 2, -targetH, targetW, targetH);
         } else {
-          // 고해상도 폴백 치비 벡터 일러스트 (블루 수트 남자 & 크림 투피스/태블릿 여자)
+          ctx.save();
+          ctx.scale(1.5, 1.5);
+
           if (a.key === 'uspecial') {
-            // 다리 & 구두
             ctx.fillStyle = '#3b4e66';
             drawRoundedRectPath(-8, -18, 6.5, 14, 2); ctx.fill();
             drawRoundedRectPath(1.5, -18, 6.5, 14, 2); ctx.fill();
@@ -1647,7 +1532,6 @@
             drawRoundedRectPath(-9, -6, 8, 4.5, 2); ctx.fill();
             drawRoundedRectPath(1, -6, 8, 4.5, 2); ctx.fill();
 
-            // 블루 수트 재킷 & 화이트 셔츠/넥타이
             ctx.fillStyle = '#536d8e';
             drawRoundedRectPath(-12, -41, 24, 25, 6); ctx.fill();
             ctx.fillStyle = '#ffffff';
@@ -1655,7 +1539,6 @@
             ctx.fillStyle = '#2b4c7e';
             ctx.beginPath(); ctx.moveTo(-1.5, -39); ctx.lineTo(1.5, -39); ctx.lineTo(2, -29); ctx.lineTo(0, -27); ctx.lineTo(-2, -29); ctx.closePath(); ctx.fill();
 
-            // 머리 & 웨이브 가르마 헤어
             ctx.fillStyle = '#fde2c4';
             ctx.beginPath(); ctx.arc(0, -53, 13.5, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#4a3222';
@@ -1666,13 +1549,11 @@
             ctx.closePath();
             ctx.fill();
 
-            // 눈 & 미소
             ctx.fillStyle = '#2d2016';
             ctx.beginPath(); ctx.arc(-4.5, -52, 1.6, 0, Math.PI * 2); ctx.arc(4.5, -52, 1.6, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = '#b56555'; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.arc(0, -48.5, 3, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
           } else {
-            // 다리 & 베이지 구두
             ctx.fillStyle = '#fde2c4';
             drawRoundedRectPath(-7, -17, 5.5, 13, 2); ctx.fill();
             drawRoundedRectPath(1.5, -17, 5.5, 13, 2); ctx.fill();
@@ -1680,19 +1561,16 @@
             drawRoundedRectPath(-8, -6, 7, 4, 2); ctx.fill();
             drawRoundedRectPath(1, -6, 7, 4, 2); ctx.fill();
 
-            // 크림 투피스 & 스커트
             ctx.fillStyle = '#f5ead8';
             drawRoundedRectPath(-11.5, -40, 23, 24, 6); ctx.fill();
             ctx.strokeStyle = '#d6c3a8'; ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(-11, -27); ctx.lineTo(11, -27); ctx.stroke();
 
-            // 손에 든 태블릿
             ctx.fillStyle = '#4a5568';
             drawRoundedRectPath(5, -35, 9, 12, 2); ctx.fill();
             ctx.fillStyle = '#bee3f8';
             drawRoundedRectPath(6.2, -33.5, 6.6, 9, 1); ctx.fill();
 
-            // 머리 & 웨이브 단발 헤어
             ctx.fillStyle = '#fde2c4';
             ctx.beginPath(); ctx.arc(0, -52.5, 13, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#5c3c28';
@@ -1707,43 +1585,30 @@
             ctx.closePath();
             ctx.fill();
 
-            // 눈 & 미소
             ctx.fillStyle = '#2d2016';
             ctx.beginPath(); ctx.arc(-4.2, -51.5, 1.6, 0, Math.PI * 2); ctx.arc(4.2, -51.5, 1.6, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = '#c56b5c'; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.arc(0, -48, 2.8, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
           }
+
+          ctx.restore();
         }
         ctx.restore();
 
-        // 이름표 배지
-        ctx.font = '700 11px Pretendard, sans-serif';
+        ctx.font = '700 12px Pretendard, sans-serif';
         const tw = ctx.measureText(a.name).width;
-        ctx.fillStyle = 'rgba(255, 250, 242, 0.92)';
-        drawRoundedRectPath(pos.x - tw / 2 - 7, pos.y + 8, tw + 14, 17, 8);
+        ctx.fillStyle = 'rgba(255, 250, 242, 0.94)';
+        drawRoundedRectPath(pos.x - tw / 2 - 8, pos.y + 11, tw + 16, 19, 9);
         ctx.fill();
         ctx.fillStyle = '#3e2e20';
         ctx.textAlign = 'center';
-        ctx.fillText(a.name, pos.x, pos.y + 20);
+        ctx.fillText(a.name, pos.x, pos.y + 25);
       });
-    }
-
-    function buildPins() {
-      const layer = document.getElementById('pinLayer');
-      layer.innerHTML = ROOMS.map(r => `
-        <button class="room-pin ${state.activeRoom === r.id ? 'active' : ''}" data-pin="${r.id}">
-          ${r.pinText}
-        </button>
-      `).join('');
-
-      layer.querySelectorAll('.room-pin').forEach(btn => {
-        btn.addEventListener('click', () => setActiveRoom(btn.dataset.pin));
-      });
-      layoutPins();
     }
 
     function layoutPins() {
       const layer = document.getElementById('pinLayer');
+      if (!layer) return;
       ROOMS.forEach(r => {
         const el = layer.querySelector(`[data-pin="${r.id}"]`);
         if (!el) return;
@@ -1753,10 +1618,150 @@
       });
     }
 
+    function resizeCanvas() {
+      const stage = document.getElementById('dioramaStage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const nextW = Math.max(340, Math.round(rect.width || 960));
+      const nextH = Math.max(540, Math.round(rect.height || 620));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetPixelW = Math.round(nextW * dpr);
+      const targetPixelH = Math.round(nextH * dpr);
+
+      if (nextW === W && nextH === H && canvas.width === targetPixelW && canvas.height === targetPixelH) {
+        layoutPins();
+        return;
+      }
+
+      W = nextW;
+      H = nextH;
+      canvas.width = targetPixelW;
+      canvas.height = targetPixelH;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      layoutPins();
+    }
+
+    function buildPins() {
+      const layer = document.getElementById('pinLayer');
+      if (!layer) return;
+      layer.innerHTML = ROOMS.map(r => `
+        <button class="room-pin ${state.activeRoom === r.id ? 'active' : ''}" data-pin="${r.id}">
+          ${r.pinText}
+        </button>
+      `).join('');
+
+      layer.querySelectorAll('.room-pin').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setActiveRoom(btn.dataset.pin);
+        });
+      });
+      layoutPins();
+    }
+
     function updatePinHighlight() {
       document.querySelectorAll('.room-pin').forEach(el => {
         el.classList.toggle('active', el.dataset.pin === state.activeRoom);
       });
+    }
+
+    /* ================= UI 렌더링 & 이벤트 바인딩 ================= */
+    function renderRoomPanel() {
+      const room = ROOMS.find(r => r.id === state.activeRoom) || ROOMS[0];
+      const card = document.getElementById('roomDetailCard');
+      if (!card) return;
+      const live = state.liveData || {};
+
+      let briefingHtml = '';
+      if (room.id === 'hq') {
+        briefingHtml = `
+          <div class="briefing-box">
+            <div class="briefing-item"><b>📮 최근 Gmail:</b> ${live.mails?.length ? escapeHtml(live.mails.join(' / ')) : '연동 시 최신 수신 메일 표시'}</div>
+            <div class="briefing-item"><b>📅 다가오는 일정:</b> ${live.events?.length ? escapeHtml(live.events.join(' / ')) : '연동 시 Google Calendar 일정 표시'}</div>
+            <div class="briefing-item"><b>✅ 진행 중 Tasks:</b> ${live.tasks?.length ? escapeHtml(live.tasks.join(' / ')) : '연동 시 Google Tasks 목록 표시'}</div>
+            <div style="font-size:0.74rem;color:#8b735b;margin-top:4px;">마지막 동기화: ${live.lastSync || '대기 중'}</div>
+          </div>
+        `;
+      } else if (room.id === 'gmail' && live.mails?.length) {
+        briefingHtml = `<div class="briefing-box">${live.mails.map(m => `<div class="briefing-item">✉️ ${escapeHtml(m)}</div>`).join('')}</div>`;
+      } else if (room.id === 'schedule' && live.events?.length) {
+        briefingHtml = `<div class="briefing-box">${live.events.map(e => `<div class="briefing-item">🗓️ ${escapeHtml(e)}</div>`).join('')}</div>`;
+      } else if (room.id === 'tasks' && live.tasks?.length) {
+        briefingHtml = `<div class="briefing-box">${live.tasks.map(t => `<div class="briefing-item">☑️ ${escapeHtml(t)}</div>`).join('')}</div>`;
+      }
+
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="card-title">${room.label}</span>
+          <a class="btn-sm" href="${room.linkUrl}" ${room.linkUrl.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} id="roomActionLink">${room.linkLabel}</a>
+        </div>
+        <p class="card-sub">${room.desc}</p>
+        ${briefingHtml}
+      `;
+
+      const actionLink = document.getElementById('roomActionLink');
+      if (actionLink && room.id === 'pantry') {
+        actionLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          showBanner('☕ 탕비실 티타임 10분 휴식 알림이 설정되었습니다!');
+        });
+      }
+
+      const todoList = document.getElementById('todoList');
+      const items = state.todos[room.id] || [];
+      todoList.innerHTML = items.map((item, idx) => `
+        <li class="${item.done ? 'done' : ''}">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;">
+            <input type="checkbox" ${item.done ? 'checked' : ''} data-idx="${idx}" />
+            <span>${escapeHtml(item.text)}</span>
+          </label>
+          <button class="btn-sm" data-del="${idx}" style="padding:2px 7px;">삭제</button>
+        </li>
+      `).join('');
+
+      todoList.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const i = Number(chk.dataset.idx);
+          state.todos[room.id][i].done = chk.checked;
+          saveState();
+          renderRoomPanel();
+        });
+      });
+
+      todoList.querySelectorAll('button[data-del]').forEach(del => {
+        del.addEventListener('click', () => {
+          const i = Number(del.dataset.del);
+          state.todos[room.id].splice(i, 1);
+          saveState();
+          renderRoomPanel();
+        });
+      });
+
+      const memoEl = document.getElementById('roomMemoArea');
+      if (memoEl) memoEl.value = state.memos[room.id] || '';
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('roomTabs');
+      if (!container) return;
+      container.innerHTML = ROOMS.map(r => `
+        <button class="tab-btn ${state.activeRoom === r.id ? 'active' : ''}" data-room="${r.id}">
+          ${r.label}
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setActiveRoom(btn.dataset.room));
+      });
+    }
+
+    function setActiveRoom(roomId) {
+      state.activeRoom = roomId;
+      saveState();
+      renderTabs();
+      renderRoomPanel();
+      updatePinHighlight();
+      moveActorsToRoom(roomId);
     }
 
     let lastFrameMs = 0;
@@ -1783,7 +1788,6 @@
       requestAnimationFrame(animate);
     }
 
-    /* 캔버스 클릭 시 클릭한 바닥 위치로 캐릭터 이동 */
     canvas.addEventListener('click', (e) => {
       const rect = canvas.getBoundingClientRect();
       const sx = e.clientX - rect.left;
@@ -1795,7 +1799,6 @@
       }
     });
 
-    /* ================= 모달 및 이벤트 바인딩 ================= */
     function openSettingsModal() {
       document.getElementById('googleClientIdInput').value = state.clientId || '';
       updateOAuthUI();
@@ -1814,6 +1817,7 @@
         state.customImages[key] = reader.result;
         saveState();
         reloadAllSprites();
+        showBanner(`🖼️ ${key} 캐릭터 이미지가 업데이트되었습니다.`);
       };
       reader.readAsDataURL(file);
     }
@@ -1850,6 +1854,7 @@
       const inp = document.getElementById('newTodoInput');
       const txt = inp.value.trim();
       if (!txt) return;
+      if (!Array.isArray(state.todos[state.activeRoom])) state.todos[state.activeRoom] = [];
       state.todos[state.activeRoom].push({ text: txt, done: false });
       inp.value = '';
       saveState();
@@ -1878,21 +1883,24 @@
       if (cmd.includes('본부') || cmd.includes('HQ')) return setActiveRoom('hq');
       if (cmd.includes('동기화') || cmd.includes('브리핑')) return syncGoogleData();
 
+      if (!Array.isArray(state.todos[state.activeRoom])) state.todos[state.activeRoom] = [];
       state.todos[state.activeRoom].push({ text: cmd, done: false });
       saveState();
       renderRoomPanel();
     });
 
     function updateClock() {
+      const badge = document.getElementById('clockBadge');
+      if (!badge) return;
       const now = new Date();
-      document.getElementById('clockBadge').textContent = now.toLocaleTimeString('ko-KR', {
+      badge.textContent = now.toLocaleTimeString('ko-KR', {
         hour: '2-digit',
         minute: '2-digit'
       });
     }
 
     const stageEl = document.getElementById('dioramaStage');
-    if (window.ResizeObserver) {
+    if (window.ResizeObserver && stageEl) {
       new ResizeObserver(() => resizeCanvas()).observe(stageEl);
     }
     window.addEventListener('resize', resizeCanvas);
