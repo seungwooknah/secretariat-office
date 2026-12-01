@@ -5,15 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:; manifest-src 'self';" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="합동 비서실" />
-  <meta name="theme-color" content="#7c4a21" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
-  <link rel="manifest" href="./manifest.json" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:;" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -439,7 +431,7 @@
   <div class="app-wrap">
     <!-- 상단 구역 이동 탭 -->
     <nav class="top-tabs" aria-label="비서실 구역 이동">
-      <button class="tab-btn active" data-zone="hq">🏛️ HQ 본부</button>
+      <button class="tab-btn active" data-zone="hq">🏛️ 회의실</button>
       <button class="tab-btn" data-zone="gmail">📧 Gmail</button>
       <button class="tab-btn" data-zone="tasks">✅ 할일</button>
       <button class="tab-btn" data-zone="schedule">📅 일정</button>
@@ -491,7 +483,7 @@
           <ul class="todo-list" id="japaneseList" style="max-height:none; overflow-y:visible;"></ul>
 
           <div class="status-footer" style="flex-wrap:wrap; gap:6px;">
-            <span><span class="live-dot"></span>개방형 HQ · 5개 독립 방</span>
+            <span><span class="live-dot"></span>개방형 회의실 · 5개 독립 방</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="pill-btn" id="btnResetLocalStorage" title="공용 기기 사용 후 저장된 로컬 데이터 초기화">🗑️ 캐시 초기화</button>
               <button type="button" class="pill-btn" id="btnOpenOAuthModal">⚙️ Google 연동 설정</button>
@@ -612,8 +604,8 @@
         hq: {
           id: "hq",
           icon: "🏛️",
-          name: "HQ 본부",
-          title: "🏛️ HQ 중앙 합동 본부",
+          name: "회의실",
+          title: "🏛️ 회의실",
           desc: "개방형 유리 탁자와 파스텔 의자가 놓인 중앙 브리핑 라운지입니다.",
           url: "https://workspace.google.com/",
           linkLabel: "Workspace 열기 ↗",
@@ -3143,7 +3135,7 @@
         else if (text.indexOf("할일") !== -1) selectZone("tasks");
         else if (text.indexOf("일정") !== -1) selectZone("schedule");
         else if (text.toLowerCase().indexOf("keep") !== -1) selectZone("keep");
-        else if (text.toLowerCase().indexOf("hq") !== -1 || text.indexOf("본부") !== -1) selectZone("hq");
+        else if (text.toLowerCase().indexOf("hq") !== -1 || text.indexOf("본부") !== -1 || text.indexOf("회의실") !== -1) selectZone("hq");
         else if (text.indexOf("영어") !== -1 || text.indexOf("일본어") !== -1 || text.indexOf("단어") !== -1 || text.indexOf("새로") !== -1) {
           currentEnglishSet = pickRandomItems(MIN_ENGLISH_SENTENCES, 5);
           currentJapaneseSet = pickAmPmJapaneseSet();
