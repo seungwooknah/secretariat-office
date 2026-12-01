@@ -619,8 +619,8 @@
           linkLabel: "Workspace 열기 ↗",
           pinPos: { gx: -0.10, gy: 0.35, z: 1.55 },
           spots: {
-            uspecial: { gx: -1.15, gy: 1.05 },
-            "4everbae": { gx: 1.05, gy: 1.05 }
+            uspecial: { gx: -1.15, gy: 1.10 },
+            "4everbae": { gx: 1.08, gy: 1.10 }
           }
         },
         gmail: {
@@ -795,8 +795,8 @@
         [0.72, 2.02, 0.98, 4.20],
         [1.28, 1.08, 4.22, 1.38],
         [1.36, 2.75, 1.76, 3.35],
-        [-1.02, -1.06, 1.02, 0.56],
-        [-1.04, -1.56, 1.04, -1.00],
+        [-0.98, -0.96, 0.98, 0.68],
+        [-0.96, -1.58, 0.96, -1.30],
         [1.48, -4.25, 1.78, -1.32],
         [1.48, -1.62, 2.52, -1.32],
         [3.48, -1.62, 4.25, -1.32],
@@ -966,7 +966,7 @@
           id: "uspecial",
           name: "uspecial",
           gx: -1.15,
-          gy: 1.05,
+          gy: 1.10,
           waypoints: [],
           facingLeft: false,
           walkPhase: 0,
@@ -977,8 +977,8 @@
         {
           id: "4everbae",
           name: "4everbae",
-          gx: 1.05,
-          gy: 1.05,
+          gx: 1.08,
+          gy: 1.10,
           waypoints: [],
           facingLeft: true,
           walkPhase: 1.4,
@@ -1902,8 +1902,8 @@
 
       // === 🤝 중앙 회의실 가구 ===
       function drawConferenceChair(gx, gy, facing) {
-        const w = 0.38;
-        const d = 0.40;
+        const w = 0.42;
+        const d = 0.42;
         const seatTop = "#8398ad";
         const seatLeft = "#63768b";
         const seatRight = "#4b5c6f";
@@ -1915,11 +1915,11 @@
         ctx.save();
         ctx.fillStyle = "rgba(96, 68, 40, 0.12)";
         ctx.beginPath();
-        ctx.ellipse(sc.x, sc.y, 19, 9.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(sc.x, sc.y, 20, 10, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        [[gx + 0.03, gy + 0.04], [gx + w - 0.07, gy + 0.04], [gx + 0.03, gy + d - 0.08], [gx + w - 0.07, gy + d - 0.08]].forEach(function (lp) {
+        [[gx + 0.04, gy + 0.05], [gx + w - 0.08, gy + 0.05], [gx + 0.04, gy + d - 0.09], [gx + w - 0.08, gy + d - 0.09]].forEach(function (lp) {
           drawIsoBox(lp[0], lp[1], 0.04, 0.04, 0.28, "#c6cfd9", "#9aa7b5", "#7b8896", "rgba(58, 74, 90, 0.28)");
         });
 
@@ -1927,45 +1927,75 @@
 
         const bd = 0.09;
         const by = (facing === "N") ? (gy + d - bd) : gy;
-        drawIsoBoxAtZ(gx + 0.02, by, 0.36, w - 0.04, bd, 0.42, backTop, backLeft, backRight, "rgba(34, 48, 62, 0.42)");
-        drawIsoBoxAtZ(gx + 0.05, by + 0.018, 0.74, w - 0.10, bd - 0.036, 0.035, "#9fb2c4", "#7f93a6", "#65788a", null);
+        drawIsoBoxAtZ(gx + 0.02, by, 0.36, w - 0.04, bd, 0.38, backTop, backLeft, backRight, "rgba(34, 48, 62, 0.42)");
+        drawIsoBoxAtZ(gx + 0.06, by + 0.018, 0.72, w - 0.12, bd - 0.036, 0.03, "#9db0c2", "#7d91a4", "#637689", null);
       }
 
       function drawPresentationScreen() {
-        const gx0 = -1.02;
-        const gxW = 2.04;
-        const gy0 = -1.50;
-        const gyD = 0.09;
-        const zB = 0.88;
-        const zT = 2.00;
+        const conGx0 = -0.92;
+        const conW = 1.84;
+        const conGy = -1.55;
+        const conD = 0.22;
+        const conH = 0.36;
 
-        const sh = iso(0, -1.16, 0.004);
+        const sh = iso(0, -1.22, 0.004);
         ctx.save();
         ctx.fillStyle = "rgba(96, 68, 40, 0.13)";
         ctx.beginPath();
-        ctx.ellipse(sh.x, sh.y, 74, 24, 0, 0, Math.PI * 2);
+        ctx.ellipse(sh.x, sh.y, 68, 22, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        drawIsoBoxAtZ(-0.86, -1.56, 0, 0.11, 0.64, 0.06, "#cba57d", "#ab8158", "#8b6542", "rgba(90, 60, 30, 0.32)");
-        drawIsoBoxAtZ(0.75, -1.56, 0, 0.11, 0.64, 0.06, "#cba57d", "#ab8158", "#8b6542", "rgba(90, 60, 30, 0.32)");
-        drawIsoBoxAtZ(-0.845, -1.495, 0.06, 0.08, 0.08, zB - 0.06, "#b3875b", "#966b43", "#7d5735", "rgba(90, 60, 30, 0.32)");
-        drawIsoBoxAtZ(0.765, -1.495, 0.06, 0.08, 0.08, zB - 0.06, "#b3875b", "#966b43", "#7d5735", "rgba(90, 60, 30, 0.32)");
+        // 원목 미디어 콘솔
+        drawIsoBoxAtZ(conGx0, conGy, 0, conW, conD, conH, "#d8b189", "#b0855b", "#8f6944", "rgba(105, 70, 36, 0.32)");
+        const doorFront = conGy + conD;
+        ctx.save();
+        ctx.strokeStyle = "rgba(125, 87, 53, 0.55)";
+        ctx.lineWidth = 1.2;
+        [0, 0.46, -0.46].forEach(function (offset) {
+          const s1 = iso(conGx0 + conW * 0.5 + offset, doorFront, 0.05);
+          const s2 = iso(conGx0 + conW * 0.5 + offset, doorFront, conH - 0.05);
+          ctx.beginPath();
+          ctx.moveTo(s1.x, s1.y);
+          ctx.lineTo(s2.x, s2.y);
+          ctx.stroke();
+        });
+        ctx.strokeStyle = "rgba(90, 60, 30, 0.65)";
+        ctx.lineWidth = 1.6;
+        [-0.24, 0.24].forEach(function (offset) {
+          const h1 = iso(conGx0 + conW * 0.5 + offset - 0.06, doorFront, conH * 0.62);
+          const h2 = iso(conGx0 + conW * 0.5 + offset + 0.06, doorFront, conH * 0.62);
+          ctx.beginPath();
+          ctx.moveTo(h1.x, h1.y);
+          ctx.lineTo(h2.x, h2.y);
+          ctx.stroke();
+        });
+        ctx.restore();
 
-        drawIsoBoxAtZ(gx0, gy0, zB, gxW, gyD, zT - zB, "#333e4a", "#242d37", "#171e26", "rgba(10, 14, 20, 0.6)");
+        // 대형 스크린 (콘솔 위에 세워진 패널)
+        const tvGx0 = -0.76;
+        const tvW = 1.52;
+        const tvGy = -1.50;
+        const tvD = 0.06;
+        const tvZb = conH + 0.02;
+        const tvZt = 1.46;
 
-        const fFront = gy0 + gyD;
-        const dx0 = gx0 + 0.055;
-        const dx1 = gx0 + gxW - 0.055;
-        const dz0 = zB + 0.055;
-        const dz1 = zT - 0.055;
+        drawIsoBoxAtZ(conGx0 + conW * 0.5 - 0.14, conGy + 0.04, conH, 0.28, 0.10, 0.06, "#4a545f", "#3a434d", "#2a323b", null);
+
+        drawIsoBoxAtZ(tvGx0, tvGy, tvZb, tvW, tvD, tvZt - tvZb, "#333e4a", "#242d37", "#171e26", "rgba(10, 14, 20, 0.6)");
+
+        const fFront = tvGy + tvD;
+        const dx0 = tvGx0 + 0.045;
+        const dx1 = tvGx0 + tvW - 0.045;
+        const dz0 = tvZb + 0.045;
+        const dz1 = tvZt - 0.045;
         const pA = iso(dx0, fFront, dz0);
         const pB = iso(dx1, fFront, dz0);
         const pC = iso(dx1, fFront, dz1);
         const pD = iso(dx0, fFront, dz1);
 
         const DW = 240;
-        const DH = 130;
+        const DH = 126;
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(pA.x, pA.y);
@@ -1980,101 +2010,114 @@
           pA.x, pA.y
         );
 
-        ctx.fillStyle = "#f4f8fc";
+        const screenGrad = ctx.createLinearGradient(0, 0, DW, DH);
+        screenGrad.addColorStop(0, "#f7fbff");
+        screenGrad.addColorStop(1, "#e8f1fa");
+        ctx.fillStyle = screenGrad;
         ctx.fillRect(0, 0, DW, DH);
+
         ctx.fillStyle = "#1f3a5f";
-        ctx.fillRect(0, 0, DW, 20);
+        ctx.fillRect(0, 0, DW, 19);
         ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
-        drawRoundedRectPath(ctx, 9, 7, 84, 6, 3);
+        drawRoundedRectPath(ctx, 9, 6.5, 82, 6, 3);
         ctx.fill();
         ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
-        drawRoundedRectPath(ctx, 196, 7, 35, 6, 3);
+        drawRoundedRectPath(ctx, 196, 6.5, 34, 6, 3);
         ctx.fill();
 
-        ctx.strokeStyle = "rgba(31, 58, 95, 0.22)";
+        ctx.strokeStyle = "rgba(31, 58, 95, 0.2)";
         ctx.lineWidth = 1.4;
-        [58, 78, 98, 118].forEach(function (gyLine) {
+        [58, 76, 94, 112].forEach(function (gyLine) {
           ctx.beginPath();
           ctx.moveTo(12, gyLine);
-          ctx.lineTo(146, gyLine);
+          ctx.lineTo(144, gyLine);
           ctx.stroke();
         });
 
-        const barSpecs = [
-          { x: 20, h: 44, col: "#38bdf8" },
-          { x: 50, h: 66, col: "#34d399" },
-          { x: 80, h: 34, col: "#fbbf24" },
-          { x: 110, h: 76, col: "#fb7185" }
-        ];
-        barSpecs.forEach(function (bar) {
+        [
+          { x: 20, h: 42, col: "#38bdf8" },
+          { x: 50, h: 62, col: "#34d399" },
+          { x: 80, h: 32, col: "#fbbf24" },
+          { x: 110, h: 72, col: "#fb7185" }
+        ].forEach(function (bar) {
           ctx.fillStyle = bar.col;
-          drawRoundedRectPath(ctx, bar.x, 118 - bar.h, 20, bar.h, 4);
+          drawRoundedRectPath(ctx, bar.x, 112 - bar.h, 20, bar.h, 4);
           ctx.fill();
         });
 
-        const donutX = 200;
-        const donutY = 66;
-        const donutR = 30;
-        const donutSegs = [
+        const donutX = 198;
+        const donutY = 62;
+        const donutR = 28;
+        [
           { from: -Math.PI * 0.5, to: Math.PI * 0.18, col: "#38bdf8" },
           { from: Math.PI * 0.18, to: Math.PI * 0.92, col: "#fb7185" },
           { from: Math.PI * 0.92, to: Math.PI * 1.5, col: "#34d399" }
-        ];
-        ctx.lineWidth = 13;
-        donutSegs.forEach(function (seg) {
+        ].forEach(function (seg) {
           ctx.strokeStyle = seg.col;
+          ctx.lineWidth = 13;
           ctx.beginPath();
           ctx.arc(donutX, donutY, donutR, seg.from, seg.to);
           ctx.stroke();
         });
-        ctx.fillStyle = "rgba(31, 58, 95, 0.14)";
-        drawRoundedRectPath(ctx, 158, 110, 32, 5, 2.5);
-        ctx.fill();
-        drawRoundedRectPath(ctx, 196, 110, 22, 5, 2.5);
-        ctx.fill();
 
-        ctx.fillStyle = "rgba(31, 58, 95, 0.45)";
-        drawRoundedRectPath(ctx, 12, 124, 58, 4, 2);
+        ctx.fillStyle = "rgba(31, 58, 95, 0.16)";
+        drawRoundedRectPath(ctx, 160, 102, 30, 5, 2.5);
         ctx.fill();
-        drawRoundedRectPath(ctx, 78, 124, 40, 4, 2);
+        drawRoundedRectPath(ctx, 196, 102, 20, 5, 2.5);
+        ctx.fill();
+        ctx.fillStyle = "rgba(31, 58, 95, 0.4)";
+        drawRoundedRectPath(ctx, 12, 118, 52, 4, 2);
+        ctx.fill();
+        drawRoundedRectPath(ctx, 70, 118, 36, 4, 2);
         ctx.fill();
         ctx.restore();
 
         ctx.save();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-        ctx.lineWidth = 1.2;
+        const glareA = iso(dx0, fFront, dz0);
+        const glareB = iso(dx0 + (dx1 - dx0) * 0.34, fFront, dz1);
+        ctx.beginPath();
+        ctx.moveTo(glareA.x, glareA.y);
+        ctx.lineTo(glareA.x + (glareB.x - glareA.x) * 0.55, glareA.y + (glareB.y - glareA.y) * 0.55);
+        ctx.lineTo(glareA.x + (glareB.x - glareA.x) * 0.42, glareA.y + (glareB.y - glareA.y) * 0.42);
+        ctx.lineTo(glareA.x, glareA.y);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(pD.x, pD.y);
         ctx.lineTo(pC.x, pC.y);
         ctx.stroke();
-        const led = iso(gx0 + 0.10, fFront, zB + 0.025);
+        const led = iso(tvGx0 + 0.09, fFront, tvZb + 0.022);
         ctx.fillStyle = "#4ade80";
         ctx.beginPath();
-        ctx.arc(led.x, led.y, 1.9, 0, Math.PI * 2);
+        ctx.arc(led.x, led.y, 1.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
       function drawMeetingRoomTable(tick) {
-        const sh = iso(0, -0.24, 0.004);
+        const sh = iso(0, -0.14, 0.004);
         ctx.save();
         ctx.fillStyle = "rgba(96, 68, 40, 0.12)";
         ctx.beginPath();
-        ctx.ellipse(sh.x, sh.y, 84, 33, 0, 0, Math.PI * 2);
+        ctx.ellipse(sh.x, sh.y, 82, 32, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        [[-0.90, -0.62], [0.81, -0.62], [-0.90, 0.13], [0.81, 0.13]].forEach(function (lp) {
+        [[-0.87, -0.52], [0.78, -0.52], [-0.87, 0.23], [0.78, 0.23]].forEach(function (lp) {
           drawIsoBox(lp[0], lp[1], 0.09, 0.09, 0.56, "#c9a179", "#ab7f55", "#8a6340", "rgba(105, 70, 36, 0.3)");
         });
 
-        drawIsoBoxAtZ(-0.93, -0.66, 0.45, 1.86, 0.84, 0.13, "#b3875b", "#966b43", "#7d5735", "rgba(105, 70, 36, 0.3)");
-        drawIsoBoxAtZ(-0.98, -0.70, 0.58, 1.96, 0.92, 0.10, "#dcb58a", "#b3875b", "#966b43", "rgba(105, 70, 36, 0.34)");
+        drawIsoBoxAtZ(-0.90, -0.56, 0.45, 1.80, 0.84, 0.13, "#b3875b", "#966b43", "#7d5735", "rgba(105, 70, 36, 0.3)");
+        drawIsoBoxAtZ(-0.95, -0.60, 0.58, 1.90, 0.92, 0.10, "#dcb58a", "#b3875b", "#966b43", "rgba(105, 70, 36, 0.34)");
 
-        const tA = iso(-0.92, -0.64, 0.684);
-        const tB = iso(0.92, -0.64, 0.684);
-        const tC = iso(0.92, 0.16, 0.684);
-        const tD = iso(-0.92, 0.16, 0.684);
+        const tA = iso(-0.89, -0.54, 0.684);
+        const tB = iso(0.89, -0.54, 0.684);
+        const tC = iso(0.89, 0.26, 0.684);
+        const tD = iso(-0.89, 0.26, 0.684);
         ctx.save();
         ctx.strokeStyle = "rgba(150, 107, 67, 0.55)";
         ctx.lineWidth = 1.6;
@@ -2086,11 +2129,11 @@
         ctx.closePath();
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(150, 107, 67, 0.28)";
+        ctx.strokeStyle = "rgba(150, 107, 67, 0.26)";
         ctx.lineWidth = 1.1;
-        [-0.46, -0.26, -0.06, 0.10].forEach(function (gyLine) {
-          const gA = iso(-0.90, gyLine, 0.685);
-          const gB = iso(0.90, gyLine, 0.685);
+        [-0.38, -0.18, 0.02, 0.18].forEach(function (gyLine) {
+          const gA = iso(-0.87, gyLine, 0.685);
+          const gB = iso(0.87, gyLine, 0.685);
           ctx.beginPath();
           ctx.moveTo(gA.x, gA.y);
           ctx.lineTo(gB.x, gB.y);
@@ -2099,19 +2142,19 @@
         ctx.restore();
 
         // 회의용 스피커폰
-        drawIsoBoxAtZ(-0.16, -0.30, 0.68, 0.32, 0.22, 0.05, "#4a5663", "#353f4a", "#252d36", "rgba(16, 22, 28, 0.55)");
-        const ledP = iso(-0.04, -0.26, 0.734);
+        drawIsoBoxAtZ(-0.15, -0.28, 0.68, 0.30, 0.21, 0.05, "#4a5663", "#353f4a", "#252d36", "rgba(16, 22, 28, 0.55)");
+        const ledP = iso(-0.04, -0.24, 0.734);
         ctx.save();
         ctx.fillStyle = "#4ade80";
         ctx.beginPath();
-        ctx.arc(ledP.x, ledP.y, 1.9, 0, Math.PI * 2);
+        ctx.arc(ledP.x, ledP.y, 1.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         // 닫힌 노트북
-        drawIsoBoxAtZ(-0.82, -0.58, 0.68, 0.30, 0.21, 0.032, "#e2e8f0", "#bcc7d4", "#9aa6b5", "rgba(60, 74, 90, 0.32)");
-        const seamA = iso(-0.79, -0.475, 0.713);
-        const seamB = iso(-0.55, -0.475, 0.713);
+        drawIsoBoxAtZ(-0.80, -0.50, 0.68, 0.28, 0.20, 0.032, "#e2e8f0", "#bcc7d4", "#9aa6b5", "rgba(60, 74, 90, 0.32)");
+        const seamA = iso(-0.77, -0.405, 0.713);
+        const seamB = iso(-0.55, -0.405, 0.713);
         ctx.save();
         ctx.strokeStyle = "rgba(120, 136, 152, 0.75)";
         ctx.lineWidth = 1.1;
@@ -2122,11 +2165,11 @@
         ctx.restore();
 
         // 열린 노트북
-        drawIsoBoxAtZ(0.44, -0.56, 0.68, 0.28, 0.20, 0.025, "#cfd8e3", "#aab6c4", "#8b98a7", "rgba(60, 74, 90, 0.32)");
-        const lapA = iso(0.44, -0.56, 0.706);
-        const lapB = iso(0.72, -0.56, 0.706);
-        const lapC = iso(0.72, -0.70, 0.90);
-        const lapD = iso(0.44, -0.70, 0.90);
+        drawIsoBoxAtZ(0.42, -0.48, 0.68, 0.28, 0.20, 0.025, "#cfd8e3", "#aab6c4", "#8b98a7", "rgba(60, 74, 90, 0.32)");
+        const lapA = iso(0.42, -0.48, 0.706);
+        const lapB = iso(0.70, -0.48, 0.706);
+        const lapC = iso(0.70, -0.62, 0.885);
+        const lapD = iso(0.42, -0.62, 0.885);
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(lapA.x, lapA.y);
@@ -2163,10 +2206,10 @@
         ctx.restore();
 
         // 회의 자료
-        drawIsoBoxAtZ(0.12, -0.02, 0.68, 0.26, 0.17, 0.012, "#ffffff", "#e7edf4", "#cfd8e3", "rgba(120, 134, 152, 0.4)");
-        drawIsoBoxAtZ(0.16, -0.05, 0.692, 0.26, 0.17, 0.010, "#fbfdff", "#e2e9f0", "#c8d2de", "rgba(120, 134, 152, 0.4)");
-        const penA = iso(0.02, 0.14, 0.696);
-        const penB = iso(0.30, 0.10, 0.696);
+        drawIsoBoxAtZ(0.08, -0.02, 0.68, 0.24, 0.16, 0.012, "#ffffff", "#e7edf4", "#cfd8e3", "rgba(120, 134, 152, 0.4)");
+        drawIsoBoxAtZ(0.12, -0.05, 0.692, 0.24, 0.16, 0.010, "#fbfdff", "#e2e9f0", "#c8d2de", "rgba(120, 134, 152, 0.4)");
+        const penA = iso(-0.02, 0.17, 0.696);
+        const penB = iso(0.26, 0.13, 0.696);
         ctx.save();
         ctx.strokeStyle = "#334155";
         ctx.lineWidth = 2;
@@ -2177,22 +2220,22 @@
         ctx.stroke();
         ctx.restore();
 
-        drawCeramicMug(-0.62, 0.04, 0.68, tick);
-        drawCeramicMug(0.78, 0.02, 0.68, tick + 1.4);
+        drawCeramicMug(-0.64, 0.10, 0.68, tick);
+        drawCeramicMug(0.76, 0.06, 0.68, tick + 1.4);
       }
 
       function drawHQMeetingArea(tick) {
-        // 뒤쪽(북측): 스크린 → 뒷줄 의자 → 테이블 → 앞줄 의자 순서로 그려 아이소메트릭 겹침을 맞춘다.
+        // 아이소메트릭 겹침 순서: 콘솔·스크린 → 뒷줄 의자 → 테이블 → 앞줄 의자
         drawPresentationScreen();
 
-        [-0.81, -0.19, 0.43].forEach(function (cx) {
-          drawConferenceChair(cx, -1.02, "S");
+        [-0.60, 0, 0.60].forEach(function (cx) {
+          drawConferenceChair(cx - 0.21, -0.92, "S");
         });
 
         drawMeetingRoomTable(tick);
 
-        [-0.81, -0.19, 0.43].forEach(function (cx) {
-          drawConferenceChair(cx, 0.12, "N");
+        [-0.60, 0, 0.60].forEach(function (cx) {
+          drawConferenceChair(cx - 0.21, 0.22, "N");
         });
       }
 
@@ -3579,8 +3622,8 @@
         resizeCanvas();
         selectZone(appData.activeZone || "hq", true);
         fetchSeoulWeather();
-        const startA = findNearestWalkable(-1.15, 1.05);
-        const startB = findNearestWalkable(1.05, 1.05);
+        const startA = findNearestWalkable(-1.15, 1.10);
+        const startB = findNearestWalkable(1.08, 1.10);
         actors[0].gx = startA.gx;
         actors[0].gy = startA.gy;
         actors[1].gx = startB.gx;
