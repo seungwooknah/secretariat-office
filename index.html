@@ -1853,7 +1853,7 @@
       function drawCharacter(actor, tick) {
         const pos = iso(actor.gx, actor.gy, 0.02);
         const moving = actor.waypoints && actor.waypoints.length > 0;
-        const bob = moving ? Math.abs(Math.sin(actor.walkPhase)) * 6 : Math.sin(tick * 2.5 + actor.walkPhase) * 1.6;
+        const bob = moving ? Math.abs(Math.sin(actor.walkPhase)) * 1.4 : Math.sin(tick * 2.0 + actor.walkPhase) * 0.6;
         const sp = sprites[actor.id];
 
         ctx.save();
@@ -2461,51 +2461,66 @@
 
       let lastTime = performance.now();
       function loop(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        if (typeof now !== "number") now = performance.now();
+        const dt = Math.min(0.05, Math.max(0.008, (now - lastTime) / 1000));
         lastTime = now;
         const tick = now * 0.001;
 
         try {
           actors.forEach(function (actor, idx) {
-            if (actor.waypoints && actor.waypoints.length > 0) {
+            if (!Array.isArray(actor.waypoints)) actor.waypoints = [];
+            if (typeof actor.nextRoamAt !== "number") actor.nextRoamAt = 0;
+
+            if (actor.waypoints.length > 0) {
               const target = actor.waypoints[0];
               const dx = target.gx - actor.gx;
               const dy = target.gy - actor.gy;
               const dist = Math.hypot(dx, dy);
 
-              if (dist < 0.07) {
+              if (dist < 0.08) {
                 actor.gx = target.gx;
                 actor.gy = target.gy;
                 actor.waypoints.shift();
               } else {
-                const speed = 2.45;
+                const speed = 2.65;
                 const step = Math.min(dist, speed * dt);
                 const nextX = actor.gx + (dx / dist) * step;
                 const nextY = actor.gy + (dy / dist) * step;
 
-                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.85)) {
+                const prevX = actor.gx;
+                const prevY = actor.gy;
+
+                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.72)) {
                   actor.gx = nextX;
                   actor.gy = nextY;
-                } else if (!isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.85)) {
+                } else if (!isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.72)) {
                   actor.gx = nextX;
-                } else if (!isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.85)) {
+                } else if (!isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.72)) {
                   actor.gy = nextY;
                 } else {
                   const finalGoal = actor.waypoints[actor.waypoints.length - 1];
-                  actor.waypoints = finalGoal ? computePath(actor.gx, actor.gy, finalGoal.gx, finalGoal.gy) : [];
+                  const picked = pickAutonomousRoamTarget(actor, idx);
+                  actor.waypoints = picked.path.length > 0 ? picked.path : (finalGoal ? [finalGoal] : []);
                 }
+
+                if (Math.hypot(actor.gx - prevX, actor.gy - prevY) < 0.0005 && actor.waypoints.length > 0) {
+                  actor.waypoints.shift();
+                }
+
                 actor.facingLeft = (dx - dy) < 0;
-                actor.walkPhase += dt * 12.5;
+                actor.walkPhase += dt * 11.0;
               }
             } else if (now >= actor.nextRoamAt) {
               const picked = pickAutonomousRoamTarget(actor, idx);
               actor.waypoints = picked.path;
-              actor.nextRoamAt = now + 3200 + Math.random() * 2200;
+              actor.nextRoamAt = now + 1800 + Math.random() * 1400;
             }
           });
 
           renderScene(tick);
-        } catch (err) {}
+        } catch (err) {
+          console.error("Office loop error:", err);
+        }
 
         requestAnimationFrame(loop);
       }
@@ -2525,8 +2540,13 @@
         actors[0].gy = startA.gy;
         actors[1].gx = startB.gx;
         actors[1].gy = startB.gy;
-        actors[0].nextRoamAt = performance.now() + 250;
-        actors[1].nextRoamAt = performance.now() + 500;
+        const firstPathA = computePath(actors[0].gx, actors[0].gy, -1.85, 1.35);
+        const firstPathB = computePath(actors[1].gx, actors[1].gy, 1.15, 0.45);
+        actors[0].waypoints = firstPathA;
+        actors[1].waypoints = firstPathB;
+        actors[0].nextRoamAt = performance.now() + 200;
+        actors[1].nextRoamAt = performance.now() + 400;
+        lastTime = performance.now();
         requestAnimationFrame(loop);
       }
 
