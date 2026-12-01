@@ -2304,6 +2304,36 @@
       document.getElementById("btnCloseOAuthModal").addEventListener("click", function () {
         document.getElementById("oauthModal").classList.remove("open");
       });
+
+      function handleSaveClientIdAndLogin() {
+        const inp = document.getElementById("clientIdInput");
+        const val = (inp ? inp.value : "").trim();
+        if (!val) {
+          showToast("Google OAuth Client ID를 입력해 주세요.");
+          return;
+        }
+        appData.clientId = val;
+        tokenClient = null;
+        saveStateData();
+        document.getElementById("oauthModal").classList.remove("open");
+        showToast("🔐 Client ID가 저장되었습니다. Google 로그인을 진행합니다...");
+        initGoogleAuth(true);
+      }
+
+      const btnSaveClientId = document.getElementById("btnSaveClientId");
+      if (btnSaveClientId) {
+        btnSaveClientId.addEventListener("click", handleSaveClientIdAndLogin);
+      }
+
+      const clientIdInputEl = document.getElementById("clientIdInput");
+      if (clientIdInputEl) {
+        clientIdInputEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            handleSaveClientIdAndLogin();
+          }
+        });
+      }
       // === Animation & Autonomous Patrol Loop ===
       let lastTime = performance.now();
       function loop(now) {
