@@ -1602,108 +1602,14 @@
       // 1) 뒤쪽 파스텔 의자 먼저 그리기
       backChairs.forEach(drawPastelHQChair);
 
-      // 2) 중앙 4인 회의 테이블 & 노트북/서류 (테이블 다리 포함)
-      drawIsoBox(-0.68, -0.38, 0.08, 0.08, 0.68, '#8f663e', '#755130', '#5e3f23');
-      drawIsoBox(0.62, -0.38, 0.08, 0.08, 0.68, '#8f663e', '#755130', '#5e3f23');
-      drawIsoBox(-0.68, 0.36, 0.08, 0.08, 0.68, '#8f663e', '#755130', '#5e3f23');
-      drawIsoBox(0.62, 0.36, 0.08, 0.08, 0.68, '#8f663e', '#755130', '#5e3f23');
-      drawIsoBoxAtZ(-0.74, -0.44, 0.65, 1.50, 0.92, 0.07, '#c89b6e', '#a97d52', '#8f663e', 'rgba(85,55,28,0.25)');
-      drawIsoBoxAtZ(-0.34, -0.14, 0.72, 0.32, 0.24, 0.04, '#4a5568', '#2d3748', '#1a202c');
-      drawIsoBoxAtZ(0.16, -0.04, 0.72, 0.28, 0.22, 0.03, '#ffffff', '#e2e8f0', '#cbd5e0');
-
-      // 3) 앞쪽 파스텔 의자를 테이블 앞에 배치해 겹침 없이 자연스럽게 표시
-      frontChairs.forEach(drawPastelHQChair);
-    }
-
-    /* ================= 각 구역별 낮은 칸막이 ================= */
-    function drawZonePartitions() {
-      drawLowPartition(-1.35, -1.45, 2.45, 0.10, 0.85, 1.15);
-      drawLowPartition(-1.35, -1.45, 0.10, 2.25, 0.85, 1.15);
-      drawLowPartition(-4.15, -1.55, 2.25, 0.10, 0.72, 0.96);
-      drawLowPartition(-4.15, 0.55, 2.15, 0.10, 0.72, 0.96);
-      drawLowPartition(-2.08, 0.55, 0.10, 1.75, 0.72, 0.96);
-      drawLowPartition(-1.45, 2.05, 0.10, 2.15, 0.72, 0.96);
-      drawLowPartition(0.75, 2.05, 0.10, 2.15, 0.72, 0.96);
-      drawLowPartition(1.35, 1.15, 2.85, 0.10, 0.75, 1.00);
-      drawLowPartition(1.35, 1.15, 0.10, 2.65, 0.75, 1.00);
-    }
-
-    function drawHQMeetingArea() {
-      const rug = iso(-0.1, -0.1, 0.26);
-      ctx.beginPath();
-      ctx.ellipse(rug.x, rug.y, 64, 34, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(214, 189, 158, 0.55)';
-      ctx.fill();
-
-      // 파스텔 톤 4인용 라운드 패브릭 회의 의자 (피치·라벤더·스카이블루·민트)
-      const chairs = [
-        { cx: -0.37, cy: -0.60, facing: 'south', seat: '#f6c5af', shade: '#e0a890', back: '#eeb49b', leg: '#7a583b' },
-        { cx: 0.53, cy: -0.60, facing: 'south', seat: '#c9c2f0', shade: '#ada4db', back: '#bab2e8', leg: '#7a583b' },
-        { cx: -0.37, cy: 0.72, facing: 'north', seat: '#b8dcf2', shade: '#99c2dc', back: '#a8d0ea', leg: '#7a583b' },
-        { cx: 0.53, cy: 0.72, facing: 'north', seat: '#bde4ce', shade: '#9ec9b1', back: '#add8c0', leg: '#7a583b' }
-      ];
-
-      chairs.forEach(ch => {
-        const zFloor = 0.26;
-        // 4개의 슬림 원목 다리
-        const legOffsets = [[-0.12, -0.11], [0.12, -0.11], [-0.12, 0.11], [0.12, 0.11]];
-        legOffsets.forEach(([lx, ly]) => {
-          const bPt = iso(ch.cx + lx, ch.cy + ly, zFloor);
-          const tPt = iso(ch.cx + lx * 0.82, ch.cy + ly * 0.82, zFloor + 0.22);
-          ctx.beginPath();
-          ctx.moveTo(bPt.x, bPt.y);
-          ctx.lineTo(tPt.x, tPt.y);
-          ctx.strokeStyle = ch.leg;
-          ctx.lineWidth = 2.2;
-          ctx.stroke();
-        });
-
-        // 둥글고 도톰한 파스텔 쿠션 좌판
-        const seatBot = iso(ch.cx, ch.cy, zFloor + 0.22);
-        const seatTop = iso(ch.cx, ch.cy, zFloor + 0.31);
-        ctx.beginPath();
-        ctx.ellipse(seatBot.x, seatBot.y, 13.5, 7.6, 0, 0, Math.PI * 2);
-        ctx.fillStyle = ch.shade;
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.ellipse(seatTop.x, seatTop.y, 13.5, 7.6, 0, 0, Math.PI * 2);
-        ctx.fillStyle = ch.seat;
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(95, 72, 52, 0.22)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // 부드러운 곡선형 등받이 (Rounded Cushion Backrest)
-        const backOffset = ch.facing === 'south' ? -0.15 : 0.15;
-        const backMid = iso(ch.cx, ch.cy + backOffset, zFloor + 0.50);
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(backMid.x, backMid.y, 13.0, 8.2, ch.facing === 'south' ? -0.22 : -0.22, 0, Math.PI * 2);
-        ctx.fillStyle = ch.back;
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(95, 72, 52, 0.25)';
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-
-        // 등받이 상단 하이라이트 쿠션 라인
-        ctx.beginPath();
-        ctx.ellipse(backMid.x - 1, backMid.y - 2, 9.5, 4.5, -0.22, Math.PI * 1.05, Math.PI * 1.95);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      // 4인 투명 강화유리 회의 테이블 & 하부 프레임 + 노트북/서류
+      // 2) 중앙 4인 반투명 강화유리 회의 테이블 & 하부 프레임
       drawIsoBoxAtZ(-0.68, -0.38, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
-      drawIsoBoxAtZ(0.58, -0.38, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
+      drawIsoBoxAtZ(0.62, -0.38, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
       drawIsoBoxAtZ(-0.68, 0.36, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
-      drawIsoBoxAtZ(0.58, 0.36, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
+      drawIsoBoxAtZ(0.62, 0.36, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
 
-      // 반투명 유리 상판
       drawIsoBoxAtZ(
-        -0.75, -0.45, 0.68, 1.45, 0.95, 0.05,
+        -0.75, -0.45, 0.68, 1.50, 0.95, 0.05,
         'rgba(208, 241, 252, 0.54)',
         'rgba(168, 218, 238, 0.65)',
         'rgba(142, 198, 222, 0.65)',
@@ -1727,8 +1633,11 @@
       ctx.restore();
 
       // 유리 탁자 위 노트북 & 서류
-      drawIsoBoxAtZ(-0.35, -0.15, 0.73, 0.32, 0.24, 0.04, '#4a5568', '#2d3748', '#1a202c');
-      drawIsoBoxAtZ(0.15, -0.05, 0.73, 0.28, 0.22, 0.03, '#ffffff', '#e2e8f0', '#cbd5e0');
+      drawIsoBoxAtZ(-0.34, -0.14, 0.73, 0.32, 0.24, 0.04, '#4a5568', '#2d3748', '#1a202c');
+      drawIsoBoxAtZ(0.16, -0.04, 0.73, 0.28, 0.22, 0.03, '#ffffff', '#e2e8f0', '#cbd5e0');
+
+      // 3) 앞쪽 파스텔 의자를 테이블 앞에 배치해 겹침 없이 자연스럽게 표시
+      frontChairs.forEach(drawPastelHQChair);
     }
 
     /* ================= 독립된 방 형태의 탕비실 ================= */
