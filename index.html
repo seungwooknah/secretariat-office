@@ -384,7 +384,6 @@
 </head>
 <body>
   <div class="app-wrap">
-    <!-- 상단 구역 이동 탭 -->
     <nav class="top-tabs" aria-label="비서실 구역 이동">
       <button class="tab-btn active" data-zone="hq">🏛️ HQ 본부</button>
       <button class="tab-btn" data-zone="gmail">📧 Gmail</button>
@@ -395,7 +394,6 @@
     </nav>
 
     <div class="main-grid">
-      <!-- 좌측 2.5D 아이소메트릭 합동 비서실 -->
       <section class="diorama-card">
         <div class="diorama-stage" id="dioramaStage">
           <canvas id="officeCanvas"></canvas>
@@ -414,7 +412,6 @@
         </form>
       </section>
 
-      <!-- 우측 슬림 정보 & 학습 패널 -->
       <aside class="right-panel">
         <section class="status-card" id="zoneInfoCard"></section>
 
@@ -442,7 +439,6 @@
     </div>
   </div>
 
-  <!-- 1회 Google OAuth Client ID 등록 모달 -->
   <div class="modal-backdrop" id="oauthModal">
     <div class="modal-card">
       <div class="card-header-row">
@@ -643,30 +639,12 @@
         calendarSummary: "연동 시 Google Calendar 일정 표시",
         tasksSummary: "연동 시 Google Tasks 목록 표시",
         zones: {
-          hq: {
-            todos: [{ id: "t1", text: "오전 합동 브리핑 및 핵심 현안 점검", done: false }],
-            memo: "uspecial & 4everbae 합동 비서실 가동 중."
-          },
-          gmail: {
-            todos: [{ id: "t2", text: "중요 수신 메일 분류 및 회신 초안 작성", done: false }],
-            memo: "우편 분류함 및 받은편지함 정기 점검."
-          },
-          tasks: {
-            todos: [{ id: "t3", text: "오늘 마감 태스크 우선순위 정리", done: false }],
-            memo: "듀얼 모니터 워크룸 실행 목록."
-          },
-          schedule: {
-            todos: [{ id: "t4", text: "주간 미팅 일정 및 리마인더 확인", done: false }],
-            memo: "소파 라운지 일정 브리핑 메모."
-          },
-          keep: {
-            todos: [{ id: "t5", text: "신규 프로젝트 아이디어 스티키 노트 정리", done: false }],
-            memo: "Keep 아카이브 핵심 메모 보관."
-          },
-          pantry: {
-            todos: [{ id: "t6", text: "원두 보충 및 티타임 휴식", done: false }],
-            memo: "따뜻한 아메리카노 & 라떼 준비 완료."
-          }
+          hq: { todos: [{ id: "t1", text: "오전 합동 브리핑 및 핵심 현안 점검", done: false }], memo: "uspecial & 4everbae 합동 비서실 가동 중." },
+          gmail: { todos: [{ id: "t2", text: "중요 수신 메일 분류 및 회신 초안 작성", done: false }], memo: "우편 분류함 및 받은편지함 정기 점검." },
+          tasks: { todos: [{ id: "t3", text: "오늘 마감 태스크 우선순위 정리", done: false }], memo: "듀얼 모니터 워크룸 실행 목록." },
+          schedule: { todos: [{ id: "t4", text: "주간 미팅 일정 및 리마인더 확인", done: false }], memo: "소파 라운지 일정 브리핑 메모." },
+          keep: { todos: [{ id: "t5", text: "신규 프로젝트 아이디어 스티키 노트 정리", done: false }], memo: "Keep 아카이브 핵심 메모 보관." },
+          pantry: { todos: [{ id: "t6", text: "원두 보충 및 티타임 휴식", done: false }], memo: "따뜻한 아메리카노 & 라떼 준비 완료." }
         }
       };
 
@@ -761,8 +739,8 @@
         if (!isPointBlocked(clampedX, clampedY, ACTOR_RADIUS)) {
           return { gx: clampedX, gy: clampedY };
         }
-        for (let rad = 0.16; rad <= 3.0; rad += 0.16) {
-          for (let deg = 0; deg < 360; deg += 12) {
+        for (let rad = 0.20; rad <= 2.6; rad += 0.20) {
+          for (let deg = 0; deg < 360; deg += 15) {
             const radAng = (deg * Math.PI) / 180;
             const nx = clampedX + Math.cos(radAng) * rad;
             const ny = clampedY + Math.sin(radAng) * rad;
@@ -771,7 +749,7 @@
             }
           }
         }
-        return { gx: -0.95, gy: 0.78 };
+        return { gx: -1.35, gy: 0.95 };
       }
 
       function hasLineOfSight(x1, y1, x2, y2) {
@@ -887,43 +865,80 @@
         {
           id: "uspecial",
           name: "uspecial",
-          gx: -0.95,
-          gy: 0.78,
+          gx: -1.35,
+          gy: 0.95,
           waypoints: [],
           facingLeft: false,
           walkPhase: 0,
           bubble: "",
-          nextRoamAt: 2200
+          bubbleUntil: 0,
+          nextRoamAt: 200
         },
         {
           id: "4everbae",
           name: "4everbae",
-          gx: 0.92,
-          gy: 0.78,
+          gx: 1.35,
+          gy: 0.55,
           waypoints: [],
           facingLeft: true,
           walkPhase: 1.4,
           bubble: "",
           bubbleUntil: 0,
-          nextRoamAt: 3600
+          nextRoamAt: 450
         }
       ];
 
       function assignActorDestination(actor, targetGx, targetGy, speechText) {
         if (!actor) return;
         const safe = findNearestWalkable(targetGx, targetGy);
-        const startPt = { gx: actor.gx, gy: actor.gy };
-        const path = computePath(actor.gx, actor.gy, safe.gx, safe.gy);
-        actor.waypoints = path.length > 0 ? path : [safe];
-        actor.nextRoamAt = performance.now() + 5500;
+        actor.waypoints = computePath(actor.gx, actor.gy, safe.gx, safe.gy);
+        actor.nextRoamAt = performance.now() + 8000;
+        actor.stuckSince = 0;
+        actor.lastMoveCheckX = actor.gx;
+        actor.lastMoveCheckY = actor.gy;
+        actor.lastMoveCheckAt = performance.now();
         if (speechText) {
           actor.bubble = speechText;
           actor.bubbleUntil = performance.now() + 2600;
         }
-        if (Math.hypot(safe.gx - startPt.gx, safe.gy - startPt.gy) < 0.12) {
-          const fallback = findNearestWalkable(safe.gx - 0.75, safe.gy + 0.65);
-          actor.waypoints = computePath(actor.gx, actor.gy, fallback.gx, fallback.gy);
+      }
+
+      function pickAutonomousRoamTarget(actor, actorIdx) {
+        // 회의실(HQ 중앙 라운지) 내 보행 가능한 주변 웨이포인트 목록
+        const roamCandidates = [
+          { gx: -1.25, gy: 0.95 },
+          { gx: 1.22, gy: 0.85 },
+          { gx: -1.18, gy: -1.22 },
+          { gx: 1.18, gy: -1.18 },
+          { gx: -1.32, gy: -0.18 },
+          { gx: 1.26, gy: -0.15 },
+          { gx: -0.25, gy: 1.36 },
+          { gx: 0.35, gy: 1.36 },
+          { gx: -0.25, gy: -1.28 },
+          { gx: 0.35, gy: -1.28 }
+        ];
+
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const base = roamCandidates[Math.floor(Math.random() * roamCandidates.length)];
+          const offsetScale = attempt < 3 ? 0.14 : 0.28;
+          const candidate = findNearestWalkable(
+            base.gx + (Math.random() - 0.5) * offsetScale,
+            base.gy + (Math.random() - 0.5) * offsetScale
+          );
+          const distFromCurrent = Math.hypot(candidate.gx - actor.gx, candidate.gy - actor.gy);
+          const path = computePath(actor.gx, actor.gy, candidate.gx, candidate.gy);
+          if (distFromCurrent > 0.28 && path.length > 0) {
+            return { target: candidate, path: path };
+          }
         }
+
+        const fallback = actorIdx === 0
+          ? findNearestWalkable(-1.25, 0.95)
+          : findNearestWalkable(1.22, 0.85);
+        return {
+          target: fallback,
+          path: computePath(actor.gx, actor.gy, fallback.gx, fallback.gy)
+        };
       }
 
       const stage = document.getElementById("dioramaStage");
@@ -1024,7 +1039,6 @@
 
         const p100 = iso(gx + w, gy, z0);
         const p101 = iso(gx + w, gy, z1);
-
         const p001 = iso(gx, gy, z1);
 
         if (leftCol) {
@@ -1340,56 +1354,31 @@
 
       function drawRealtimeWallClock(gx, zCenter) {
         const c = iso(gx, -4.22, zCenter);
-        const r = Math.max(16, getIsoMetrics().tileW * 0.44);
+        const r = Math.max(12, getIsoMetrics().tileW * 0.34);
         const now = new Date();
         const sec = now.getSeconds();
         const min = now.getMinutes() + sec / 60;
         const hr = (now.getHours() % 12) + min / 60;
 
         ctx.save();
-        ctx.fillStyle = "rgba(42, 24, 10, 0.18)";
-        ctx.beginPath();
-        ctx.arc(c.x + 2, c.y + 3, r + 1, 0, Math.PI * 2);
-        ctx.fill();
-
         ctx.fillStyle = "#fffdf9";
         ctx.strokeStyle = "#6c401c";
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        ctx.strokeStyle = "#e6d5b8";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, r * 0.84, 0, Math.PI * 2);
-        ctx.stroke();
-
-        for (let i = 0; i < 12; i++) {
-          const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
-          const isMajor = i % 3 === 0;
-          const rInner = r * (isMajor ? 0.64 : 0.72);
-          const rOuter = r * 0.84;
-          ctx.strokeStyle = isMajor ? "#4a2c14" : "#8d6846";
-          ctx.lineWidth = isMajor ? 2.1 : 1.2;
-          ctx.beginPath();
-          ctx.moveTo(c.x + Math.cos(ang) * rInner, c.y + Math.sin(ang) * rInner);
-          ctx.lineTo(c.x + Math.cos(ang) * rOuter, c.y + Math.sin(ang) * rOuter);
-          ctx.stroke();
-        }
-
         const hAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
         ctx.strokeStyle = "#2b1d12";
-        ctx.lineWidth = 2.4;
-        ctx.lineCap = "round";
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(c.x, c.y);
         ctx.lineTo(c.x + Math.cos(hAng) * r * 0.5, c.y + Math.sin(hAng) * r * 0.5);
         ctx.stroke();
 
         const mAng = (min / 60) * Math.PI * 2 - Math.PI / 2;
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(c.x, c.y);
         ctx.lineTo(c.x + Math.cos(mAng) * r * 0.74, c.y + Math.sin(mAng) * r * 0.74);
@@ -1397,16 +1386,11 @@
 
         const sAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
         ctx.strokeStyle = "#dc2626";
-        ctx.lineWidth = 1.1;
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(c.x, c.y);
-        ctx.lineTo(c.x + Math.cos(sAng) * r * 0.82, c.y + Math.sin(sAng) * r * 0.82);
+        ctx.lineTo(c.x + Math.cos(sAng) * r * 0.8, c.y + Math.sin(sAng) * r * 0.8);
         ctx.stroke();
-
-        ctx.fillStyle = "#6c401c";
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, 2.5, 0, Math.PI * 2);
-        ctx.fill();
         ctx.restore();
       }
 
@@ -1575,12 +1559,12 @@
           }
         }
 
-        drawIsoBoxAtZ(3.52, -4.18, 1.72, 0.52, 0.22, 0.05, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.28)");
-        drawIsoBoxAtZ(3.52, -4.18, 2.06, 0.52, 0.22, 0.05, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.28)");
-        drawIsoBoxAtZ(3.52, -4.18, 1.72, 0.05, 0.22, 0.39, "#b68456", "#8d582c", "#6c401c", null);
-        drawIsoBoxAtZ(3.99, -4.18, 1.72, 0.05, 0.22, 0.39, "#b68456", "#8d582c", "#6c401c", null);
-        drawIsoBoxAtZ(3.60, -4.12, 1.77, 0.13, 0.13, 0.20, "#f59e0b", "#d97706", "#b45309", null);
-        drawIsoBoxAtZ(3.78, -4.12, 1.77, 0.15, 0.13, 0.17, "#38bdf8", "#0284c7", "#0369a1", null);
+        drawIsoBoxAtZ(3.48, -4.18, 1.72, 0.56, 0.24, 0.05, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.28)");
+        drawIsoBoxAtZ(3.48, -4.18, 2.08, 0.56, 0.24, 0.05, "#c68e59", "#966032", "#754720", "rgba(70,40,15,0.28)");
+        drawIsoBoxAtZ(3.48, -4.18, 1.72, 0.05, 0.24, 0.42, "#b68456", "#8d582c", "#6c401c", null);
+        drawIsoBoxAtZ(3.99, -4.18, 1.72, 0.05, 0.24, 0.42, "#b68456", "#8d582c", "#6c401c", null);
+        drawIsoBoxAtZ(3.56, -4.12, 1.77, 0.14, 0.14, 0.22, "#f59e0b", "#d97706", "#b45309", null);
+        drawIsoBoxAtZ(3.76, -4.12, 1.77, 0.16, 0.14, 0.18, "#38bdf8", "#0284c7", "#0369a1", null);
 
         drawIsoBox(1.82, -4.18, 2.36, 0.72, 0.86, "#ffffff", "#e2e8f0", "#cbd5e1", "rgba(100,116,139,0.25)");
         drawIsoBoxAtZ(3.25, -4.05, 0.86, 0.68, 0.45, 0.02, "#94a3b8", "#64748b", "#475569");
@@ -1832,10 +1816,12 @@
         ctx.restore();
       }
 
+      // === Enlarged 1.5x Characters (uspecial & 4everbae) ===
       function drawCharacter(actor, tick) {
         const pos = iso(actor.gx, actor.gy, 0.02);
-        const moving = actor.waypoints && actor.waypoints.length > 0;
-        const bob = moving ? Math.abs(Math.sin(actor.walkPhase)) * 6 : Math.sin(tick * 2.5 + actor.walkPhase) * 1.6;
+        const moving = Boolean(actor.waypoints && actor.waypoints.length > 0 && !actor.isStalled);
+        // 통통 튀는 느낌을 최소화한 잔잔한 보행·대기 수직 움직임
+        const bob = moving ? Math.abs(Math.sin(actor.walkPhase)) * 1.1 : Math.sin(tick * 1.6 + actor.walkPhase) * 0.25;
         const sp = sprites[actor.id];
 
         ctx.save();
@@ -2095,7 +2081,7 @@
         const safe = findNearestWalkable(pt.gx, pt.gy);
         clickRipple = { gx: safe.gx, gy: safe.gy, until: performance.now() + 900 };
 
-        assignActorDestination(actors[0], safe.gx, safe.gy, "📍 이동할게요!");
+        assignActorDestination(actors[0], safe.gx, safe.gy);
         const companionTarget = findNearestWalkable(safe.gx + 0.55, safe.gy - 0.35);
         assignActorDestination(actors[1], companionTarget.gx, companionTarget.gy);
       });
@@ -2318,82 +2304,107 @@
       document.getElementById("btnCloseOAuthModal").addEventListener("click", function () {
         document.getElementById("oauthModal").classList.remove("open");
       });
-
-      document.getElementById("btnSaveClientId").addEventListener("click", function () {
-        const val = document.getElementById("clientIdInput").value.trim();
-        if (!val) {
-          showToast("Google OAuth Client ID를 입력해 주세요.");
-          return;
-        }
-        appData.clientId = val;
-        saveStateData();
-        document.getElementById("oauthModal").classList.remove("open");
-        initGoogleAuth(true);
-      });
-
       // === Animation & Autonomous Patrol Loop ===
       let lastTime = performance.now();
       function loop(now) {
-        const dt = Math.min(0.05, Math.max(0.008, (now - lastTime) / 1000));
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
         const tick = now * 0.001;
 
         try {
           actors.forEach(function (actor, idx) {
-            if (actor.waypoints && actor.waypoints.length > 0) {
+            if (!Array.isArray(actor.waypoints)) {
+              actor.waypoints = [];
+            }
+
+            if (typeof actor.lastMoveCheckAt !== "number") {
+              actor.lastMoveCheckAt = now;
+              actor.lastMoveCheckX = actor.gx;
+              actor.lastMoveCheckY = actor.gy;
+            }
+
+            if (actor.waypoints.length > 0) {
               const target = actor.waypoints[0];
               const dx = target.gx - actor.gx;
               const dy = target.gy - actor.gy;
               const dist = Math.hypot(dx, dy);
 
-              if (dist < 0.075) {
+              if (dist < 0.09) {
                 actor.gx = target.gx;
                 actor.gy = target.gy;
                 actor.waypoints.shift();
+                actor.isStalled = false;
+                actor.lastMoveCheckAt = now;
+                actor.lastMoveCheckX = actor.gx;
+                actor.lastMoveCheckY = actor.gy;
+                // 최종 목적지 도착 시 즉시 다음 자율 순회 경로를 이어받아 멈추지 않도록 처리
+                if (actor.waypoints.length === 0) {
+                  const nextRoam = pickAutonomousRoamTarget(actor, idx);
+                  if (nextRoam && Array.isArray(nextRoam.path) && nextRoam.path.length > 0) {
+                    actor.waypoints = nextRoam.path;
+                  }
+                  actor.nextRoamAt = now + 150;
+                }
               } else {
-                const speed = 2.25;
+                const speed = 2.45;
                 const step = Math.min(dist, speed * dt);
                 const nextX = actor.gx + (dx / dist) * step;
                 const nextY = actor.gy + (dy / dist) * step;
 
-                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.8)) {
+                let movedThisFrame = false;
+                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.82)) {
                   actor.gx = nextX;
                   actor.gy = nextY;
+                  movedThisFrame = true;
+                } else if (!isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.82)) {
+                  actor.gx = nextX;
+                  movedThisFrame = true;
+                } else if (!isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.82)) {
+                  actor.gy = nextY;
+                  movedThisFrame = true;
                 } else {
-                  const slideX = !isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.8);
-                  const slideY = !isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.8);
-                  if (slideX) {
-                    actor.gx = nextX;
-                  } else if (slideY) {
-                    actor.gy = nextY;
-                  } else {
-                    const finalGoal = actor.waypoints[actor.waypoints.length - 1];
-                    actor.waypoints = finalGoal ? computePath(actor.gx, actor.gy, finalGoal.gx, finalGoal.gy) : [];
+                  // 경계나 장애물에 막혀 진전이 없으면 현재 웨이포인트를 넘기거나 새 순회 경로로 전환
+                  actor.waypoints.shift();
+                  if (actor.waypoints.length === 0) {
+                    const recovery = pickAutonomousRoamTarget(actor, idx);
+                    actor.waypoints = recovery && Array.isArray(recovery.path) ? recovery.path : [];
+                    actor.nextRoamAt = now + 200;
                   }
                 }
 
-                if (Math.abs(dx - dy) > 0.015) {
-                  actor.facingLeft = (dx - dy) < 0;
+                // 약 1.2초 동안 실제로 이동한 거리가 거의 없으면 제자리 정체로 간주하고 새 경로로 즉시 전환
+                if (now - actor.lastMoveCheckAt > 1200) {
+                  const progressDist = Math.hypot(actor.gx - actor.lastMoveCheckX, actor.gy - actor.lastMoveCheckY);
+                  if (progressDist < 0.08) {
+                    const unstuck = pickAutonomousRoamTarget(actor, idx);
+                    actor.waypoints = unstuck && Array.isArray(unstuck.path) ? unstuck.path : [];
+                    actor.nextRoamAt = now + 150;
+                  }
+                  actor.lastMoveCheckAt = now;
+                  actor.lastMoveCheckX = actor.gx;
+                  actor.lastMoveCheckY = actor.gy;
                 }
-                actor.walkPhase += dt * 12;
+
+                actor.isStalled = !movedThisFrame;
+                if (movedThisFrame) {
+                  actor.facingLeft = (dx - dy) < 0;
+                  actor.walkPhase += dt * 11.5;
+                }
               }
-            } else if (now >= actor.nextRoamAt) {
-              const zoneKeys = Object.keys(ZONES);
-              const pick = ZONES[zoneKeys[Math.floor(Math.random() * zoneKeys.length)]];
-              const spot = idx === 0 ? pick.spots.uspecial : pick.spots["4everbae"];
-              const jitter = findNearestWalkable(
-                spot.gx + (Math.random() - 0.5) * 0.65,
-                spot.gy + (Math.random() - 0.5) * 0.65
-              );
-              assignActorDestination(actor, jitter.gx, jitter.gy);
-              actor.nextRoamAt = now + 4200 + Math.random() * 2200;
+            } else if (now >= (actor.nextRoamAt || 0)) {
+              actor.isStalled = false;
+              const picked = pickAutonomousRoamTarget(actor, idx);
+              if (picked && Array.isArray(picked.path) && picked.path.length > 0) {
+                actor.waypoints = picked.path;
+                actor.nextRoamAt = now + 5000;
+              } else {
+                actor.nextRoamAt = now + 200;
+              }
             }
           });
 
           renderScene(tick);
-        } catch (err) {
-          console.error(err);
-        }
+        } catch (err) {}
 
         requestAnimationFrame(loop);
       }
@@ -2407,14 +2418,14 @@
         buildPins();
         resizeCanvas();
         selectZone(appData.activeZone || "hq", true);
-        const startA = findNearestWalkable(-0.95, 0.78);
-        const startB = findNearestWalkable(0.92, 0.78);
+        const startA = findNearestWalkable(-1.35, 0.95);
+        const startB = findNearestWalkable(1.35, 0.55);
         actors[0].gx = startA.gx;
         actors[0].gy = startA.gy;
         actors[1].gx = startB.gx;
         actors[1].gy = startB.gy;
-        assignActorDestination(actors[0], -1.85, 1.35);
-        assignActorDestination(actors[1], 1.15, 0.45);
+        actors[0].nextRoamAt = performance.now() + 200;
+        actors[1].nextRoamAt = performance.now() + 450;
         requestAnimationFrame(loop);
       }
 
