@@ -123,14 +123,14 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      min-height: 560px;
+      min-height: 580px;
     }
 
     .diorama-stage {
       position: relative;
       flex: 1;
       width: 100%;
-      min-height: 500px;
+      min-height: 520px;
       background: radial-gradient(circle at 50% 42%, #fbf6ee 0%, #eadcc8 100%);
       overflow: hidden;
     }
@@ -481,14 +481,14 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'uspecial_4everbae_office_v10';
+    const STORAGE_KEY = 'uspecial_4everbae_office_v11';
 
     const ROOMS = [
       {
         id: 'hq',
         label: '🏛️ HQ 본부',
         pinText: '🏛️ HQ',
-        gx: -0.1, gy: -0.2, pinOffsetY: -62,
+        gx: -0.1, gy: -0.2, pinOffsetY: -58,
         desc: '낮은 원목·유리 칸막이와 4인용 회의 테이블이 배치된 합동 비서실 중앙 본부입니다.',
         linkLabel: 'Google Workspace 열기 ↗',
         linkUrl: 'https://workspace.google.com/'
@@ -497,7 +497,7 @@
         id: 'gmail',
         label: '📮 Gmail',
         pinText: '📮 Gmail',
-        gx: -3.1, gy: 1.5, pinOffsetY: -56,
+        gx: -3.1, gy: 1.5, pinOffsetY: -52,
         desc: '우편 분류함(Pigeonhole Mail Sorter)과 메일 스탠딩 데스크가 설치된 메일 커뮤니케이션 부스입니다.',
         linkLabel: 'Gmail 열기 ↗',
         linkUrl: 'https://mail.google.com/'
@@ -506,7 +506,7 @@
         id: 'tasks',
         label: '✅ 할일',
         pinText: '✅ 할일',
-        gx: 2.3, gy: 2.0, pinOffsetY: -60,
+        gx: 2.3, gy: 2.0, pinOffsetY: -56,
         desc: 'L자형 듀얼 모니터 워크스테이션과 바닥에 밀착된 인체공학 회전의자가 갖춰진 집중 업무 부스입니다.',
         linkLabel: 'Google Tasks 열기 ↗',
         linkUrl: 'https://tasks.google.com/'
@@ -515,7 +515,7 @@
         id: 'schedule',
         label: '📅 일정',
         pinText: '📅 일정',
-        gx: -2.4, gy: -2.6, pinOffsetY: -54,
+        gx: -2.4, gy: -2.6, pinOffsetY: -50,
         desc: '낮은 파티션 안쪽 패브릭 소파와 탁상 캘린더 테이블이 놓인 일정 라운지입니다.',
         linkLabel: 'Google Calendar 열기 ↗',
         linkUrl: 'https://calendar.google.com/'
@@ -524,7 +524,7 @@
         id: 'keep',
         label: '💡 Keep',
         pinText: '💡 Keep',
-        gx: -0.4, gy: 2.9, pinOffsetY: -50,
+        gx: -0.4, gy: 2.9, pinOffsetY: -48,
         desc: '컬러 바인더 책장과 스티키 노트 데스크가 구비된 아이디어 아카이브 부스입니다.',
         linkLabel: 'Google Keep 열기 ↗',
         linkUrl: 'https://keep.google.com/'
@@ -533,7 +533,7 @@
         id: 'pantry',
         label: '☕ 탕비실',
         pinText: '☕ 탕비실',
-        gx: 3.1, gy: -2.5, pinOffsetY: -60,
+        gx: 3.0, gy: -2.3, pinOffsetY: -56,
         desc: '독립된 우드·유리 파티션 방 안에 상부 수납장, 싱크대, 커피메이커, 찻잔과 피어오르는 김, 둥근 바 스툴이 구비된 전용 탕비실입니다.',
         linkLabel: '휴식 타이머(10분) 시작',
         linkUrl: '#pantry-break'
@@ -813,13 +813,24 @@
     /* ================= 2.5D 아이소메트릭 캔버스 ================= */
     const canvas = document.getElementById('officeCanvas');
     const ctx = canvas.getContext('2d');
-    let W = 800, H = 560;
+    let W = 800, H = 580;
+
+    function drawRoundedRectPath(x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
 
     function resizeCanvas() {
       const stage = document.getElementById('dioramaStage');
       const rect = stage.getBoundingClientRect();
       W = Math.max(340, rect.width || 800);
-      H = Math.max(480, rect.height || 560);
+      H = Math.max(500, rect.height || 580);
       const dpr = window.devicePixelRatio || 1;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
@@ -827,18 +838,18 @@
       layoutPins();
     }
 
+    /* 상단 탕비실 벽·상부 수납장까지 화면 안에 온전히 들어오도록 프레이밍 보정 */
     function iso(gx, gy, gz = 0) {
-      const tileW = Math.min(W, H * 1.35) * 0.088;
+      const tileW = Math.min(W, H * 1.38) * 0.081;
       const tileH = tileW * 0.52;
       const originX = W * 0.50;
-      const originY = H * 0.54;
+      const originY = H * 0.585;
       return {
         x: originX + (gx - gy) * tileW,
         y: originY + (gx + gy) * tileH - gz * tileH
       };
     }
 
-    /* zBase 파라미터를 지원해 모든 가구·의자가 바닥(z=0.25)에 정확히 접지되도록 렌더링 */
     function drawIsoBox(gx, gy, w, d, h, topCol, leftCol, rightCol, strokeCol = null, zBase = 0) {
       const p0 = iso(gx, gy, zBase);
       const p1 = iso(gx + w, gy, zBase);
@@ -928,21 +939,139 @@
       loadCharacterSprite('foreverbae', ['./4everbae.png', '4everbae.png', './assets/4everbae.png']);
     }
 
+    /* 사무실 복도 및 6개 구역 순회용 안전 웨이포인트 */
+    const WALK_WAYPOINTS = {
+      hubCenter:    { gx: -0.20, gy: 1.35 },
+      hubRight:     { gx: 1.05,  gy: 0.65 },
+      hubUpper:     { gx: 0.45,  gy: -1.10 },
+      pantryDoor:   { gx: 3.15,  gy: -1.10 },
+      pantryInside: { gx: 2.85,  gy: -2.05 },
+      hqSpot:       { gx: -0.35, gy: 0.85 },
+      gmailSpot:    { gx: -2.55, gy: 1.85 },
+      tasksSpot:    { gx: 1.85,  gy: 2.35 },
+      scheduleSpot: { gx: -2.45, gy: -1.95 },
+      keepSpot:     { gx: -0.35, gy: 2.65 }
+    };
+
+    const ZONE_ROUTE_MAP = {
+      hq:       ['hubCenter', 'hqSpot'],
+      gmail:    ['hubCenter', 'gmailSpot'],
+      tasks:    ['hubCenter', 'hubRight', 'tasksSpot'],
+      schedule: ['hubCenter', 'hubUpper', 'scheduleSpot'],
+      keep:     ['hubCenter', 'keepSpot'],
+      pantry:   ['hubCenter', 'hubUpper', 'pantryDoor', 'pantryInside']
+    };
+
+    const PATROL_ZONES = ['hq', 'gmail', 'tasks', 'schedule', 'keep', 'pantry'];
+
     const actors = [
-      { key: 'uspecial', name: 'uspecial', gx: -0.65, gy: 0.4, tx: -0.65, ty: 0.4, phase: 0 },
-      { key: 'foreverbae', name: '4everbae', gx: 0.55, gy: 0.45, tx: 0.55, ty: 0.45, phase: 1.7 }
+      {
+        key: 'uspecial',
+        name: 'uspecial',
+        gx: -0.55,
+        gy: 1.15,
+        facing: 1,
+        speed: 0.88,
+        route: [],
+        dwellTimer: 1.0,
+        walkCycle: 0,
+        isMoving: false,
+        phase: 0,
+        lastZone: 'hq'
+      },
+      {
+        key: 'foreverbae',
+        name: '4everbae',
+        gx: 0.75,
+        gy: 0.85,
+        facing: -1,
+        speed: 0.80,
+        route: [],
+        dwellTimer: 2.1,
+        walkCycle: 1.2,
+        isMoving: false,
+        phase: 1.7,
+        lastZone: 'tasks'
+      }
     ];
 
-    function moveActorsToRoom(roomId) {
-      const r = ROOMS.find(item => item.id === roomId) || ROOMS[0];
-      actors[0].tx = r.gx - 0.42;
-      actors[0].ty = r.gy + 0.35;
-      actors[1].tx = r.gx + 0.42;
-      actors[1].ty = r.gy + 0.25;
+    function assignRouteToActor(actor, zoneId, offsetIndex = 0, immediate = false) {
+      const keys = ZONE_ROUTE_MAP[zoneId] || ['hubCenter'];
+      const spreadX = offsetIndex === 0 ? -0.32 : 0.34;
+      const spreadY = offsetIndex === 0 ? 0.14 : -0.12;
+
+      actor.route = keys.map((k, idx) => {
+        const base = WALK_WAYPOINTS[k];
+        if (idx === keys.length - 1) {
+          return { gx: base.gx + spreadX, gy: base.gy + spreadY };
+        }
+        return { gx: base.gx + spreadX * 0.45, gy: base.gy + spreadY * 0.45 };
+      });
+      actor.lastZone = zoneId;
+      if (immediate) actor.dwellTimer = 0;
     }
 
-    /* 1. 바닥, 마루 결, 뒷벽, 채광창, 실시간 아날로그 벽시계 */
+    function moveActorsToRoom(roomId) {
+      actors.forEach((a, idx) => {
+        assignRouteToActor(a, roomId, idx, true);
+        a.dwellTimer = 5.5 + idx * 1.1;
+      });
+    }
+
+    function pickNextPatrolZone(actor, otherActor) {
+      const candidates = PATROL_ZONES.filter(z => z !== actor.lastZone);
+      if (Math.random() < 0.35 && otherActor && otherActor.lastZone !== actor.lastZone) {
+        return otherActor.lastZone;
+      }
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function updateActors(dt) {
+      actors.forEach((a, idx) => {
+        const other = actors[1 - idx];
+
+        if (a.route.length > 0) {
+          const target = a.route[0];
+          const dx = target.gx - a.gx;
+          const dy = target.gy - a.gy;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < 0.06) {
+            a.gx = target.gx;
+            a.gy = target.gy;
+            a.route.shift();
+            if (a.route.length === 0) {
+              a.isMoving = false;
+              if (a.dwellTimer <= 0) {
+                a.dwellTimer = 2.2 + Math.random() * 2.8;
+              }
+            }
+          } else {
+            a.isMoving = true;
+            const step = Math.min(dist, a.speed * dt);
+            a.gx += (dx / dist) * step;
+            a.gy += (dy / dist) * step;
+
+            const screenDx = dx - dy;
+            if (Math.abs(screenDx) > 0.01) {
+              a.facing = screenDx >= 0 ? 1 : -1;
+            }
+            a.walkCycle += dt * 9.5;
+          }
+        } else {
+          a.isMoving = false;
+          a.dwellTimer -= dt;
+          if (a.dwellTimer <= 0) {
+            const nextZone = pickNextPatrolZone(a, other);
+            assignRouteToActor(a, nextZone, idx, false);
+          }
+        }
+      });
+    }
+
+    /* 1. 바닥, 채광창, 실시간 아날로그 벽시계 */
     function drawFloorAndWalls() {
+      // 메인 원목 플로어
       drawIsoBox(-4.5, -4.5, 9, 9, 0.25, '#efe2cf', '#d7c3a8', '#c6b093', null, 0);
 
       // 마루 널빤지 결 라인
@@ -954,195 +1083,150 @@
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       }
 
-      // 탕비실 밝은 타일 바닥 & 격자 줄눈
-      drawIsoBox(1.6, -4.5, 2.9, 3.1, 0.27, '#f7f4ef', '#e2dbd0', '#d1c8bc', null, 0.24);
-      ctx.strokeStyle = 'rgba(160, 148, 134, 0.22)';
-      ctx.lineWidth = 0.8;
-      for (let tx = 2.0; tx <= 4.3; tx += 0.58) {
-        const pA = iso(tx, -4.45, 0.275);
-        const pB = iso(tx, -1.45, 0.275);
+      // 탕비실 밝은 타일 바닥
+      drawIsoBox(1.6, -4.5, 2.9, 3.1, 0.27, '#f7f4ef', '#e2dbd0', '#d1c8bc', null, 0);
+      ctx.strokeStyle = 'rgba(160, 150, 138, 0.25)';
+      for (let tx = 2.1; tx <= 4.2; tx += 0.6) {
+        const pA = iso(tx, -4.4, 0.275), pB = iso(tx, -1.5, 0.275);
         ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
       }
-      for (let ty = -4.0; ty <= -1.6; ty += 0.6) {
-        const pA = iso(1.65, ty, 0.275);
-        const pB = iso(4.45, ty, 0.275);
+      for (let ty = -3.9; ty <= -1.6; ty += 0.6) {
+        const pA = iso(1.7, ty, 0.275), pB = iso(4.4, ty, 0.275);
         ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
       }
 
       // 좌·우 뒷벽
-      drawIsoBox(-4.5, -4.5, 0.25, 9, 3.1, '#e8d7c0', '#cbb496', '#dcc7ac', null, 0.25);
-      drawIsoBox(-4.5, -4.5, 9, 0.25, 3.1, '#e8d7c0', '#d8c2a6', '#c2aa8b', null, 0.25);
+      drawIsoBox(-4.5, -4.5, 0.25, 9, 2.95, '#e8d7c0', '#cbb496', '#dcc7ac', null, 0);
+      drawIsoBox(-4.5, -4.5, 9, 0.25, 2.95, '#e8d7c0', '#d8c2a6', '#c2aa8b', null, 0);
 
       // 좌측 채광창
-      const wL1 = iso(-4.22, -2.5, 1.05), wL2 = iso(-4.22, -0.3, 1.05), wL3 = iso(-4.22, -0.3, 2.55), wL4 = iso(-4.22, -2.5, 2.55);
+      const wL1 = iso(-4.22, -2.5, 1.02), wL2 = iso(-4.22, -0.3, 1.02), wL3 = iso(-4.22, -0.3, 2.45), wL4 = iso(-4.22, -2.5, 2.45);
       ctx.beginPath(); ctx.moveTo(wL1.x, wL1.y); ctx.lineTo(wL2.x, wL2.y); ctx.lineTo(wL3.x, wL3.y); ctx.lineTo(wL4.x, wL4.y); ctx.closePath();
       const gradL = ctx.createLinearGradient(wL4.x, wL4.y, wL2.x, wL2.y);
       gradL.addColorStop(0, '#cce7f8'); gradL.addColorStop(1, '#f9e5c8');
       ctx.fillStyle = gradL; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
 
       // 우측 채광창
-      const wR1 = iso(-2.2, -4.22, 1.05), wR2 = iso(0.3, -4.22, 1.05), wR3 = iso(0.3, -4.22, 2.55), wR4 = iso(-2.2, -4.22, 2.55);
+      const wR1 = iso(-2.2, -4.22, 1.02), wR2 = iso(0.15, -4.22, 1.02), wR3 = iso(0.15, -4.22, 2.45), wR4 = iso(-2.2, -4.22, 2.45);
       ctx.beginPath(); ctx.moveTo(wR1.x, wR1.y); ctx.lineTo(wR2.x, wR2.y); ctx.lineTo(wR3.x, wR3.y); ctx.lineTo(wR4.x, wR4.y); ctx.closePath();
       const gradR = ctx.createLinearGradient(wR4.x, wR4.y, wR2.x, wR2.y);
       gradR.addColorStop(0, '#d7ecfa'); gradR.addColorStop(1, '#fbe6c9');
       ctx.fillStyle = gradR; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
 
-      // 우측 뒷벽 중앙 아날로그 벽시계 (창문과 탕비실 사이 벽면 gx: 0.92, gy: -4.22, gz: 2.08)
-      drawWallClock(0.92, -4.22, 2.08);
+      // 뒷벽 실시간 아날로그 벽시계
+      drawWallClock();
     }
 
-    /* 뒷벽 아날로그 벽시계 (현재 시각 시침·분침·초침 실시간 작동) */
-    function drawWallClock(gx, gy, gz) {
-      const c = iso(gx, gy, gz);
-      const rx = 15, ry = 17;
+    function drawWallClock() {
+      const c = iso(0.88, -4.22, 1.98);
+      const rx = 14, ry = 16;
 
-      // 시계 입체 그림자 & 우드·브라스 베젤
       ctx.save();
+      ctx.translate(c.x, c.y);
+
       ctx.beginPath();
-      ctx.ellipse(c.x - 1.5, c.y + 1.5, rx + 2.5, ry + 2.5, -0.22, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(62, 46, 32, 0.25)';
+      ctx.ellipse(2, 2, rx + 2, ry + 2, -0.25, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(62, 46, 32, 0.22)';
       ctx.fill();
 
       ctx.beginPath();
-      ctx.ellipse(c.x, c.y, rx + 2.2, ry + 2.2, -0.22, 0, Math.PI * 2);
-      ctx.fillStyle = '#7a4b24';
+      ctx.ellipse(0, 0, rx + 2, ry + 2, -0.25, 0, Math.PI * 2);
+      ctx.fillStyle = '#7c4d25';
       ctx.fill();
-      ctx.strokeStyle = '#d69e2e';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
 
-      // 흰색 시계 문자판
       ctx.beginPath();
-      ctx.ellipse(c.x, c.y, rx - 1.2, ry - 1.2, -0.22, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, rx - 1.5, ry - 1.5, -0.25, 0, Math.PI * 2);
       ctx.fillStyle = '#fffdf9';
       ctx.fill();
+      ctx.strokeStyle = '#d69e2e';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
 
-      // 12시간 눈금
       for (let i = 0; i < 12; i++) {
         const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
-        const r1 = i % 3 === 0 ? 0.68 : 0.78;
-        const r2 = 0.88;
+        const x1 = Math.cos(ang) * (rx - 4.5);
+        const y1 = Math.sin(ang) * (ry - 4.5);
+        const x2 = Math.cos(ang) * (rx - 2.5);
+        const y2 = Math.sin(ang) * (ry - 2.5);
         ctx.beginPath();
-        ctx.moveTo(c.x + Math.cos(ang) * (rx * r1), c.y + Math.sin(ang) * (ry * r1));
-        ctx.lineTo(c.x + Math.cos(ang) * (rx * r2), c.y + Math.sin(ang) * (ry * r2));
-        ctx.strokeStyle = i % 3 === 0 ? '#3e2e20' : '#a0aec0';
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = i % 3 === 0 ? '#5c3d23' : '#a08c78';
         ctx.lineWidth = i % 3 === 0 ? 1.5 : 0.9;
         ctx.stroke();
       }
 
-      // 현재 시간 바늘 계산
       const now = new Date();
-      const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+      const sec = now.getSeconds();
       const min = now.getMinutes() + sec / 60;
       const hr = (now.getHours() % 12) + min / 60;
 
       const hrAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
-      const minAng = (min / 60) * Math.PI * 2 - Math.PI / 2;
-      const secAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
-
-      // 시침
       ctx.beginPath();
-      ctx.moveTo(c.x, c.y);
-      ctx.lineTo(c.x + Math.cos(hrAng) * (rx * 0.48), c.y + Math.sin(hrAng) * (ry * 0.48));
-      ctx.strokeStyle = '#2d3748';
-      ctx.lineWidth = 2.0;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(hrAng) * (rx * 0.52), Math.sin(hrAng) * (ry * 0.52));
+      ctx.strokeStyle = '#3e2e20';
+      ctx.lineWidth = 2.1;
       ctx.lineCap = 'round';
       ctx.stroke();
 
-      // 분침
+      const minAng = (min / 60) * Math.PI * 2 - Math.PI / 2;
       ctx.beginPath();
-      ctx.moveTo(c.x, c.y);
-      ctx.lineTo(c.x + Math.cos(minAng) * (rx * 0.72), c.y + Math.sin(minAng) * (ry * 0.72));
-      ctx.strokeStyle = '#2d3748';
-      ctx.lineWidth = 1.4;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(minAng) * (rx * 0.76), Math.sin(minAng) * (ry * 0.76));
+      ctx.strokeStyle = '#5c3d23';
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // 초침
+      const secAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
       ctx.beginPath();
-      ctx.moveTo(c.x, c.y);
-      ctx.lineTo(c.x + Math.cos(secAng) * (rx * 0.78), c.y + Math.sin(secAng) * (ry * 0.78));
-      ctx.strokeStyle = '#e53e3e';
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(secAng) * (rx * 0.80), Math.sin(secAng) * (ry * 0.80));
+      ctx.strokeStyle = '#c53030';
       ctx.lineWidth = 0.9;
       ctx.stroke();
 
-      // 중심 핀
       ctx.beginPath();
-      ctx.arc(c.x, c.y, 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = '#8b5a2b';
+      ctx.arc(0, 0, 2, 0, Math.PI * 2);
+      ctx.fillStyle = '#c53030';
       ctx.fill();
       ctx.restore();
     }
 
-    /* 2. 모든 구역 낮은 칸막이(Low Partitions) */
-    function drawZonePartitions() {
-      // HQ 본부
-      drawLowPartition(-1.35, -1.45, 2.45, 0.10, 0.85, 1.15);
-      drawLowPartition(-1.35, -1.45, 0.10, 2.25, 0.85, 1.15);
-      // 일정 라운지
-      drawLowPartition(-4.15, -1.55, 2.25, 0.10, 0.72, 0.96);
-      // Gmail 메일 부스
-      drawLowPartition(-4.15, 0.55, 2.15, 0.10, 0.72, 0.96);
-      drawLowPartition(-2.08, 0.55, 0.10, 1.75, 0.72, 0.96);
-      // Keep 아카이브 부스
-      drawLowPartition(-1.45, 2.05, 0.10, 2.15, 0.72, 0.96);
-      drawLowPartition(0.75, 2.05, 0.10, 2.15, 0.72, 0.96);
-      // 할일 워크스테이션
-      drawLowPartition(1.35, 1.15, 2.85, 0.10, 0.75, 1.00);
-      drawLowPartition(1.35, 1.15, 0.10, 2.65, 0.75, 1.00);
-    }
-
-    /* 3. HQ 본부 */
-    function drawHQMeetingArea() {
-      const rug = iso(-0.1, -0.1, 0.26);
-      ctx.beginPath();
-      ctx.ellipse(rug.x, rug.y, 68, 36, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(214, 189, 158, 0.55)';
-      ctx.fill();
-
-      const chairs = [[-0.55, -0.75], [0.35, -0.75], [-0.55, 0.55], [0.35, 0.55]];
-      chairs.forEach(([cx, cy]) => {
-        drawIsoBox(cx, cy, 0.36, 0.36, 0.54, '#7a9e7e', '#618265', '#4f6d53', null, 0.25);
-        drawIsoBox(cx, cy, 0.36, 0.08, 0.96, '#7a9e7e', '#618265', '#4f6d53', null, 0.54);
-      });
-
-      drawIsoBox(-0.75, -0.45, 1.45, 0.95, 0.74, '#c89b6e', '#a97d52', '#8f663e', null, 0.25);
-      drawIsoBox(-0.35, -0.15, 0.32, 0.24, 0.80, '#4a5568', '#2d3748', '#1a202c', null, 0.74);
-      drawIsoBox(0.15, -0.05, 0.28, 0.22, 0.78, '#ffffff', '#e2e8f0', '#cbd5e0', null, 0.74);
-    }
-
-    /* 4. 탕비실 (출입구가 있는 독립된 방 형태의 칸막이 + 상부 수납장, 싱크대, 커피메이커·LED, 찻잔·김, 둥근 바 스툴 2개) */
+    /* 2. 독립된 방 형태의 탕비실(상부 수납장, 커피메이커, 찻잔+스팀, 둥근 바 스툴 2개, 출입구 파티션) */
     function drawPantryRoom(timeSec) {
-      // [좌측 벽체] 뒷벽(gy: -4.45)부터 전면 경계(gy: -1.40)까지 이어지는 높은 원목+유리 칸막이
-      drawIsoBox(1.56, -4.45, 0.14, 3.08, 2.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)', 0.27);
-      drawIsoBox(1.58, -4.42, 0.10, 3.02, 2.55, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,175,200,0.45)', 2.05);
+      // 탕비실 좌측 경계 파티션 (gx = 1.56, gy = -4.45 ~ -1.40)
+      drawIsoBox(1.56, -4.45, 0.14, 3.05, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)', 0.25);
+      drawIsoBox(1.58, -4.42, 0.10, 3.00, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)', 1.45);
 
-      // [전면 벽체 + 출입구 개구부] 좌측 코너(gx: 1.56~2.65) 칸막이 + 우측 끝(gx: 3.72~4.45) 칸막이 (사이 gx: 2.65~3.72는 출입구 통로)
-      // 전면 좌측 벽
-      drawIsoBox(1.56, -1.48, 1.12, 0.14, 2.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)', 0.27);
-      drawIsoBox(1.58, -1.46, 1.08, 0.10, 2.55, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,175,200,0.45)', 2.05);
-      // 출입구 문틀 기둥
-      drawIsoBox(2.64, -1.49, 0.08, 0.16, 2.58, '#8b5a2b', '#6f451e', '#593616', null, 0.27);
-      drawIsoBox(3.68, -1.49, 0.08, 0.16, 2.58, '#8b5a2b', '#6f451e', '#593616', null, 0.27);
-      // 전면 우측 벽
-      drawIsoBox(3.72, -1.48, 0.74, 0.14, 2.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)', 0.27);
-      drawIsoBox(3.74, -1.46, 0.70, 0.10, 2.55, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,175,200,0.45)', 2.05);
+      // 탕비실 전면 파티션 + 출입구 개구부
+      drawIsoBox(1.56, -1.46, 1.05, 0.14, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)', 0.25);
+      drawIsoBox(1.58, -1.44, 1.02, 0.10, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)', 1.45);
+
+      // 출입구 좌·우 문틀 기둥
+      drawIsoBox(2.58, -1.48, 0.10, 0.18, 2.32, '#8b5a2b', '#734820', '#5c3818', null, 0.25);
+      drawIsoBox(3.72, -1.48, 0.10, 0.18, 2.32, '#8b5a2b', '#734820', '#5c3818', null, 0.25);
+
+      // 우측 끝 마감 파티션
+      drawIsoBox(3.80, -1.46, 0.66, 0.14, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)', 0.25);
+      drawIsoBox(3.81, -1.44, 0.64, 0.10, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)', 1.45);
 
       // 상부 수납장
-      drawIsoBox(2.0, -4.22, 2.1, 0.42, 2.55, '#efe6d8', '#d7cab6', '#c5b6a0', null, 1.95);
+      drawIsoBox(1.98, -4.22, 2.15, 0.42, 2.48, '#efe6d8', '#d7cab6', '#c5b6a0', 'rgba(120,100,80,0.25)', 1.82);
 
-      // 원목 카운터 & 싱크대
-      drawIsoBox(1.85, -4.22, 2.4, 0.75, 1.05, '#f7f3ec', '#ded4c5', '#cbbda9', null, 0.27);
-      drawIsoBox(3.45, -4.10, 0.62, 0.50, 1.07, '#cbd5e0', '#a0aec0', '#718096', null, 1.04);
+      // 카운터 & 싱크대
+      drawIsoBox(1.85, -4.22, 2.42, 0.76, 1.06, '#f7f3ec', '#ded4c5', '#cbbda9', 'rgba(120,100,80,0.2)', 0.25);
+      drawIsoBox(3.45, -4.10, 0.62, 0.50, 1.08, '#cbd5e0', '#a0aec0', '#718096', null, 1.02);
 
       // 커피메이커 + 물탱크 + 유리 카라페 + 전원 LED
-      drawIsoBox(2.05, -4.08, 0.52, 0.45, 1.55, '#2d3748', '#1a202c', '#11161f', null, 1.05);
+      drawIsoBox(2.05, -4.08, 0.52, 0.45, 1.55, '#2d3748', '#1a202c', '#11161f', null, 1.06);
       drawIsoBox(2.40, -4.05, 0.14, 0.38, 1.52, 'rgba(179,229,252,0.75)', 'rgba(129,212,250,0.65)', 'rgba(79,195,247,0.65)', null, 1.08);
-      drawIsoBox(2.12, -3.98, 0.24, 0.24, 1.24, '#4a2c18', '#361e0f', '#261409', null, 1.08);
+      drawIsoBox(2.12, -3.98, 0.24, 0.24, 1.24, '#4a2c18', '#361e0f', '#261409', null, 1.07);
 
       const led = iso(2.12, -3.62, 1.44);
       ctx.beginPath(); ctx.arc(led.x, led.y, 2.6, 0, Math.PI * 2); ctx.fillStyle = '#48bb78'; ctx.fill();
 
-      // 받침접시 찻잔 2개 & 피어오르는 김
+      // 찻잔 2개 & 피어오르는 다중 스팀
       const cups = [[2.78, -3.88], [3.10, -3.82]];
       cups.forEach(([cx, cy], idx) => {
         const saucer = iso(cx, cy, 1.07);
@@ -1164,19 +1248,51 @@
         }
       });
 
-      // 둥근 바 스툴 2개 (원형 바닥판 + 스틸 기둥 + 크롬 발걸이 링 + 둥근 쿠션 좌판)
-      [[2.38, -2.68], [3.22, -2.68]].forEach(([sx, sy]) => {
-        const floorZ = 0.27;
-        drawIsoCylinder(sx, sy, 10, 5.2, floorZ, floorZ + 0.04, '#a0aec0', '#718096', '#4a5568');
-        drawIsoCylinder(sx, sy, 2.6, 1.5, floorZ + 0.04, floorZ + 0.44, '#cbd5e0', '#718096');
-        const ringPt = iso(sx, sy, floorZ + 0.20);
+      // 둥근 바 스툴 2개
+      const stools = [[2.42, -2.78], [3.18, -2.72]];
+      stools.forEach(([sx, sy]) => {
+        drawIsoCylinder(sx, sy, 9.5, 5.0, 0.27, 0.30, '#a0aec0', '#718096');
+        drawIsoCylinder(sx, sy, 2.3, 1.3, 0.30, 0.66, '#cbd5e0', '#718096');
+        const ringPt = iso(sx, sy, 0.45);
         ctx.beginPath();
-        ctx.ellipse(ringPt.x, ringPt.y, 8.5, 4.4, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = '#a0aec0';
-        ctx.lineWidth = 1.6;
+        ctx.ellipse(ringPt.x, ringPt.y, 7.2, 3.8, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#4a5568';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
-        drawIsoCylinder(sx, sy, 12.5, 6.6, floorZ + 0.42, floorZ + 0.54, '#e6b44c', '#b7791f', '#8c5a14');
+        drawIsoCylinder(sx, sy, 10.5, 5.6, 0.66, 0.75, '#e2a856', '#b7791f', 'rgba(95,60,20,0.35)');
       });
+    }
+
+    /* 3. 나머지 5개 구역의 낮은 원목·유리 칸막이 */
+    function drawZonePartitions() {
+      drawLowPartition(-1.35, -1.45, 2.45, 0.10, 0.85, 1.15);
+      drawLowPartition(-1.35, -1.45, 0.10, 2.25, 0.85, 1.15);
+      drawLowPartition(-4.15, -1.55, 2.25, 0.10, 0.72, 0.96);
+      drawLowPartition(-4.15, 0.55, 2.15, 0.10, 0.72, 0.96);
+      drawLowPartition(-2.08, 0.55, 0.10, 1.75, 0.72, 0.96);
+      drawLowPartition(-1.45, 2.05, 0.10, 2.15, 0.72, 0.96);
+      drawLowPartition(0.75, 2.05, 0.10, 2.15, 0.72, 0.96);
+      drawLowPartition(1.35, 1.15, 2.85, 0.10, 0.75, 1.00);
+      drawLowPartition(1.35, 1.15, 0.10, 2.65, 0.75, 1.00);
+    }
+
+    /* 4. HQ 본부 4인 회의 테이블 & 의자 */
+    function drawHQMeetingArea() {
+      const rug = iso(-0.1, -0.1, 0.26);
+      ctx.beginPath();
+      ctx.ellipse(rug.x, rug.y, 64, 34, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(214, 189, 158, 0.55)';
+      ctx.fill();
+
+      const chairs = [[-0.55, -0.75], [0.35, -0.75], [-0.55, 0.55], [0.35, 0.55]];
+      chairs.forEach(([cx, cy]) => {
+        drawIsoBox(cx, cy, 0.36, 0.36, 0.50, '#7a9e7e', '#618265', '#4f6d53', null, 0.25);
+        drawIsoBox(cx, cy, 0.36, 0.08, 0.92, '#7a9e7e', '#618265', '#4f6d53', null, 0.50);
+      });
+
+      drawIsoBox(-0.75, -0.45, 1.45, 0.95, 0.74, '#c89b6e', '#a97d52', '#8f663e', null, 0.25);
+      drawIsoBox(-0.35, -0.15, 0.32, 0.24, 0.78, '#4a5568', '#2d3748', '#1a202c', null, 0.74);
+      drawIsoBox(0.15, -0.05, 0.28, 0.22, 0.77, '#ffffff', '#e2e8f0', '#cbd5e0', null, 0.74);
     }
 
     /* 5. Gmail: 우편 분류함(Pigeonhole Mail Sorter) & 스탠딩 메일 카운터 */
@@ -1207,11 +1323,9 @@
       drawIsoBox(2.52, 1.65, 0.78, 1.55, 0.78, '#c69363', '#a67548', '#8c5e35', null, 0.25);
       drawIsoBox(1.70, 1.72, 0.48, 0.64, 0.74, '#9c6b3e', '#7d522c', '#633f20', null, 0.25);
 
-      // 듀얼 모니터
       drawIsoBox(1.92, 1.82, 0.48, 0.08, 1.18, '#2d3748', '#1a202c', '#4299e1', null, 0.78);
       drawIsoBox(2.46, 1.85, 0.46, 0.08, 1.18, '#2d3748', '#1a202c', '#48bb78', null, 0.78);
 
-      // 바닥(floorZ = 0.25)에 밀착된 5발 바퀴 오피스 회전의자
       const floorZ = 0.25;
       const cx = 2.02, cy = 2.50;
       const basePt = iso(cx + 0.22, cy + 0.22, floorZ);
@@ -1233,19 +1347,15 @@
         ctx.fill();
       }
 
-      // 가스 실린더 기둥
       drawIsoBox(cx + 0.18, cy + 0.18, 0.08, 0.08, floorZ + 0.24, '#718096', '#4a5568', '#2d3748', null, floorZ);
-      // 쿠션 좌판
       drawIsoBox(cx, cy, 0.44, 0.42, floorZ + 0.30, '#3b526b', '#2c3e50', '#1f2d3d', 'rgba(20,30,45,0.35)', floorZ + 0.22);
-      // 좌우 팔걸이
       drawIsoBox(cx - 0.05, cy + 0.08, 0.06, 0.26, floorZ + 0.46, '#2d3748', '#1a202c', '#11161f', null, floorZ + 0.26);
       drawIsoBox(cx + 0.43, cy + 0.08, 0.06, 0.26, floorZ + 0.46, '#2d3748', '#1a202c', '#11161f', null, floorZ + 0.26);
-      // 곡면 메쉬 등받이 & 헤드레스트
       drawIsoBox(cx + 0.03, cy + 0.35, 0.38, 0.08, floorZ + 0.72, '#4a6583', '#34495e', '#243342', 'rgba(20,30,45,0.35)', floorZ + 0.28);
       drawIsoBox(cx + 0.10, cy + 0.36, 0.24, 0.07, floorZ + 0.88, '#2d3748', '#1a202c', '#11161f', null, floorZ + 0.72);
     }
 
-    /* 7. 일정: 깔끔한 그린 소파(소파 위 노란 박스 제거 완료) + 커피 테이블 & 탁상 캘린더 */
+    /* 7. 일정: 깔끔한 그린 소파(노란 박스 제거) + 커피 테이블 & 탁상 캘린더 */
     function drawScheduleLounge() {
       drawIsoBox(-3.30, -3.20, 1.40, 0.64, 0.54, '#81b29a', '#65967e', '#4e7a64', 'rgba(45,75,60,0.25)', 0.25);
       drawIsoBox(-3.30, -3.20, 1.40, 0.16, 0.92, '#81b29a', '#65967e', '#4e7a64', 'rgba(45,75,60,0.25)', 0.25);
@@ -1295,48 +1405,55 @@
       });
     }
 
-    /* 10. uspecial & 4everbae 캐릭터 렌더링 */
+    /* 10. uspecial & 4everbae 캐릭터 렌더링 (자연스러운 보행 바운스, 기울기, 시선 전환) */
     function drawActors(timeSec) {
       actors.forEach(a => {
-        a.gx += (a.tx - a.gx) * 0.05;
-        a.gy += (a.ty - a.gy) * 0.05;
-
         const pos = iso(a.gx, a.gy, 0.28);
-        const bob = Math.sin(timeSec * 3.2 + a.phase) * 2.5;
+        const bob = a.isMoving
+          ? Math.abs(Math.sin(a.walkCycle)) * -5.2
+          : Math.sin(timeSec * 3.0 + a.phase) * 1.8;
+        const tilt = a.isMoving
+          ? Math.sin(a.walkCycle) * 0.045
+          : 0;
 
+        const shadowScale = a.isMoving ? 1 - Math.abs(Math.sin(a.walkCycle)) * 0.14 : 1;
         ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y + 2, 16, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(pos.x, pos.y + 2, 16 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(45, 30, 15, 0.22)';
         ctx.fill();
 
         const sprite = actorSprites[a.key];
+        ctx.save();
+        ctx.translate(pos.x, pos.y + 6 + bob);
+        ctx.rotate(tilt);
+        ctx.scale(a.facing, 1);
+
         if (sprite && sprite.complete && sprite.naturalWidth > 0) {
-          const targetH = 78;
+          const targetH = 76;
           const targetW = targetH * (sprite.naturalWidth / sprite.naturalHeight);
-          ctx.drawImage(sprite, pos.x - targetW / 2, pos.y - targetH + 6 + bob, targetW, targetH);
+          ctx.drawImage(sprite, -targetW / 2, -targetH, targetW, targetH);
         } else {
-          const yBase = pos.y + bob;
           ctx.fillStyle = a.key === 'uspecial' ? '#5a7696' : '#f3e5d0';
-          ctx.beginPath();
-          ctx.roundRect(pos.x - 11, yBase - 34, 22, 24, 6);
+          drawRoundedRectPath(-11, -40, 22, 24, 6);
           ctx.fill();
 
           ctx.fillStyle = '#fde2c4';
           ctx.beginPath();
-          ctx.arc(pos.x, yBase - 46, 13, 0, Math.PI * 2);
+          ctx.arc(0, -52, 13, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#4a3222';
           ctx.beginPath();
-          ctx.arc(pos.x, yBase - 49, 13.5, Math.PI, Math.PI * 2);
+          ctx.arc(0, -55, 13.5, Math.PI, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
 
+        // 이름표 배지
         ctx.font = '700 11px Pretendard, sans-serif';
         const tw = ctx.measureText(a.name).width;
         ctx.fillStyle = 'rgba(255, 250, 242, 0.92)';
-        ctx.beginPath();
-        ctx.roundRect(pos.x - tw / 2 - 7, pos.y + 8, tw + 14, 17, 8);
+        drawRoundedRectPath(pos.x - tw / 2 - 7, pos.y + 8, tw + 14, 17, 8);
         ctx.fill();
         ctx.fillStyle = '#3e2e20';
         ctx.textAlign = 'center';
@@ -1365,7 +1482,7 @@
         if (!el) return;
         const p = iso(r.gx, r.gy, 0.3);
         el.style.left = `${p.x}px`;
-        el.style.top = `${p.y + (r.pinOffsetY || -54)}px`;
+        el.style.top = `${Math.max(18, p.y + (r.pinOffsetY || -54))}px`;
       });
     }
 
@@ -1375,8 +1492,15 @@
       });
     }
 
+    let lastFrameMs = 0;
+
     function animate(ms) {
+      const dt = lastFrameMs ? Math.min(0.05, (ms - lastFrameMs) * 0.001) : 0.016;
+      lastFrameMs = ms;
       const timeSec = ms * 0.001;
+
+      updateActors(dt);
+
       ctx.clearRect(0, 0, W, H);
       drawFloorAndWalls();
       drawScheduleLounge();
