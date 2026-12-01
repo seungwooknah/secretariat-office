@@ -1612,8 +1612,22 @@
 
         drawIsoBox(1.82, -4.18, 2.36, 0.72, 0.86, "#ffffff", "#ebf0f5", "#dae2ec", "rgba(120, 134, 155, 0.22)");
         drawIsoBoxAtZ(3.25, -4.05, 0.86, 0.68, 0.45, 0.02, "#b0becf", "#8a9bb0", "#6c7e96");
-        drawIsoBoxAtZ(2.05, -4.05, 0.86, 0.48, 0.42, 0.46, "#5b6b82", "#445368", "#323f52");
-        drawIsoBoxAtZ(2.12, -3.98, 1.15, 0.34, 0.32, 0.06, "#7dd3fc", "#38bdf8", "#0ea5e9");
+        // 구체화된 에스프레소 커피메이커 (물탱크, 상단 컵워머, 그룹헤드/포터필터, 드립 트레이, 유리 커피포트)
+        drawIsoBoxAtZ(2.02, -4.10, 0.86, 0.56, 0.44, 0.48, "#475569", "#334155", "#1e293b", "rgba(15, 23, 42, 0.35)");
+        // 반투명 아쿠아 물탱크 (좌측 후면)
+        drawIsoBoxAtZ(2.04, -4.08, 0.90, 0.14, 0.38, 0.40, "#bae6fd", "#7dd3fc", "#38bdf8", "rgba(14, 165, 233, 0.35)");
+        // 상단 스테인리스 컵 워머 & 추출 버튼부
+        drawIsoBoxAtZ(2.18, -4.08, 1.34, 0.38, 0.40, 0.04, "#e2e8f0", "#cbd5e1", "#94a3b8", null);
+        drawIsoBoxAtZ(2.22, -3.72, 1.24, 0.32, 0.06, 0.10, "#94a3b8", "#64748b", "#475569", null);
+        drawIsoBoxAtZ(2.26, -3.68, 1.27, 0.05, 0.03, 0.04, "#4ade80", "#22c55e", "#16a34a", null);
+        drawIsoBoxAtZ(2.35, -3.68, 1.27, 0.05, 0.03, 0.04, "#fbbf24", "#f59e0b", "#d97706", null);
+        // 추출구 & 포터필터 손잡이
+        drawIsoBoxAtZ(2.30, -3.86, 1.14, 0.16, 0.16, 0.08, "#cbd5e1", "#94a3b8", "#64748b", null);
+        drawIsoBoxAtZ(2.36, -3.72, 1.15, 0.05, 0.18, 0.04, "#7c4a21", "#5c3415", "#3b2214", null);
+        // 하단 스테인리스 드립 트레이 & 유리 서버(커피포트)
+        drawIsoBoxAtZ(2.18, -3.96, 0.86, 0.38, 0.30, 0.05, "#cbd5e1", "#94a3b8", "#64748b", null);
+        drawIsoBoxAtZ(2.27, -3.89, 0.91, 0.20, 0.18, 0.11, "#5c3415", "#45240e", "#2e1708", null);
+        drawIsoBoxAtZ(2.27, -3.89, 1.02, 0.20, 0.18, 0.08, "rgba(224, 242, 254, 0.65)", "rgba(186, 230, 253, 0.65)", "rgba(125, 211, 252, 0.65)", "rgba(148, 163, 184, 0.45)");
 
         drawCeramicMug(2.74, -3.76, 0.86, tick);
         drawCeramicMug(3.04, -3.76, 0.86, tick + 1.2);
@@ -1647,23 +1661,48 @@
         for (let r = 0; r < 4; r++) {
           drawIsoBoxAtZ(-3.98, 0.90 + r * 0.16, 0.82, 0.45, 0.11, 0.22, mailColors[r], mailColors[r], mailColors[r]);
         }
-        drawIsoBox(-4.08, 1.82, 0.64, 0.68, 1.38, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.25)");
-        const bCols = ["#f8a5a5", "#93c5fd", "#86efac", "#fcd34d"];
+        // 구체화된 Gmail 다단 원목 책꽂이 (측면·뒷판·3단 선반 + 상·하단 책과 바인더)
+        drawIsoBox(-4.08, 1.82, 0.10, 0.68, 1.38, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.25)");
+        drawIsoBox(-4.08, 1.82, 0.64, 0.06, 1.38, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.25)");
+        drawIsoBox(-4.08, 2.44, 0.64, 0.06, 1.38, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.25)");
+        [0.04, 0.48, 0.92, 1.33].forEach(function (sz) {
+          drawIsoBoxAtZ(-4.04, 1.86, sz, 0.58, 0.60, 0.05, "#e6cca8", "#cfa87e", "#b3875b", "rgba(110, 72, 36, 0.22)");
+        });
+        const gTopCols = ["#f8a5a5", "#93c5fd", "#86efac", "#fcd34d", "#c4b5fd"];
+        for (let i = 0; i < 5; i++) {
+          const bh = 0.30 + (i % 2) * 0.05;
+          drawIsoBoxAtZ(-3.96, 1.90 + i * 0.105, 0.97, 0.42, 0.085, bh, gTopCols[i], gTopCols[i], gTopCols[i], "rgba(80, 55, 35, 0.18)");
+          drawIsoBoxAtZ(-3.55, 1.915 + i * 0.105, 1.04, 0.02, 0.055, 0.08, "#fffdf9", "#fffdf9", "#fffdf9", null);
+        }
+        const gMidCols = ["#fde68a", "#fda4af", "#7dd3fc", "#a7f3d0"];
         for (let i = 0; i < 4; i++) {
-          drawIsoBoxAtZ(-3.98, 1.88 + i * 0.14, 0.78, 0.42, 0.10, 0.38, bCols[i], bCols[i], bCols[i]);
+          drawIsoBoxAtZ(-3.96, 1.92 + i * 0.125, 0.53, 0.40, 0.10, 0.31, gMidCols[i], gMidCols[i], gMidCols[i], "rgba(80, 55, 35, 0.18)");
         }
       }
 
       function drawKeepRoom() {
-        drawIsoBox(-1.26, 2.55, 0.48, 1.35, 1.35, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.24)");
-        const kCols = ["#fca5a5", "#93c5fd", "#86efac", "#fde08d"];
-        for (let i = 0; i < 4; i++) {
-          drawIsoBoxAtZ(-1.18, 2.66 + i * 0.28, 0.72, 0.34, 0.20, 0.42, kCols[i], kCols[i], kCols[i]);
+        // 구체화된 Keep 다단 책꽂이 (프레임·선반·다양한 높이의 컬러 바인더·라벨·북엔드)
+        drawIsoBox(-1.26, 2.55, 0.48, 0.06, 1.38, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.24)");
+        drawIsoBox(-1.26, 3.84, 0.48, 0.06, 1.38, "#d4ae82", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.24)");
+        drawIsoBox(-1.26, 2.55, 0.08, 1.35, 1.38, "#cfa87e", "#b3875b", "#966b43", "rgba(110, 72, 36, 0.24)");
+        [0.04, 0.48, 0.92, 1.33].forEach(function (sz) {
+          drawIsoBoxAtZ(-1.22, 2.59, sz, 0.42, 1.27, 0.05, "#e6cca8", "#cfa87e", "#b3875b", "rgba(110, 72, 36, 0.22)");
+        });
+        const kTopCols = ["#fca5a5", "#93c5fd", "#86efac", "#fde08d", "#d8b4fe", "#fdba74"];
+        for (let i = 0; i < 6; i++) {
+          const bh = 0.28 + (i % 3) * 0.04;
+          drawIsoBoxAtZ(-1.16, 2.64 + i * 0.19, 0.97, 0.32, 0.15, bh, kTopCols[i], kTopCols[i], kTopCols[i], "rgba(80, 55, 35, 0.18)");
+          drawIsoBoxAtZ(-0.85, 2.67 + i * 0.19, 1.05, 0.02, 0.09, 0.08, "#fffdf9", "#fffdf9", "#fffdf9", null);
         }
+        const kMidCols = ["#7dd3fc", "#f9a8d4", "#bef264", "#fcd34d", "#a5b4fc"];
+        for (let i = 0; i < 5; i++) {
+          drawIsoBoxAtZ(-1.16, 2.66 + i * 0.22, 0.53, 0.32, 0.17, 0.32, kMidCols[i], kMidCols[i], kMidCols[i], "rgba(80, 55, 35, 0.18)");
+          drawIsoBoxAtZ(-0.85, 2.69 + i * 0.22, 0.61, 0.02, 0.10, 0.08, "#fffdf9", "#fffdf9", "#fffdf9", null);
+        }
+        // Keep 책상 & 스티키 노트 (우측 회색 박스 제거됨)
         drawIsoBox(-0.55, 2.55, 0.62, 1.15, 0.68, "#e6cca8", "#cfa87e", "#b3875b", "rgba(110, 72, 36, 0.24)");
         drawIsoBoxAtZ(-0.42, 2.75, 0.68, 0.24, 0.24, 0.03, "#fef5b8", "#fde88a", "#f5d061");
         drawIsoBoxAtZ(-0.32, 3.15, 0.68, 0.24, 0.24, 0.03, "#fce0ee", "#fbc4df", "#f7a4ce");
-        drawIsoBox(0.22, 2.65, 0.44, 0.56, 1.05, "#dfe7f0", "#c2cfde", "#a3b4c8", "rgba(85, 100, 120, 0.24)");
       }
 
       function drawTasksRoom() {
