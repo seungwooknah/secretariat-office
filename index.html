@@ -329,9 +329,7 @@
       border-radius: 50%;
       background: var(--green);
       display: inline-block;
-      margin-right: 4px;
-    }
-
+    /* OAuth Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -340,12 +338,14 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 1000;
     }
 
     .modal-backdrop.open { display: flex; }
 
     .modal-card {
+      position: relative;
+      z-index: 1001;
       width: 100%;
       max-width: 440px;
       background: var(--card);
@@ -2305,35 +2305,46 @@
         document.getElementById("oauthModal").classList.remove("open");
       });
 
-      function handleSaveClientIdAndLogin() {
-        const inp = document.getElementById("clientIdInput");
-        const val = (inp ? inp.value : "").trim();
+      // Client ID 저장 및 Google 인증 시작 공통 처리 함수
+      function saveClientIdAndStartLogin() {
+        const inputEl = document.getElementById("clientIdInput");
+        const modalEl = document.getElementById("oauthModal");
+        const val = (inputEl ? inputEl.value : "").trim();
         if (!val) {
           showToast("Google OAuth Client ID를 입력해 주세요.");
+          if (inputEl) inputEl.focus();
           return;
         }
         appData.clientId = val;
         tokenClient = null;
         saveStateData();
-        document.getElementById("oauthModal").classList.remove("open");
+        if (modalEl) {
+          modalEl.classList.remove("open");
+        }
         showToast("🔐 Client ID가 저장되었습니다. Google 로그인을 진행합니다...");
         initGoogleAuth(true);
       }
 
-      const btnSaveClientId = document.getElementById("btnSaveClientId");
-      if (btnSaveClientId) {
-        btnSaveClientId.addEventListener("click", handleSaveClientIdAndLogin);
+      const saveClientIdBtn = document.getElementById("btnSaveClientId");
+      if (saveClientIdBtn) {
+        saveClientIdBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          saveClientIdAndStartLogin();
+        });
       }
 
-      const clientIdInputEl = document.getElementById("clientIdInput");
-      if (clientIdInputEl) {
-        clientIdInputEl.addEventListener("keydown", function (e) {
+      const clientIdInputField = document.getElementById("clientIdInput");
+      if (clientIdInputField) {
+        clientIdInputField.addEventListener("keydown", function (e) {
           if (e.key === "Enter") {
             e.preventDefault();
-            handleSaveClientIdAndLogin();
+            e.stopPropagation();
+            saveClientIdAndStartLogin();
           }
         });
       }
+
       // === Animation & Autonomous Patrol Loop ===
       let lastTime = performance.now();
       function loop(now) {
