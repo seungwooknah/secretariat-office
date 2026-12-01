@@ -4,23 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>uspecial & 4everbae 합동 비서실</title>
-  <!-- Google Identity Services (최초 1회 Client ID 등록용 공식 스크립트) -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg-cream: #f7f1e7;
       --bg-warm: #efe4d4;
-      --panel-bg: rgba(255, 251, 245, 0.96);
+      --panel-bg: rgba(255, 251, 245, 0.97);
       --border-soft: #dfd0bc;
       --text-main: #3e2e20;
       --text-sub: #7a6653;
       --accent-brown: #8b5a2b;
       --accent-blue: #2b6cb0;
-      --shadow-soft: 0 10px 28px rgba(62, 46, 32, 0.09);
+      --shadow-soft: 0 8px 24px rgba(62, 46, 32, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
       background: linear-gradient(135deg, var(--bg-cream), var(--bg-warm));
@@ -28,42 +25,40 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
     }
 
-    /* 상단 헤더 및 탭 네비게이션 */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 22px;
+      padding: 8px 16px;
       background: rgba(255, 251, 245, 0.94);
       border-bottom: 1px solid var(--border-soft);
       backdrop-filter: blur(8px);
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       z-index: 20;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.06rem; font-weight: 800; color: var(--text-main); }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand h1 { font-size: 0.98rem; font-weight: 800; color: var(--text-main); }
     .brand span {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       background: #efe3d2;
       color: var(--accent-brown);
-      padding: 3px 10px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-weight: 700;
     }
 
-    .room-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .room-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
     .tab-btn {
       border: 1px solid var(--border-soft);
       background: #fffaf3;
       color: var(--text-main);
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.16s ease;
@@ -82,30 +77,30 @@
       gap: 6px;
       background: #fff;
       border: 1px solid var(--border-soft);
-      padding: 6px 13px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       color: var(--text-main);
     }
     .status-pill:hover { background: #f5ebd9; }
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #38a169;
       box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.2);
     }
     .dot.connected { background: #2b6cb0; box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.22); }
 
-    /* 메인 2단 그리드: 좌측 디오라마 영역 확대, 우측 텍스트 패널 슬림화 */
+    /* 메인 2단 그리드: 좌측 디오라마를 넓게 키우고 우측 패널을 슬림화 */
     .main-grid {
       flex: 1;
       display: grid;
-      grid-template-columns: 2.55fr 1fr;
+      grid-template-columns: 1.9fr 1fr;
       gap: 12px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       max-width: 1860px;
       width: 100%;
       margin: 0 auto;
@@ -123,14 +118,14 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      min-height: 620px;
+      min-height: 550px;
     }
 
     .diorama-stage {
       position: relative;
       flex: 1;
       width: 100%;
-      min-height: 560px;
+      min-height: 505px;
       background: radial-gradient(circle at 50% 44%, #fbf6ee 0%, #eadcc8 100%);
       overflow: hidden;
     }
@@ -148,21 +143,20 @@
       pointer-events: none;
     }
 
-    /* 겹침 방지 공간 핀 */
     .room-pin {
       position: absolute;
       transform: translate(-50%, -100%);
       pointer-events: auto;
-      background: rgba(92, 61, 35, 0.92);
+      background: rgba(92, 61, 35, 0.94);
       color: #fffaf3;
-      border: 1.5px solid rgba(255, 245, 230, 0.85);
+      border: 1.5px solid rgba(255, 245, 230, 0.9);
       border-radius: 999px;
       padding: 3px 9px;
-      font-size: 0.70rem;
+      font-size: 0.69rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 4px 10px rgba(45, 30, 15, 0.22);
+      box-shadow: 0 3px 9px rgba(45, 30, 15, 0.24);
       transition: transform 0.16s ease, background 0.16s ease;
     }
     .room-pin:hover, .room-pin.active {
@@ -171,20 +165,19 @@
       z-index: 10;
     }
 
-    /* 하단 비서 지시 입력바 */
     .command-bar {
       display: flex;
-      gap: 8px;
-      padding: 11px 14px;
+      gap: 6px;
+      padding: 8px 12px;
       background: #fbf5ec;
       border-top: 1px solid var(--border-soft);
     }
     .command-bar input {
       flex: 1;
       border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 9px 13px;
-      font-size: 0.86rem;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.81rem;
       background: #fff;
       color: var(--text-main);
     }
@@ -192,25 +185,26 @@
       background: var(--accent-brown);
       color: #fff;
       border: none;
-      border-radius: 12px;
-      padding: 9px 16px;
-      font-size: 0.85rem;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* 우측 패널 (슬림·컴팩트 레이아웃) */
+    /* 우측 컴팩트 사이드 패널 */
     .side-panel {
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
+      min-width: 280px;
     }
 
     .card {
       background: var(--panel-bg);
       border: 1px solid var(--border-soft);
       border-radius: 18px;
-      padding: 13px 14px;
+      padding: 12px 14px;
       box-shadow: var(--shadow-soft);
     }
 
@@ -218,25 +212,26 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       gap: 6px;
     }
     .card-title { font-size: 0.92rem; font-weight: 800; color: var(--text-main); }
-    .card-sub { font-size: 0.76rem; color: var(--text-sub); margin-bottom: 9px; line-height: 1.4; }
+    .card-sub { font-size: 0.75rem; color: var(--text-sub); margin-bottom: 8px; line-height: 1.4; }
 
     .btn-sm {
       border: 1px solid var(--border-soft);
       background: #fff;
       color: var(--text-main);
       padding: 4px 8px;
-      border-radius: 9px;
-      font-size: 0.74rem;
+      border-radius: 8px;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
     }
     .btn-sm:hover { background: #f2e5d3; }
     .btn-primary {
@@ -254,10 +249,10 @@
       background: #fffaf2;
       border: 1px solid #e6d7c3;
       border-radius: 12px;
-      padding: 9px 11px;
-      font-size: 0.77rem;
+      padding: 8px 10px;
+      font-size: 0.76rem;
       line-height: 1.45;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .briefing-item {
       padding: 4px 0;
@@ -265,44 +260,24 @@
     }
     .briefing-item:last-child { border-bottom: none; }
 
-    .toast-banner {
-      background: #fefcbf;
-      border: 1px solid #ecc94b;
-      color: #744210;
-      border-radius: 11px;
-      padding: 7px 10px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      display: none;
-    }
-    .toast-banner.show { display: block; }
-
     .todo-add { display: flex; gap: 5px; margin-bottom: 8px; }
     .todo-add input {
       flex: 1;
       border: 1px solid var(--border-soft);
-      border-radius: 9px;
-      padding: 6px 9px;
-      font-size: 0.78rem;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.77rem;
     }
-    .todo-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      max-height: 135px;
-      overflow-y: auto;
-    }
+    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 5px; max-height: 145px; overflow-y: auto; }
     .todo-list li {
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: #fff;
       border: 1px solid #eadecf;
-      border-radius: 9px;
+      border-radius: 8px;
       padding: 5px 8px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
     }
     .todo-list li.done span { text-decoration: line-through; color: #9c8a78; }
 
@@ -310,16 +285,27 @@
       width: 100%;
       min-height: 68px;
       border: 1px solid var(--border-soft);
-      border-radius: 11px;
+      border-radius: 10px;
       padding: 8px 10px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-family: inherit;
       resize: vertical;
       background: #fff;
       color: var(--text-main);
     }
 
-    /* 설정 모달 */
+    .notice-banner {
+      display: none;
+      background: #fff3cd;
+      color: #664d03;
+      border: 1px solid #ffecb5;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+    }
+    .notice-banner.show { display: block; }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -334,55 +320,55 @@
     .modal-box {
       background: #fffaf3;
       border: 1px solid var(--border-soft);
-      border-radius: 24px;
+      border-radius: 22px;
       width: 100%;
-      max-width: 470px;
-      padding: 22px 24px;
+      max-width: 460px;
+      padding: 20px 22px;
       box-shadow: 0 20px 50px rgba(35, 22, 10, 0.25);
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .modal-head h2 { font-size: 1.08rem; font-weight: 800; }
+    .modal-head h2 { font-size: 1.02rem; font-weight: 800; }
     .close-btn {
       background: none;
       border: none;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       cursor: pointer;
       color: var(--text-sub);
     }
-    .form-group { margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
     .form-group label {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.81rem;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .form-group input[type="text"],
     .form-group input[type="file"] {
       width: 100%;
       border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 8px 10px;
       background: #fff;
-      font-size: 0.84rem;
+      font-size: 0.81rem;
     }
     .helper-text {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--text-sub);
-      margin-top: 5px;
-      line-height: 1.45;
+      margin-top: 4px;
+      line-height: 1.4;
     }
     .oauth-status-box {
       background: #f4ece0;
       border: 1px solid #e1d1bc;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      margin-top: 8px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.77rem;
+      margin-top: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -393,12 +379,12 @@
       background: var(--accent-brown);
       color: #fff;
       border: none;
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 0.92rem;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
-      margin-top: 6px;
+      margin-top: 4px;
     }
   </style>
 </head>
@@ -406,10 +392,10 @@
   <header>
     <div class="brand">
       <h1>🏢 uspecial & 4everbae 합동 비서실</h1>
-      <span id="clockBadge">--:--</span>
+      <span id="clockBadge">동기화 대기</span>
     </div>
     <nav class="room-tabs" id="roomTabs"></nav>
-    <button class="status-pill" id="openSettingsBtn" title="Google OAuth Client ID 1회 등록 및 캐릭터 설정">
+    <button class="status-pill" id="openSettingsBtn">
       <span class="dot" id="statusDot"></span>
       <span id="statusText">6개 방 가동</span>
     </button>
@@ -422,13 +408,13 @@
         <div class="pin-layer" id="pinLayer"></div>
       </div>
       <form class="command-bar" id="commandForm">
-        <input type="text" id="commandInput" placeholder="비서에게 지시하거나 빠른 메모를 남기세요 (예: 탕비실 이동, 브리핑 갱신)..." />
+        <input type="text" id="commandInput" placeholder="지시 또는 메모 입력 (바닥을 클릭하면 캐릭터가 직접 이동합니다)..." />
         <button type="submit">전달</button>
       </form>
     </section>
 
     <aside class="side-panel">
-      <div class="toast-banner" id="toastBanner"></div>
+      <div class="notice-banner" id="noticeBanner"></div>
       <div class="card" id="roomDetailCard"></div>
       <div class="card">
         <div class="card-header">
@@ -440,14 +426,14 @@
           <button class="btn-sm btn-primary" id="addTodoBtn">추가</button>
         </div>
         <ul class="todo-list" id="todoList"></ul>
-        <div style="margin-top: 12px;">
+        <div style="margin-top: 8px;">
           <textarea class="memo-area" id="roomMemoArea" placeholder="이 방의 빠른 메모를 적어두면 자동 저장됩니다..."></textarea>
         </div>
       </div>
     </aside>
   </main>
 
-  <!-- 연동 설정 & 캐릭터 커스텀 모달 (최초 1회 Client ID 등록) -->
+  <!-- 연동 설정 & 캐릭터 커스텀 모달 -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-head">
@@ -459,7 +445,7 @@
         <label for="googleClientIdInput">🌐 Google OAuth Client ID (최초 1회만 입력)</label>
         <input type="text" id="googleClientIdInput" placeholder="예: 1234567890-abcde.apps.googleusercontent.com" />
         <p class="helper-text">
-          매시간 토큰을 새로 넣을 필요 없이 Web Application Client ID만 1회 저장한 뒤 로그인 버튼을 누르면 자동 연동됩니다.
+          매시간 임시 토큰을 입력할 필요 없이 Web Application Client ID만 1회 저장한 뒤 로그인 버튼을 누르면 자동 연동됩니다.
         </p>
         <div class="oauth-status-box">
           <span id="oauthStateLabel">상태: Client ID 미등록</span>
@@ -482,63 +468,82 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'uspecial_4everbae_office_v13';
+    const STORAGE_KEY = 'uspecial_4everbae_office_v16';
 
     const ROOMS = [
       {
         id: 'hq',
         label: '🏛️ HQ 본부',
         pinText: '🏛️ HQ',
-        gx: -0.1, gy: -0.2, pinOffsetY: -58,
+        gx: -0.1, gy: -0.2, pinOffsetY: -44,
         desc: '낮은 원목·유리 칸막이와 4인용 회의 테이블이 배치된 합동 비서실 중앙 본부입니다.',
-        linkLabel: 'Google Workspace 열기 ↗',
+        linkLabel: 'Workspace ↗',
         linkUrl: 'https://workspace.google.com/'
       },
       {
         id: 'gmail',
         label: '📮 Gmail',
         pinText: '📮 Gmail',
-        gx: -3.1, gy: 1.5, pinOffsetY: -52,
-        desc: '우편 분류함(Pigeonhole Mail Sorter)과 메일 스탠딩 데스크가 설치된 메일 커뮤니케이션 부스입니다.',
-        linkLabel: 'Gmail 열기 ↗',
+        gx: -3.1, gy: 1.5, pinOffsetY: -42,
+        desc: '우편 분류함(Pigeonhole Mail Sorter)과 메일 스탠딩 데스크가 설치된 메일 부스입니다.',
+        linkLabel: 'Gmail ↗',
         linkUrl: 'https://mail.google.com/'
       },
       {
         id: 'tasks',
         label: '✅ 할일',
         pinText: '✅ 할일',
-        gx: 2.3, gy: 2.0, pinOffsetY: -56,
-        desc: 'L자형 듀얼 모니터 워크스테이션과 바닥에 밀착된 인체공학 회전의자가 갖춰진 집중 업무 부스입니다.',
-        linkLabel: 'Google Tasks 열기 ↗',
+        gx: 2.3, gy: 2.0, pinOffsetY: -44,
+        desc: 'L자형 듀얼 모니터 워크스테이션과 바닥에 밀착된 5발 바퀴 회전의자가 있는 부스입니다.',
+        linkLabel: 'Tasks ↗',
         linkUrl: 'https://tasks.google.com/'
       },
       {
         id: 'schedule',
         label: '📅 일정',
         pinText: '📅 일정',
-        gx: -2.4, gy: -2.6, pinOffsetY: -50,
+        gx: -2.4, gy: -2.6, pinOffsetY: -40,
         desc: '낮은 파티션 안쪽 패브릭 소파와 탁상 캘린더 테이블이 놓인 일정 라운지입니다.',
-        linkLabel: 'Google Calendar 열기 ↗',
+        linkLabel: 'Calendar ↗',
         linkUrl: 'https://calendar.google.com/'
       },
       {
         id: 'keep',
         label: '💡 Keep',
         pinText: '💡 Keep',
-        gx: -0.4, gy: 2.9, pinOffsetY: -48,
-        desc: '컬러 바인더 책장과 스티키 노트 데스크가 구비된 아이디어 아카이브 부스입니다.',
-        linkLabel: 'Google Keep 열기 ↗',
+        gx: -0.4, gy: 2.9, pinOffsetY: -38,
+        desc: '컬러 바인더 책장과 스티키 노트 메모 보드, 아이디어 데스크가 구비된 아카이브 부스입니다.',
+        linkLabel: 'Keep ↗',
         linkUrl: 'https://keep.google.com/'
       },
       {
         id: 'pantry',
         label: '☕ 탕비실',
         pinText: '☕ 탕비실',
-        gx: 3.0, gy: -2.3, pinOffsetY: -56,
-        desc: '독립된 우드·유리 파티션 방 안에 상부 수납장, 싱크대, 커피메이커, 찻잔과 피어오르는 김, 둥근 바 스툴이 구비된 전용 탕비실입니다.',
-        linkLabel: '휴식 타이머(10분) 시작',
+        gx: 3.1, gy: -2.5, pinOffsetY: -44,
+        desc: '유리·원목 파티션과 출입구, 커피메이커, 피어오르는 찻잔과 둥근 바 스툴 2개가 있는 탕비실입니다.',
+        linkLabel: '휴식 10분',
         linkUrl: '#pantry-break'
       }
+    ];
+
+    const WALK_WAYPOINTS = [
+      { gx: -0.95, gy: 0.90 },
+      { gx: -1.75, gy: 1.35 },
+      { gx: -2.55, gy: 1.85 },
+      { gx: -1.75, gy: 1.35 },
+      { gx: -1.75, gy: -0.55 },
+      { gx: -2.25, gy: -1.85 },
+      { gx: -1.75, gy: -0.55 },
+      { gx: 0.85, gy: -1.65 },
+      { gx: 2.35, gy: -2.35 },
+      { gx: 0.85, gy: -1.65 },
+      { gx: 1.05, gy: 0.55 },
+      { gx: 1.85, gy: 1.65 },
+      { gx: 1.05, gy: 0.55 },
+      { gx: -0.15, gy: 1.75 },
+      { gx: -0.45, gy: 2.45 },
+      { gx: -0.15, gy: 1.75 }
     ];
 
     const defaultState = {
@@ -558,33 +563,44 @@
         tasks: '',
         schedule: '',
         keep: '',
-        pantry: '전용 탕비실 커피메이커 예열 완료 · 노란 프리지아 & 빨간 장미 화분 관리'
+        pantry: '커피메이커 예열 완료 · 노란 프리지아 & 빨간 장미 화분 관리'
       },
       customImages: { uspecial: '', foreverbae: '' },
       liveData: { mails: [], events: [], tasks: [], lastSync: '' }
     };
 
-    function cloneDefaultState() {
-      return JSON.parse(JSON.stringify(defaultState));
-    }
-
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneDefaultState();
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
         const parsed = JSON.parse(raw);
-        const base = cloneDefaultState();
         return {
-          ...base,
-          ...parsed,
-          todos: { ...base.todos, ...(parsed.todos || {}) },
-          memos: { ...base.memos, ...(parsed.memos || {}) },
-          customImages: { ...base.customImages, ...(parsed.customImages || {}) },
-          liveData: { ...base.liveData, ...(parsed.liveData || {}) }
+          activeRoom: parsed.activeRoom || 'hq',
+          clientId: parsed.clientId || '',
+          todos: Object.assign({}, defaultState.todos, parsed.todos || {}),
+          memos: Object.assign({}, defaultState.memos, parsed.memos || {}),
+          customImages: Object.assign({}, defaultState.customImages, parsed.customImages || {}),
+          liveData: Object.assign({}, defaultState.liveData, parsed.liveData || {})
         };
       } catch (e) {
-        return cloneDefaultState();
+        return JSON.parse(JSON.stringify(defaultState));
       }
+    }
+
+    let state = loadState();
+    let accessToken = '';
+    let tokenExpiresAt = 0;
+    let tokenClient = null;
+    let refreshTimer = null;
+    let isInitialized = false;
+
+    function showBanner(msg) {
+      const el = document.getElementById('noticeBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 4500);
     }
 
     function saveState() {
@@ -599,59 +615,62 @@
         .replace(/"/g, '&quot;');
     }
 
-    let state = loadState();
-    let accessToken = '';
-    let tokenExpiresAt = 0;
-    let tokenClient = null;
-    let refreshTimer = null;
-
-    function showBanner(msg) {
-      const el = document.getElementById('toastBanner');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 3600);
+    /* ================= Google Identity Services ================= */
+    function loadGsiScript() {
+      return new Promise((resolve) => {
+        if (window.google && google.accounts && google.accounts.oauth2) {
+          resolve(true);
+          return;
+        }
+        const existing = document.querySelector('script[data-gsi="1"]');
+        if (existing) {
+          existing.addEventListener('load', () => resolve(true));
+          existing.addEventListener('error', () => resolve(false));
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.defer = true;
+        s.dataset.gsi = '1';
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
     }
 
-    /* ================= Google Identity Services ================= */
-    function initGoogleTokenClient(silent = false) {
+    async function initGoogleTokenClient(silent = false) {
       const cid = (state.clientId || '').trim();
       if (!cid) {
         updateOAuthUI();
         return;
       }
-      if (!window.google || !google.accounts || !google.accounts.oauth2) {
-        if (!silent) showBanner('⏳ Google 로그인 스크립트를 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
+      const ready = await loadGsiScript();
+      if (!ready || !window.google || !google.accounts || !google.accounts.oauth2) {
+        if (!silent) showBanner('Google 로그인 모듈을 불러오지 못했습니다. 네트워크 상태를 확인해 주세요.');
         return;
       }
 
-      try {
-        tokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: cid,
-          scope: [
-            'https://www.googleapis.com/auth/gmail.readonly',
-            'https://www.googleapis.com/auth/calendar.readonly',
-            'https://www.googleapis.com/auth/tasks.readonly'
-          ].join(' '),
-          callback: async (resp) => {
-            if (resp && resp.access_token) {
-              accessToken = resp.access_token;
-              const expiresIn = Number(resp.expires_in || 3600);
-              tokenExpiresAt = Date.now() + (expiresIn - 180) * 1000;
-              scheduleSilentRefresh(expiresIn);
-              updateOAuthUI();
-              showBanner('✅ Google 계정 연동 및 자동 갱신이 활성화되었습니다.');
-              await syncGoogleData();
-            }
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: cid,
+        scope: [
+          'https://www.googleapis.com/auth/gmail.readonly',
+          'https://www.googleapis.com/auth/calendar.readonly',
+          'https://www.googleapis.com/auth/tasks.readonly'
+        ].join(' '),
+        callback: async (resp) => {
+          if (resp && resp.access_token) {
+            accessToken = resp.access_token;
+            const expiresIn = Number(resp.expires_in || 3600);
+            tokenExpiresAt = Date.now() + (expiresIn - 180) * 1000;
+            scheduleSilentRefresh(expiresIn);
+            updateOAuthUI();
+            await syncGoogleData();
           }
-        });
+        }
+      });
 
-        tokenClient.requestAccessToken({ prompt: silent ? 'none' : 'consent' });
-      } catch (err) {
-        console.error('GIS 초기화 오류:', err);
-        if (!silent) showBanner('⚠️ Google 인증 클라이언트 초기화 중 문제가 발생했습니다.');
-      }
+      tokenClient.requestAccessToken({ prompt: silent ? 'none' : 'consent' });
     }
 
     function scheduleSilentRefresh(expiresInSec) {
@@ -666,7 +685,6 @@
       const label = document.getElementById('oauthStateLabel');
       const dot = document.getElementById('statusDot');
       const statusText = document.getElementById('statusText');
-
       if (!label || !dot || !statusText) return;
 
       if (accessToken && Date.now() < tokenExpiresAt) {
@@ -694,13 +712,11 @@
       const headers = { Authorization: `Bearer ${accessToken}` };
       try {
         const mailRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=3', { headers });
-        if (!mailRes.ok) throw new Error(`Gmail API ${mailRes.status}`);
         const mailList = await mailRes.json();
         const mails = [];
-        if (Array.isArray(mailList.messages)) {
+        if (mailList.messages) {
           for (const m of mailList.messages) {
             const detailRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=Subject`, { headers });
-            if (!detailRes.ok) continue;
             const detail = await detailRes.json();
             const hdrs = (detail.payload && detail.payload.headers) || [];
             const subj = (hdrs.find(h => h.name === 'Subject') || {}).value || '(제목 없음)';
@@ -710,12 +726,10 @@
 
         const nowIso = new Date().toISOString();
         const calRes = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(nowIso)}&maxResults=3&singleEvents=true&orderBy=startTime`, { headers });
-        if (!calRes.ok) throw new Error(`Calendar API ${calRes.status}`);
         const calData = await calRes.json();
         const events = (calData.items || []).map(ev => ev.summary || '(일정)');
 
         const taskRes = await fetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?maxResults=5&showCompleted=false', { headers });
-        if (!taskRes.ok) throw new Error(`Tasks API ${taskRes.status}`);
         const taskData = await taskRes.json();
         const tasks = (taskData.items || []).map(t => t.title).filter(Boolean).slice(0, 3);
 
@@ -727,16 +741,16 @@
         };
         saveState();
         renderRoomPanel();
+        showBanner('Google 최신 데이터가 동기화되었습니다.');
       } catch (err) {
-        console.error('Google 동기화 오류:', err);
-        showBanner('⚠️ Google 데이터 동기화 중 오류가 발생했습니다.');
+        showBanner('동기화 중 오류가 발생했습니다. 로그인 상태를 확인해 주세요.');
       }
     }
 
-    /* ================= 2.5D 아이소메트릭 캔버스 & 헬퍼 ================= */
+    /* ================= 2.5D 아이소메트릭 좌표 및 드로잉 헬퍼 ================= */
     const canvas = document.getElementById('officeCanvas');
     const ctx = canvas.getContext('2d');
-    let W = 960, H = 620;
+    let W = 960, H = 580;
 
     function drawRoundedRectPath(x, y, w, h, r) {
       const radius = Math.min(r, w / 2, h / 2);
@@ -749,49 +763,72 @@
       ctx.closePath();
     }
 
-    /* 전체 방 바운딩(-4.5 ~ +4.5, z: 0 ~ 3.15) 기준 초밀착 스케일링으로 우측 빈 여백 스트립을 제거하고 탕비실까지 잘림 없이 수용 */
     function getIsoMetrics() {
-      const padX = 8;
-      const padY = 8;
-      const availW = Math.max(280, W - padX * 2);
-      const availH = Math.max(320, H - padY * 2);
-      const maxTileByW = availW / 18.0;
-      const maxTileByH = availH / (12.05 * 0.52);
-      const tileW = Math.max(18, Math.min(maxTileByW, maxTileByH));
-      const tileH = tileW * 0.52;
-      const originX = W * 0.5;
-      const originY = H * 0.5 + 1.56 * tileH;
+      const aspect = 0.50;
+      const padX = 12;
+      const padY = 10;
+
+      // 전체 비서실(좌측 끝 ~ 우측 탕비실 끝, 뒷벽 상단 ~ 앞쪽 모서리)의 단위 좌표 투영 범위 계산
+      const corners = [
+        { gx: -4.5, gy: -4.5, gz: 3.15 }, // 북쪽 뒷벽 상단 꼭짓점
+        { gx: -4.5, gy: 4.5, gz: 3.15 },  // 좌측(서쪽) 뒷벽 상단
+        { gx: -4.5, gy: 4.5, gz: 0.0 },   // 좌측(서쪽) 바닥 꼭짓점
+        { gx: 4.5, gy: -4.5, gz: 3.15 },  // 우측(동쪽) 탕비실 뒷벽 상단
+        { gx: 4.5, gy: -4.5, gz: 0.0 },   // 우측(동쪽) 탕비실 바닥 꼭짓점
+        { gx: 4.5, gy: 4.5, gz: 0.0 }     // 남쪽 하단 꼭짓점
+      ];
+
+      let minUx = Infinity, maxUx = -Infinity;
+      let minUy = Infinity, maxUy = -Infinity;
+      for (const c of corners) {
+        const ux = c.gx - c.gy;
+        const uy = (c.gx + c.gy - c.gz) * aspect;
+        if (ux < minUx) minUx = ux;
+        if (ux > maxUx) maxUx = ux;
+        if (uy < minUy) minUy = uy;
+        if (uy > maxUy) maxUy = uy;
+      }
+
+      const spanUx = maxUx - minUx;
+      const spanUy = maxUy - minUy;
+      const maxTileByW = (W - padX * 2) / spanUx;
+      const maxTileByH = (H - padY * 2) / spanUy;
+      const tileW = Math.max(24, Math.min(maxTileByW, maxTileByH));
+      const tileH = tileW * aspect;
+
+      const originX = (W - (minUx + maxUx) * tileW) * 0.5;
+      const originY = (H - (minUy + maxUy) * tileW) * 0.5;
       return { tileW, tileH, originX, originY };
     }
 
     function iso(gx, gy, gz = 0) {
-      const { tileW, tileH, originX, originY } = getIsoMetrics();
+      const m = getIsoMetrics();
       return {
-        x: originX + (gx - gy) * tileW,
-        y: originY + (gx + gy) * tileH - gz * tileH
+        x: m.originX + (gx - gy) * m.tileW,
+        y: m.originY + (gx + gy) * m.tileH - gz * m.tileH
       };
     }
 
-    /* 화면 클릭 좌표(px)를 아이소메트릭 바닥 그리드 좌표(gx, gy)로 역변환 */
     function screenToIso(sx, sy, gz = 0.25) {
-      const { tileW, tileH, originX, originY } = getIsoMetrics();
-      const A = (sx - originX) / tileW;
-      const B = (sy - originY + gz * tileH) / tileH;
+      const m = getIsoMetrics();
+      const A = (sx - m.originX) / m.tileW;
+      const B = (sy - m.originY + gz * m.tileH) / m.tileH;
       return {
         gx: (A + B) * 0.5,
         gy: (B - A) * 0.5
       };
     }
 
-    function drawIsoBox(gx, gy, w, d, h, topCol, leftCol, rightCol, strokeCol = null, zBase = 0) {
+    function drawIsoBoxAtZ(gx, gy, zBase, w, d, h, topCol, leftCol, rightCol, strokeCol = null) {
+      const p0 = iso(gx, gy, zBase);
       const p1 = iso(gx + w, gy, zBase);
       const p2 = iso(gx + w, gy + d, zBase);
       const p3 = iso(gx, gy + d, zBase);
 
-      const t0 = iso(gx, gy, h);
-      const t1 = iso(gx + w, gy, h);
-      const t2 = iso(gx + w, gy + d, h);
-      const t3 = iso(gx, gy + d, h);
+      const t0 = iso(gx, gy, zBase + h);
+      const t1 = iso(gx + w, gy, zBase + h);
+      const t2 = iso(gx + w, gy + d, zBase + h);
+      const t3 = iso(gx, gy + d, zBase + h);
 
       ctx.beginPath();
       ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y);
@@ -799,7 +836,7 @@
       ctx.closePath();
       ctx.fillStyle = leftCol;
       ctx.fill();
-      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
+      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.8; ctx.stroke(); }
 
       ctx.beginPath();
       ctx.moveTo(p2.x, p2.y); ctx.lineTo(p1.x, p1.y);
@@ -807,7 +844,7 @@
       ctx.closePath();
       ctx.fillStyle = rightCol;
       ctx.fill();
-      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
+      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.8; ctx.stroke(); }
 
       ctx.beginPath();
       ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y);
@@ -815,811 +852,16 @@
       ctx.closePath();
       ctx.fillStyle = topCol;
       ctx.fill();
-      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
+      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.8; ctx.stroke(); }
     }
 
-    function drawIsoBoxAtZ(gx, gy, w, d, zBottom, zTop, topCol, leftCol, rightCol, strokeCol = null) {
-      drawIsoBox(gx, gy, w, d, zTop, topCol, leftCol, rightCol, strokeCol, zBottom);
+    function drawIsoBox(gx, gy, w, d, h, topCol, leftCol, rightCol, strokeCol = null) {
+      drawIsoBoxAtZ(gx, gy, 0, w, d, h, topCol, leftCol, rightCol, strokeCol);
     }
 
-    /* 낮은 구역별 칸막이(Low Partition) 헬퍼 */
-    function drawLowPartition(gx, gy, w, d, woodH = 0.72, glassH = 0.98) {
-      drawIsoBoxAtZ(gx, gy, w, d, 0.25, woodH, '#d6b892', '#b9976d', '#a28056', 'rgba(95,68,38,0.28)');
-      drawIsoBoxAtZ(gx, gy, w, d, woodH, glassH, 'rgba(210,238,250,0.48)', 'rgba(182,220,238,0.42)', 'rgba(160,204,225,0.42)', 'rgba(140,185,208,0.45)');
-    }
-
-    /* 둥근 원기둥 / 탕비실 둥근 바 스툴 헬퍼 */
-    function drawIsoCylinder(gx, gy, rx, ry, zBottom, zTop, topCol, sideCol, strokeCol = null) {
-      const b = iso(gx, gy, zBottom);
-      const t = iso(gx, gy, zTop);
-
-      ctx.beginPath();
-      ctx.ellipse(b.x, b.y, rx, ry, 0, 0, Math.PI);
-      ctx.lineTo(t.x - rx, t.y);
-      ctx.ellipse(t.x, t.y, rx, ry, 0, Math.PI, 0, true);
-      ctx.closePath();
-      ctx.fillStyle = sideCol;
-      ctx.fill();
-      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
-
-      ctx.beginPath();
-      ctx.ellipse(t.x, t.y, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = topCol;
-      ctx.fill();
-      if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.75; ctx.stroke(); }
-    }
-
-    /* ================= 캐릭터 스프라이트 & 자율 순회/클릭 이동 ================= */
-    const actorSprites = { uspecial: null, foreverbae: null };
-
-    function loadCharacterSprite(key, candidates) {
-      if (state.customImages[key]) {
-        const img = new Image();
-        img.onload = () => { actorSprites[key] = img; };
-        img.src = state.customImages[key];
-        return;
-      }
-      let idx = 0;
-      const tryNext = () => {
-        if (idx >= candidates.length) return;
-        const img = new Image();
-        img.onload = () => { actorSprites[key] = img; };
-        img.onerror = () => { idx++; tryNext(); };
-        img.src = candidates[idx];
-      };
-      tryNext();
-    }
-
-    function reloadAllSprites() {
-      loadCharacterSprite('uspecial', ['./uspecial.png', 'uspecial.png', './assets/uspecial.png']);
-      loadCharacterSprite('foreverbae', ['./4everbae.png', '4everbae.png', './assets/4everbae.png']);
-    }
-
-    const WALK_WAYPOINTS = {
-      hubCenter:    { gx: -0.25, gy:  1.15 },
-      hallUpper:    { gx:  0.45, gy: -1.65 },
-      hallLower:    { gx:  0.15, gy:  1.65 },
-      hqApproach:   { gx: -0.25, gy:  0.85 },
-      hqSpots:      [{ gx: -0.68, gy: 0.25 }, { gx: 0.45, gy: 0.15 }],
-      gmailApproach:{ gx: -1.75, gy:  1.35 },
-      gmailSpots:   [{ gx: -2.75, gy: 1.45 }, { gx: -2.45, gy: 1.15 }],
-      tasksApproach:{ gx:  1.05, gy:  1.75 },
-      tasksSpots:   [{ gx:  1.65, gy: 2.85 }, { gx:  2.15, gy: 3.15 }],
-      schedApproach:{ gx: -1.85, gy: -1.95 },
-      schedSpots:   [{ gx: -2.75, gy: -2.65 }, { gx: -2.25, gy: -2.85 }],
-      keepApproach: { gx: -0.35, gy:  1.75 },
-      keepSpots:    [{ gx: -0.55, gy: 2.55 }, { gx:  0.15, gy: 2.65 }],
-      pantryDoor:   { gx:  2.95, gy: -1.25 },
-      pantrySpots:  [{ gx:  2.75, gy: -2.05 }, { gx:  3.45, gy: -2.15 }]
-    };
-
-    const PATROL_ZONES = ['hq', 'gmail', 'tasks', 'schedule', 'keep', 'pantry'];
-
-    const actors = [
-      {
-        key: 'uspecial',
-        name: 'uspecial',
-        gx: -0.68,
-        gy: 0.25,
-        route: [],
-        lastZone: 'hq',
-        dwellTimer: 1.6,
-        speed: 1.15,
-        facing: 1,
-        walkCycle: 0,
-        isMoving: false,
-        phase: 0
-      },
-      {
-        key: 'foreverbae',
-        name: '4everbae',
-        gx: 0.45,
-        gy: 0.15,
-        route: [],
-        lastZone: 'hq',
-        dwellTimer: 2.3,
-        speed: 1.10,
-        facing: -1,
-        walkCycle: 1.4,
-        isMoving: false,
-        phase: 1.7
-      }
-    ];
-
-    let clickTargetRing = null;
-
-    function buildZoneRoute(zoneId, slotIdx) {
-      switch (zoneId) {
-        case 'hq':
-          return [WALK_WAYPOINTS.hallLower, WALK_WAYPOINTS.hqApproach, WALK_WAYPOINTS.hqSpots[slotIdx % 2]];
-        case 'gmail':
-          return [WALK_WAYPOINTS.hubCenter, WALK_WAYPOINTS.gmailApproach, WALK_WAYPOINTS.gmailSpots[slotIdx % 2]];
-        case 'tasks':
-          return [WALK_WAYPOINTS.hubCenter, WALK_WAYPOINTS.tasksApproach, WALK_WAYPOINTS.tasksSpots[slotIdx % 2]];
-        case 'schedule':
-          return [WALK_WAYPOINTS.hallUpper, WALK_WAYPOINTS.schedApproach, WALK_WAYPOINTS.schedSpots[slotIdx % 2]];
-        case 'keep':
-          return [WALK_WAYPOINTS.hallLower, WALK_WAYPOINTS.keepApproach, WALK_WAYPOINTS.keepSpots[slotIdx % 2]];
-        case 'pantry':
-          return [WALK_WAYPOINTS.hallUpper, WALK_WAYPOINTS.pantryDoor, WALK_WAYPOINTS.pantrySpots[slotIdx % 2]];
-        default:
-          return [WALK_WAYPOINTS.hubCenter];
-      }
-    }
-
-    function assignRouteToActor(actor, zoneId, slotIdx, pauseAfterArrival = true) {
-      actor.lastZone = zoneId;
-      actor.route = buildZoneRoute(zoneId, slotIdx);
-      actor.dwellTimer = pauseAfterArrival ? (5.5 + slotIdx * 1.1) : 0;
-    }
-
-    function moveActorsToRoom(roomId) {
-      actors.forEach((a, idx) => {
-        assignRouteToActor(a, roomId, idx, true);
-      });
-    }
-
-    function pickNextPatrolZone(actor, otherActor) {
-      const candidates = PATROL_ZONES.filter(z => z !== actor.lastZone);
-      if (Math.random() < 0.35 && otherActor && otherActor.lastZone !== actor.lastZone) {
-        return otherActor.lastZone;
-      }
-      return candidates[Math.floor(Math.random() * candidates.length)];
-    }
-
-    function updateActors(dt) {
-      actors.forEach((a, idx) => {
-        const other = actors[1 - idx];
-
-        if (a.route.length > 0) {
-          const target = a.route[0];
-          const dx = target.gx - a.gx;
-          const dy = target.gy - a.gy;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist < 0.06) {
-            a.gx = target.gx;
-            a.gy = target.gy;
-            a.route.shift();
-            if (a.route.length === 0) {
-              a.isMoving = false;
-              if (a.dwellTimer <= 0) {
-                a.dwellTimer = 2.2 + Math.random() * 2.8;
-              }
-            }
-          } else {
-            a.isMoving = true;
-            const step = Math.min(dist, a.speed * dt);
-            a.gx += (dx / dist) * step;
-            a.gy += (dy / dist) * step;
-
-            const screenDx = dx - dy;
-            if (Math.abs(screenDx) > 0.01) {
-              a.facing = screenDx >= 0 ? 1 : -1;
-            }
-            a.walkCycle += dt * 9.5;
-          }
-        } else {
-          a.isMoving = false;
-          a.dwellTimer -= dt;
-          if (a.dwellTimer <= 0) {
-            const nextZone = pickNextPatrolZone(a, other);
-            assignRouteToActor(a, nextZone, idx, false);
-          }
-        }
-      });
-    }
-
-    /* 캔버스 바닥 클릭 시 해당 지점으로 두 캐릭터 이동 */
-    function moveActorsToPoint(gx, gy) {
-      const clampedX = Math.max(-3.65, Math.min(3.65, gx));
-      const clampedY = Math.max(-3.55, Math.min(3.75, gy));
-      clickTargetRing = { gx: clampedX, gy: clampedY, life: 1.0 };
-
-      actors.forEach((a, idx) => {
-        const offsetX = idx === 0 ? -0.32 : 0.34;
-        const offsetY = idx === 0 ? 0.14 : -0.14;
-        const destX = Math.max(-3.8, Math.min(3.8, clampedX + offsetX));
-        const destY = Math.max(-3.7, Math.min(3.85, clampedY + offsetY));
-        a.route = [
-          { gx: WALK_WAYPOINTS.hubCenter.gx + offsetX * 0.4, gy: WALK_WAYPOINTS.hubCenter.gy + offsetY * 0.4 },
-          { gx: destX, gy: destY }
-        ];
-        a.dwellTimer = 6.5 + idx * 1.2;
-      });
-    }
-
-    function drawClickTargetRing(dt) {
-      if (!clickTargetRing) return;
-      clickTargetRing.life -= dt * 0.65;
-      if (clickTargetRing.life <= 0) {
-        clickTargetRing = null;
-        return;
-      }
-      const p = iso(clickTargetRing.gx, clickTargetRing.gy, 0.27);
-      const progress = 1 - clickTargetRing.life;
-      const rx = 10 + progress * 24;
-      const ry = 5.2 + progress * 12.5;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(192, 108, 40, ${clickTargetRing.life * 0.85})`;
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, 5, 2.6, 0, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(192, 108, 40, ${clickTargetRing.life * 0.65})`;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    /* ================= 2.5D 배경 렌더링 ================= */
-    function drawWallClock() {
-      const c = iso(1.05, -4.22, 1.85);
-      const rx = 14, ry = 16;
-
-      ctx.save();
-      ctx.translate(c.x, c.y);
-
-      ctx.beginPath();
-      ctx.ellipse(2, 2, rx + 2, ry + 2, -0.25, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(62, 46, 32, 0.22)';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx + 2, ry + 2, -0.25, 0, Math.PI * 2);
-      ctx.fillStyle = '#7c4d25';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx - 1.5, ry - 1.5, -0.25, 0, Math.PI * 2);
-      ctx.fillStyle = '#fffdf9';
-      ctx.fill();
-      ctx.strokeStyle = '#d69e2e';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-
-      for (let i = 0; i < 12; i++) {
-        const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
-        const x1 = Math.cos(ang) * (rx - 4.5);
-        const y1 = Math.sin(ang) * (ry - 4.5);
-        const x2 = Math.cos(ang) * (rx - 2.5);
-        const y2 = Math.sin(ang) * (ry - 2.5);
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.strokeStyle = i % 3 === 0 ? '#5c3d23' : '#a08c78';
-        ctx.lineWidth = i % 3 === 0 ? 1.5 : 0.9;
-        ctx.stroke();
-      }
-
-      const now = new Date();
-      const sec = now.getSeconds();
-      const min = now.getMinutes() + sec / 60;
-      const hr = (now.getHours() % 12) + min / 60;
-
-      const hrAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(hrAng) * (rx * 0.52), Math.sin(hrAng) * (ry * 0.52));
-      ctx.strokeStyle = '#3e2e20';
-      ctx.lineWidth = 2.1;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-
-      const minAng = (min / 60) * Math.PI * 2 - Math.PI / 2;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(minAng) * (rx * 0.76), Math.sin(minAng) * (ry * 0.76));
-      ctx.strokeStyle = '#5c3d23';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      const secAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(secAng) * (rx * 0.80), Math.sin(secAng) * (ry * 0.80));
-      ctx.strokeStyle = '#c53030';
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, 2, 0, Math.PI * 2);
-      ctx.fillStyle = '#c53030';
-      ctx.fill();
-      ctx.restore();
-    }
-
-    /* 좌·우 뒷벽 장식: 원목 프레임 세계지도(우측 벽 독립 배치), 석양 풍경화, 모던 기하학 아트 */
-    function drawWallDecorations() {
-      const m1 = iso(-1.35, -4.22, 1.15);
-      const m2 = iso(0.45,  -4.22, 1.15);
-      const m3 = iso(0.45,  -4.22, 2.45);
-      const m4 = iso(-1.35, -4.22, 2.45);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y);
-      ctx.lineTo(m3.x, m3.y); ctx.lineTo(m4.x, m4.y);
-      ctx.closePath();
-      ctx.fillStyle = '#e6f2f8';
-      ctx.fill();
-      ctx.strokeStyle = '#7c4d25';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.clip();
-      ctx.strokeStyle = 'rgba(66, 153, 225, 0.28)';
-      ctx.lineWidth = 0.8;
-      for (let g = -1.10; g <= 0.25; g += 0.30) {
-        const ga = iso(g, -4.22, 1.15), gb = iso(g, -4.22, 2.45);
-        ctx.beginPath(); ctx.moveTo(ga.x, ga.y); ctx.lineTo(gb.x, gb.y); ctx.stroke();
-      }
-      for (let z = 1.45; z <= 2.15; z += 0.35) {
-        const za = iso(-1.35, -4.22, z), zb = iso(0.45, -4.22, z);
-        ctx.beginPath(); ctx.moveTo(za.x, za.y); ctx.lineTo(zb.x, zb.y); ctx.stroke();
-      }
-
-      const continents = [
-        [[-1.12, 2.12], [-0.78, 2.22], [-0.72, 1.84], [-0.88, 1.40], [-1.05, 1.64]],
-        [[-0.44, 2.18], [0.16, 2.24], [0.24, 1.82], [-0.08, 1.38], [-0.40, 1.62]],
-        [[0.08, 1.54], [0.32, 1.56], [0.30, 1.30], [0.10, 1.32]]
-      ];
-      continents.forEach(poly => {
-        ctx.beginPath();
-        poly.forEach(([gx, gz], idx) => {
-          const pt = iso(gx, -4.22, gz);
-          if (idx === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        });
-        ctx.closePath();
-        ctx.fillStyle = '#68a375';
-        ctx.fill();
-      });
-      ctx.restore();
-
-      const p1 = iso(-4.22, -3.95, 1.25);
-      const p2 = iso(-4.22, -2.85, 1.25);
-      const p3 = iso(-4.22, -2.85, 2.35);
-      const p4 = iso(-4.22, -3.95, 2.35);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
-      ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
-      ctx.closePath();
-      const skyGrad = ctx.createLinearGradient(p4.x, p4.y, p2.x, p2.y);
-      skyGrad.addColorStop(0, '#fbd38d');
-      skyGrad.addColorStop(0.55, '#f6ad55');
-      skyGrad.addColorStop(1, '#90cdf4');
-      ctx.fillStyle = skyGrad;
-      ctx.fill();
-      ctx.strokeStyle = '#6b4226';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.clip();
-      const sunPt = iso(-4.22, -3.40, 1.96);
-      ctx.beginPath();
-      ctx.arc(sunPt.x, sunPt.y, 8.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#fffaf0';
-      ctx.fill();
-
-      const mtn1 = iso(-4.22, -3.95, 1.25);
-      const mtnPeak1 = iso(-4.22, -3.52, 1.78);
-      const mtnMid = iso(-4.22, -3.22, 1.52);
-      const mtnPeak2 = iso(-4.22, -3.02, 1.72);
-      const mtn2 = iso(-4.22, -2.85, 1.25);
-      ctx.beginPath();
-      ctx.moveTo(mtn1.x, mtn1.y); ctx.lineTo(mtnPeak1.x, mtnPeak1.y);
-      ctx.lineTo(mtnMid.x, mtnMid.y); ctx.lineTo(mtnPeak2.x, mtnPeak2.y);
-      ctx.lineTo(mtn2.x, mtn2.y); ctx.closePath();
-      ctx.fillStyle = '#5a7d6c';
-      ctx.fill();
-      ctx.restore();
-
-      const g1 = iso(-4.22, 0.25, 1.25);
-      const g2 = iso(-4.22, 1.35, 1.25);
-      const g3 = iso(-4.22, 1.35, 2.35);
-      const g4 = iso(-4.22, 0.25, 2.35);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y);
-      ctx.lineTo(g3.x, g3.y); ctx.lineTo(g4.x, g4.y);
-      ctx.closePath();
-      ctx.fillStyle = '#fffaf0';
-      ctx.fill();
-      ctx.strokeStyle = '#8b5a2b';
-      ctx.lineWidth = 2.8;
-      ctx.stroke();
-
-      ctx.clip();
-      const cA = iso(-4.22, 0.64, 1.92);
-      ctx.beginPath(); ctx.arc(cA.x, cA.y, 8, 0, Math.PI * 2);
-      ctx.fillStyle = '#dd6b20'; ctx.fill();
-
-      const cB = iso(-4.22, 0.98, 1.62);
-      ctx.beginPath(); ctx.arc(cB.x, cB.y, 7, 0, Math.PI * 2);
-      ctx.fillStyle = '#3182ce'; ctx.fill();
-      ctx.restore();
-    }
-
-    function drawFloorAndWalls() {
-      drawIsoBox(-4.5, -4.5, 9, 9, 0.25, '#efe2cf', '#d7c3a8', '#c6b093', null, 0);
-
-      ctx.strokeStyle = 'rgba(155, 125, 90, 0.16)';
-      ctx.lineWidth = 1;
-      for (let i = -3.5; i <= 4; i += 1.0) {
-        const a = iso(i, -4.4, 0.26);
-        const b = iso(i, 4.4, 0.26);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      }
-
-      drawIsoBox(1.6, -4.5, 2.9, 3.1, 0.27, '#f7f4ef', '#e2dbd0', '#d1c8bc', null, 0);
-      ctx.strokeStyle = 'rgba(160, 150, 138, 0.25)';
-      for (let tx = 2.1; tx <= 4.2; tx += 0.6) {
-        const pA = iso(tx, -4.4, 0.275), pB = iso(tx, -1.5, 0.275);
-        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
-      }
-      for (let ty = -3.9; ty <= -1.6; ty += 0.6) {
-        const pA = iso(1.7, ty, 0.275), pB = iso(4.4, ty, 0.275);
-        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
-      }
-
-      drawIsoBox(-4.5, -4.5, 0.25, 9, 2.95, '#e8d7c0', '#cbb496', '#dcc7ac', null, 0);
-      drawIsoBox(-4.5, -4.5, 9, 0.25, 2.95, '#e8d7c0', '#d8c2a6', '#c2aa8b', null, 0);
-
-      const wL1 = iso(-4.22, -2.35, 1.05), wL2 = iso(-4.22, -0.25, 1.05), wL3 = iso(-4.22, -0.25, 2.55), wL4 = iso(-4.22, -2.35, 2.55);
-      ctx.beginPath(); ctx.moveTo(wL1.x, wL1.y); ctx.lineTo(wL2.x, wL2.y); ctx.lineTo(wL3.x, wL3.y); ctx.lineTo(wL4.x, wL4.y); ctx.closePath();
-      const gradL = ctx.createLinearGradient(wL4.x, wL4.y, wL2.x, wL2.y);
-      gradL.addColorStop(0, '#cce7f8'); gradL.addColorStop(1, '#f9e5c8');
-      ctx.fillStyle = gradL; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
-
-      const wLMidV1 = iso(-4.22, -1.30, 1.05), wLMidV2 = iso(-4.22, -1.30, 2.55);
-      const wLMidH1 = iso(-4.22, -2.35, 1.80), wLMidH2 = iso(-4.22, -0.25, 1.80);
-      ctx.beginPath();
-      ctx.moveTo(wLMidV1.x, wLMidV1.y); ctx.lineTo(wLMidV2.x, wLMidV2.y);
-      ctx.moveTo(wLMidH1.x, wLMidH1.y); ctx.lineTo(wLMidH2.x, wLMidH2.y);
-      ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 1.4; ctx.stroke();
-
-      const wR1 = iso(-3.75, -4.22, 1.05), wR2 = iso(-1.85, -4.22, 1.05), wR3 = iso(-1.85, -4.22, 2.55), wR4 = iso(-3.75, -4.22, 2.55);
-      ctx.beginPath(); ctx.moveTo(wR1.x, wR1.y); ctx.lineTo(wR2.x, wR2.y); ctx.lineTo(wR3.x, wR3.y); ctx.lineTo(wR4.x, wR4.y); ctx.closePath();
-      const gradR = ctx.createLinearGradient(wR4.x, wR4.y, wR2.x, wR2.y);
-      gradR.addColorStop(0, '#d7ecfa'); gradR.addColorStop(1, '#fbe6c9');
-      ctx.fillStyle = gradR; ctx.fill(); ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 2; ctx.stroke();
-
-      const wRMidV1 = iso(-2.80, -4.22, 1.05), wRMidV2 = iso(-2.80, -4.22, 2.55);
-      const wRMidH1 = iso(-3.75, -4.22, 1.80), wRMidH2 = iso(-1.85, -4.22, 1.80);
-      ctx.beginPath();
-      ctx.moveTo(wRMidV1.x, wRMidV1.y); ctx.lineTo(wRMidV2.x, wRMidV2.y);
-      ctx.moveTo(wRMidH1.x, wRMidH1.y); ctx.lineTo(wRMidH2.x, wRMidH2.y);
-      ctx.strokeStyle = '#9c7b59'; ctx.lineWidth = 1.4; ctx.stroke();
-
-      drawWallClock();
-      drawWallDecorations();
-    }
-
-    function drawPantryRoom(timeSec) {
-      drawIsoBoxAtZ(1.56, -4.45, 0.14, 3.05, 0.25, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)');
-      drawIsoBoxAtZ(1.58, -4.42, 0.10, 3.00, 1.45, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)');
-
-      drawIsoBoxAtZ(1.56, -1.46, 1.05, 0.14, 0.25, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)');
-      drawIsoBoxAtZ(1.58, -1.44, 1.02, 0.10, 1.45, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)');
-
-      drawIsoBoxAtZ(2.58, -1.48, 0.10, 0.18, 0.25, 2.32, '#8b5a2b', '#734820', '#5c3818', null);
-      drawIsoBoxAtZ(3.72, -1.48, 0.10, 0.18, 0.25, 2.32, '#8b5a2b', '#734820', '#5c3818', null);
-
-      drawIsoBoxAtZ(3.80, -1.46, 0.66, 0.14, 0.25, 1.45, '#c7a47b', '#a8845b', '#916e47', 'rgba(90,62,32,0.3)');
-      drawIsoBoxAtZ(3.81, -1.44, 0.64, 0.10, 1.45, 2.25, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.40)', 'rgba(160,205,225,0.40)', 'rgba(130,175,200,0.45)');
-
-      drawIsoBoxAtZ(1.98, -4.22, 2.15, 0.42, 1.82, 2.48, '#efe6d8', '#d7cab6', '#c5b6a0', 'rgba(120,100,80,0.25)');
-
-      drawIsoBoxAtZ(1.85, -4.22, 2.42, 0.76, 0.25, 1.06, '#f7f3ec', '#ded4c5', '#cbbda9', 'rgba(120,100,80,0.2)');
-      drawIsoBoxAtZ(3.45, -4.10, 0.62, 0.50, 1.02, 1.08, '#cbd5e0', '#a0aec0', '#718096', null);
-
-      drawIsoBoxAtZ(2.05, -4.08, 0.52, 0.45, 1.06, 1.55, '#2d3748', '#1a202c', '#11161f', null);
-      drawIsoBoxAtZ(2.40, -4.05, 0.14, 0.38, 1.08, 1.52, 'rgba(179,229,252,0.75)', 'rgba(129,212,250,0.65)', 'rgba(79,195,247,0.65)', null);
-      drawIsoBoxAtZ(2.12, -3.98, 0.24, 0.24, 1.07, 1.24, '#4a2c18', '#361e0f', '#261409', null);
-
-      const led = iso(2.12, -3.62, 1.44);
-      ctx.beginPath(); ctx.arc(led.x, led.y, 2.6, 0, Math.PI * 2); ctx.fillStyle = '#48bb78'; ctx.fill();
-
-      const cups = [[2.78, -3.88], [3.10, -3.82]];
-      cups.forEach(([cx, cy], idx) => {
-        const saucer = iso(cx, cy, 1.07);
-        ctx.beginPath(); ctx.ellipse(saucer.x, saucer.y, 9, 4.8, 0, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e0'; ctx.stroke();
-
-        drawIsoBoxAtZ(cx - 0.06, cy - 0.06, 0.13, 0.13, 1.07, 1.19, '#6f4e37', '#ffffff', '#e2e8f0', null);
-
-        const steamBase = iso(cx, cy, 1.25);
-        for (let s = 0; s < 2; s++) {
-          const wave = Math.sin(timeSec * 2.4 + idx + s * 1.5) * 4;
-          const rise = ((timeSec * 14 + s * 10) % 22);
-          ctx.beginPath();
-          ctx.moveTo(steamBase.x + (s - 0.5) * 4, steamBase.y - rise * 0.3);
-          ctx.quadraticCurveTo(steamBase.x + wave, steamBase.y - 10 - rise * 0.6, steamBase.x - wave * 0.6, steamBase.y - 20 - rise);
-          ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, 0.72 - rise / 26)})`;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-        }
-      });
-
-      const stools = [[2.42, -2.78], [3.18, -2.72]];
-      stools.forEach(([sx, sy]) => {
-        drawIsoCylinder(sx, sy, 9.5, 5.0, 0.27, 0.30, '#a0aec0', '#718096');
-        drawIsoCylinder(sx, sy, 2.3, 1.3, 0.30, 0.66, '#cbd5e0', '#718096');
-        const ringPt = iso(sx, sy, 0.45);
-        ctx.beginPath();
-        ctx.ellipse(ringPt.x, ringPt.y, 7.2, 3.8, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = '#4a5568';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        drawIsoCylinder(sx, sy, 10.5, 5.6, 0.66, 0.75, '#e2a856', '#b7791f', 'rgba(95,60,20,0.35)');
-      });
-    }
-
-    function drawZonePartitions() {
-      drawLowPartition(-1.35, -1.45, 2.45, 0.10, 0.85, 1.15);
-      drawLowPartition(-1.35, -1.45, 0.10, 2.25, 0.85, 1.15);
-      drawLowPartition(-4.15, -1.55, 2.25, 0.10, 0.72, 0.96);
-      drawLowPartition(-4.15, 0.55, 2.15, 0.10, 0.72, 0.96);
-      drawLowPartition(-2.08, 0.55, 0.10, 1.75, 0.72, 0.96);
-      drawLowPartition(-1.45, 2.05, 0.10, 2.15, 0.72, 0.96);
-      drawLowPartition(0.75, 2.05, 0.10, 2.15, 0.72, 0.96);
-      drawLowPartition(1.35, 1.15, 2.85, 0.10, 0.75, 1.00);
-      drawLowPartition(1.35, 1.15, 0.10, 2.65, 0.75, 1.00);
-    }
-
-    function drawHQMeetingArea() {
-      const rug = iso(-0.1, -0.1, 0.26);
-      ctx.beginPath();
-      ctx.ellipse(rug.x, rug.y, 64, 34, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(214, 189, 158, 0.55)';
-      ctx.fill();
-
-      const chairs = [[-0.55, -0.75], [0.35, -0.75], [-0.55, 0.55], [0.35, 0.55]];
-      chairs.forEach(([cx, cy]) => {
-        drawIsoBoxAtZ(cx, cy, 0.36, 0.36, 0.25, 0.50, '#7a9e7e', '#618265', '#4f6d53', null);
-        drawIsoBoxAtZ(cx, cy, 0.36, 0.08, 0.50, 0.92, '#7a9e7e', '#618265', '#4f6d53', null);
-      });
-
-      drawIsoBoxAtZ(-0.75, -0.45, 1.45, 0.95, 0.25, 0.74, '#c89b6e', '#a97d52', '#8f663e', null);
-      drawIsoBoxAtZ(-0.35, -0.15, 0.32, 0.24, 0.74, 0.78, '#4a5568', '#2d3748', '#1a202c', null);
-      drawIsoBoxAtZ(0.15, -0.05, 0.28, 0.22, 0.74, 0.77, '#ffffff', '#e2e8f0', '#cbd5e0', null);
-    }
-
-    function drawGmailMailStation() {
-      drawIsoBoxAtZ(-3.95, 0.95, 1.35, 0.68, 0.25, 0.78, '#f7fafc', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.2)');
-      drawIsoBoxAtZ(-3.92, 0.98, 1.28, 0.34, 0.78, 1.48, '#edf2f7', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.25)');
-
-      const slots = [
-        { gx: -3.82, col: '#4299e1' },
-        { gx: -3.52, col: '#e53e3e' },
-        { gx: -3.22, col: '#ecc94b' },
-        { gx: -2.92, col: '#48bb78' }
-      ];
-      slots.forEach(s => {
-        drawIsoBoxAtZ(s.gx - 0.04, 1.00, 0.04, 0.32, 0.80, 1.46, '#a0aec0', '#718096', '#4a5568', null);
-        drawIsoBoxAtZ(s.gx + 0.03, 1.08, 0.18, 0.24, 1.18, 1.34, '#ffffff', s.col, '#e2e8f0', null);
-        drawIsoBoxAtZ(s.gx + 0.03, 1.08, 0.18, 0.24, 0.86, 1.06, '#ffffff', '#ebf8ff', '#bee3f8', null);
-      });
-
-      drawIsoBoxAtZ(-3.75, 1.34, 0.38, 0.24, 0.78, 0.86, '#3182ce', '#2b6cb0', '#2c5282', null);
-      drawIsoBoxAtZ(-3.72, 1.36, 0.32, 0.20, 0.86, 0.89, '#ffffff', '#edf2f7', '#cbd5e0', null);
-      drawIsoBoxAtZ(-3.18, 1.35, 0.30, 0.22, 0.78, 0.82, '#2d3748', '#1a202c', '#63b3ed', null);
-    }
-
-    function drawTasksWorkstation() {
-      drawIsoBoxAtZ(1.65, 1.65, 1.65, 0.78, 0.25, 0.78, '#c69363', '#a67548', '#8c5e35', null);
-      drawIsoBoxAtZ(2.52, 1.65, 0.78, 1.55, 0.25, 0.78, '#c69363', '#a67548', '#8c5e35', null);
-      drawIsoBoxAtZ(1.70, 1.72, 0.48, 0.64, 0.25, 0.74, '#9c6b3e', '#7d522c', '#633f20', null);
-
-      drawIsoBoxAtZ(1.92, 1.82, 0.48, 0.08, 0.78, 1.18, '#2d3748', '#1a202c', '#4299e1', null);
-      drawIsoBoxAtZ(2.46, 1.85, 0.46, 0.08, 0.78, 1.18, '#2d3748', '#1a202c', '#48bb78', null);
-
-      const floorZ = 0.25;
-      const cx = 2.02, cy = 2.50;
-      const basePt = iso(cx + 0.22, cy + 0.22, floorZ);
-
-      ctx.strokeStyle = '#4a5568';
-      ctx.lineWidth = 2.4;
-      for (let k = 0; k < 5; k++) {
-        const ang = (k / 5) * Math.PI * 2 + 0.3;
-        const wx = basePt.x + Math.cos(ang) * 14;
-        const wy = basePt.y + Math.sin(ang) * 7.2;
-        ctx.beginPath();
-        ctx.moveTo(basePt.x, basePt.y);
-        ctx.lineTo(wx, wy);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(wx, wy + 1.0, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = '#1a202c';
-        ctx.fill();
-      }
-
-      drawIsoBoxAtZ(cx + 0.18, cy + 0.18, 0.08, 0.08, floorZ, floorZ + 0.24, '#718096', '#4a5568', '#2d3748', null);
-      drawIsoBoxAtZ(cx, cy, 0.44, 0.42, floorZ + 0.22, floorZ + 0.30, '#3b526b', '#2c3e50', '#1f2d3d', 'rgba(20,30,45,0.35)');
-      drawIsoBoxAtZ(cx - 0.05, cy + 0.08, 0.06, 0.26, floorZ + 0.26, floorZ + 0.46, '#2d3748', '#1a202c', '#11161f', null);
-      drawIsoBoxAtZ(cx + 0.43, cy + 0.08, 0.06, 0.26, floorZ + 0.26, floorZ + 0.46, '#2d3748', '#1a202c', '#11161f', null);
-      drawIsoBoxAtZ(cx + 0.03, cy + 0.35, 0.38, 0.08, floorZ + 0.28, floorZ + 0.72, '#4a6583', '#34495e', '#243342', 'rgba(20,30,45,0.35)');
-      drawIsoBoxAtZ(cx + 0.10, cy + 0.36, 0.24, 0.07, floorZ + 0.72, floorZ + 0.88, '#2d3748', '#1a202c', '#11161f', null);
-    }
-
-    function drawScheduleLounge() {
-      drawIsoBoxAtZ(-3.30, -3.20, 1.40, 0.64, 0.25, 0.54, '#81b29a', '#65967e', '#4e7a64', 'rgba(45,75,60,0.25)');
-      drawIsoBoxAtZ(-3.30, -3.20, 1.40, 0.16, 0.25, 0.92, '#81b29a', '#65967e', '#4e7a64', 'rgba(45,75,60,0.25)');
-
-      drawIsoBoxAtZ(-2.98, -2.26, 0.82, 0.54, 0.25, 0.46, '#deb887', '#be9665', '#9e7748', null);
-      drawIsoBoxAtZ(-2.74, -2.12, 0.26, 0.20, 0.46, 0.54, '#ffffff', '#e53e3e', '#cbd5e0', null);
-      drawIsoBoxAtZ(-2.36, -2.06, 0.10, 0.10, 0.46, 0.53, '#ffffff', '#cbd5e0', '#a0aec0', null);
-    }
-
-    function drawKeepArchive() {
-      drawIsoBoxAtZ(-1.25, 3.55, 1.15, 0.42, 0.25, 1.35, '#c89b6e', '#a97d52', '#8f663e', null);
-      drawIsoBoxAtZ(-1.15, 3.60, 0.22, 0.32, 0.32, 0.85, '#4299e1', '#3182ce', '#2b6cb0', null);
-      drawIsoBoxAtZ(-0.88, 3.60, 0.22, 0.32, 0.32, 0.85, '#ed8936', '#dd6b20', '#c05621', null);
-      drawIsoBoxAtZ(-0.60, 3.60, 0.22, 0.32, 0.32, 0.85, '#48bb78', '#38a169', '#2f855a', null);
-
-      drawIsoBoxAtZ(-1.15, 2.45, 0.95, 0.55, 0.25, 0.70, '#e2b98a', '#c49a6c', '#a67c52', null);
-      drawIsoBoxAtZ(-0.92, 2.58, 0.22, 0.20, 0.70, 0.74, '#fefcbf', '#faf089', '#ecc94b', null);
-      drawIsoBoxAtZ(-0.62, 2.60, 0.20, 0.18, 0.70, 0.74, '#fed7e2', '#fbb6ce', '#f687b3', null);
-    }
-
-    function drawFlowerPots() {
-      const pots = [
-        { gx: -4.12, gy: -4.12, type: 'freesia' },
-        { gx: 1.02,  gy: -4.12, type: 'rose' },
-        { gx: -4.12, gy: 3.85,  type: 'rose' },
-        { gx: 3.92,  gy: 3.85,  type: 'freesia' }
-      ];
-
-      pots.forEach(p => {
-        drawIsoBoxAtZ(p.gx, p.gy, 0.42, 0.42, 0.25, 0.48, '#b86b43', '#965230', '#783e21', null);
-        const c = iso(p.gx + 0.21, p.gy + 0.21, 0.56);
-
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, 12.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#38a169';
-        ctx.fill();
-
-        const offsets = [[-6, -4], [5, -5], [0, 3], [-4, 5], [6, 2]];
-        offsets.forEach(([ox, oy]) => {
-          ctx.beginPath();
-          ctx.arc(c.x + ox, c.y + oy, 3.5, 0, Math.PI * 2);
-          ctx.fillStyle = p.type === 'freesia' ? '#f6e05e' : '#e53e3e';
-          ctx.fill();
-        });
-      });
-    }
-
-    /* uspecial & 4everbae 캐릭터 렌더링 (기존 대비 1.5배 확대, 자연스러운 보행 바운스, 기울기, 시선 전환) */
-    function drawActors(timeSec) {
-      actors.forEach(a => {
-        const pos = iso(a.gx, a.gy, 0.28);
-        const bob = a.isMoving
-          ? Math.abs(Math.sin(a.walkCycle)) * -7.2
-          : Math.sin(timeSec * 3.0 + a.phase) * 2.4;
-        const tilt = a.isMoving
-          ? Math.sin(a.walkCycle) * 0.045
-          : 0;
-
-        const shadowScale = a.isMoving ? 1 - Math.abs(Math.sin(a.walkCycle)) * 0.14 : 1;
-        ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y + 3, 24 * shadowScale, 12 * shadowScale, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(45, 30, 15, 0.22)';
-        ctx.fill();
-
-        const sprite = actorSprites[a.key];
-        ctx.save();
-        ctx.translate(pos.x, pos.y + 8 + bob);
-        ctx.rotate(tilt);
-        ctx.scale(a.facing, 1);
-
-        if (sprite && sprite.complete && sprite.naturalWidth > 0) {
-          const targetH = 116;
-          const targetW = targetH * (sprite.naturalWidth / sprite.naturalHeight);
-          ctx.drawImage(sprite, -targetW / 2, -targetH, targetW, targetH);
-        } else {
-          ctx.save();
-          ctx.scale(1.5, 1.5);
-
-          if (a.key === 'uspecial') {
-            ctx.fillStyle = '#3b4e66';
-            drawRoundedRectPath(-8, -18, 6.5, 14, 2); ctx.fill();
-            drawRoundedRectPath(1.5, -18, 6.5, 14, 2); ctx.fill();
-            ctx.fillStyle = '#2d231c';
-            drawRoundedRectPath(-9, -6, 8, 4.5, 2); ctx.fill();
-            drawRoundedRectPath(1, -6, 8, 4.5, 2); ctx.fill();
-
-            ctx.fillStyle = '#536d8e';
-            drawRoundedRectPath(-12, -41, 24, 25, 6); ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.moveTo(-4, -41); ctx.lineTo(4, -41); ctx.lineTo(0, -28); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = '#2b4c7e';
-            ctx.beginPath(); ctx.moveTo(-1.5, -39); ctx.lineTo(1.5, -39); ctx.lineTo(2, -29); ctx.lineTo(0, -27); ctx.lineTo(-2, -29); ctx.closePath(); ctx.fill();
-
-            ctx.fillStyle = '#fde2c4';
-            ctx.beginPath(); ctx.arc(0, -53, 13.5, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#4a3222';
-            ctx.beginPath();
-            ctx.arc(0, -56, 14.5, Math.PI * 0.92, Math.PI * 2.08);
-            ctx.quadraticCurveTo(10, -49, 4, -52);
-            ctx.quadraticCurveTo(-2, -48, -12, -51);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = '#2d2016';
-            ctx.beginPath(); ctx.arc(-4.5, -52, 1.6, 0, Math.PI * 2); ctx.arc(4.5, -52, 1.6, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#b56555'; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.arc(0, -48.5, 3, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-          } else {
-            ctx.fillStyle = '#fde2c4';
-            drawRoundedRectPath(-7, -17, 5.5, 13, 2); ctx.fill();
-            drawRoundedRectPath(1.5, -17, 5.5, 13, 2); ctx.fill();
-            ctx.fillStyle = '#c4a484';
-            drawRoundedRectPath(-8, -6, 7, 4, 2); ctx.fill();
-            drawRoundedRectPath(1, -6, 7, 4, 2); ctx.fill();
-
-            ctx.fillStyle = '#f5ead8';
-            drawRoundedRectPath(-11.5, -40, 23, 24, 6); ctx.fill();
-            ctx.strokeStyle = '#d6c3a8'; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(-11, -27); ctx.lineTo(11, -27); ctx.stroke();
-
-            ctx.fillStyle = '#4a5568';
-            drawRoundedRectPath(5, -35, 9, 12, 2); ctx.fill();
-            ctx.fillStyle = '#bee3f8';
-            drawRoundedRectPath(6.2, -33.5, 6.6, 9, 1); ctx.fill();
-
-            ctx.fillStyle = '#fde2c4';
-            ctx.beginPath(); ctx.arc(0, -52.5, 13, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#5c3c28';
-            ctx.beginPath();
-            ctx.arc(-11, -46, 5.5, 0, Math.PI * 2);
-            ctx.arc(11, -46, 5.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(0, -55.5, 14, Math.PI * 0.88, Math.PI * 2.12);
-            ctx.quadraticCurveTo(6, -49, 0, -52);
-            ctx.quadraticCurveTo(-6, -49, -13, -51);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = '#2d2016';
-            ctx.beginPath(); ctx.arc(-4.2, -51.5, 1.6, 0, Math.PI * 2); ctx.arc(4.2, -51.5, 1.6, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#c56b5c'; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.arc(0, -48, 2.8, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-          }
-
-          ctx.restore();
-        }
-        ctx.restore();
-
-        ctx.font = '700 12px Pretendard, sans-serif';
-        const tw = ctx.measureText(a.name).width;
-        ctx.fillStyle = 'rgba(255, 250, 242, 0.94)';
-        drawRoundedRectPath(pos.x - tw / 2 - 8, pos.y + 11, tw + 16, 19, 9);
-        ctx.fill();
-        ctx.fillStyle = '#3e2e20';
-        ctx.textAlign = 'center';
-        ctx.fillText(a.name, pos.x, pos.y + 25);
-      });
-    }
-
-    function layoutPins() {
-      const layer = document.getElementById('pinLayer');
-      if (!layer) return;
-      ROOMS.forEach(r => {
-        const el = layer.querySelector(`[data-pin="${r.id}"]`);
-        if (!el) return;
-        const p = iso(r.gx, r.gy, 0.3);
-        el.style.left = `${p.x}px`;
-        el.style.top = `${Math.max(18, p.y + (r.pinOffsetY || -54))}px`;
-      });
+    function drawLowPartition(gx, gy, w, d, woodH = 0.72, glassH = 0.96) {
+      drawIsoBox(gx, gy, w, d, woodH, '#d6b892', '#b9976d', '#a28056', 'rgba(95,68,38,0.28)');
+      drawIsoBox(gx, gy, w, d, glassH, 'rgba(210,238,250,0.48)', 'rgba(182,220,238,0.42)', 'rgba(160,204,225,0.42)', 'rgba(140,185,208,0.45)');
     }
 
     function resizeCanvas() {
@@ -1627,7 +869,7 @@
       if (!stage) return;
       const rect = stage.getBoundingClientRect();
       const nextW = Math.max(340, Math.round(rect.width || 960));
-      const nextH = Math.max(540, Math.round(rect.height || 620));
+      const nextH = Math.max(505, Math.round(rect.height || 580));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const targetPixelW = Math.round(nextW * dpr);
       const targetPixelH = Math.round(nextH * dpr);
@@ -1645,31 +887,30 @@
       layoutPins();
     }
 
-    function buildPins() {
-      const layer = document.getElementById('pinLayer');
-      if (!layer) return;
-      layer.innerHTML = ROOMS.map(r => `
-        <button class="room-pin ${state.activeRoom === r.id ? 'active' : ''}" data-pin="${r.id}">
-          ${r.pinText}
+    /* ================= UI 렌더링 ================= */
+    function renderTabs() {
+      const container = document.getElementById('roomTabs');
+      if (!container) return;
+      container.innerHTML = ROOMS.map(r => `
+        <button class="tab-btn ${state.activeRoom === r.id ? 'active' : ''}" data-room="${r.id}">
+          ${r.label}
         </button>
       `).join('');
 
-      layer.querySelectorAll('.room-pin').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          setActiveRoom(btn.dataset.pin);
-        });
-      });
-      layoutPins();
-    }
-
-    function updatePinHighlight() {
-      document.querySelectorAll('.room-pin').forEach(el => {
-        el.classList.toggle('active', el.dataset.pin === state.activeRoom);
+      container.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setActiveRoom(btn.dataset.room));
       });
     }
 
-    /* ================= UI 렌더링 & 이벤트 바인딩 ================= */
+    function setActiveRoom(roomId) {
+      state.activeRoom = roomId;
+      saveState();
+      renderTabs();
+      renderRoomPanel();
+      updatePinHighlight();
+      moveActorsToRoom(roomId);
+    }
+
     function renderRoomPanel() {
       const room = ROOMS.find(r => r.id === state.activeRoom) || ROOMS[0];
       const card = document.getElementById('roomDetailCard');
@@ -1680,10 +921,10 @@
       if (room.id === 'hq') {
         briefingHtml = `
           <div class="briefing-box">
-            <div class="briefing-item"><b>📮 최근 Gmail:</b> ${live.mails?.length ? escapeHtml(live.mails.join(' / ')) : '연동 시 최신 수신 메일 표시'}</div>
-            <div class="briefing-item"><b>📅 다가오는 일정:</b> ${live.events?.length ? escapeHtml(live.events.join(' / ')) : '연동 시 Google Calendar 일정 표시'}</div>
-            <div class="briefing-item"><b>✅ 진행 중 Tasks:</b> ${live.tasks?.length ? escapeHtml(live.tasks.join(' / ')) : '연동 시 Google Tasks 목록 표시'}</div>
-            <div style="font-size:0.74rem;color:#8b735b;margin-top:4px;">마지막 동기화: ${live.lastSync || '대기 중'}</div>
+            <div class="briefing-item"><b>📮 Gmail:</b> ${live.mails?.length ? escapeHtml(live.mails.join(' / ')) : '연동 시 최신 수신 메일 표시'}</div>
+            <div class="briefing-item"><b>📅 일정:</b> ${live.events?.length ? escapeHtml(live.events.join(' / ')) : '연동 시 Google Calendar 일정 표시'}</div>
+            <div class="briefing-item"><b>✅ Tasks:</b> ${live.tasks?.length ? escapeHtml(live.tasks.join(' / ')) : '연동 시 Google Tasks 목록 표시'}</div>
+            <div style="font-size:0.7rem;color:#8b735b;margin-top:3px;">동기화: ${live.lastSync || '대기 중'}</div>
           </div>
         `;
       } else if (room.id === 'gmail' && live.mails?.length) {
@@ -1712,14 +953,15 @@
       }
 
       const todoList = document.getElementById('todoList');
+      if (!todoList) return;
       const items = state.todos[room.id] || [];
       todoList.innerHTML = items.map((item, idx) => `
         <li class="${item.done ? 'done' : ''}">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;flex:1;">
             <input type="checkbox" ${item.done ? 'checked' : ''} data-idx="${idx}" />
             <span>${escapeHtml(item.text)}</span>
           </label>
-          <button class="btn-sm" data-del="${idx}" style="padding:2px 7px;">삭제</button>
+          <button class="btn-sm" data-del="${idx}" style="padding:2px 6px;">삭제</button>
         </li>
       `).join('');
 
@@ -1745,72 +987,1104 @@
       if (memoEl) memoEl.value = state.memos[room.id] || '';
     }
 
-    function renderTabs() {
-      const container = document.getElementById('roomTabs');
-      if (!container) return;
-      container.innerHTML = ROOMS.map(r => `
-        <button class="tab-btn ${state.activeRoom === r.id ? 'active' : ''}" data-room="${r.id}">
-          ${r.label}
-        </button>
-      `).join('');
+    /* ================= 캐릭터 스프라이트 및 자율 이동 ================= */
+    const actorSprites = { uspecial: null, foreverbae: null };
 
-      container.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => setActiveRoom(btn.dataset.room));
+    function loadCharacterSprite(key, candidates) {
+      if (state.customImages[key]) {
+        const img = new Image();
+        img.onload = () => { actorSprites[key] = img; };
+        img.src = state.customImages[key];
+        return;
+      }
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= candidates.length) return;
+        const img = new Image();
+        img.onload = () => { actorSprites[key] = img; };
+        img.onerror = () => { idx++; tryNext(); };
+        img.src = candidates[idx];
+      };
+      tryNext();
+    }
+
+    function reloadAllSprites() {
+      loadCharacterSprite('uspecial', ['./uspecial.png', 'uspecial.png', './assets/uspecial.png']);
+      loadCharacterSprite('foreverbae', ['./4everbae.png', '4everbae.png', './assets/4everbae.png']);
+    }
+
+    const actors = [
+      {
+        key: 'uspecial', name: 'uspecial',
+        gx: -0.95, gy: 0.90, tx: -1.75, ty: 1.35,
+        wpIdx: 1, dir: 1, waitTimer: 0.8, walkCycle: 0, phase: 0, facingLeft: false
+      },
+      {
+        key: 'foreverbae', name: '4everbae',
+        gx: 1.05, gy: 0.55, tx: 0.85, ty: -1.65,
+        wpIdx: 7, dir: -1, waitTimer: 1.4, walkCycle: 1.6, phase: 1.7, facingLeft: true
+      }
+    ];
+
+    let clickTargetRing = null;
+
+    function moveActorsToRoom(roomId) {
+      const r = ROOMS.find(item => item.id === roomId) || ROOMS[0];
+      actors[0].tx = Math.max(-3.6, Math.min(3.6, r.gx - 0.35));
+      actors[0].ty = Math.max(-3.6, Math.min(3.6, r.gy + 0.45));
+      actors[0].waitTimer = 3.2;
+
+      actors[1].tx = Math.max(-3.6, Math.min(3.6, r.gx + 0.40));
+      actors[1].ty = Math.max(-3.6, Math.min(3.6, r.gy + 0.35));
+      actors[1].waitTimer = 3.6;
+    }
+
+    function moveActorsToPoint(gx, gy) {
+      const clampedX = Math.max(-3.8, Math.min(3.8, gx));
+      const clampedY = Math.max(-3.8, Math.min(3.8, gy));
+
+      actors[0].tx = Math.max(-3.8, Math.min(3.8, clampedX - 0.32));
+      actors[0].ty = Math.max(-3.8, Math.min(3.8, clampedY + 0.14));
+      actors[0].waitTimer = 4.5;
+
+      actors[1].tx = Math.max(-3.8, Math.min(3.8, clampedX + 0.34));
+      actors[1].ty = Math.max(-3.8, Math.min(3.8, clampedY - 0.12));
+      actors[1].waitTimer = 4.8;
+
+      clickTargetRing = { gx: clampedX, gy: clampedY, ttl: 1.6 };
+    }
+
+    function updateActors(dt) {
+      actors.forEach(a => {
+        const dx = a.tx - a.gx;
+        const dy = a.ty - a.gy;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > 0.05) {
+          const speed = 1.08;
+          const step = Math.min(dist, speed * dt);
+          a.gx += (dx / dist) * step;
+          a.gy += (dy / dist) * step;
+          a.walkCycle += dt * 9.5;
+          a.facingLeft = (dx - dy) < 0;
+        } else {
+          a.gx = a.tx;
+          a.gy = a.ty;
+          a.walkCycle = 0;
+
+          if (a.waitTimer > 0) {
+            a.waitTimer -= dt;
+          } else {
+            a.wpIdx = (a.wpIdx + a.dir + WALK_WAYPOINTS.length) % WALK_WAYPOINTS.length;
+            const nextWp = WALK_WAYPOINTS[a.wpIdx];
+            const jitterX = (Math.random() - 0.5) * 0.24;
+            const jitterY = (Math.random() - 0.5) * 0.24;
+            a.tx = Math.max(-3.8, Math.min(3.8, nextWp.gx + jitterX));
+            a.ty = Math.max(-3.8, Math.min(3.8, nextWp.gy + jitterY));
+            a.waitTimer = 1.2 + Math.random() * 1.8;
+          }
+        }
       });
     }
 
-    function setActiveRoom(roomId) {
-      state.activeRoom = roomId;
-      saveState();
-      renderTabs();
-      renderRoomPanel();
-      updatePinHighlight();
-      moveActorsToRoom(roomId);
+    /* ================= 바닥, 벽면 장식(창문/세계지도/액자/벽시계) ================= */
+    function drawWallClock(gx, gy, gz) {
+      const c = iso(gx, gy, gz);
+      const rx = 14, ry = 18;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(c.x + 2, c.y + 2, rx + 2, ry + 2, -0.35, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(60, 40, 20, 0.18)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, rx + 2.5, ry + 2.5, -0.35, 0, Math.PI * 2);
+      ctx.fillStyle = '#7c5330';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, rx, ry, -0.35, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffdf8';
+      ctx.fill();
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#4a3520';
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+        const mx = c.x + Math.cos(a) * (rx * 0.76);
+        const my = c.y + Math.sin(a) * (ry * 0.76);
+        ctx.beginPath();
+        ctx.arc(mx, my, i % 3 === 0 ? 1.3 : 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const now = new Date();
+      const sec = now.getSeconds();
+      const min = now.getMinutes() + sec / 60;
+      const hr = (now.getHours() % 12) + min / 60;
+
+      const hrAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + Math.cos(hrAng) * (rx * 0.48), c.y + Math.sin(hrAng) * (ry * 0.48));
+      ctx.strokeStyle = '#2d1e12';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      const minAng = (min / 60) * Math.PI * 2 - Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + Math.cos(minAng) * (rx * 0.72), c.y + Math.sin(minAng) * (ry * 0.72));
+      ctx.strokeStyle = '#3e2e20';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      const secAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + Math.cos(secAng) * (rx * 0.76), c.y + Math.sin(secAng) * (ry * 0.76));
+      ctx.strokeStyle = '#c53030';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#c53030';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWallDecorations() {
+      // 1) 좌측 뒷벽(gx = -4.22): 풍경화 액자
+      const pL1 = iso(-4.22, -3.95, 1.35), pL2 = iso(-4.22, -2.85, 1.35), pL3 = iso(-4.22, -2.85, 2.38), pL4 = iso(-4.22, -3.95, 2.38);
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(pL1.x, pL1.y); ctx.lineTo(pL2.x, pL2.y); ctx.lineTo(pL3.x, pL3.y); ctx.lineTo(pL4.x, pL4.y); ctx.closePath();
+      const artGrad1 = ctx.createLinearGradient(pL4.x, pL4.y, pL2.x, pL2.y);
+      artGrad1.addColorStop(0, '#fbd38d');
+      artGrad1.addColorStop(0.55, '#f6ad55');
+      artGrad1.addColorStop(1, '#4a5568');
+      ctx.fillStyle = artGrad1;
+      ctx.fill();
+      ctx.strokeStyle = '#6b4423';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      const sunPt = iso(-4.22, -3.45, 2.02);
+      ctx.beginPath(); ctx.arc(sunPt.x, sunPt.y, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#fffbeb'; ctx.fill();
+      const m1 = iso(-4.22, -3.90, 1.40), m2 = iso(-4.22, -3.35, 1.88), m3 = iso(-4.22, -2.90, 1.40);
+      ctx.beginPath(); ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y); ctx.lineTo(m3.x, m3.y); ctx.closePath();
+      ctx.fillStyle = '#2d3748'; ctx.fill();
+      ctx.restore();
+
+      // 2) 좌측 뒷벽(gx = -4.22): 모던 기하학 아트 액자
+      const pL5 = iso(-4.22, 0.25, 1.35), pL6 = iso(-4.22, 1.35, 1.35), pL7 = iso(-4.22, 1.35, 2.35), pL8 = iso(-4.22, 0.25, 2.35);
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(pL5.x, pL5.y); ctx.lineTo(pL6.x, pL6.y); ctx.lineTo(pL7.x, pL7.y); ctx.lineTo(pL8.x, pL8.y); ctx.closePath();
+      ctx.fillStyle = '#fffdf9';
+      ctx.fill();
+      ctx.strokeStyle = '#7c5330';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      const cGeo1 = iso(-4.22, 0.62, 1.85);
+      const cGeo2 = iso(-4.22, 1.02, 1.75);
+      ctx.beginPath(); ctx.arc(cGeo1.x, cGeo1.y, 5.2, 0, Math.PI * 2); ctx.fillStyle = '#3182ce'; ctx.fill();
+      ctx.beginPath(); ctx.arc(cGeo2.x, cGeo2.y, 4.2, 0, Math.PI * 2); ctx.fillStyle = '#dd6b20'; ctx.fill();
+      ctx.restore();
+
+      // 3) 우측 뒷벽(gy = -4.22): 세계지도 액자(World Map) - 창문과 겹치지 않는 전용 위치
+      const mR1 = iso(-1.35, -4.22, 1.18), mR2 = iso(0.45, -4.22, 1.18), mR3 = iso(0.45, -4.22, 2.45), mR4 = iso(-1.35, -4.22, 2.45);
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(mR1.x, mR1.y); ctx.lineTo(mR2.x, mR2.y); ctx.lineTo(mR3.x, mR3.y); ctx.lineTo(mR4.x, mR4.y); ctx.closePath();
+      ctx.fillStyle = '#ebf8ff';
+      ctx.fill();
+      ctx.strokeStyle = '#6b4423';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(49, 130, 206, 0.25)';
+      ctx.lineWidth = 0.8;
+      for (let g = -0.9; g <= 0.1; g += 0.45) {
+        const a = iso(g, -4.22, 1.22), b = iso(g, -4.22, 2.40);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      const eqA = iso(-1.30, -4.22, 1.82), eqB = iso(0.40, -4.22, 1.82);
+      ctx.beginPath(); ctx.moveTo(eqA.x, eqA.y); ctx.lineTo(eqB.x, eqB.y); ctx.stroke();
+
+      const continents = [
+        [[-1.12, 2.15], [-0.72, 2.22], [-0.68, 1.82], [-0.95, 1.72]],
+        [[-0.82, 1.65], [-0.58, 1.68], [-0.65, 1.32], [-0.85, 1.38]],
+        [[-0.38, 2.18], [0.22, 2.25], [0.28, 1.78], [-0.22, 1.75]],
+        [[-0.32, 1.72], [-0.08, 1.70], [-0.14, 1.34], [-0.34, 1.40]],
+        [[0.05, 1.56], [0.30, 1.58], [0.26, 1.34], [0.04, 1.36]]
+      ];
+      ctx.fillStyle = '#48bb78';
+      continents.forEach(poly => {
+        ctx.beginPath();
+        poly.forEach(([gx, gz], idx) => {
+          const pt = iso(gx, -4.22, gz);
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawFloorAndWalls() {
+      drawIsoBox(-4.5, -4.5, 9, 9, 0.25, '#efe2cf', '#d7c3a8', '#c6b093');
+
+      ctx.strokeStyle = 'rgba(155, 125, 90, 0.16)';
+      ctx.lineWidth = 1;
+      for (let i = -3.5; i <= 4; i += 1.0) {
+        const a = iso(i, -4.4, 0.26);
+        const b = iso(i, 4.4, 0.26);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+
+      // 탕비실 밝은 타일 바닥
+      drawIsoBox(1.56, -4.5, 2.94, 3.1, 0.27, '#f7f4ef', '#e2dbd0', '#d1c8bc');
+
+      // 좌·우 뒷벽
+      drawIsoBox(-4.5, -4.5, 0.25, 9, 3.1, '#e8d7c0', '#cbb496', '#dcc7ac');
+      drawIsoBox(-4.5, -4.5, 9, 0.25, 3.1, '#e8d7c0', '#d8c2a6', '#c2aa8b');
+
+      // 좌측 채광창 (원목 창틀 + 격자 창살 + 유리 반사광 + 창턱 선반)
+      const wL1 = iso(-4.22, -2.35, 1.05), wL2 = iso(-4.22, -0.25, 1.05), wL3 = iso(-4.22, -0.25, 2.55), wL4 = iso(-4.22, -2.35, 2.55);
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(wL1.x, wL1.y); ctx.lineTo(wL2.x, wL2.y); ctx.lineTo(wL3.x, wL3.y); ctx.lineTo(wL4.x, wL4.y); ctx.closePath();
+      const gradL = ctx.createLinearGradient(wL4.x, wL4.y, wL2.x, wL2.y);
+      gradL.addColorStop(0, '#bce3fa');
+      gradL.addColorStop(0.55, '#e6f4fd');
+      gradL.addColorStop(1, '#fde8c8');
+      ctx.fillStyle = gradL;
+      ctx.fill();
+
+      // 유리창 대각선 반사 하이라이트
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+      const rL1 = iso(-4.22, -2.05, 1.05), rL2 = iso(-4.22, -1.55, 1.05), rL3 = iso(-4.22, -1.15, 2.55), rL4 = iso(-4.22, -1.65, 2.55);
+      ctx.beginPath(); ctx.moveTo(rL1.x, rL1.y); ctx.lineTo(rL2.x, rL2.y); ctx.lineTo(rL3.x, rL3.y); ctx.lineTo(rL4.x, rL4.y); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 내부 창살 (세로 2단 + 가로 트랜섬 바)
+      ctx.strokeStyle = '#8b6542';
+      ctx.lineWidth = 1.6;
+      [-1.65, -0.95].forEach(gy => {
+        const mBot = iso(-4.22, gy, 1.05), mTop = iso(-4.22, gy, 2.55);
+        ctx.beginPath(); ctx.moveTo(mBot.x, mBot.y); ctx.lineTo(mTop.x, mTop.y); ctx.stroke();
+      });
+      const tL1 = iso(-4.22, -2.35, 2.08), tL2 = iso(-4.22, -0.25, 2.08);
+      ctx.beginPath(); ctx.moveTo(tL1.x, tL1.y); ctx.lineTo(tL2.x, tL2.y); ctx.stroke();
+
+      // 외부 우드 프레임 & 입체 창턱
+      ctx.strokeStyle = '#7c5330';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(wL1.x, wL1.y); ctx.lineTo(wL2.x, wL2.y); ctx.lineTo(wL3.x, wL3.y); ctx.lineTo(wL4.x, wL4.y); ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+      drawIsoBoxAtZ(-4.25, -2.42, 0.98, 0.14, 2.24, 0.08, '#d4b28c', '#b38d65', '#96714b', 'rgba(85,55,28,0.3)');
+
+      // 우측 채광창 (원목 창틀 + 격자 창살 + 유리 반사광 + 창턱 선반)
+      const wR1 = iso(-3.75, -4.22, 1.05), wR2 = iso(-1.85, -4.22, 1.05), wR3 = iso(-1.85, -4.22, 2.55), wR4 = iso(-3.75, -4.22, 2.55);
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(wR1.x, wR1.y); ctx.lineTo(wR2.x, wR2.y); ctx.lineTo(wR3.x, wR3.y); ctx.lineTo(wR4.x, wR4.y); ctx.closePath();
+      const gradR = ctx.createLinearGradient(wR4.x, wR4.y, wR2.x, wR2.y);
+      gradR.addColorStop(0, '#c8e8fb');
+      gradR.addColorStop(0.55, '#eaf6fe');
+      gradR.addColorStop(1, '#fde8c8');
+      ctx.fillStyle = gradR;
+      ctx.fill();
+
+      // 유리창 대각선 반사 하이라이트
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+      const rR1 = iso(-3.45, -4.22, 1.05), rR2 = iso(-2.98, -4.22, 1.05), rR3 = iso(-2.58, -4.22, 2.55), rR4 = iso(-3.05, -4.22, 2.55);
+      ctx.beginPath(); ctx.moveTo(rR1.x, rR1.y); ctx.lineTo(rR2.x, rR2.y); ctx.lineTo(rR3.x, rR3.y); ctx.lineTo(rR4.x, rR4.y); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 내부 창살 (세로 2단 + 가로 트랜섬 바)
+      ctx.strokeStyle = '#8b6542';
+      ctx.lineWidth = 1.6;
+      [-3.12, -2.48].forEach(gx => {
+        const mBot = iso(gx, -4.22, 1.05), mTop = iso(gx, -4.22, 2.55);
+        ctx.beginPath(); ctx.moveTo(mBot.x, mBot.y); ctx.lineTo(mTop.x, mTop.y); ctx.stroke();
+      });
+      const tR1 = iso(-3.75, -4.22, 2.08), tR2 = iso(-1.85, -4.22, 2.08);
+      ctx.beginPath(); ctx.moveTo(tR1.x, tR1.y); ctx.lineTo(tR2.x, tR2.y); ctx.stroke();
+
+      // 외부 우드 프레임 & 입체 창턱
+      ctx.strokeStyle = '#7c5330';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(wR1.x, wR1.y); ctx.lineTo(wR2.x, wR2.y); ctx.lineTo(wR3.x, wR3.y); ctx.lineTo(wR4.x, wR4.y); ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+      drawIsoBoxAtZ(-3.82, -4.25, 0.98, 2.04, 0.14, 0.08, '#d4b28c', '#b38d65', '#96714b', 'rgba(85,55,28,0.3)');
+
+      drawWallDecorations();
+      drawWallClock(1.05, -4.22, 1.95);
+    }
+
+    /* ================= 각 구역별 낮은 칸막이 ================= */
+    function drawZonePartitions() {
+      drawLowPartition(-1.35, -1.45, 2.45, 0.10, 0.85, 1.15);
+      drawLowPartition(-1.35, -1.45, 0.10, 2.25, 0.85, 1.15);
+      drawLowPartition(-4.15, -1.55, 2.25, 0.10, 0.72, 0.96);
+      drawLowPartition(-4.15, 0.55, 2.15, 0.10, 0.72, 0.96);
+      drawLowPartition(-2.08, 0.55, 0.10, 1.75, 0.72, 0.96);
+      drawLowPartition(-1.45, 2.05, 0.10, 2.15, 0.72, 0.96);
+      drawLowPartition(0.75, 2.05, 0.10, 2.15, 0.72, 0.96);
+      drawLowPartition(1.35, 1.15, 2.85, 0.10, 0.75, 1.00);
+      drawLowPartition(1.35, 1.15, 0.10, 2.65, 0.75, 1.00);
+    }
+
+    function drawPastelHQChair(ch) {
+      const zFloor = 0.26;
+      const legOffsets = [[-0.11, -0.10], [0.11, -0.10], [-0.11, 0.10], [0.11, 0.10]];
+      legOffsets.forEach(([lx, ly]) => {
+        const bPt = iso(ch.cx + lx, ch.cy + ly, zFloor);
+        const tPt = iso(ch.cx + lx * 0.82, ch.cy + ly * 0.82, zFloor + 0.21);
+        ctx.beginPath();
+        ctx.moveTo(bPt.x, bPt.y);
+        ctx.lineTo(tPt.x, tPt.y);
+        ctx.strokeStyle = ch.leg;
+        ctx.lineWidth = 2.1;
+        ctx.stroke();
+      });
+
+      const seatBot = iso(ch.cx, ch.cy, zFloor + 0.21);
+      const seatTop = iso(ch.cx, ch.cy, zFloor + 0.29);
+      ctx.beginPath();
+      ctx.ellipse(seatBot.x, seatBot.y, 12.2, 6.8, 0, 0, Math.PI * 2);
+      ctx.fillStyle = ch.shade;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(seatTop.x, seatTop.y, 12.2, 6.8, 0, 0, Math.PI * 2);
+      ctx.fillStyle = ch.seat;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(95, 72, 52, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const backOffset = ch.facing === 'south' ? -0.14 : 0.14;
+      const backMid = iso(ch.cx, ch.cy + backOffset, zFloor + 0.47);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(backMid.x, backMid.y, 11.8, 7.4, -0.22, 0, Math.PI * 2);
+      ctx.fillStyle = ch.back;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(95, 72, 52, 0.25)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(backMid.x - 1, backMid.y - 2, 8.6, 4.0, -0.22, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawHQMeetingArea() {
+      const rug = iso(-0.02, 0.04, 0.26);
+      ctx.beginPath();
+      ctx.ellipse(rug.x, rug.y, 68, 36, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(214, 189, 158, 0.55)';
+      ctx.fill();
+
+      // 테이블(gy: -0.45 ~ 0.50)과 겹치지 않도록 앞·뒤 간격을 충분히 띄우고 깊이 순서대로 렌더링
+      const backChairs = [
+        { cx: -0.38, cy: -0.80, facing: 'south', seat: '#f6c5af', shade: '#e0a890', back: '#eeb49b', leg: '#7a583b' },
+        { cx: 0.42, cy: -0.80, facing: 'south', seat: '#c9c2f0', shade: '#ada4db', back: '#bab2e8', leg: '#7a583b' }
+      ];
+      const frontChairs = [
+        { cx: -0.38, cy: 0.88, facing: 'north', seat: '#b8dcf2', shade: '#99c2dc', back: '#a8d0ea', leg: '#7a583b' },
+        { cx: 0.42, cy: 0.88, facing: 'north', seat: '#bde4ce', shade: '#9ec9b1', back: '#add8c0', leg: '#7a583b' }
+      ];
+
+      // 1) 뒤쪽 파스텔 의자 먼저 그리기
+      backChairs.forEach(drawPastelHQChair);
+
+      // 2) 중앙 4인 회의 테이블 & 노트북/서류 (테이블 다리 포함)
+      drawIsoBox(-0.68, -0.38, 0.08, 0.08, 0.68, '#8f663e', '#755130', '#5e3f23');
+      drawIsoBox(0.62, -0.38, 0.08, 0.08, 0.68, '#8f663e', '#755130', '#5e3f23');
+      drawIsoBox(-0.68, 0.36, 0.08, 0.08, 0.68, '#8f663e', '#755130', '#5e3f23');
+      drawIsoBox(0.62, 0.36, 0.08, 0.08, 0.68, '#8f663e', '#755130', '#5e3f23');
+      drawIsoBoxAtZ(-0.74, -0.44, 0.65, 1.50, 0.92, 0.07, '#c89b6e', '#a97d52', '#8f663e', 'rgba(85,55,28,0.25)');
+      drawIsoBoxAtZ(-0.34, -0.14, 0.72, 0.32, 0.24, 0.04, '#4a5568', '#2d3748', '#1a202c');
+      drawIsoBoxAtZ(0.16, -0.04, 0.72, 0.28, 0.22, 0.03, '#ffffff', '#e2e8f0', '#cbd5e0');
+
+      // 3) 앞쪽 파스텔 의자를 테이블 앞에 배치해 겹침 없이 자연스럽게 표시
+      frontChairs.forEach(drawPastelHQChair);
+    }
+
+    /* ================= 각 구역별 낮은 칸막이 ================= */
+    function drawZonePartitions() {
+      drawLowPartition(-1.35, -1.45, 2.45, 0.10, 0.85, 1.15);
+      drawLowPartition(-1.35, -1.45, 0.10, 2.25, 0.85, 1.15);
+      drawLowPartition(-4.15, -1.55, 2.25, 0.10, 0.72, 0.96);
+      drawLowPartition(-4.15, 0.55, 2.15, 0.10, 0.72, 0.96);
+      drawLowPartition(-2.08, 0.55, 0.10, 1.75, 0.72, 0.96);
+      drawLowPartition(-1.45, 2.05, 0.10, 2.15, 0.72, 0.96);
+      drawLowPartition(0.75, 2.05, 0.10, 2.15, 0.72, 0.96);
+      drawLowPartition(1.35, 1.15, 2.85, 0.10, 0.75, 1.00);
+      drawLowPartition(1.35, 1.15, 0.10, 2.65, 0.75, 1.00);
+    }
+
+    function drawHQMeetingArea() {
+      const rug = iso(-0.1, -0.1, 0.26);
+      ctx.beginPath();
+      ctx.ellipse(rug.x, rug.y, 64, 34, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(214, 189, 158, 0.55)';
+      ctx.fill();
+
+      // 파스텔 톤 4인용 라운드 패브릭 회의 의자 (피치·라벤더·스카이블루·민트)
+      const chairs = [
+        { cx: -0.37, cy: -0.60, facing: 'south', seat: '#f6c5af', shade: '#e0a890', back: '#eeb49b', leg: '#7a583b' },
+        { cx: 0.53, cy: -0.60, facing: 'south', seat: '#c9c2f0', shade: '#ada4db', back: '#bab2e8', leg: '#7a583b' },
+        { cx: -0.37, cy: 0.72, facing: 'north', seat: '#b8dcf2', shade: '#99c2dc', back: '#a8d0ea', leg: '#7a583b' },
+        { cx: 0.53, cy: 0.72, facing: 'north', seat: '#bde4ce', shade: '#9ec9b1', back: '#add8c0', leg: '#7a583b' }
+      ];
+
+      chairs.forEach(ch => {
+        const zFloor = 0.26;
+        // 4개의 슬림 원목 다리
+        const legOffsets = [[-0.12, -0.11], [0.12, -0.11], [-0.12, 0.11], [0.12, 0.11]];
+        legOffsets.forEach(([lx, ly]) => {
+          const bPt = iso(ch.cx + lx, ch.cy + ly, zFloor);
+          const tPt = iso(ch.cx + lx * 0.82, ch.cy + ly * 0.82, zFloor + 0.22);
+          ctx.beginPath();
+          ctx.moveTo(bPt.x, bPt.y);
+          ctx.lineTo(tPt.x, tPt.y);
+          ctx.strokeStyle = ch.leg;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        });
+
+        // 둥글고 도톰한 파스텔 쿠션 좌판
+        const seatBot = iso(ch.cx, ch.cy, zFloor + 0.22);
+        const seatTop = iso(ch.cx, ch.cy, zFloor + 0.31);
+        ctx.beginPath();
+        ctx.ellipse(seatBot.x, seatBot.y, 13.5, 7.6, 0, 0, Math.PI * 2);
+        ctx.fillStyle = ch.shade;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(seatTop.x, seatTop.y, 13.5, 7.6, 0, 0, Math.PI * 2);
+        ctx.fillStyle = ch.seat;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(95, 72, 52, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // 부드러운 곡선형 등받이 (Rounded Cushion Backrest)
+        const backOffset = ch.facing === 'south' ? -0.15 : 0.15;
+        const backMid = iso(ch.cx, ch.cy + backOffset, zFloor + 0.50);
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(backMid.x, backMid.y, 13.0, 8.2, ch.facing === 'south' ? -0.22 : -0.22, 0, Math.PI * 2);
+        ctx.fillStyle = ch.back;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(95, 72, 52, 0.25)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        // 등받이 상단 하이라이트 쿠션 라인
+        ctx.beginPath();
+        ctx.ellipse(backMid.x - 1, backMid.y - 2, 9.5, 4.5, -0.22, Math.PI * 1.05, Math.PI * 1.95);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 4인 투명 강화유리 회의 테이블 & 하부 프레임 + 노트북/서류
+      drawIsoBoxAtZ(-0.68, -0.38, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
+      drawIsoBoxAtZ(0.58, -0.38, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
+      drawIsoBoxAtZ(-0.68, 0.36, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
+      drawIsoBoxAtZ(0.58, 0.36, 0.26, 0.07, 0.07, 0.42, '#94a3b8', '#64748b', '#475569');
+
+      // 반투명 유리 상판
+      drawIsoBoxAtZ(
+        -0.75, -0.45, 0.68, 1.45, 0.95, 0.05,
+        'rgba(208, 241, 252, 0.54)',
+        'rgba(168, 218, 238, 0.65)',
+        'rgba(142, 198, 222, 0.65)',
+        'rgba(105, 168, 196, 0.78)'
+      );
+
+      // 유리 상판 빛 반사 하이라이트
+      const g1 = iso(-0.55, -0.35, 0.732);
+      const g2 = iso(-0.28, -0.35, 0.732);
+      const g3 = iso(0.12, 0.38, 0.732);
+      const g4 = iso(-0.15, 0.38, 0.732);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(g1.x, g1.y);
+      ctx.lineTo(g2.x, g2.y);
+      ctx.lineTo(g3.x, g3.y);
+      ctx.lineTo(g4.x, g4.y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+      ctx.fill();
+      ctx.restore();
+
+      // 유리 탁자 위 노트북 & 서류
+      drawIsoBoxAtZ(-0.35, -0.15, 0.73, 0.32, 0.24, 0.04, '#4a5568', '#2d3748', '#1a202c');
+      drawIsoBoxAtZ(0.15, -0.05, 0.73, 0.28, 0.22, 0.03, '#ffffff', '#e2e8f0', '#cbd5e0');
+    }
+
+    /* ================= 독립된 방 형태의 탕비실 ================= */
+    function drawRoundBarStool(gx, gy) {
+      const zBase = 0.27;
+      const foot = iso(gx, gy, zBase + 0.02);
+      ctx.beginPath();
+      ctx.ellipse(foot.x, foot.y, 8, 4.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#a0aec0';
+      ctx.fill();
+      ctx.strokeStyle = '#4a5568';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const stemTop = iso(gx, gy, zBase + 0.42);
+      ctx.beginPath();
+      ctx.moveTo(foot.x, foot.y);
+      ctx.lineTo(stemTop.x, stemTop.y);
+      ctx.strokeStyle = '#718096';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      const ring = iso(gx, gy, zBase + 0.20);
+      ctx.beginPath();
+      ctx.ellipse(ring.x, ring.y, 7.2, 3.8, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = '#cbd5e0';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      const seatBottom = iso(gx, gy, zBase + 0.42);
+      const seatTop = iso(gx, gy, zBase + 0.50);
+      ctx.beginPath();
+      ctx.ellipse(seatBottom.x, seatBottom.y, 10.5, 5.6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#b7791f';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(seatTop.x, seatTop.y, 10.5, 5.6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#ecc94b';
+      ctx.fill();
+      ctx.strokeStyle = '#975a16';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    function drawPantryRoom(timeSec) {
+      // 좌측 파티션 벽체 (원목 하부 + 반투명 유리 상부)
+      drawIsoBox(1.56, -4.45, 0.14, 3.05, 1.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)');
+      drawIsoBoxAtZ(1.58, -4.42, 1.05, 0.10, 3.00, 1.45, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,180,205,0.45)');
+
+      // 전면 칸막이 벽체 + 출입구 문틀
+      drawIsoBox(1.56, -1.50, 0.90, 0.14, 1.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)');
+      drawIsoBoxAtZ(1.58, -1.48, 1.05, 0.86, 0.10, 1.45, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,180,205,0.45)');
+
+      drawIsoBox(2.44, -1.52, 0.12, 0.18, 2.50, '#8b5a2b', '#6e451e', '#573515');
+      drawIsoBox(3.46, -1.52, 0.12, 0.18, 2.50, '#8b5a2b', '#6e451e', '#573515');
+
+      drawIsoBox(3.56, -1.50, 0.90, 0.14, 1.05, '#c7a47b', '#a8845b', '#916e47', 'rgba(95,68,38,0.28)');
+      drawIsoBoxAtZ(3.58, -1.48, 1.05, 0.86, 0.10, 1.45, 'rgba(205,236,248,0.46)', 'rgba(180,220,238,0.38)', 'rgba(160,205,225,0.38)', 'rgba(130,180,205,0.45)');
+
+      // 상부 수납장
+      drawIsoBox(2.0, -4.22, 2.1, 0.42, 2.55, '#efe6d8', '#d7cab6', '#c5b6a0');
+
+      // 카운터 & 싱크대
+      drawIsoBox(1.85, -4.22, 2.4, 0.75, 1.05, '#f7f3ec', '#ded4c5', '#cbbda9');
+      drawIsoBox(3.45, -4.10, 0.62, 0.50, 1.07, '#cbd5e0', '#a0aec0', '#718096');
+
+      // 커피메이커 + 물탱크 + 카라페 + 전원 LED
+      drawIsoBox(2.05, -4.08, 0.52, 0.45, 1.55, '#2d3748', '#1a202c', '#11161f');
+      drawIsoBox(2.40, -4.05, 0.14, 0.38, 1.52, 'rgba(179,229,252,0.75)', 'rgba(129,212,250,0.65)', 'rgba(79,195,247,0.65)');
+      drawIsoBox(2.12, -3.98, 0.24, 0.24, 1.24, '#4a2c18', '#361e0f', '#261409');
+
+      const led = iso(2.12, -3.62, 1.44);
+      ctx.beginPath(); ctx.arc(led.x, led.y, 2.6, 0, Math.PI * 2); ctx.fillStyle = '#48bb78'; ctx.fill();
+
+      // 찻잔 2개 & 피어오르는 김
+      const cups = [[2.78, -3.88], [3.10, -3.82]];
+      cups.forEach(([cx, cy], idx) => {
+        const saucer = iso(cx, cy, 1.07);
+        ctx.beginPath(); ctx.ellipse(saucer.x, saucer.y, 8.5, 4.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e0'; ctx.stroke();
+
+        drawIsoBox(cx - 0.06, cy - 0.06, 0.13, 0.13, 1.19, '#6f4e37', '#ffffff', '#e2e8f0');
+
+        const steamBase = iso(cx, cy, 1.25);
+        for (let s = 0; s < 2; s++) {
+          const wave = Math.sin(timeSec * 2.4 + idx + s * 1.5) * 4;
+          const rise = ((timeSec * 14 + s * 10) % 22);
+          ctx.beginPath();
+          ctx.moveTo(steamBase.x + (s - 0.5) * 4, steamBase.y - rise * 0.3);
+          ctx.quadraticCurveTo(steamBase.x + wave, steamBase.y - 10 - rise * 0.6, steamBase.x - wave * 0.6, steamBase.y - 20 - rise);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, 0.72 - rise / 26)})`;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      });
+
+      // 둥근 바 스툴 2개
+      drawRoundBarStool(2.45, -2.55);
+      drawRoundBarStool(3.15, -2.55);
+    }
+
+    function drawGmailMailStation() {
+      drawIsoBox(-3.95, 0.95, 1.35, 0.68, 0.78, '#f7fafc', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.2)');
+      drawIsoBox(-3.92, 0.98, 1.28, 0.34, 1.48, '#edf2f7', '#cbd5e0', '#a0aec0', 'rgba(74,85,104,0.25)');
+
+      const slots = [
+        { gx: -3.82, col: '#4299e1' },
+        { gx: -3.52, col: '#e53e3e' },
+        { gx: -3.22, col: '#ecc94b' },
+        { gx: -2.92, col: '#48bb78' }
+      ];
+      slots.forEach(s => {
+        drawIsoBox(s.gx - 0.04, 1.00, 0.04, 0.32, 1.46, '#a0aec0', '#718096', '#4a5568');
+        drawIsoBox(s.gx + 0.03, 1.08, 0.18, 0.24, 1.34, '#ffffff', s.col, '#e2e8f0');
+        drawIsoBox(s.gx + 0.03, 1.08, 0.18, 0.24, 1.06, '#ffffff', '#ebf8ff', '#bee3f8');
+      });
+
+      drawIsoBox(-3.75, 1.34, 0.38, 0.24, 0.86, '#3182ce', '#2b6cb0', '#2c5282');
+      drawIsoBox(-3.72, 1.36, 0.32, 0.20, 0.89, '#ffffff', '#edf2f7', '#cbd5e0');
+      drawIsoBox(-3.18, 1.35, 0.30, 0.22, 0.82, '#2d3748', '#1a202c', '#63b3ed');
+    }
+
+    function drawTasksWorkstation() {
+      drawIsoBox(1.65, 1.65, 1.65, 0.78, 0.76, '#c69363', '#a67548', '#8c5e35');
+      drawIsoBox(2.52, 1.65, 0.78, 1.55, 0.76, '#c69363', '#a67548', '#8c5e35');
+      drawIsoBox(1.70, 1.72, 0.48, 0.64, 0.72, '#9c6b3e', '#7d522c', '#633f20');
+
+      drawIsoBox(1.92, 1.82, 0.48, 0.08, 1.16, '#2d3748', '#1a202c', '#4299e1');
+      drawIsoBox(2.46, 1.85, 0.46, 0.08, 1.16, '#2d3748', '#1a202c', '#48bb78');
+
+      // 바닥(z = 0.25)에 밀착된 5발 바퀴 회전의자
+      const cx = 2.02, cy = 2.56;
+      const zFloor = 0.25;
+      const basePt = iso(cx + 0.22, cy + 0.22, zFloor + 0.02);
+
+      ctx.strokeStyle = '#4a5568';
+      ctx.lineWidth = 2.4;
+      for (let k = 0; k < 5; k++) {
+        const ang = (k / 5) * Math.PI * 2 + 0.3;
+        const wx = basePt.x + Math.cos(ang) * 14;
+        const wy = basePt.y + Math.sin(ang) * 7.5;
+        ctx.beginPath();
+        ctx.moveTo(basePt.x, basePt.y);
+        ctx.lineTo(wx, wy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(wx, wy + 1.5, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#1a202c';
+        ctx.fill();
+      }
+
+      drawIsoBoxAtZ(cx + 0.18, cy + 0.18, zFloor, 0.08, 0.08, 0.22, '#718096', '#4a5568', '#2d3748');
+      drawIsoBoxAtZ(cx, cy, zFloor + 0.22, 0.44, 0.42, 0.09, '#3b526b', '#2c3e50', '#1f2d3d');
+      drawIsoBoxAtZ(cx - 0.05, cy + 0.08, zFloor + 0.30, 0.06, 0.26, 0.18, '#2d3748', '#1a202c', '#11161f');
+      drawIsoBoxAtZ(cx + 0.43, cy + 0.08, zFloor + 0.30, 0.06, 0.26, 0.18, '#2d3748', '#1a202c', '#11161f');
+      drawIsoBoxAtZ(cx + 0.03, cy + 0.35, zFloor + 0.30, 0.38, 0.08, 0.44, '#4a6583', '#34495e', '#243342');
+      drawIsoBoxAtZ(cx + 0.10, cy + 0.36, zFloor + 0.74, 0.24, 0.07, 0.15, '#2d3748', '#1a202c', '#11161f');
+    }
+
+    function drawScheduleLounge() {
+      drawIsoBox(-3.35, -3.25, 1.35, 0.62, 0.52, '#81b29a', '#65967e', '#4e7a64');
+      drawIsoBox(-3.35, -3.25, 1.35, 0.16, 0.88, '#81b29a', '#65967e', '#4e7a64');
+      drawIsoBox(-3.00, -2.35, 0.78, 0.52, 0.42, '#deb887', '#be9665', '#9e7748');
+      drawIsoBox(-2.78, -2.22, 0.24, 0.20, 0.48, '#ffffff', '#e53e3e', '#cbd5e0');
+    }
+
+    function drawKeepArchive() {
+      drawIsoBox(-1.25, 3.55, 1.15, 0.42, 1.35, '#c89b6e', '#a97d52', '#8f663e');
+      drawIsoBox(-1.15, 3.60, 0.22, 0.32, 0.85, '#4299e1', '#3182ce', '#2b6cb0');
+      drawIsoBox(-0.88, 3.60, 0.22, 0.32, 0.85, '#ed8936', '#dd6b20', '#c05621');
+      drawIsoBox(-0.60, 3.60, 0.22, 0.32, 0.85, '#48bb78', '#38a169', '#2f855a');
+
+      drawIsoBox(-1.15, 2.45, 0.95, 0.55, 0.68, '#e2b98a', '#c49a6c', '#a67c52');
+      drawIsoBox(-0.92, 2.58, 0.22, 0.20, 0.72, '#fefcbf', '#faf089', '#ecc94b');
+      drawIsoBox(-0.62, 2.60, 0.20, 0.18, 0.72, '#fed7e2', '#fbb6ce', '#f687b3');
+    }
+
+    function drawFlowerPots() {
+      const pots = [
+        { gx: -4.12, gy: -4.12, type: 'freesia' },
+        { gx: 0.78, gy: -4.12, type: 'rose' },
+        { gx: -4.12, gy: 3.55, type: 'rose' },
+        { gx: 3.68, gy: 3.55, type: 'freesia' }
+      ];
+
+      pots.forEach(p => {
+        // 더 크고 입체감 있는 테라코타 화분 & 상단 테두리 림(Rim)
+        drawIsoBox(p.gx, p.gy, 0.58, 0.58, 0.56, '#c8774d', '#a35933', '#824322', 'rgba(70,35,15,0.28)');
+        drawIsoBoxAtZ(p.gx - 0.03, p.gy - 0.03, 0.50, 0.64, 0.64, 0.09, '#d9885d', '#b5653c', '#914d29', 'rgba(70,35,15,0.28)');
+        drawIsoBoxAtZ(p.gx + 0.05, p.gy + 0.05, 0.57, 0.48, 0.48, 0.03, '#5c4028', '#4a321e', '#3b2717');
+
+        const base = iso(p.gx + 0.29, p.gy + 0.29, 0.60);
+        ctx.save();
+
+        if (p.type === 'freesia') {
+          // 프리지아: 길게 뻗은 칼 모양 잎사귀 + 우아하게 휘어진 줄기 위에 일렬로 피어난 노란 프리지아 꽃송이들
+          const bladeAngles = [-0.85, -0.45, -0.1, 0.35, 0.75];
+          bladeAngles.forEach((ang, idx) => {
+            const len = 24 + (idx % 2) * 5;
+            ctx.beginPath();
+            ctx.moveTo(base.x, base.y);
+            ctx.quadraticCurveTo(
+              base.x + Math.sin(ang) * len * 0.7,
+              base.y - len * 0.65,
+              base.x + Math.sin(ang) * len,
+              base.y - len
+            );
+            ctx.strokeStyle = idx % 2 === 0 ? '#38a169' : '#48bb78';
+            ctx.lineWidth = 3.0;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          });
+
+          // 아치형 꽃대 3줄기 + 계단식으로 피어난 종 모양 노란 프리지아 꽃
+          const stems = [
+            { sx: -11, sy: -26, cx: -6, cy: -14, buds: [[-3, -10], [-6, -16], [-9, -22], [-12, -27]] },
+            { sx: 2, sy: -31, cx: 1, cy: -16, buds: [[1, -12], [1, -19], [2, -25], [3, -31]] },
+            { sx: 13, sy: -24, cx: 7, cy: -13, buds: [[4, -10], [8, -16], [11, -21], [14, -26]] }
+          ];
+
+          stems.forEach(st => {
+            ctx.beginPath();
+            ctx.moveTo(base.x, base.y);
+            ctx.quadraticCurveTo(base.x + st.cx, base.y + st.cy, base.x + st.sx, base.y + st.sy);
+            ctx.strokeStyle = '#2f855a';
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+
+            st.buds.forEach(([bx, by], bIdx) => {
+              const r = 4.6 - bIdx * 0.45;
+              const fx = base.x + bx;
+              const fy = base.y + by;
+
+              // 나팔꽃/종 모양 프리지아 꽃잎
+              ctx.beginPath();
+              ctx.arc(fx, fy, r, 0, Math.PI * 2);
+              ctx.fillStyle = bIdx === 3 ? '#fef08a' : '#f6e05e';
+              ctx.fill();
+              ctx.strokeStyle = '#d69e2e';
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+
+              // 꽃 중심 주황빛 수술 포인트
+              ctx.beginPath();
+              ctx.arc(fx, fy, r * 0.38, 0, Math.PI * 2);
+              ctx.fillStyle = '#ed8936';
+              ctx.fill();
+            });
+          });
+        } else {
+          // 장미: 풍성한 진녹색 장미 잎덤불 + 겹겹이 말린 나선형 붉은 장미 송이들
+          ctx.beginPath();
+          ctx.ellipse(base.x, base.y - 11, 20, 14, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#276749';
+          ctx.fill();
+
+          const leafDirs = [[-16, -8], [16, -8], [-12, -19], [12, -19], [0, -23], [-18, -14], [18, -14]];
+          leafDirs.forEach(([lx, ly]) => {
+            ctx.beginPath();
+            ctx.ellipse(base.x + lx, base.y + ly, 6.2, 3.6, Math.atan2(ly, lx), 0, Math.PI * 2);
+            ctx.fillStyle = '#2f855a';
+            ctx.fill();
+          });
+
+          // 겹꽃잎이 표현된 장미 송이 6송이
+          const roses = [
+            { rx: 0, ry: -22, r: 6.8, col: '#e53e3e', inner: '#9b2c2c', hi: '#feb2b2' },
+            { rx: -11, ry: -16, r: 6.2, col: '#c53030', inner: '#742a2a', hi: '#fc8181' },
+            { rx: 11, ry: -16, r: 6.2, col: '#e53e3e', inner: '#9b2c2c', hi: '#feb2b2' },
+            { rx: -6, ry: -8, r: 5.8, col: '#f56565', inner: '#c53030', hi: '#fed7d7' },
+            { rx: 7, ry: -8, r: 5.8, col: '#c53030', inner: '#742a2a', hi: '#fc8181' },
+            { rx: 0, ry: -14, r: 6.5, col: '#e53e3e', inner: '#9b2c2c', hi: '#feb2b2' }
+          ];
+
+          roses.forEach(rs => {
+            const x = base.x + rs.rx;
+            const y = base.y + rs.ry;
+
+            // 바깥 꽃잎
+            ctx.beginPath();
+            ctx.arc(x, y, rs.r, 0, Math.PI * 2);
+            ctx.fillStyle = rs.col;
+            ctx.fill();
+            ctx.strokeStyle = rs.inner;
+            ctx.lineWidth = 1.0;
+            ctx.stroke();
+
+            // 안쪽 말린 장미 꽃잎 나선
+            ctx.beginPath();
+            ctx.arc(x, y, rs.r * 0.62, 0.2, Math.PI * 1.75);
+            ctx.strokeStyle = rs.hi;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(x, y, rs.r * 0.28, 0, Math.PI * 2);
+            ctx.fillStyle = rs.inner;
+            ctx.fill();
+          });
+        }
+
+        ctx.restore();
+      });
+    }
+
+    function drawClickTargetRing(dt) {
+      if (!clickTargetRing) return;
+      clickTargetRing.ttl -= dt;
+      if (clickTargetRing.ttl <= 0) {
+        clickTargetRing = null;
+        return;
+      }
+      const p = iso(clickTargetRing.gx, clickTargetRing.gy, 0.27);
+      const progress = 1 - (clickTargetRing.ttl / 1.6);
+      const rx = 10 + progress * 22;
+      const ry = 5 + progress * 11;
+      const alpha = Math.max(0, 1 - progress);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(192, 108, 40, ${alpha * 0.85})`;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, 5, 2.6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(192, 108, 40, ${alpha * 0.7})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawActors(timeSec) {
+      const sorted = [...actors].sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
+      const scale = 1.5;
+
+      sorted.forEach(a => {
+        const pos = iso(a.gx, a.gy, 0.28);
+        const isWalking = a.walkCycle > 0;
+        const bob = isWalking
+          ? -Math.abs(Math.sin(a.walkCycle)) * 6.5
+          : Math.sin(timeSec * 3.0 + a.phase) * 2.2;
+        const sway = isWalking ? Math.sin(a.walkCycle) * 0.05 : 0;
+
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y + 3, (isWalking ? 13 : 16) * scale, (isWalking ? 6.5 : 8) * scale, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(45, 30, 15, 0.24)';
+        ctx.fill();
+
+        const sprite = actorSprites[a.key];
+        ctx.save();
+        ctx.translate(pos.x, pos.y + bob);
+        if (a.facingLeft) ctx.scale(-1, 1);
+        ctx.rotate(sway);
+
+        if (sprite && sprite.complete && sprite.naturalWidth > 0) {
+          const targetH = 82 * scale;
+          const targetW = targetH * (sprite.naturalWidth / sprite.naturalHeight);
+          ctx.drawImage(sprite, -targetW / 2, -targetH + 6, targetW, targetH);
+        } else {
+          ctx.scale(scale, scale);
+          const legSwing = isWalking ? Math.sin(a.walkCycle) * 4 : 0;
+
+          if (a.key === 'uspecial') {
+            ctx.fillStyle = '#2d3748';
+            drawRoundedRectPath(-7, -14 + legSwing * 0.4, 5.5, 14, 2.5);
+            ctx.fill();
+            drawRoundedRectPath(1.5, -14 - legSwing * 0.4, 5.5, 14, 2.5);
+            ctx.fill();
+
+            ctx.fillStyle = '#4c6ef5';
+            drawRoundedRectPath(-12, -38, 24, 26, 6);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(-4, -38); ctx.lineTo(4, -38); ctx.lineTo(0, -25); ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#2b6cb0';
+            ctx.beginPath();
+            ctx.moveTo(-1.5, -36); ctx.lineTo(1.5, -36); ctx.lineTo(2, -23); ctx.lineTo(0, -20); ctx.lineTo(-2, -23); ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#fde2c4';
+            ctx.beginPath();
+            ctx.arc(0, -51, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#5a3825';
+            ctx.beginPath();
+            ctx.arc(0, -54, 14.8, Math.PI * 0.92, Math.PI * 2.08);
+            ctx.fill();
+
+            ctx.fillStyle = '#2d1e12';
+            ctx.beginPath();
+            ctx.arc(-4.5, -50, 1.7, 0, Math.PI * 2);
+            ctx.arc(4.5, -50, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#f3d9c6';
+            drawRoundedRectPath(-6, -13 + legSwing * 0.4, 4.8, 13, 2.2);
+            ctx.fill();
+            drawRoundedRectPath(1.2, -13 - legSwing * 0.4, 4.8, 13, 2.2);
+            ctx.fill();
+
+            ctx.fillStyle = '#e6d3bd';
+            drawRoundedRectPath(-11, -23, 22, 11, 3);
+            ctx.fill();
+
+            ctx.fillStyle = '#f5ebe0';
+            drawRoundedRectPath(-11.5, -38, 23, 17, 5.5);
+            ctx.fill();
+
+            ctx.fillStyle = '#4299e1';
+            drawRoundedRectPath(-9, -31, 9, 12, 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fde2c4';
+            ctx.beginPath();
+            ctx.arc(0, -51, 13.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#4a2e1b';
+            ctx.beginPath();
+            ctx.arc(0, -52, 15.2, Math.PI * 0.82, Math.PI * 2.18);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(-12, -45, 5.5, 0, Math.PI * 2);
+            ctx.arc(12, -45, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#2d1e12';
+            ctx.beginPath();
+            ctx.arc(-4.3, -50, 1.7, 0, Math.PI * 2);
+            ctx.arc(4.3, -50, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        ctx.font = '700 12px Pretendard, sans-serif';
+        const tw = ctx.measureText(a.name).width;
+        ctx.fillStyle = 'rgba(255, 250, 242, 0.94)';
+        drawRoundedRectPath(pos.x - tw / 2 - 8, pos.y + 8, tw + 16, 18, 9);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(139, 90, 43, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#3e2e20';
+        ctx.textAlign = 'center';
+        ctx.fillText(a.name, pos.x, pos.y + 21);
+      });
+    }
+
+    function buildPins() {
+      const layer = document.getElementById('pinLayer');
+      if (!layer) return;
+      layer.innerHTML = ROOMS.map(r => `
+        <button class="room-pin ${state.activeRoom === r.id ? 'active' : ''}" data-pin="${r.id}">
+          ${r.pinText}
+        </button>
+      `).join('');
+
+      layer.querySelectorAll('.room-pin').forEach(btn => {
+        btn.addEventListener('click', () => setActiveRoom(btn.dataset.pin));
+      });
+      layoutPins();
+    }
+
+    function layoutPins() {
+      const layer = document.getElementById('pinLayer');
+      if (!layer) return;
+      ROOMS.forEach(r => {
+        const el = layer.querySelector(`[data-pin="${r.id}"]`);
+        if (!el) return;
+        const p = iso(r.gx, r.gy, 0.3);
+        el.style.left = `${p.x}px`;
+        el.style.top = `${p.y + (r.pinOffsetY || -42)}px`;
+      });
+    }
+
+    function updatePinHighlight() {
+      document.querySelectorAll('.room-pin').forEach(el => {
+        el.classList.toggle('active', el.dataset.pin === state.activeRoom);
+      });
     }
 
     let lastFrameMs = 0;
 
     function animate(ms) {
-      const dt = lastFrameMs ? Math.min(0.05, (ms - lastFrameMs) * 0.001) : 0.016;
-      lastFrameMs = ms;
-      const timeSec = ms * 0.001;
+      try {
+        const dt = lastFrameMs ? Math.min(0.05, (ms - lastFrameMs) * 0.001) : 0.016;
+        lastFrameMs = ms;
+        const timeSec = ms * 0.001;
 
-      updateActors(dt);
+        updateActors(dt);
 
-      ctx.clearRect(0, 0, W, H);
-      drawFloorAndWalls();
-      drawScheduleLounge();
-      drawPantryRoom(timeSec);
-      drawZonePartitions();
-      drawHQMeetingArea();
-      drawGmailMailStation();
-      drawKeepArchive();
-      drawTasksWorkstation();
-      drawFlowerPots();
-      drawClickTargetRing(dt);
-      drawActors(timeSec);
+        ctx.clearRect(0, 0, W, H);
+        drawFloorAndWalls();
+        drawScheduleLounge();
+        drawPantryRoom(timeSec);
+        drawZonePartitions();
+        drawHQMeetingArea();
+        drawGmailMailStation();
+        drawKeepArchive();
+        drawTasksWorkstation();
+        drawFlowerPots();
+        drawClickTargetRing(dt);
+        drawActors(timeSec);
+      } catch (err) {
+        console.error('렌더링 프레임 오류:', err);
+      }
       requestAnimationFrame(animate);
     }
 
-    canvas.addEventListener('click', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const sx = e.clientX - rect.left;
-      const sy = e.clientY - rect.top;
-      const isoPos = screenToIso(sx, sy, 0.25);
+    if (canvas) {
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const isoPos = screenToIso(sx, sy, 0.25);
 
-      if (isoPos.gx >= -4.2 && isoPos.gx <= 4.2 && isoPos.gy >= -4.2 && isoPos.gy <= 4.2) {
-        moveActorsToPoint(isoPos.gx, isoPos.gy);
-      }
-    });
+        if (isoPos.gx >= -4.2 && isoPos.gx <= 4.2 && isoPos.gy >= -4.2 && isoPos.gy <= 4.2) {
+          moveActorsToPoint(isoPos.gx, isoPos.gy);
+        }
+      });
+    }
 
+    /* ================= 모달 및 이벤트 바인딩 ================= */
     function openSettingsModal() {
-      document.getElementById('googleClientIdInput').value = state.clientId || '';
+      const inp = document.getElementById('googleClientIdInput');
+      if (inp) inp.value = state.clientId || '';
       updateOAuthUI();
-      document.getElementById('settingsModal').classList.add('open');
+      const modal = document.getElementById('settingsModal');
+      if (modal) modal.classList.add('open');
     }
 
     function closeSettingsModal() {
-      document.getElementById('settingsModal').classList.remove('open');
+      const modal = document.getElementById('settingsModal');
+      if (modal) modal.classList.remove('open');
     }
 
     function handleImageUpload(fileInput, key) {
@@ -1821,7 +2095,6 @@
         state.customImages[key] = reader.result;
         saveState();
         reloadAllSprites();
-        showBanner(`🖼️ ${key} 캐릭터 이미지가 업데이트되었습니다.`);
       };
       reader.readAsDataURL(file);
     }
@@ -1835,7 +2108,7 @@
     document.getElementById('googleLoginBtn').addEventListener('click', () => {
       const val = document.getElementById('googleClientIdInput').value.trim();
       if (!val) {
-        showBanner('⚠️ 먼저 Google OAuth Client ID(...apps.googleusercontent.com)를 입력해 주세요.');
+        showBanner('먼저 Google OAuth Client ID(...apps.googleusercontent.com)를 입력해 주세요.');
         return;
       }
       state.clientId = val;
@@ -1848,7 +2121,6 @@
       saveState();
       updateOAuthUI();
       closeSettingsModal();
-      showBanner('💾 설정이 저장되었습니다.');
     });
 
     document.getElementById('uspecialFileInput').addEventListener('change', (e) => handleImageUpload(e.target, 'uspecial'));
@@ -1858,7 +2130,6 @@
       const inp = document.getElementById('newTodoInput');
       const txt = inp.value.trim();
       if (!txt) return;
-      if (!Array.isArray(state.todos[state.activeRoom])) state.todos[state.activeRoom] = [];
       state.todos[state.activeRoom].push({ text: txt, done: false });
       inp.value = '';
       saveState();
@@ -1887,20 +2158,20 @@
       if (cmd.includes('본부') || cmd.includes('HQ')) return setActiveRoom('hq');
       if (cmd.includes('동기화') || cmd.includes('브리핑')) return syncGoogleData();
 
-      if (!Array.isArray(state.todos[state.activeRoom])) state.todos[state.activeRoom] = [];
       state.todos[state.activeRoom].push({ text: cmd, done: false });
       saveState();
       renderRoomPanel();
     });
 
     function updateClock() {
-      const badge = document.getElementById('clockBadge');
-      if (!badge) return;
       const now = new Date();
-      badge.textContent = now.toLocaleTimeString('ko-KR', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
+      const badge = document.getElementById('clockBadge');
+      if (badge) {
+        badge.textContent = now.toLocaleTimeString('ko-KR', {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
     }
 
     const stageEl = document.getElementById('dioramaStage');
@@ -1909,17 +2180,26 @@
     }
     window.addEventListener('resize', resizeCanvas);
 
-    // 초기화 및 실행
-    reloadAllSprites();
-    renderTabs();
-    renderRoomPanel();
-    buildPins();
-    resizeCanvas();
-    moveActorsToRoom(state.activeRoom);
-    updateOAuthUI();
-    updateClock();
-    setInterval(updateClock, 15000);
-    requestAnimationFrame(animate);
+    function initApp() {
+      if (isInitialized) return;
+      isInitialized = true;
+      reloadAllSprites();
+      renderTabs();
+      renderRoomPanel();
+      buildPins();
+      resizeCanvas();
+      moveActorsToRoom(state.activeRoom);
+      updateOAuthUI();
+      updateClock();
+      setInterval(updateClock, 15000);
+      requestAnimationFrame(animate);
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
