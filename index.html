@@ -701,6 +701,9 @@
           "합동 비서실 핵심 아이디어 및 브리핑 노트 정리",
           "생활영어 & 일본어 일일 학습 루틴 유지"
         ],
+        ddays: [
+          { title: "DRC 마감", date: "2026-12-02" }
+        ],
         zones: {
           hq: {
             todos: [{ id: "t1", text: "오전 합동 브리핑 및 핵심 현안 점검", done: false }],
@@ -1162,6 +1165,142 @@
         toastTimer = setTimeout(function () {
           toastEl.classList.remove("show");
         }, 2600);
+      }
+
+      // === 1. 원어민 TTS 음성 발음 (en-US / ja-JP) ===
+      let cachedVoices = [];
+      function refreshTtsVoices() {
+        if ("speechSynthesis" in window && window.speechSynthesis.getVoices) {
+          const list = window.speechSynthesis.getVoices();
+          if (list && list.length > 0) {
+            cachedVoices = list;
+          }
+        }
+      }
+      if ("speechSynthesis" in window) {
+        refreshTtsVoices();
+        window.speechSynthesis.onvoiceschanged = refreshTtsVoices;
+      }
+
+      function pickNaturalVoice(lang) {
+        refreshTtsVoices();
+        const lowerLang = lang.toLowerCase();
+        const exact = cachedVoices.filter(function (v) {
+          return v.lang && v.lang.toLowerCase().replace("_", "-") === lowerLang;
+        });
+        const prefix = cachedVoices.filter(function (v) {
+          return v.lang && v.lang.toLowerCase().indexOf(lowerLang.split("-")[0]) === 0;
+        });
+        const pool = exact.length > 0 ? exact : prefix;
+        if (pool.length === 0) return null;
+
+        const preferredKeywords = lowerLang.indexOf("en") === 0
+          ? ["google us english", "aria", "jenny", "guy", "samantha", "alex", "daniel", "natural", "enhanced", "premium"]
+          : ["google 日本語", "nanami", "keita", "kyoko", "otoya", "natural", "enhanced", "premium"];
+
+        for (let i = 0; i < preferredKeywords.length; i++) {
+          const kw = preferredKeywords[i];
+          const found = pool.find(function (v) {
+            return v.name && v.name.toLowerCase().indexOf(kw) !== -1;
+          });
+          if (found) return found;
+        }
+        return pool[0];
+      }
+
+      function speakText(text, lang) {
+        if (!("speechSynthesis" in window)) {
+          showToast("이 브라우저는 음성 합성(TTS)을 지원하지 않습니다.");
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const cleanText = String(text || "").replace(/\s+/g, " ").trim();
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          utter.lang = lang;
+          utter.rate = lang === "ja-JP" ? 0.92 : 0.96;
+          utter.pitch = 1.0;
+          utter.volume = 1.0;
+
+          const selectedVoice = pickNaturalVoice(lang);
+          if (selectedVoice) {
+            utter.voice = selectedVoice;
+            utter.lang = selectedVoice.lang || lang;
+          }
+
+          window.speechSynthesis.resume();
+          setTimeout(function () {
+            window.speechSynthesis.speak(utter);
+          }, 40);
+        } catch (e) {
+          showToast("음성을 재생할 수 없습니다.");
+        }
+      }
+
+      // === 2. Open-Meteo 실시간 날씨 & D-Day 계산 ===
+      let weatherState = {
+        loading: true,
+        temp: null,
+        desc: "날씨 불러오는 중...",
+        icon: "🌤️"
+      };
+
+      function mapWeatherCode(code) {
+        if (code === 0) return { icon: "☀️", desc: "맑음" };
+        if (code === 1 || code === 2) return { icon: "🌤️", desc: "대체로 맑음" };
+        if (code === 3) return { icon: "☁️", desc: "흐림" };
+        if (code === 45 || code === 48) return { icon: "🌫️", desc: "안개" };
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { icon: "🌧️", desc: "비" };
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { icon: "❄️", desc: "눈" };
+        if (code >= 95) return { icon: "⛈️", desc: "뇌우" };
+        return { icon: "🌤️", desc: "쾌적함" };
+      }
+
+      async function fetchSeoulWeather() {
+        try {
+          const url = "https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,weather_code&timezone=Asia%2FSeoul";
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("weather fetch failed");
+          const data = await res.json();
+          if (data && data.current) {
+            const mapped = mapWeatherCode(Number(data.current.weather_code));
+            weatherState = {
+              loading: false,
+              temp: Math.round(Number(data.current.temperature_2m) * 10) / 10,
+              desc: mapped.desc,
+              icon: mapped.icon
+            };
+            if ((appData.activeZone || "hq") === "hq") {
+              renderRightPanel();
+            }
+          }
+        } catch (e) {
+          weatherState = {
+            loading: false,
+            temp: null,
+            desc: "서울 기준 조회 대기",
+            icon: "🌤️"
+          };
+        }
+      }
+
+      function formatDDayBadge(dateStr) {
+        if (!dateStr) return "D-?";
+        const parts = dateStr.split("-");
+        if (parts.length !== 3) return dateStr;
+        const target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+        if (diffDays === 0) return "D-Day";
+        if (diffDays > 0) return "D-" + diffDays;
+        return "D+" + Math.abs(diffDays);
+      }
+
+      function formatShortMonthDay(dateStr) {
+        const parts = (dateStr || "").split("-");
+        if (parts.length !== 3) return dateStr || "";
+        return Number(parts[1]) + "/" + Number(parts[2]);
       }
 
       function drawRoundedRectPath(context, x, y, w, h, r) {
@@ -2464,7 +2603,46 @@
 
       canvas.addEventListener("click", function (e) {
         const rect = canvas.getBoundingClientRect();
-        const pt = screenToIso(e.clientX - rect.left, e.clientY - rect.top);
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+
+        // 3. 캐릭터 직접 클릭 시 남은 일정·할 일 개수에 따른 대사 반응
+        for (let i = actors.length - 1; i >= 0; i--) {
+          const act = actors[i];
+          const apos = iso(act.gx, act.gy, 0.02);
+          if (Math.abs(clickX - apos.x) <= 34 && clickY >= apos.y - 108 && clickY <= apos.y + 26) {
+            const validTasks = Array.isArray(appData.tasksItems)
+              ? appData.tasksItems.filter(function (t) { return t && t.indexOf("대기 중") === -1 && t.indexOf("없습니다") === -1; })
+              : [];
+            const validEvents = Array.isArray(appData.calendarItems)
+              ? appData.calendarItems.filter(function (ev) { return ev && ev.indexOf("대기 중") === -1 && ev.indexOf("없습니다") === -1; })
+              : [];
+            const taskCnt = validTasks.length;
+            const eventCnt = validEvents.length;
+
+            if (act.id === "uspecial") {
+              if (taskCnt === 0 && eventCnt === 0) {
+                act.bubble = "😎 남은 일정·할 일 0건! 여유로운 하루네요!";
+              } else if (taskCnt >= 3 || eventCnt >= 2) {
+                act.bubble = "🔥 일정 " + eventCnt + "건 · 할 일 " + taskCnt + "건! 집중 모드 가동!";
+              } else {
+                act.bubble = "📋 오늘 일정 " + eventCnt + "건, 할 일 " + taskCnt + "건 남았어요!";
+              }
+            } else {
+              if (taskCnt === 0 && eventCnt === 0) {
+                act.bubble = "🌷 할 일 클리어! 탕비실에서 차 한 잔 어때요?";
+              } else if (taskCnt >= 3 || eventCnt >= 2) {
+                act.bubble = "💪 할 일 " + taskCnt + "건 남았어요, 같이 차근차근 끝내요!";
+              } else {
+                act.bubble = "✨ 남은 일정 " + eventCnt + "건 · 할 일 " + taskCnt + "건 체크 완료!";
+              }
+            }
+            act.bubbleUntil = performance.now() + 3600;
+            return;
+          }
+        }
+
+        const pt = screenToIso(clickX, clickY);
         const safe = findNearestWalkable(pt.gx, pt.gy);
         clickRipple = { gx: safe.gx, gy: safe.gy, until: performance.now() + 900 };
 
@@ -2524,13 +2702,43 @@
 
         let summaryHtml = "";
         if (zk === "hq") {
+          const weatherDisplay = weatherState.temp !== null
+            ? weatherState.icon + " 서울 " + weatherState.temp + "°C · " + weatherState.desc
+            : weatherState.icon + " " + weatherState.desc;
+          const ddayList = Array.isArray(appData.ddays) ? appData.ddays : [];
+          const ddayItemsHtml = ddayList.map(function (item, idx) {
+            const badge = formatDDayBadge(item.date);
+            const isUrgent = badge === "D-Day" || badge === "D-1";
+            return (
+              '<div class="briefing-row">' +
+                '<span>🎯 <strong>' + escapeHtml(formatShortMonthDay(item.date) + " " + item.title) + '</strong></span>' +
+                '<div style="display:flex; align-items:center; gap:6px;">' +
+                  '<span style="font-size:11.5px; font-weight:800; padding:2px 8px; border-radius:999px; background:' + (isUrgent ? "#fee2e2" : "#f5e6c8") + '; color:' + (isUrgent ? "#b91c1c" : "#6b441e") + ';">' + escapeHtml(badge) + '</span>' +
+                  '<button type="button" class="del-btn" data-del-dday="' + idx + '">✕</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+
           summaryHtml =
+            '<div class="briefing-box" style="background:#f7f2e7;">' +
+              '<div class="briefing-row">' +
+                '<span>🌍 실시간 날씨</span>' +
+                '<strong>' + escapeHtml(weatherDisplay) + '</strong>' +
+              '</div>' +
+              ddayItemsHtml +
+              '<form id="ddayAddForm" style="display:flex; gap:5px; margin-top:2px; flex-wrap:wrap;">' +
+                '<input type="date" class="text-input" id="ddayDateInput" value="2026-12-02" style="flex:0 0 132px; padding:6px 8px; font-size:12.5px;" />' +
+                '<input type="text" class="text-input" id="ddayTitleInput" placeholder="D-Day 일정 (예: 프로젝트 마감)" style="padding:6px 9px; font-size:12.5px;" autocomplete="off" />' +
+                '<button type="submit" class="small-btn" style="padding:6px 10px; font-size:12px;">+ D-Day</button>' +
+              '</form>' +
+            '</div>' +
             '<div class="briefing-box">' +
               '<div class="briefing-row"><span>📧 최근 Gmail</span><strong>' + escapeHtml(appData.gmailSummary) + '</strong></div>' +
               '<div class="briefing-row"><span>📅 다가오는 일정</span><strong>' + escapeHtml(appData.calendarSummary) + '</strong></div>' +
               '<div class="briefing-row"><span>✅ 진행 중 Tasks</span><strong>' + escapeHtml(appData.tasksSummary) + '</strong></div>' +
               '<div class="briefing-row"><span>💡 Keep 메모</span><strong>' + escapeHtml((appData.keepItems && appData.keepItems[0]) || "메모 대기 중") + '</strong></div>' +
-              '<div style="font-size:12px; color:var(--muted);">마지막 동기화: ' + escapeHtml(appData.lastSyncText) + '</div>' +
+              '<div style="font-size:12px; color:var(--muted);">마지막 동기화: ' + escapeHtml(appData.lastSyncText) + ' · 캐릭터를 클릭하면 오늘 브리핑을 말해줘요!</div>' +
             '</div>';
         } else if (zk === "gmail") {
           const gList = Array.isArray(appData.gmailItems) ? appData.gmailItems : [appData.gmailSummary];
@@ -2617,6 +2825,36 @@
           '<p class="card-desc">' + escapeHtml(z.desc) + '</p>' +
           summaryHtml;
 
+        if (zk === "hq") {
+          const ddayForm = document.getElementById("ddayAddForm");
+          if (ddayForm) {
+            ddayForm.addEventListener("submit", function (ev) {
+              ev.preventDefault();
+              const dVal = (document.getElementById("ddayDateInput").value || "").trim();
+              const tVal = (document.getElementById("ddayTitleInput").value || "").trim();
+              if (!dVal || !tVal) {
+                showToast("날짜와 D-Day 일정을 모두 입력해 주세요.");
+                return;
+              }
+              if (!Array.isArray(appData.ddays)) appData.ddays = [];
+              appData.ddays.push({ title: tVal, date: dVal });
+              saveStateData();
+              renderRightPanel();
+              showToast("🎯 D-Day 일정이 등록되었습니다.");
+            });
+          }
+          infoCard.querySelectorAll("[data-del-dday]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const idx = Number(btn.getAttribute("data-del-dday"));
+              if (Array.isArray(appData.ddays) && !Number.isNaN(idx)) {
+                appData.ddays.splice(idx, 1);
+                saveStateData();
+                renderRightPanel();
+              }
+            });
+          });
+        }
+
         if (zk === "keep") {
           const keepForm = document.getElementById("keepNoteForm");
           if (keepForm) {
@@ -2670,12 +2908,24 @@
         if (englishListEl) {
           englishListEl.innerHTML = currentEnglishSet.map(function (item, idx) {
             return (
-              '<li class="todo-item" style="flex-direction:column; align-items:flex-start; gap:2px; padding:7px 11px;">' +
-                '<div style="font-weight:800; color:#2b1d12; font-size:14px; line-height:1.35;">' + (idx + 1) + '. ' + escapeHtml(item.en) + '</div>' +
+              '<li class="todo-item" style="flex-direction:column; align-items:stretch; gap:2px; padding:7px 11px;">' +
+                '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">' +
+                  '<div style="font-weight:800; color:#2b1d12; font-size:14px; line-height:1.35;">' + (idx + 1) + '. ' + escapeHtml(item.en) + '</div>' +
+                  '<button type="button" class="del-btn" data-tts-en="' + idx + '" title="영어 원어민 발음 듣기" style="flex-shrink:0;">🔊</button>' +
+                '</div>' +
                 '<div style="font-size:12.5px; color:var(--muted); line-height:1.35;">' + escapeHtml(item.ko) + '</div>' +
               '</li>'
             );
           }).join("");
+
+          englishListEl.querySelectorAll("[data-tts-en]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const idx = Number(btn.getAttribute("data-tts-en"));
+              if (currentEnglishSet[idx]) {
+                speakText(currentEnglishSet[idx].en, "en-US");
+              }
+            });
+          });
         }
 
         const japaneseTitleEl = document.getElementById("japaneseSectionTitle");
@@ -2685,7 +2935,7 @@
 
         const japaneseListEl = document.getElementById("japaneseList");
         if (japaneseListEl) {
-          japaneseListEl.innerHTML = currentJapaneseSet.map(function (slot) {
+          japaneseListEl.innerHTML = currentJapaneseSet.map(function (slot, sIdx) {
             return (
               '<li class="todo-item" style="flex-direction:column; align-items:stretch; gap:6px; padding:8px 11px;">' +
                 '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">' +
@@ -2694,7 +2944,10 @@
                     '<strong style="font-size:15px; color:#2b1d12;">' + escapeHtml(slot.hira.kana) + '</strong>' +
                     '<span style="font-size:12px; color:var(--muted);">(' + escapeHtml(slot.hira.romaji) + ')</span>' +
                   '</div>' +
-                  '<span style="font-size:13.5px; font-weight:700; color:#5c3818; white-space:nowrap;">' + escapeHtml(slot.hira.ko) + '</span>' +
+                  '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                    '<span style="font-size:13.5px; font-weight:700; color:#5c3818; white-space:nowrap;">' + escapeHtml(slot.hira.ko) + '</span>' +
+                    '<button type="button" class="del-btn" data-tts-ja-hira="' + sIdx + '" title="일본어 원어민 발음 듣기">🔊</button>' +
+                  '</div>' +
                 '</div>' +
                 '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; border-top:1px dashed #eadcc6; padding-top:5px;">' +
                   '<div style="display:flex; align-items:center; gap:7px; min-width:0;">' +
@@ -2702,11 +2955,31 @@
                     '<strong style="font-size:15px; color:#2b1d12;">' + escapeHtml(slot.kata.kana) + '</strong>' +
                     '<span style="font-size:12px; color:var(--muted);">(' + escapeHtml(slot.kata.romaji) + ')</span>' +
                   '</div>' +
-                  '<span style="font-size:13.5px; font-weight:700; color:#5c3818; white-space:nowrap;">' + escapeHtml(slot.kata.ko) + '</span>' +
+                  '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                    '<span style="font-size:13.5px; font-weight:700; color:#5c3818; white-space:nowrap;">' + escapeHtml(slot.kata.ko) + '</span>' +
+                    '<button type="button" class="del-btn" data-tts-ja-kata="' + sIdx + '" title="일본어 원어민 발음 듣기">🔊</button>' +
+                  '</div>' +
                 '</div>' +
               '</li>'
             );
           }).join("");
+
+          japaneseListEl.querySelectorAll("[data-tts-ja-hira]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const sIdx = Number(btn.getAttribute("data-tts-ja-hira"));
+              if (currentJapaneseSet[sIdx]) {
+                speakText(currentJapaneseSet[sIdx].hira.kana, "ja-JP");
+              }
+            });
+          });
+          japaneseListEl.querySelectorAll("[data-tts-ja-kata]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const sIdx = Number(btn.getAttribute("data-tts-ja-kata"));
+              if (currentJapaneseSet[sIdx]) {
+                speakText(currentJapaneseSet[sIdx].kata.kana, "ja-JP");
+              }
+            });
+          });
         }
       }
 
@@ -2818,6 +3091,20 @@
         const text = inp.value.trim();
         if (!text) return;
         inp.value = "";
+
+        // 3. 명령창 '메모: ...' 입력 시 Keep 노트에 즉시 저장
+        const memoMatch = text.match(/^메모\s*[:：]\s*(.+)$/);
+        if (memoMatch && memoMatch[1]) {
+          const memoBody = memoMatch[1].trim();
+          if (!Array.isArray(appData.keepItems)) appData.keepItems = [];
+          appData.keepItems.unshift(memoBody);
+          saveStateData();
+          renderRightPanel();
+          actors[0].bubble = "💡 Keep 노트에 메모 저장 완료!";
+          actors[0].bubbleUntil = performance.now() + 2800;
+          showToast("💡 Keep 노트에 '" + memoBody + "' 메모가 추가되었습니다.");
+          return;
+        }
 
         if (text.indexOf("탕비실") !== -1) selectZone("pantry");
         else if (text.indexOf("메일") !== -1 || text.toLowerCase().indexOf("gmail") !== -1) selectZone("gmail");
@@ -2963,6 +3250,7 @@
         buildPins();
         resizeCanvas();
         selectZone(appData.activeZone || "hq", true);
+        fetchSeoulWeather();
         const startA = findNearestWalkable(-0.95, 0.78);
         const startB = findNearestWalkable(0.92, 0.78);
         actors[0].gx = startA.gx;
