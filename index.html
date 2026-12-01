@@ -893,8 +893,7 @@
           facingLeft: false,
           walkPhase: 0,
           bubble: "",
-          bubbleUntil: 0,
-          nextRoamAt: 450
+          nextRoamAt: 2200
         },
         {
           id: "4everbae",
@@ -906,7 +905,7 @@
           walkPhase: 1.4,
           bubble: "",
           bubbleUntil: 0,
-          nextRoamAt: 1150
+          nextRoamAt: 3600
         }
       ];
 
@@ -921,9 +920,9 @@
           actor.bubble = speechText;
           actor.bubbleUntil = performance.now() + 2600;
         }
-        if (Math.abs(safe.gx - startPt.gx) < 0.05 && Math.abs(safe.gy - startPt.gy) < 0.05) {
-          const nudge = findNearestWalkable(safe.gx + 0.35, safe.gy + 0.25);
-          actor.waypoints = computePath(actor.gx, actor.gy, nudge.gx, nudge.gy);
+        if (Math.hypot(safe.gx - startPt.gx, safe.gy - startPt.gy) < 0.12) {
+          const fallback = findNearestWalkable(safe.gx - 0.75, safe.gy + 0.65);
+          actor.waypoints = computePath(actor.gx, actor.gy, fallback.gx, fallback.gy);
         }
       }
 
@@ -2352,20 +2351,20 @@
                 actor.gy = target.gy;
                 actor.waypoints.shift();
               } else {
-                const speed = 2.15;
+                const speed = 2.25;
                 const step = Math.min(dist, speed * dt);
                 const nextX = actor.gx + (dx / dist) * step;
                 const nextY = actor.gy + (dy / dist) * step;
 
-                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.82)) {
+                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.8)) {
                   actor.gx = nextX;
                   actor.gy = nextY;
                 } else {
-                  const canSlideX = !isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.82);
-                  const canSlideY = !isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.82);
-                  if (canSlideX) {
+                  const slideX = !isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.8);
+                  const slideY = !isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.8);
+                  if (slideX) {
                     actor.gx = nextX;
-                  } else if (canSlideY) {
+                  } else if (slideY) {
                     actor.gy = nextY;
                   } else {
                     const finalGoal = actor.waypoints[actor.waypoints.length - 1];
@@ -2383,11 +2382,11 @@
               const pick = ZONES[zoneKeys[Math.floor(Math.random() * zoneKeys.length)]];
               const spot = idx === 0 ? pick.spots.uspecial : pick.spots["4everbae"];
               const jitter = findNearestWalkable(
-                spot.gx + (Math.random() - 0.5) * 0.55,
-                spot.gy + (Math.random() - 0.5) * 0.55
+                spot.gx + (Math.random() - 0.5) * 0.65,
+                spot.gy + (Math.random() - 0.5) * 0.65
               );
               assignActorDestination(actor, jitter.gx, jitter.gy);
-              actor.nextRoamAt = now + 4500 + Math.random() * 2500;
+              actor.nextRoamAt = now + 4200 + Math.random() * 2200;
             }
           });
 
@@ -2408,6 +2407,14 @@
         buildPins();
         resizeCanvas();
         selectZone(appData.activeZone || "hq", true);
+        const startA = findNearestWalkable(-0.95, 0.78);
+        const startB = findNearestWalkable(0.92, 0.78);
+        actors[0].gx = startA.gx;
+        actors[0].gy = startA.gy;
+        actors[1].gx = startB.gx;
+        actors[1].gy = startB.gy;
+        assignActorDestination(actors[0], -1.85, 1.35);
+        assignActorDestination(actors[1], 1.15, 0.45);
         requestAnimationFrame(loop);
       }
 
