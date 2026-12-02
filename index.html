@@ -3469,7 +3469,8 @@
         const authHeader = { Authorization: "Bearer " + accessToken };
         try {
           const [gRes, cRes, tRes] = await Promise.all([
-            fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=8&labelIds=INBOX", {
+            // 기본 받은편지함(Primary)만: 프로모션·소셜·업데이트·스팸·전체보관 메일 제외
+            fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=12&labelIds=INBOX&q=category%3Aprimary", {
               headers: authHeader
             }),
             fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=3&timeMin=" + encodeURIComponent(new Date().toISOString()), {
@@ -3489,8 +3490,17 @@
           if (gRes.ok) {
             const gJson = await gRes.json();
             const msgs = Array.isArray(gJson.messages) ? gJson.messages : [];
+            // 같은 스레드의 여러 메일은 최신 1건만 남기고 최대 8개 스레드까지만 표시
+            const seenThreadIds = {};
+            const threadMsgs = [];
+            msgs.forEach(function (m) {
+              const tid = String((m && (m.threadId || m.id)) || "");
+              if (!tid || seenThreadIds[tid] || threadMsgs.length >= 8) return;
+              seenThreadIds[tid] = true;
+              threadMsgs.push(m);
+            });
             const details = await Promise.all(
-              msgs.slice(0, 8).map(async function (m) {
+              threadMsgs.map(async function (m) {
                 const fallback = {
                   id: (m && m.id) || "",
                   threadId: (m && m.threadId) || "",
