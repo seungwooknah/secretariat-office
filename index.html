@@ -532,6 +532,75 @@
       0%, 100% { transform: translateX(-50%) scale(1); }
       50% { transform: translateX(-50%) scale(1.04); }
     }
+
+    /* === 🎂 7월 13일 생일 축하 배너 === */
+    .diorama-stage.birthday-active .break-banner {
+      top: 96px;
+    }
+
+    .birthday-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100% - 16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 15px 10px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff6d6 0%, #ffe3ef 55%, #e4efff 100%);
+      border: 2px solid #e8a13c;
+      box-shadow: 0 12px 30px rgba(180, 90, 20, 0.3);
+      text-align: center;
+      z-index: 30;
+    }
+
+    .birthday-banner[hidden] {
+      display: none;
+    }
+
+    .birthday-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #8a3b00;
+      letter-spacing: -0.3px;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    .birthday-song-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 18px;
+      background: linear-gradient(135deg, #e5537a, #d63b2f);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      font-family: inherit;
+      box-shadow: 0 6px 14px rgba(198, 56, 72, 0.35);
+      cursor: pointer;
+      animation: birthdayGlow 1.8s infinite ease-in-out;
+    }
+
+    .birthday-song-btn:active {
+      transform: scale(0.97);
+    }
+
+    .birthday-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8a4b13;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    @keyframes birthdayGlow {
+      0%, 100% { box-shadow: 0 6px 14px rgba(198, 56, 72, 0.35); }
+      50% { box-shadow: 0 6px 20px rgba(198, 56, 72, 0.68); }
+    }
   </style>
 </head>
 <body>
@@ -553,6 +622,11 @@
           <div class="break-banner" id="breakBanner">
             <span id="breakBannerText">☕ 휴식 중 · 15:00</span>
             <button type="button" class="del-btn" id="btnStopBreakBanner">종료</button>
+          </div>
+          <div class="birthday-banner" id="birthdayBanner" role="status" aria-live="polite" hidden>
+            <div class="birthday-title">🎂 승욱님 생일 축하합니다! 🎉</div>
+            <button type="button" class="birthday-song-btn" id="btnBirthdaySong">🎵 생일축하송 듣기</button>
+            <div class="birthday-hint" id="birthdayHint">7월 13일, 오늘 하루도 행복하게 보내세요!</div>
           </div>
           <canvas id="officeCanvas"></canvas>
           <div class="pin-layer" id="pinLayer"></div>
@@ -1341,6 +1415,178 @@
           });
         } catch (e) {}
       }
+
+      // === 🎂 7월 13일 생일 축하 (매년 7월 13일 07:00 이후 자동 표시·재생) ===
+      // - 배너는 7월 13일 07:00부터 자정까지 표시됩니다.
+      // - 생일축하송은 연 1회 자동 재생을 시도하고, 브라우저가 자동재생을 막으면
+      //   배너의 버튼(또는 화면 첫 터치)으로 바로 들을 수 있게 안내합니다.
+      const BIRTHDAY_SONG_SRC = "./birthday-song.mp4";
+      const BIRTHDAY_MONTH = 7;        // 1~12
+      const BIRTHDAY_DATE = 13;
+      const BIRTHDAY_START_HOUR = 7;   // 07:00 이후
+      const BIRTHDAY_PLAYED_YEAR_KEY = "uspecial_4everbae_birthday_played_year";
+      const BIRTHDAY_CHECK_INTERVAL_MS = 30 * 1000;
+      const BIRTHDAY_HINT_DEFAULT = "7월 13일, 오늘 하루도 행복하게 보내세요!";
+      const BIRTHDAY_HINT_BLOCKED = "🔇 자동재생이 막혀 있어요 · 화면을 한 번 터치하면 생일축하송이 흘러나옵니다";
+      const BIRTHDAY_HINT_PLAYING = "🎶 생일축하송이 흘러나오고 있어요!";
+
+      let birthdayAudio = null;
+      let birthdayAutoAttempted = false;
+      let birthdayTapArmed = false;
+      let birthdayCelebrating = false;
+
+      function getBirthdayAudio() {
+        if (!birthdayAudio) {
+          try {
+            birthdayAudio = new Audio(BIRTHDAY_SONG_SRC);
+            birthdayAudio.preload = "auto";
+            birthdayAudio.setAttribute("playsinline", "");
+          } catch (e) {
+            birthdayAudio = null;
+          }
+        }
+        return birthdayAudio;
+      }
+
+      function isBirthdayCelebrationTime(now) {
+        const d = now || new Date();
+        return d.getMonth() === BIRTHDAY_MONTH - 1 &&
+          d.getDate() === BIRTHDAY_DATE &&
+          d.getHours() >= BIRTHDAY_START_HOUR;
+      }
+
+      function birthdayPlayedYear() {
+        try {
+          const n = parseInt(localStorage.getItem(BIRTHDAY_PLAYED_YEAR_KEY) || "0", 10);
+          return isFinite(n) ? n : 0;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function markBirthdayPlayed(year) {
+        try {
+          localStorage.setItem(BIRTHDAY_PLAYED_YEAR_KEY, String(year));
+        } catch (e) {}
+      }
+
+      function setBirthdayHint(text) {
+        const hint = document.getElementById("birthdayHint");
+        if (hint) hint.textContent = text;
+      }
+
+      function setBirthdayButtonLabel(blocked) {
+        const btn = document.getElementById("btnBirthdaySong");
+        if (btn) btn.textContent = blocked ? "🎂 터치해서 생일축하송 듣기" : "🎵 생일축하송 듣기";
+      }
+
+      function disarmBirthdayTap() {
+        if (!birthdayTapArmed) return;
+        birthdayTapArmed = false;
+        document.removeEventListener("pointerdown", onBirthdayFirstTap, true);
+        document.removeEventListener("keydown", onBirthdayFirstTap, true);
+        setBirthdayButtonLabel(false);
+        setBirthdayHint(BIRTHDAY_HINT_DEFAULT);
+      }
+
+      function armBirthdayTap() {
+        if (birthdayTapArmed || !birthdayCelebrating) return;
+        birthdayTapArmed = true;
+        document.addEventListener("pointerdown", onBirthdayFirstTap, true);
+        document.addEventListener("keydown", onBirthdayFirstTap, true);
+        setBirthdayButtonLabel(true);
+        setBirthdayHint(BIRTHDAY_HINT_BLOCKED);
+      }
+
+      // 배너 버튼 밖의 첫 터치/키 입력으로 생일축하송을 재생합니다.
+      function onBirthdayFirstTap(ev) {
+        if (!birthdayCelebrating) {
+          disarmBirthdayTap();
+          return;
+        }
+        const banner = document.getElementById("birthdayBanner");
+        if (banner && ev.target && banner.contains(ev.target)) return;
+        disarmBirthdayTap();
+        playBirthdaySong("tap");
+      }
+
+      // 음원을 처음부터 재생합니다. 성공하면 올해 재생 완료로 기록합니다.
+      function playBirthdaySong(reason) {
+        const audio = getBirthdayAudio();
+        if (!audio) {
+          setBirthdayHint("⚠️ 생일축하송을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+          return false;
+        }
+        try {
+          audio.muted = false;
+          audio.volume = 1;
+          try {
+            audio.currentTime = 0;
+          } catch (e) {}
+          const played = audio.play();
+          if (played && typeof played.then === "function") {
+            played.then(function () {
+              markBirthdayPlayed(new Date().getFullYear());
+              disarmBirthdayTap();
+              setBirthdayHint(BIRTHDAY_HINT_PLAYING);
+              setTimeout(function () {
+                if (birthdayCelebrating && !birthdayTapArmed) setBirthdayHint(BIRTHDAY_HINT_DEFAULT);
+              }, 4000);
+            }).catch(function () {
+              // 자동재생 차단(NotAllowedError 등) → 첫 터치로 들을 수 있게 준비합니다.
+              if (birthdayCelebrating) armBirthdayTap();
+              else setBirthdayHint("⚠️ 생일축하송을 재생하지 못했어요. 버튼을 한 번 더 눌러 주세요.");
+            });
+          } else {
+            markBirthdayPlayed(new Date().getFullYear());
+            disarmBirthdayTap();
+            setBirthdayHint(BIRTHDAY_HINT_PLAYING);
+          }
+          return true;
+        } catch (e) {
+          if (birthdayCelebrating) armBirthdayTap();
+          return false;
+        }
+      }
+
+      // 페이지 로드·탭 복귀·30초 타이머마다 호출해 07:00을 넘기는 순간을 놓치지 않습니다.
+      function checkBirthdayCelebration() {
+        const now = new Date();
+        const active = isBirthdayCelebrationTime(now);
+        birthdayCelebrating = active;
+
+        const banner = document.getElementById("birthdayBanner");
+        if (banner) {
+          banner.hidden = !active;
+          banner.setAttribute("aria-hidden", active ? "false" : "true");
+        }
+        const stageEl = document.getElementById("dioramaStage");
+        if (stageEl) stageEl.classList.toggle("birthday-active", active);
+
+        if (!active) {
+          disarmBirthdayTap();
+          return;
+        }
+        const year = now.getFullYear();
+        if (!birthdayAutoAttempted && birthdayPlayedYear() !== year) {
+          birthdayAutoAttempted = true;
+          if (!playBirthdaySong("auto")) armBirthdayTap();
+        }
+      }
+
+      const btnBirthdaySong = document.getElementById("btnBirthdaySong");
+      if (btnBirthdaySong) {
+        btnBirthdaySong.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          disarmBirthdayTap();
+          playBirthdaySong("manual");
+        });
+      }
+      checkBirthdayCelebration();
+      setInterval(checkBirthdayCelebration, BIRTHDAY_CHECK_INTERVAL_MS);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) checkBirthdayCelebration();
+      });
 
       function isBreakRunning() {
         return breakEndAt > 0 && !breakFinished;
