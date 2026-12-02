@@ -267,6 +267,18 @@
 
     .briefing-row:last-child { border-bottom: none; }
 
+    /* 라벨은 단어 중간에서 쪼개지지 않게, 값은 남은 폭에서 줄어들며 말줄임되게 */
+    .briefing-label {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .briefing-row > strong {
+      min-width: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
     .gmail-row {
       text-decoration: none;
       color: inherit;
@@ -590,7 +602,7 @@
   </div>
 
   <!-- 연동 설정: Apps Script 웹앱(자동 동기화) 우선, Google OAuth Client ID는 선택(대체) -->
-  <div class="modal-backdrop" id="oauthModal">
+  <div class="modal-backdrop" id="oauthModal" role="dialog" aria-modal="true" aria-label="연동 설정">
     <div class="modal-card">
       <div class="card-header-row">
         <h3 class="card-title">⚙️ 연동 설정</h3>
@@ -825,6 +837,7 @@
         gasKey: "",
         activeZone: "hq",
         lastSyncText: "대기 중",
+        gmailSynced: false,
         gmailSummary: "연동 시 최신 수신 메일 표시",
         gmailItems: [
           "받은편지함 연동 대기 중 · Google 연동 시 최신 메일 제목과 발신자가 표시됩니다."
@@ -1181,6 +1194,9 @@
       const BREAK_DURATION_SEC = 15 * 60;
       let breakRemainingSec = 0;
       let breakIntervalId = null;
+      // 휴식 종료 절대 시각(ms). 카운터를 1씩 빼는 대신 이 값에서 남은 시간을 매번 계산해
+      // 백그라운드/절전으로 인터벌이 멈췄다 돌아와도 실제 경과 시간과 어긋나지 않게 합니다.
+      let breakEndAt = 0;
       let breakFinished = false;
       let replySpeechTimer = null;
 
@@ -1277,11 +1293,21 @@
         } catch (e) {}
       }
 
+      function isBreakRunning() {
+        return breakEndAt > 0 && !breakFinished;
+      }
+
+      // 마감 시각 기준으로 남은 초를 다시 계산합니다(내림/올림 오차로 15:00이 14:59로 보이지 않도록 ceil).
+      function syncBreakRemaining() {
+        breakRemainingSec = Math.max(0, Math.ceil((breakEndAt - Date.now()) / 1000));
+        return breakRemainingSec;
+      }
+
       function updateBreakUI() {
         const banner = document.getElementById("breakBanner");
         const bannerText = document.getElementById("breakBannerText");
         if (banner && bannerText) {
-          if (breakIntervalId !== null) {
+          if (isBreakRunning()) {
             banner.classList.add("active");
             banner.classList.remove("done");
             bannerText.textContent = "☕ 탕비실 휴식 중 · 남은 시간 " + formatSecondsMMSS(breakRemainingSec);
@@ -1302,6 +1328,7 @@
           clearInterval(breakIntervalId);
           breakIntervalId = null;
         }
+        breakEndAt = 0;
         breakRemainingSec = 0;
         breakFinished = false;
         updateBreakUI();
@@ -1310,33 +1337,44 @@
         }
       }
 
+      function finishBreakTimer() {
+        if (breakIntervalId !== null) {
+          clearInterval(breakIntervalId);
+          breakIntervalId = null;
+        }
+        breakEndAt = 0;
+        breakRemainingSec = 0;
+        breakFinished = true;
+        unlockAudioContext();
+        playPantryBellChime();
+        updateBreakUI();
+        showToast("🔔 15분 휴식이 끝났어요! 자리로 복귀할 시간입니다.");
+        assignActorDestination(actors[0], ZONES.hq.spots.uspecial.gx, ZONES.hq.spots.uspecial.gy, "🔔 15분 휴식 끝! 다시 집중해 볼까요?");
+        assignActorDestination(actors[1], ZONES.hq.spots["4everbae"].gx, ZONES.hq.spots["4everbae"].gy, "💪 복귀 완료! 화이팅해요!");
+      }
+
+      function tickBreakTimer() {
+        if (!isBreakRunning()) return;
+        if (syncBreakRemaining() <= 0) {
+          finishBreakTimer();
+          return;
+        }
+        updateBreakUI();
+      }
+
       function startBreakTimer() {
         if (breakIntervalId !== null) {
           clearInterval(breakIntervalId);
           breakIntervalId = null;
         }
         breakFinished = false;
+        // 마감 시각을 먼저 확정하고, 타이머 상태를 만든 뒤 UI를 그립니다.
+        // (예전에는 updateBreakUI()가 breakIntervalId를 보기 전에 호출돼 1초 동안 배너가 숨었습니다.)
+        breakEndAt = Date.now() + BREAK_DURATION_SEC * 1000;
         breakRemainingSec = BREAK_DURATION_SEC;
         playChimeSound(false);
+        breakIntervalId = setInterval(tickBreakTimer, 1000);
         updateBreakUI();
-
-        breakIntervalId = setInterval(function () {
-          breakRemainingSec -= 1;
-          if (breakRemainingSec <= 0) {
-            clearInterval(breakIntervalId);
-            breakIntervalId = null;
-            breakRemainingSec = 0;
-            breakFinished = true;
-            unlockAudioContext();
-            playPantryBellChime();
-            updateBreakUI();
-            showToast("🔔 15분 휴식이 끝났어요! 자리로 복귀할 시간입니다.");
-            assignActorDestination(actors[0], ZONES.hq.spots.uspecial.gx, ZONES.hq.spots.uspecial.gy, "🔔 15분 휴식 끝! 다시 집중해 볼까요?");
-            assignActorDestination(actors[1], ZONES.hq.spots["4everbae"].gx, ZONES.hq.spots["4everbae"].gy, "💪 복귀 완료! 화이팅해요!");
-          } else {
-            updateBreakUI();
-          }
-        }, 1000);
       }
 
       function triggerCoffeeBreakDialogueAndTimer() {
@@ -2889,6 +2927,9 @@
       let lastAuthRefreshAt = 0;
       let lastGoogleSyncAt = 0;
       let needsReauth = false;
+      // 같은 설정(gasUrl|gasKey)으로는 비밀 키 불일치 토스트를 한 번만 보여 줍니다.
+      // 자동 동기화가 60초마다 같은 토스트를 다시 띄우지 않도록 하는 장치입니다.
+      let lastUnauthorizedNoticeKey = "";
 
       function initGoogleAuth(forcePrompt) {
         const cid = (appData.clientId || "").trim();
@@ -3020,18 +3061,20 @@
             '</div>' +
             '<div class="briefing-box">' +
               '<a class="briefing-row gmail-hq-row" href="#gmail" data-goto-gmail="1" title="Gmail 받은편지함으로 이동">' +
-                '<span>📧 최근 Gmail' + (showUnreadPill ? ' <span class="gmail-unread-pill">안 읽음 ' + gmailUnread + '건</span>' : '') + '</span>' +
+                '<span class="briefing-label">📧 최근 Gmail' + (showUnreadPill ? ' <span class="gmail-unread-pill">안 읽음 ' + gmailUnread + '건</span>' : '') + '</span>' +
                 '<strong>' + escapeHtml(appData.gmailSummary) + ' ↗</strong>' +
               '</a>' +
-              '<div class="briefing-row"><span>📅 다가오는 일정</span><strong>' + escapeHtml(appData.calendarSummary) + '</strong></div>' +
-              '<div class="briefing-row"><span>✅ 진행 중 Tasks</span><strong>' + escapeHtml(appData.tasksSummary) + '</strong></div>' +
-              '<div class="briefing-row"><span>💡 Keep 메모</span><strong>' + escapeHtml((appData.keepItems && appData.keepItems[0]) || "메모 대기 중") + '</strong></div>' +
+              '<div class="briefing-row"><span class="briefing-label">📅 다가오는 일정</span><strong>' + escapeHtml(appData.calendarSummary) + '</strong></div>' +
+              '<div class="briefing-row"><span class="briefing-label">✅ 진행 중 Tasks</span><strong>' + escapeHtml(appData.tasksSummary) + '</strong></div>' +
+              '<div class="briefing-row"><span class="briefing-label">💡 Keep 메모</span><strong>' + escapeHtml((appData.keepItems && appData.keepItems[0]) || "메모 대기 중") + '</strong></div>' +
               '<div style="font-size:12px; color:var(--muted);">마지막 동기화: ' + escapeHtml(appData.lastSyncText) + ' · 캐릭터를 클릭하면 오늘 브리핑을 말해줘요!</div>' +
             '</div>';
         } else if (zk === "gmail") {
           const gList = Array.isArray(appData.gmailItems) ? appData.gmailItems : [];
           const gmailRowsHtml = gList.length === 0
-            ? '<div class="briefing-row"><span>받은편지함 연동 대기 중입니다.</span></div>'
+            ? '<div class="briefing-row"><span>' + (appData.gmailSynced
+                ? "받은편지함(기본)이 비어 있습니다."
+                : "받은편지함 연동 대기 중입니다.") + '</span></div>'
             : gList.map(function (item, idx) {
                 // 예전 localStorage 데이터(문자열)도 그대로 보여준다.
                 if (item && typeof item === "object") {
@@ -3094,7 +3137,7 @@
               '</form>' +
             '</div>';
         } else if (zk === "pantry") {
-          if (breakIntervalId !== null) {
+          if (isBreakRunning()) {
             summaryHtml =
               '<div class="briefing-box">' +
                 '<div class="briefing-row">' +
@@ -3344,7 +3387,14 @@
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ key: key, action: "all" })
           });
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          if (!res.ok) {
+            // 조용한 자동 동기화에서도 화면 상태는 반드시 갱신합니다(토스트는 수동일 때만).
+            appData.lastSyncText = "⚠️ 응답 오류 (HTTP " + res.status + ")";
+            saveStateData();
+            renderRightPanel();
+            if (!silent) showToast("⚠️ Apps Script 응답 오류 (HTTP " + res.status + ") · 배포 상태를 확인해 주세요.");
+            return false;
+          }
           const data = await res.json();
 
           if (!data || data.ok !== true) {
@@ -3353,7 +3403,12 @@
               appData.lastSyncText = "🔒 비밀 키 불일치 · 설정 확인";
               saveStateData();
               renderRightPanel();
-              showToast("🔒 Apps Script 비밀 키가 일치하지 않습니다.");
+              // 자동 동기화(60초)에서는 같은 설정에 대해 한 번만, 수동 동기화에서는 항상 알립니다.
+              const noticeKey = url + "|" + key;
+              if (!silent || noticeKey !== lastUnauthorizedNoticeKey) {
+                showToast("🔒 Apps Script 비밀 키가 일치하지 않습니다.");
+              }
+              lastUnauthorizedNoticeKey = noticeKey;
             } else {
               appData.lastSyncText = "⚠️ Apps Script 응답 오류";
               saveStateData();
@@ -3365,6 +3420,7 @@
 
           let unreadCount = 0;
           if (Array.isArray(data.gmail)) {
+            appData.gmailSynced = true;
             appData.gmailItems = data.gmail.map(function (item) {
               const threadId = String(((item && (item.threadId || item.id)) || ""));
               return {
@@ -3425,12 +3481,11 @@
           if (!silent) showToast("✅ Apps Script 동기화 완료!");
           return true;
         } catch (err) {
-          if (!silent) {
-            appData.lastSyncText = "⚠️ Apps Script 연결 실패";
-            saveStateData();
-            renderRightPanel();
-            showToast("⚠️ Apps Script 연결 실패 · 웹앱 URL과 배포 권한(모든 사용자)을 확인해 주세요.");
-          }
+          // 네트워크 단절·JSON 파싱 실패도 조용한 동기화에서 화면에 남깁니다.
+          appData.lastSyncText = "⚠️ Apps Script 연결 실패";
+          saveStateData();
+          renderRightPanel();
+          if (!silent) showToast("⚠️ Apps Script 연결 실패 · 웹앱 URL과 배포 권한(모든 사용자)을 확인해 주세요.");
           return false;
         }
       }
@@ -3539,6 +3594,7 @@
               handleGoogleAuthExpired();
               return;
             }
+            appData.gmailSynced = true;
             appData.gmailItems = details.filter(function (item) { return item !== null; });
             const unreadCount = appData.gmailItems.filter(function (item) { return item.unread; }).length;
             appData.gmailSummary = appData.gmailItems.length > 0
@@ -3551,8 +3607,12 @@
             appData.calendarSummary = evs[0] ? (evs[0].summary || "예정된 일정 있음") : "오늘 예정 일정 없음";
             appData.calendarItems = evs.length > 0
               ? evs.slice(0, 3).map(function (ev) {
-                  const startStr = (ev.start && (ev.start.dateTime || ev.start.date)) || "";
-                  const timeLabel = startStr ? startStr.replace("T", " ").slice(0, 16) : "";
+                  // OAuth 응답의 dateTime은 UTC(Z)/오프셋이므로 로컬(KST) 시각으로 변환해 표시합니다.
+                  const startDateTime = (ev.start && ev.start.dateTime) || "";
+                  const startDate = (ev.start && ev.start.date) || "";
+                  const timeLabel = startDateTime
+                    ? formatCalendarStart(startDateTime)
+                    : (startDate ? String(startDate).slice(0, 10) + " 종일" : "");
                   return (ev.summary || "(제목 없는 일정)") + (timeLabel ? " (" + timeLabel + ")" : "");
                 })
               : ["예정된 일정이 없습니다."];
@@ -3631,7 +3691,10 @@
         window.addEventListener(evtName, unlockAudioContext, { passive: true });
       });
       document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") unlockAudioContext();
+        if (document.visibilityState !== "visible") return;
+        unlockAudioContext();
+        // 백그라운드/절전으로 인터벌이 멈췄어도 마감 시각 기준으로 즉시 따라잡습니다.
+        if (isBreakRunning()) tickBreakTimer();
       });
 
       const btnRefreshStudy = document.getElementById("btnRefreshStudy");
@@ -3742,6 +3805,20 @@
       document.getElementById("btnCloseOAuthModal").addEventListener("click", function () {
         document.getElementById("oauthModal").classList.remove("open");
       });
+
+      // ESC 키·바깥 배경 클릭으로도 설정 모달을 닫을 수 있게 합니다(모바일에서 ✕ 누르기 편하도록).
+      (function () {
+        const oauthModalEl = document.getElementById("oauthModal");
+        if (!oauthModalEl) return;
+        oauthModalEl.addEventListener("click", function (e) {
+          if (e.target === oauthModalEl) oauthModalEl.classList.remove("open");
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" || e.key === "Esc") {
+            if (oauthModalEl.classList.contains("open")) oauthModalEl.classList.remove("open");
+          }
+        });
+      })();
 
       document.getElementById("btnSaveGas").addEventListener("click", function () {
         const url = document.getElementById("gasUrlInput").value.trim();
