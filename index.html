@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:; manifest-src 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://script.google.com https://script.googleusercontent.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:; manifest-src 'self';" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -450,6 +450,8 @@
     .modal-card {
       width: 100%;
       max-width: 440px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
       background: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 22px;
@@ -579,7 +581,7 @@
             <span><span class="live-dot"></span>개방형 회의실 · 5개 독립 방</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="pill-btn" id="btnResetLocalStorage" title="공용 기기 사용 후 저장된 로컬 데이터 초기화">🗑️ 캐시 초기화</button>
-              <button type="button" class="pill-btn" id="btnOpenOAuthModal">⚙️ Google 연동 설정</button>
+              <button type="button" class="pill-btn" id="btnOpenOAuthModal">⚙️ 연동 설정</button>
             </div>
           </div>
         </section>
@@ -587,26 +589,63 @@
     </div>
   </div>
 
-  <!-- 1회 Google OAuth Client ID 등록 모달 -->
+  <!-- 연동 설정: Apps Script 웹앱(자동 동기화) 우선, Google OAuth Client ID는 선택(대체) -->
   <div class="modal-backdrop" id="oauthModal">
     <div class="modal-card">
       <div class="card-header-row">
-        <h3 class="card-title">🔐 Google Workspace 1회 연동</h3>
+        <h3 class="card-title">⚙️ 연동 설정</h3>
         <button type="button" class="del-btn" id="btnCloseOAuthModal">✕</button>
       </div>
       <p class="card-desc">
-        매시간 임시 토큰을 입력할 필요 없이 Google Cloud OAuth <strong>Client ID</strong>를 1회만 등록하면 자동 로그인 및 백그라운드 갱신이 작동합니다.
+        Apps Script 웹앱 주소와 비밀 키를 <strong>한 번만</strong> 저장해 두면, 앱을 열 때마다 <strong>버튼 없이 자동으로</strong> Gmail · 일정 · 할 일이 갱신됩니다.
       </p>
-      <input
-        type="text"
-        class="text-input"
-        id="clientIdInput"
-        placeholder="예: 1234567890-xxxx.apps.googleusercontent.com"
-        autocomplete="off"
-      />
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="small-btn" style="flex:1;" id="btnSaveClientId">저장 후 Google 로그인</button>
+
+      <div style="background:#fbf7f0; border:1.5px solid #eadcc6; border-radius:13px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:13.5px; font-weight:800; color:var(--wood);">⚡ Apps Script 웹앱 연동 (자동 동기화 · 버튼 불필요)</div>
+        <input
+          type="url"
+          class="text-input"
+          id="gasUrlInput"
+          placeholder="https://script.google.com/macros/s/..../exec"
+          autocomplete="off"
+          spellcheck="false"
+          style="width:100%;"
+        />
+        <input
+          type="password"
+          class="text-input"
+          id="gasKeyInput"
+          placeholder="비밀 키 (Apps Script의 SECRET_KEY)"
+          autocomplete="new-password"
+          spellcheck="false"
+          style="width:100%;"
+        />
+        <button type="button" class="small-btn" id="btnSaveGas" style="width:100%;">저장하고 바로 동기화</button>
+        <div style="font-size:11.5px; color:var(--muted); line-height:1.6;">
+          · 웹앱 URL: script.google.com → 내 프로젝트 → <strong>[배포]</strong> → 웹 앱의 <strong>/exec</strong> 주소<br />
+          · 비밀 키: Apps Script 코드 맨 위 <strong>SECRET_KEY</strong> 값<br />
+          · 저장 후 <strong>60초마다</strong> · 화면으로 돌아올 때 자동 갱신 (클릭 불필요)
+        </div>
       </div>
+
+      <details style="margin-top:4px;">
+        <summary style="cursor:pointer; font-size:12.5px; font-weight:800; color:var(--muted);">Google OAuth Client ID (선택 · Apps Script 없이 쓸 때만)</summary>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+          <p class="card-desc" style="margin:0;">
+            Apps Script를 쓰지 않고 Google Cloud OAuth <strong>Client ID</strong>로 직접 연결하려면 아래에 등록하세요.
+          </p>
+          <input
+            type="text"
+            class="text-input"
+            id="clientIdInput"
+            placeholder="예: 1234567890-xxxx.apps.googleusercontent.com"
+            autocomplete="off"
+            spellcheck="false"
+            style="width:100%;"
+          />
+          <button type="button" class="small-btn" id="btnSaveClientId" style="width:100%;">저장 후 Google 로그인</button>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -782,6 +821,8 @@
 
       const defaultStateData = {
         clientId: "",
+        gasUrl: "",
+        gasKey: "",
         activeZone: "hq",
         lastSyncText: "대기 중",
         gmailSummary: "연동 시 최신 수신 메일 표시",
@@ -2899,6 +2940,26 @@
           .replace(/"/g, "&quot;");
       }
 
+      // "홍길동 <hong@example.com>" → "홍길동"
+      function cleanFrom(rawFrom) {
+        const s = String(rawFrom || "").trim();
+        if (!s) return "";
+        const withoutAngle = s.replace(/<[^>]*>/g, "").trim();
+        return withoutAngle || s;
+      }
+
+      function pad2(n) {
+        return (n < 10 ? "0" : "") + n;
+      }
+
+      // Apps Script가 주는 ISO 시각 → "MM-DD HH:mm" (기기 현지 시각)
+      function formatCalendarStart(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        return pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
       // gmailItems는 새 구조({ id, threadId, subject, from, unread })와
       // 예전 문자열 배열을 모두 받아들인다.
       function getGmailUnreadCount() {
@@ -3266,6 +3327,141 @@
         }
       }
 
+      // ⚡ Apps Script 웹앱(/exec)에서 Gmail · Calendar · Tasks를 한 번에 받아온다.
+      //    - Content-Type: text/plain 으로 보내 CORS preflight를 피한다.
+      //    - 배포 스크립트(secretariat-apps-script.gs) 응답 형식: { ok, gmail[], calendar[], tasks[], notes? }
+      async function fetchFromAppsScript(options) {
+        const silent = !!(options && options.silent);
+        const url = String(appData.gasUrl || "").trim();
+        const key = String(appData.gasKey || "").trim();
+        if (!url || !key) return false;
+        if (!silent) showToast("🔄 Apps Script에서 Gmail · 일정 · 할 일 동기화 중...");
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            redirect: "follow",
+            cache: "no-store",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ key: key, action: "all" })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+
+          if (!data || data.ok !== true) {
+            const errCode = data && data.error ? String(data.error) : "";
+            if (errCode === "unauthorized") {
+              appData.lastSyncText = "🔒 비밀 키 불일치 · 설정 확인";
+              saveStateData();
+              renderRightPanel();
+              showToast("🔒 Apps Script 비밀 키가 일치하지 않습니다.");
+            } else {
+              appData.lastSyncText = "⚠️ Apps Script 응답 오류";
+              saveStateData();
+              renderRightPanel();
+              if (!silent) showToast("⚠️ Apps Script 응답 오류 · 배포 상태를 확인해 주세요.");
+            }
+            return false;
+          }
+
+          let unreadCount = 0;
+          if (Array.isArray(data.gmail)) {
+            appData.gmailItems = data.gmail.map(function (item) {
+              const threadId = String(((item && (item.threadId || item.id)) || ""));
+              return {
+                id: String((item && item.id) || ""),
+                threadId: threadId,
+                subject: (item && item.subject) || "(제목 없음)",
+                from: cleanFrom(item && item.from) || "발신자 미상",
+                unread: !!(item && item.unread)
+              };
+            });
+            unreadCount = appData.gmailItems.filter(function (item) { return item.unread; }).length;
+            appData.gmailSummary = appData.gmailItems.length > 0
+              ? "받은편지함 최신 " + appData.gmailItems.length + "건" + (unreadCount > 0 ? " (안 읽음 " + unreadCount + "건)" : "")
+              : "새 수신 메일 없음";
+          }
+
+          if (Array.isArray(data.calendar)) {
+            const evs = data.calendar;
+            appData.calendarItems = evs.length > 0
+              ? evs.map(function (ev) {
+                  const title = (ev && ev.title) || "(제목 없는 일정)";
+                  if (ev && ev.allDay) {
+                    const dayStr = String(ev.start || "").slice(0, 10);
+                    return title + (dayStr ? " (" + dayStr + " 종일)" : " (종일)");
+                  }
+                  const timeLabel = formatCalendarStart(ev && ev.start);
+                  const locLabel = (ev && ev.location) ? " · " + ev.location : "";
+                  return title + (timeLabel ? " (" + timeLabel + ")" : "") + locLabel;
+                })
+              : ["예정된 일정이 없습니다."];
+            appData.calendarSummary = evs[0]
+              ? ((evs[0].title || "예정된 일정 있음") + (evs[0].allDay ? " (종일)" : (formatCalendarStart(evs[0].start) ? " (" + formatCalendarStart(evs[0].start) + ")" : "")))
+              : "오늘 예정 일정 없음";
+          }
+
+          if (Array.isArray(data.tasks)) {
+            const taskTitles = data.tasks.map(function (t) {
+              return String((t && t.title) || "").trim();
+            }).filter(function (t) { return !!t; });
+            if (taskTitles.length > 0) {
+              appData.tasksItems = taskTitles;
+              appData.tasksSummary = taskTitles[0];
+            } else {
+              appData.tasksItems = ["완료되지 않은 할 일이 없습니다."];
+              appData.tasksSummary = "남은 할 일 없음";
+              if (data.notes && data.notes.tasks) {
+                appData.tasksItems = [String(data.notes.tasks)];
+              }
+            }
+          }
+
+          const nowGas = new Date();
+          appData.lastSyncText = pad2(nowGas.getHours()) + ":" + pad2(nowGas.getMinutes());
+          lastGoogleSyncAt = Date.now();
+          needsReauth = false;
+          saveStateData();
+          renderRightPanel();
+          if (!silent) showToast("✅ Apps Script 동기화 완료!");
+          return true;
+        } catch (err) {
+          if (!silent) {
+            appData.lastSyncText = "⚠️ Apps Script 연결 실패";
+            saveStateData();
+            renderRightPanel();
+            showToast("⚠️ Apps Script 연결 실패 · 웹앱 URL과 배포 권한(모든 사용자)을 확인해 주세요.");
+          }
+          return false;
+        }
+      }
+
+      // 설정 우선순위: Apps Script(자동) > Google OAuth 토큰 > 설정 안내
+      function triggerSync(options) {
+        const silent = !!(options && options.silent);
+        const hasGas = !!(String(appData.gasUrl || "").trim() && String(appData.gasKey || "").trim());
+        if (hasGas) {
+          return fetchFromAppsScript({ silent: silent });
+        }
+        if (accessToken) {
+          return fetchGoogleWorkspaceBriefing({ silent: silent });
+        }
+        if (!silent) {
+          showToast("⚙️ 먼저 Apps Script 웹앱 주소와 비밀 키를 등록해 주세요.");
+          openSettingsModal();
+        }
+        return Promise.resolve(false);
+      }
+
+      function openSettingsModal() {
+        const gasUrlEl = document.getElementById("gasUrlInput");
+        const gasKeyEl = document.getElementById("gasKeyInput");
+        const cidEl = document.getElementById("clientIdInput");
+        if (gasUrlEl) gasUrlEl.value = appData.gasUrl || "";
+        if (gasKeyEl) gasKeyEl.value = appData.gasKey || "";
+        if (cidEl) cidEl.value = appData.clientId || "";
+        document.getElementById("oauthModal").classList.add("open");
+      }
+
       async function fetchGoogleWorkspaceBriefing(options) {
         const silent = !!(options && options.silent);
         if (!accessToken) return;
@@ -3321,7 +3517,7 @@
                     id: mJson.id || m.id || "",
                     threadId: mJson.threadId || m.threadId || "",
                     subject: (subjObj && subjObj.value) ? subjObj.value : "(제목 없음)",
-                    from: rawFrom ? (rawFrom.replace(/<.*>/, "").trim() || rawFrom) : "발신자 미상",
+                    from: cleanFrom(rawFrom) || "발신자 미상",
                     unread: labelIds.indexOf("UNREAD") !== -1
                   };
                 } catch (e) {
@@ -3377,11 +3573,11 @@
       const AUTO_SYNC_INTERVAL_MS = 60 * 1000;
       const WEATHER_REFRESH_INTERVAL_MS = 600 * 1000;
 
-      // 1분마다: 화면이 보이고 토큰이 살아 있을 때만 조용히 최신화 (토스트 없음)
+      // 1분마다: 화면이 보이고 연동이 살아 있을 때만 조용히 최신화 (토스트 없음)
       setInterval(function () {
         if (document.visibilityState !== "visible") return;
-        if (!accessToken) return;
-        fetchGoogleWorkspaceBriefing({ silent: true });
+        if (!(appData.gasUrl && appData.gasKey) && !accessToken) return;
+        triggerSync({ silent: true });
       }, AUTO_SYNC_INTERVAL_MS);
 
       // 10분마다 서울·제주 날씨 자동 새로고침
@@ -3393,9 +3589,9 @@
       // 탭/PWA가 다시 앞으로 나올 때: 30초 이상 지났으면 조용히 한 번 동기화
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState !== "visible") return;
-        if (!accessToken) return;
+        if (!(appData.gasUrl && appData.gasKey) && !accessToken) return;
         if (Date.now() - lastGoogleSyncAt < 30 * 1000) return;
-        fetchGoogleWorkspaceBriefing({ silent: true });
+        triggerSync({ silent: true });
       });
 
       // 다른 탭에서 Keep 메모·D-Day·할 일을 고치면 이 탭도 즉시 반영
@@ -3485,13 +3681,11 @@
       });
 
       document.getElementById("btnGoogleSync").addEventListener("click", function () {
-        if (accessToken) fetchGoogleWorkspaceBriefing();
-        else initGoogleAuth(needsReauth);
+        triggerSync({ silent: false });
       });
 
       document.getElementById("btnOpenOAuthModal").addEventListener("click", function () {
-        document.getElementById("clientIdInput").value = appData.clientId || "";
-        document.getElementById("oauthModal").classList.add("open");
+        openSettingsModal();
       });
 
       let resetConfirmArmed = false;
@@ -3524,7 +3718,12 @@
           } catch (e) {}
           accessToken = "";
           tokenClient = null;
+          needsReauth = false;
+          lastGoogleSyncAt = 0;
           appData = loadStateData();
+          appData.gasUrl = "";
+          appData.gasKey = "";
+          appData.clientId = "";
           selectZone("hq", true);
           showToast("🧹 로컬 저장소와 인증 정보가 깨끗하게 초기화되었습니다.");
         });
@@ -3532,6 +3731,28 @@
 
       document.getElementById("btnCloseOAuthModal").addEventListener("click", function () {
         document.getElementById("oauthModal").classList.remove("open");
+      });
+
+      document.getElementById("btnSaveGas").addEventListener("click", function () {
+        const url = document.getElementById("gasUrlInput").value.trim();
+        const key = document.getElementById("gasKeyInput").value.trim();
+        if (!url) {
+          showToast("Apps Script 웹앱 URL(/exec)을 입력해 주세요.");
+          return;
+        }
+        if (url.indexOf("https://script.google.com/macros/s/") !== 0 || url.indexOf("/exec") === -1) {
+          showToast("URL을 확인해 주세요 · https://script.google.com/macros/s/.../exec 형식입니다.");
+          return;
+        }
+        if (!key) {
+          showToast("Apps Script 비밀 키(SECRET_KEY)를 입력해 주세요.");
+          return;
+        }
+        appData.gasUrl = url;
+        appData.gasKey = key;
+        saveStateData();
+        document.getElementById("oauthModal").classList.remove("open");
+        triggerSync({ silent: false });
       });
 
       document.getElementById("btnSaveClientId").addEventListener("click", function () {
@@ -3649,6 +3870,11 @@
         fetchWeather();
         const startA = findNearestWalkable(-0.95, 0.78);
         const startB = findNearestWalkable(0.92, 0.78);
+
+        // ⚡ 무클릭 자동 동기화: 연동 정보가 저장되어 있으면 페이지를 여는 즉시 한 번 받아온다.
+        if ((appData.gasUrl && appData.gasKey) || accessToken) {
+          triggerSync({ silent: true });
+        }
         actors[0].gx = startA.gx;
         actors[0].gy = startA.gy;
         actors[1].gx = startB.gx;
