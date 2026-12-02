@@ -267,6 +267,57 @@
 
     .briefing-row:last-child { border-bottom: none; }
 
+    .gmail-row {
+      text-decoration: none;
+      color: inherit;
+      align-items: flex-start;
+    }
+
+    .gmail-row:hover, .gmail-hq-row:hover { background: #f3e7d2; border-radius: 8px; }
+
+    .gmail-row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .gmail-subject {
+      font-weight: 800;
+      color: #3b2a19;
+      font-size: 13px;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .gmail-from {
+      font-size: 11.5px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .gmail-unread-pill {
+      flex-shrink: 0;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+      white-space: nowrap;
+    }
+
+    .gmail-hq-row {
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
     .weather-chips {
       display: flex;
       flex-wrap: wrap;
@@ -663,7 +714,7 @@
           name: "Gmail",
           title: "📧 Gmail 우편 분류실",
           desc: "우편 분류함과 원목 책꽂이가 배치된 메일 브리핑 방입니다.",
-          url: "https://mail.google.com/",
+          url: "https://mail.google.com/mail/u/0/#inbox",
           linkLabel: "Gmail 열기 ↗",
           pinPos: { gx: -2.45, gy: 2.38, z: 0.25 },
           spots: {
@@ -2793,6 +2844,10 @@
 
       let accessToken = "";
       let tokenClient = null;
+      let authRefreshInFlight = false;
+      let lastAuthRefreshAt = 0;
+      let lastGoogleSyncAt = 0;
+      let needsReauth = false;
 
       function initGoogleAuth(forcePrompt) {
         const cid = (appData.clientId || "").trim();
@@ -2812,9 +2867,18 @@
               client_id: cid,
               scope: GOOGLE_SCOPES,
               callback: function (resp) {
+                const wasSilentRefresh = authRefreshInFlight;
+                authRefreshInFlight = false;
                 if (resp && resp.access_token) {
                   accessToken = resp.access_token;
-                  fetchGoogleWorkspaceBriefing();
+                  needsReauth = false;
+                  fetchGoogleWorkspaceBriefing({ silent: wasSilentRefresh });
+                } else if (wasSilentRefresh) {
+                  needsReauth = true;
+                  appData.lastSyncText = "인증 만료 · Google 재연결 필요";
+                  saveStateData();
+                  renderRightPanel();
+                  showToast("🔒 Google 인증이 만료되어 재연결이 필요합니다.");
                 } else {
                   showToast("Google 인증이 완료되지 않았습니다.");
                 }
@@ -2835,6 +2899,15 @@
           .replace(/"/g, "&quot;");
       }
 
+      // gmailItems는 새 구조({ id, threadId, subject, from, unread })와
+      // 예전 문자열 배열을 모두 받아들인다.
+      function getGmailUnreadCount() {
+        if (!Array.isArray(appData.gmailItems)) return 0;
+        return appData.gmailItems.filter(function (item) {
+          return item && typeof item === "object" && item.unread === true;
+        }).length;
+      }
+
       function renderRightPanel() {
         const zk = appData.activeZone || "hq";
         const z = ZONES[zk] || ZONES.hq;
@@ -2842,6 +2915,8 @@
 
         let summaryHtml = "";
         if (zk === "hq") {
+          const gmailUnread = getGmailUnreadCount();
+          const showUnreadPill = gmailUnread > 0 && String(appData.gmailSummary || "").indexOf("안 읽음") === -1;
           const weatherChipsHtml = WEATHER_CITIES.map(function (city) {
             const w = weatherState[city.key] || { temp: null, desc: "날씨 불러오는 중...", icon: "🌤️" };
             const valueHtml = w.temp !== null && w.temp !== undefined
@@ -2883,20 +2958,43 @@
               '</form>' +
             '</div>' +
             '<div class="briefing-box">' +
-              '<div class="briefing-row"><span>📧 최근 Gmail</span><strong>' + escapeHtml(appData.gmailSummary) + '</strong></div>' +
+              '<a class="briefing-row gmail-hq-row" href="#gmail" data-goto-gmail="1" title="Gmail 받은편지함으로 이동">' +
+                '<span>📧 최근 Gmail' + (showUnreadPill ? ' <span class="gmail-unread-pill">안 읽음 ' + gmailUnread + '건</span>' : '') + '</span>' +
+                '<strong>' + escapeHtml(appData.gmailSummary) + ' ↗</strong>' +
+              '</a>' +
               '<div class="briefing-row"><span>📅 다가오는 일정</span><strong>' + escapeHtml(appData.calendarSummary) + '</strong></div>' +
               '<div class="briefing-row"><span>✅ 진행 중 Tasks</span><strong>' + escapeHtml(appData.tasksSummary) + '</strong></div>' +
               '<div class="briefing-row"><span>💡 Keep 메모</span><strong>' + escapeHtml((appData.keepItems && appData.keepItems[0]) || "메모 대기 중") + '</strong></div>' +
               '<div style="font-size:12px; color:var(--muted);">마지막 동기화: ' + escapeHtml(appData.lastSyncText) + ' · 캐릭터를 클릭하면 오늘 브리핑을 말해줘요!</div>' +
             '</div>';
         } else if (zk === "gmail") {
-          const gList = Array.isArray(appData.gmailItems) ? appData.gmailItems : [appData.gmailSummary];
+          const gList = Array.isArray(appData.gmailItems) ? appData.gmailItems : [];
+          const gmailRowsHtml = gList.length === 0
+            ? '<div class="briefing-row"><span>받은편지함 연동 대기 중입니다.</span></div>'
+            : gList.map(function (item, idx) {
+                // 예전 localStorage 데이터(문자열)도 그대로 보여준다.
+                if (item && typeof item === "object") {
+                  const threadId = String(item.threadId || item.id || "");
+                  const href = threadId
+                    ? "https://mail.google.com/mail/u/0/#inbox/" + encodeURIComponent(threadId)
+                    : "https://mail.google.com/mail/u/0/#inbox";
+                  return (
+                    '<a class="briefing-row gmail-row" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer" title="Gmail에서 이 메일 열기">' +
+                      '<span class="gmail-row-main">' +
+                        '<span class="gmail-subject">' + (idx + 1) + '. ' + escapeHtml(item.subject || "(제목 없음)") + '</span>' +
+                        '<span class="gmail-from">' + escapeHtml(item.from || "발신자 미상") + '</span>' +
+                      '</span>' +
+                      (item.unread ? '<span class="gmail-unread-pill">안 읽음</span>' : '') +
+                    '</a>'
+                  );
+                }
+                return '<div class="briefing-row"><span>' + (idx + 1) + '. ' + escapeHtml(String(item)) + '</span></div>';
+              }).join("");
           summaryHtml =
             '<div class="briefing-box">' +
-              '<div style="font-weight:800; color:var(--wood); font-size:14px;">📥 받은편지함 목록 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
-              gList.map(function (line, idx) {
-                return '<div class="briefing-row"><span>' + (idx + 1) + '. ' + escapeHtml(line) + '</span></div>';
-              }).join("") +
+              '<div style="font-weight:800; color:var(--wood); font-size:14px;">📥 받은편지함 최신 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
+              gmailRowsHtml +
+              '<a href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener noreferrer" style="font-size:12px; color:var(--wood); font-weight:800; text-align:right; text-decoration:none;">Gmail 받은편지함 전체 열기 ↗</a>' +
             '</div>';
         } else if (zk === "tasks") {
           const tList = Array.isArray(appData.tasksItems) ? appData.tasksItems : [appData.tasksSummary];
@@ -3001,6 +3099,12 @@
                 saveStateData();
                 renderRightPanel();
               }
+            });
+          });
+          infoCard.querySelectorAll("[data-goto-gmail]").forEach(function (linkEl) {
+            linkEl.addEventListener("click", function (ev) {
+              ev.preventDefault();
+              selectZone("gmail");
             });
           });
         }
@@ -3134,51 +3238,106 @@
         }
       }
 
-      async function fetchGoogleWorkspaceBriefing() {
+      // 401: 토큰 만료 → 조용한 재발급 1회 시도, 실패하면 재연결을 분명히 알린다.
+      function handleGoogleAuthExpired() {
+        accessToken = "";
+        needsReauth = true;
+        appData.lastSyncText = "인증 만료 · Google 재연결 필요";
+        saveStateData();
+        renderRightPanel();
+
+        const cid = (appData.clientId || "").trim();
+        const nowMs = Date.now();
+        const canTrySilentRefresh = cid && tokenClient && !authRefreshInFlight && (nowMs - lastAuthRefreshAt) > 30000;
+        if (canTrySilentRefresh) {
+          authRefreshInFlight = true;
+          lastAuthRefreshAt = nowMs;
+          try {
+            tokenClient.requestAccessToken({ prompt: "" });
+            // 콜백이 끝내 오지 않아도 다음 401에서 다시 시도할 수 있게 풀어 둔다.
+            setTimeout(function () { authRefreshInFlight = false; }, 10000);
+            return;
+          } catch (e) {
+            authRefreshInFlight = false;
+          }
+        }
+        if (!authRefreshInFlight) {
+          showToast("🔒 Google 인증이 만료되어 재연결이 필요합니다.");
+        }
+      }
+
+      async function fetchGoogleWorkspaceBriefing(options) {
+        const silent = !!(options && options.silent);
         if (!accessToken) return;
-        showToast("🔄 Gmail · Calendar · Tasks 브리핑 동기화 중...");
+        if (!silent) showToast("🔄 Gmail · Calendar · Tasks 브리핑 동기화 중...");
+        const authHeader = { Authorization: "Bearer " + accessToken };
         try {
           const [gRes, cRes, tRes] = await Promise.all([
-            fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=3&q=in:inbox", {
-              headers: { Authorization: "Bearer " + accessToken }
+            fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=8&labelIds=INBOX", {
+              headers: authHeader
             }),
             fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=3&timeMin=" + encodeURIComponent(new Date().toISOString()), {
-              headers: { Authorization: "Bearer " + accessToken }
+              headers: authHeader
             }),
             fetch("https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?showCompleted=false&maxResults=5", {
-              headers: { Authorization: "Bearer " + accessToken }
+              headers: authHeader
             })
           ]);
 
+          if (gRes.status === 401 || cRes.status === 401 || tRes.status === 401) {
+            handleGoogleAuthExpired();
+            return;
+          }
+
+          let authExpired = false;
           if (gRes.ok) {
             const gJson = await gRes.json();
             const msgs = Array.isArray(gJson.messages) ? gJson.messages : [];
-            const count = msgs.length;
-            appData.gmailSummary = count > 0 ? "받은편지함 최신 메일 " + count + "건 확인됨" : "새 수신 메일 없음";
-            if (count > 0) {
-              const details = await Promise.all(
-                msgs.slice(0, 3).map(async function (m) {
-                  try {
-                    const mRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + encodeURIComponent(m.id) + "?format=metadata&metadataHeaders=Subject&metadataHeaders=From", {
-                      headers: { Authorization: "Bearer " + accessToken }
-                    });
-                    if (!mRes.ok) return "수신 메일 (ID: " + m.id + ")";
-                    const mJson = await mRes.json();
-                    const headers = (mJson.payload && Array.isArray(mJson.payload.headers)) ? mJson.payload.headers : [];
-                    const subjObj = headers.find(function (h) { return h.name === "Subject"; });
-                    const fromObj = headers.find(function (h) { return h.name === "From"; });
-                    const subj = (subjObj && subjObj.value) ? subjObj.value : "(제목 없음)";
-                    const from = (fromObj && fromObj.value) ? fromObj.value.replace(/<.*>/, "").trim() : "발신자 미상";
-                    return subj + " · " + from;
-                  } catch (e) {
-                    return "수신 메일 확인됨";
+            const details = await Promise.all(
+              msgs.slice(0, 8).map(async function (m) {
+                const fallback = {
+                  id: (m && m.id) || "",
+                  threadId: (m && m.threadId) || "",
+                  subject: "(제목 확인 실패)",
+                  from: "발신자 미상",
+                  unread: false
+                };
+                try {
+                  const mRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + encodeURIComponent(m.id) + "?format=metadata&metadataHeaders=Subject&metadataHeaders=From", {
+                    headers: authHeader
+                  });
+                  if (mRes.status === 401) {
+                    authExpired = true;
+                    return null;
                   }
-                })
-              );
-              appData.gmailItems = details;
-            } else {
-              appData.gmailItems = ["받은편지함에 새 메일이 없습니다."];
+                  if (!mRes.ok) return fallback;
+                  const mJson = await mRes.json();
+                  const headers = (mJson.payload && Array.isArray(mJson.payload.headers)) ? mJson.payload.headers : [];
+                  const subjObj = headers.find(function (h) { return h.name === "Subject"; });
+                  const fromObj = headers.find(function (h) { return h.name === "From"; });
+                  const rawFrom = fromObj && fromObj.value ? String(fromObj.value) : "";
+                  const labelIds = Array.isArray(mJson.labelIds) ? mJson.labelIds : (Array.isArray(m.labelIds) ? m.labelIds : []);
+                  return {
+                    id: mJson.id || m.id || "",
+                    threadId: mJson.threadId || m.threadId || "",
+                    subject: (subjObj && subjObj.value) ? subjObj.value : "(제목 없음)",
+                    from: rawFrom ? (rawFrom.replace(/<.*>/, "").trim() || rawFrom) : "발신자 미상",
+                    unread: labelIds.indexOf("UNREAD") !== -1
+                  };
+                } catch (e) {
+                  return fallback;
+                }
+              })
+            );
+            if (authExpired) {
+              handleGoogleAuthExpired();
+              return;
             }
+            appData.gmailItems = details.filter(function (item) { return item !== null; });
+            const unreadCount = appData.gmailItems.filter(function (item) { return item.unread; }).length;
+            appData.gmailSummary = appData.gmailItems.length > 0
+              ? "받은편지함 최신 " + appData.gmailItems.length + "건" + (unreadCount > 0 ? " (안 읽음 " + unreadCount + "건)" : "")
+              : "새 수신 메일 없음";
           }
           if (cRes.ok) {
             const cJson = await cRes.json();
@@ -3205,13 +3364,54 @@
 
           const now = new Date();
           appData.lastSyncText = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+          lastGoogleSyncAt = Date.now();
           saveStateData();
           renderRightPanel();
-          showToast("✅ Google Workspace 동기화 완료!");
+          if (!silent) showToast("✅ Google Workspace 동기화 완료!");
         } catch (err) {
-          showToast("동기화 중 네트워크 오류가 발생했습니다.");
+          if (!silent) showToast("동기화 중 네트워크 오류가 발생했습니다.");
         }
       }
+
+      // === 실시간 자동 동기화 (일정 · 이메일 · 할일 · 메모 · 날씨) ===
+      const AUTO_SYNC_INTERVAL_MS = 60 * 1000;
+      const WEATHER_REFRESH_INTERVAL_MS = 600 * 1000;
+
+      // 1분마다: 화면이 보이고 토큰이 살아 있을 때만 조용히 최신화 (토스트 없음)
+      setInterval(function () {
+        if (document.visibilityState !== "visible") return;
+        if (!accessToken) return;
+        fetchGoogleWorkspaceBriefing({ silent: true });
+      }, AUTO_SYNC_INTERVAL_MS);
+
+      // 10분마다 서울·제주 날씨 자동 새로고침
+      setInterval(function () {
+        if (document.visibilityState !== "visible") return;
+        fetchWeather();
+      }, WEATHER_REFRESH_INTERVAL_MS);
+
+      // 탭/PWA가 다시 앞으로 나올 때: 30초 이상 지났으면 조용히 한 번 동기화
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible") return;
+        if (!accessToken) return;
+        if (Date.now() - lastGoogleSyncAt < 30 * 1000) return;
+        fetchGoogleWorkspaceBriefing({ silent: true });
+      });
+
+      // 다른 탭에서 Keep 메모·D-Day·할 일을 고치면 이 탭도 즉시 반영
+      window.addEventListener("storage", function (ev) {
+        if (ev.key !== STORAGE_KEY || !ev.newValue) return;
+        const currentZone = appData.activeZone || "hq";
+        try {
+          const parsed = JSON.parse(ev.newValue);
+          if (!parsed || typeof parsed !== "object") return;
+        } catch (e) {
+          return;
+        }
+        appData = loadStateData();
+        appData.activeZone = currentZone;
+        renderRightPanel();
+      });
 
       document.querySelectorAll(".tab-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -3286,7 +3486,7 @@
 
       document.getElementById("btnGoogleSync").addEventListener("click", function () {
         if (accessToken) fetchGoogleWorkspaceBriefing();
-        else initGoogleAuth(false);
+        else initGoogleAuth(needsReauth);
       });
 
       document.getElementById("btnOpenOAuthModal").addEventListener("click", function () {
