@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261203k" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261204a" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
@@ -1062,7 +1062,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261203k",
+        src: "./diorama-bg.png?v=20261204a",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
@@ -3442,40 +3442,41 @@
         ctx.lineWidth = Math.max(0.8, faceR * 0.028);
         ctx.stroke();
 
-        // 4) 12개 눈금 — 3·6·9·12시는 길고 굵게
+        // 4) 12눈금만 남긴다 (숫자 없음) — 12·3·6·9시 자리는 짧고 또렷한 점으로 강조
         for (let t = 0; t < 12; t++) {
           const a = ((t * 30 - 90) * Math.PI) / 180;
-          const major = t % 3 === 0;
-          const r0 = major ? r * 0.74 : r * 0.84;
-          ctx.strokeStyle = major ? "#5c3b1c" : "#8a6034";
-          ctx.lineWidth = Math.max(1.2, r * (major ? 0.115 : 0.070));
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
-          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-          ctx.stroke();
+          if (t % 3 === 0) {
+            // 정각 자리: 작고 단단한 점
+            ctx.fillStyle = "#5a3818";
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * r * 0.895, Math.sin(a) * r * 0.895,
+                    Math.max(1.5, r * 0.080), 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // 나머지 시각: 가는 짧은 눈금
+            ctx.strokeStyle = "#9a6b39";
+            ctx.lineWidth = Math.max(1, r * 0.042);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * r * 0.900, Math.sin(a) * r * 0.900);
+            ctx.lineTo(Math.cos(a) * r * 0.985, Math.sin(a) * r * 0.985);
+            ctx.stroke();
+          }
         }
 
-        // 5) 숫자 12·3·6·9
-        const numR = r * 0.63;
-        const numFont = Math.max(7, r * 0.42);
-        ctx.fillStyle = "#5d3a19";
-        ctx.font = "800 " + numFont.toFixed(2) + "px 'Helvetica Neue', Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        [["12", 0], ["3", 90], ["6", 180], ["9", 270]].forEach(function (nv) {
-          const a = ((nv[1] - 90) * Math.PI) / 180;
-          ctx.fillText(nv[0], Math.cos(a) * numR, Math.sin(a) * numR * 1.02);
-        });
-
-        // 6) 시침·분침(진한 나무색)과 초침(장미색) — 배경 위에서도 또렷하게
-        ctx.shadowColor = "rgba(80, 50, 20, 0.30)";
-        ctx.shadowBlur = Math.max(1, r * 0.09);
+        // 5) 시침·분침 — 시침은 짧고 두껍게, 분침은 길고 가늘게.
+        //    크림색 테두리를 먼저 깔아 작은 시계판에서도 두 바늘이 확실히 구분됩니다.
+        const handOutlined = function (angleDeg, inner, outer, width, color) {
+          hand(angleDeg, inner, outer, width + Math.max(2.2, r * 0.085), "#fff9ec");
+          hand(angleDeg, inner, outer, width, color);
+        };
+        ctx.shadowColor = "rgba(80, 50, 20, 0.32)";
+        ctx.shadowBlur = Math.max(1, r * 0.10);
         ctx.shadowOffsetY = r * 0.03;
-        hand(hour * 30, -r * 0.12, r * 0.48, r * 0.150, "#4a2f14");
-        hand(min * 6, -r * 0.14, r * 0.74, r * 0.095, "#4a2f14");
+        handOutlined(hour * 30, -r * 0.10, r * 0.52, Math.max(2.4, r * 0.185), "#3a2410");
+        handOutlined(min * 6, -r * 0.12, r * 0.82, Math.max(1.6, r * 0.105), "#54341a");
         ctx.shadowColor = "rgba(80, 40, 30, 0.25)";
-        hand(sec * 6, -r * 0.24, r * 0.84, Math.max(0.9, r * 0.030), "#c2524e");
+        hand(sec * 6, -r * 0.26, r * 0.90, Math.max(0.9, r * 0.026), "#c2524e");
 
         // 7) 중심 축
         ctx.shadowBlur = 0;
