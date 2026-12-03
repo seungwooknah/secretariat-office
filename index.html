@@ -4655,19 +4655,39 @@
                 const prevX = actor.gx;
                 const prevY = actor.gy;
 
-                if (!isPointBlocked(nextX, nextY, NAV_MARGIN * 0.55)) {
-                  actor.gx = nextX;
-                  actor.gy = nextY;
-                } else if (!isPointBlocked(nextX, actor.gy, NAV_MARGIN * 0.55)) {
-                  actor.gx = nextX;
-                } else if (!isPointBlocked(actor.gx, nextY, NAV_MARGIN * 0.55)) {
-                  actor.gy = nextY;
+                // 상대 캐릭터와의 간격: 한 칸 나아가면 최소 간격 안으로 들어오는 경우에는
+                // 뒤따르는 쪽(4everbae)이 잠깐 서서 기다립니다. 그래야 스프라이트·이름표가
+                // 겹치지 않고, 서로 밀어내다 가구에 끼는 일도 없습니다.
+                const partnerForMove = actors[1 - idx] || null;
+                let holdForPartner = !!(partnerForMove &&
+                  navScreenDist(nextX, nextY, partnerForMove.gx, partnerForMove.gy) < MIN_SEP_PX * 0.97);
+                if (holdForPartner) {
+                  if (!actor.heldSince) actor.heldSince = safeNow;
+                  // 서로 마주 보고 오래 서 있으면(막다른 통로) 한 번은 비켜 갑니다.
+                  if (safeNow - actor.heldSince > 900) {
+                    holdForPartner = false;
+                    actor.heldSince = 0;
+                    const bypass = pickAutonomousRoamTarget(actor, idx);
+                    actor.waypoints = bypass.path;
+                  }
                 } else {
+                  actor.heldSince = 0;
+                }
+
+                if (!holdForPartner && !isPointBlocked(nextX, nextY, NAV_MARGIN * 0.55)) {
+                  actor.gx = nextX;
+                  actor.gy = nextY;
+                } else if (!holdForPartner && !isPointBlocked(nextX, actor.gy, NAV_MARGIN * 0.55)) {
+                  actor.gx = nextX;
+                } else if (!holdForPartner && !isPointBlocked(actor.gx, nextY, NAV_MARGIN * 0.55)) {
+                  actor.gy = nextY;
+                } else if (!holdForPartner) {
                   const picked = pickAutonomousRoamTarget(actor, idx);
                   actor.waypoints = picked.path;
                 }
 
-                if (Math.hypot(actor.gx - prevX, actor.gy - prevY) < 0.0005 && actor.waypoints.length > 0) {
+                if (!holdForPartner &&
+                    Math.hypot(actor.gx - prevX, actor.gy - prevY) < 0.0005 && actor.waypoints.length > 0) {
                   const rePicked = pickAutonomousRoamTarget(actor, idx);
                   actor.waypoints = rePicked.path;
                 }
