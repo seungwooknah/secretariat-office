@@ -15,6 +15,8 @@
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preload" as="image" href="./diorama-bg.png" />
+  <link rel="preload" as="image" href="./uspecial-sheet.png" />
+  <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -612,6 +614,25 @@
       0%, 100% { box-shadow: 0 6px 14px rgba(198, 56, 72, 0.35); }
       50% { box-shadow: 0 6px 20px rgba(198, 56, 72, 0.68); }
     }
+
+    /* 벽시계 호버/클릭 시 현재 시각 안내 */
+    .clock-tip {
+      position: absolute;
+      z-index: 6;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255, 253, 249, 0.97);
+      border: 1px solid #d9c5a5;
+      box-shadow: 0 6px 16px rgba(88, 56, 24, 0.18);
+      color: #36281c;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+    }
+    .clock-tip[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -641,6 +662,7 @@
           </div>
           <canvas id="officeCanvas"></canvas>
           <div class="pin-layer" id="pinLayer"></div>
+          <div class="clock-tip" id="clockTip" hidden></div>
         </div>
 
         <form class="command-bar" id="commandForm">
@@ -838,7 +860,7 @@
           desc: "개방형 유리 탁자와 파스텔 의자가 놓인 중앙 브리핑 라운지입니다.",
           url: "https://drive.google.com/",
           linkLabel: "Google Drive 열기 ↗",
-          pinPos: { nx: 0.2702, ny: 0.5429 },
+          pinPos: { nx: 0.2739, ny: 0.5565 },
           spots: {
             uspecial: { gx: -2.65, gy: -2.49 },
             "4everbae": { gx: -1.59, gy: -2.07 }
@@ -852,7 +874,7 @@
           desc: "우편 분류함과 원목 책꽂이가 배치된 메일 브리핑 방입니다.",
           url: "https://mail.google.com/mail/u/0/#inbox",
           linkLabel: "Gmail 열기 ↗",
-          pinPos: { nx: 0.4718, ny: 0.3927 },
+          pinPos: { nx: 0.4826, ny: 0.4010 },
           spots: {
             uspecial: { gx: -2.79, gy: -3.51 },
             "4everbae": { gx: -2.03, gy: -3.39 }
@@ -866,7 +888,7 @@
           desc: "노트북 컴퓨터와 입체 프린터, 5발 회전의자가 놓인 실행 공간입니다.",
           url: "https://tasks.google.com/",
           linkLabel: "Google Tasks 열기 ↗",
-          pinPos: { nx: 0.7078, ny: 0.5096 },
+          pinPos: { nx: 0.7269, ny: 0.5220 },
           spots: {
             uspecial: { gx: -2.19, gy: -3.23 },
             "4everbae": { gx: -1.51, gy: -3.03 }
@@ -880,7 +902,7 @@
           desc: "그린 소파와 티 테이블, 플로어 램프가 있는 일정 브리핑 방입니다.",
           url: "https://calendar.google.com/",
           linkLabel: "Calendar 열기 ↗",
-          pinPos: { nx: 0.4262, ny: 0.7435 },
+          pinPos: { nx: 0.4354, ny: 0.7641 },
           spots: {
             uspecial: { gx: -0.63, gy: -0.55 },
             "4everbae": { gx: 0.31, gy: -0.17 }
@@ -894,7 +916,7 @@
           desc: "컬러 바인더 책장과 3단 철제 캐비닛, 스티키 노트 데스크가 배치된 메모 방입니다.",
           url: "https://keep.google.com/",
           linkLabel: "Google Keep 열기 ↗",
-          pinPos: { nx: 0.2055, ny: 0.3175 },
+          pinPos: { nx: 0.2070, ny: 0.3232 },
           spots: {
             uspecial: { gx: -2.31, gy: -1.35 },
             "4everbae": { gx: -1.45, gy: -1.05 }
@@ -908,7 +930,7 @@
           desc: "상부 수납장, 커피메이커, 둥근 세라믹 머그잔, 바 스툴이 놓인 독립 휴식실입니다.",
           url: "https://workspace.google.com/",
           linkLabel: "휴식 알림 보내기",
-          pinPos: { nx: 0.7763, ny: 0.3927 },
+          pinPos: { nx: 0.7978, ny: 0.4010 },
           spots: {
             uspecial: { gx: -2.65, gy: -2.49 },
             "4everbae": { gx: -1.70, gy: -2.26 }
@@ -994,15 +1016,34 @@
         } catch (e) {}
       }
 
-      // === Character Sprites (./uspecial.png & ./4everbae.png with clean fallback) ===
+      // === Character Sprites (GIF 애니메이션 → 스프라이트 시트) ===
+      //  · 원본 GIF 는 30프레임 · 100ms 간격 · 402×355 이며 배경이 흰색입니다.
+      //  · 흰 배경을 투명 처리한 뒤 프레임을 가로로 이어 붙인 한 장짜리 시트를
+      //    render() 루프에서 경과 시간에 맞춰 순환시켜 그립니다.
+      //    (<canvas> 에 GIF 를 그대로 drawImage 하면 첫 프레임에서 멈추기 때문)
+      //  · uspecial.png / 4everbae.png 는 첫 프레임 투명 PNG 이며,
+      //    시트를 아직 못 받았을 때의 대체 이미지로 쓰입니다.
+      function makeSpriteSheet(src, frames, cellW, cellH, delay, fallbackSrc) {
+        const sheet = {
+          img: new Image(),
+          loaded: false,
+          frames: frames,
+          cellW: cellW,
+          cellH: cellH,
+          delay: delay,
+          fallback: new Image(),
+          fallbackLoaded: false
+        };
+        sheet.img.onload = function () { sheet.loaded = true; };
+        sheet.img.src = src;
+        sheet.fallback.onload = function () { sheet.fallbackLoaded = true; };
+        sheet.fallback.src = fallbackSrc;
+        return sheet;
+      }
       const sprites = {
-        uspecial: { img: new Image(), loaded: false },
-        "4everbae": { img: new Image(), loaded: false }
+        uspecial: makeSpriteSheet("./uspecial-sheet.png", 30, 148, 300, 100, "./uspecial.png"),
+        "4everbae": makeSpriteSheet("./4everbae-sheet.png", 30, 162, 300, 100, "./4everbae.png")
       };
-      sprites.uspecial.img.onload = function () { sprites.uspecial.loaded = true; };
-      sprites.uspecial.img.src = "./uspecial.png";
-      sprites["4everbae"].img.onload = function () { sprites["4everbae"].loaded = true; };
-      sprites["4everbae"].img.src = "./4everbae.png";
 
       // === 3D 우드 디오라마 배경 (./diorama-bg.png) ===
       //  · images 명령으로 만든 빈 미니어처 방 이미지 (캐릭터·글자 없음)
@@ -1012,10 +1053,10 @@
         src: "./diorama-bg.png",
         w: 1314,
         h: 1197,
-        ox: 0.5023,  // 바닥 중심 x (이미지 폭 대비)
-        oy: 0.6558,  // 바닥 중심 y (이미지 높이 대비)
-        tw: 0.04757, // 가로 1칸(gx) 이동량 (이미지 폭 대비)
-        th: 0.02849  // 세로 1칸(gy) 이동량 (이미지 높이 대비)
+        ox: 0.5142,  // 바닥 중심 x (이미지 폭 대비)
+        oy: 0.6733,  // 바닥 중심 y (이미지 높이 대비)
+        tw: 0.04924, // 가로 1칸(gx) 이동량 (이미지 폭 대비)
+        th: 0.02949  // 세로 1칸(gy) 이동량 (이미지 높이 대비)
       };
       const dioramaBg = { img: new Image(), loaded: false };
       dioramaBg.img.onload = function () { dioramaBg.loaded = true; };
@@ -2893,8 +2934,10 @@
 
       function getCharacterDrawH() {
         // 캐릭터 키: 캔버스 폭에 비례해 디오라마 방 안에서 자연스러운 크기 유지
-        // (데스크톱 760px 캔버스에서 기존과 같은 114px)
-        return Math.max(58, Math.min(124, canvasW * 0.16));
+        // (스프라이트 시트는 GIF 캐릭터를 타이트하게 잘라 만들어 여백이 없으므로,
+        //  이전 uspecial.png · 4everbae.png(402×355 여백 포함) 때와 같은 체감 크기가
+        //  되도록 그리기 높이를 맞춰 둡니다.)
+        return Math.max(52, Math.min(112, canvasW * 0.145));
       }
 
       function drawCharacter(actor, tick) {
@@ -2911,15 +2954,40 @@
         ctx.fill();
         ctx.restore();
 
-        if (sp && sp.loaded && sp.img.naturalWidth > 0) {
-          const drawW = (sp.img.naturalWidth / sp.img.naturalHeight) * drawH;
+        // 스프라이트 시트에서 지금 시각에 해당하는 프레임을 골라 그립니다.
+        // (GIF 를 그대로 drawImage 하면 첫 프레임에 멈춰 서므로 직접 순환)
+        let sheetReady = null;
+        let sheetFrame = 0;
+        if (sp && sp.loaded && sp.img.naturalWidth > 0 && sp.frames > 0) {
+          const elapsed = performance.now();
+          sheetFrame = Math.floor(elapsed / sp.delay) % sp.frames;
+          sheetReady = sp;
+        }
+
+        if (sheetReady) {
+          const cellW = sheetReady.cellW;
+          const cellH = sheetReady.cellH;
+          const drawW = (cellW / cellH) * drawH;
+          const sx = sheetFrame * cellW;
           ctx.save();
           if (actor.facingLeft) {
             ctx.translate(pos.x, 0);
             ctx.scale(-1, 1);
-            ctx.drawImage(sp.img, -drawW * 0.5, pos.y - drawH - bob + 6, drawW, drawH);
+            ctx.drawImage(sheetReady.img, sx, 0, cellW, cellH, -drawW * 0.5, pos.y - drawH - bob + 6, drawW, drawH);
           } else {
-            ctx.drawImage(sp.img, pos.x - drawW * 0.5, pos.y - drawH - bob + 6, drawW, drawH);
+            ctx.drawImage(sheetReady.img, sx, 0, cellW, cellH, pos.x - drawW * 0.5, pos.y - drawH - bob + 6, drawW, drawH);
+          }
+          ctx.restore();
+        } else if (sp && sp.fallbackLoaded && sp.fallback.naturalWidth > 0) {
+          const img = sp.fallback;
+          const drawW = (img.naturalWidth / img.naturalHeight) * drawH;
+          ctx.save();
+          if (actor.facingLeft) {
+            ctx.translate(pos.x, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(img, -drawW * 0.5, pos.y - drawH - bob + 6, drawW, drawH);
+          } else {
+            ctx.drawImage(img, pos.x - drawW * 0.5, pos.y - drawH - bob + 6, drawW, drawH);
           }
           ctx.restore();
         } else {
@@ -3031,10 +3099,90 @@
         ctx.restore();
       }
 
+      // === 벽시계 (디오라마 왼쪽 벽면의 나무 시계판 + 실시간 바늘) ===
+      //  · 배경 이미지에 시계판(눈금만 있고 바늘 없음)이 그려져 있고,
+      //    캔버스가 그 위에 현재 시각의 시·분·초침을 매 프레임 그립니다.
+      const WALL_CLOCK = {
+        nx: 0.18219, // 시계판 중심 x (이미지 폭 대비)
+        ny: 0.09415, // 시계판 중심 y (이미지 높이 대비)
+        faceR: 0.03420, // 시계판 반지름 (이미지 폭 대비)
+        tickR: 0.03349, // 눈금이 놓인 반지름 (바늘 길이 기준)
+        tiltDeg: -3,   // 시계판이 살짝 기울어 보이는 만큼 바늘도 같이 기울임
+        squash: 0.94   // 원근 때문에 시계판이 살짝 눌려 보이는 비율
+      };
+
+      function getWallClockPoint() {
+        const rect = getDioramaRect();
+        return {
+          x: rect.dx + WALL_CLOCK.nx * rect.dw,
+          y: rect.dy + WALL_CLOCK.ny * rect.dh,
+          faceR: WALL_CLOCK.faceR * rect.dw,
+          tickR: WALL_CLOCK.tickR * rect.dw
+        };
+      }
+
+      function formatClockText(d) {
+        const hh = d.getHours();
+        const mm = d.getMinutes();
+        const ss = d.getSeconds();
+        const ampm = hh < 12 ? "오전" : "오후";
+        const h12 = hh % 12 === 0 ? 12 : hh % 12;
+        return ampm + " " + h12 + ":" + (mm < 10 ? "0" + mm : mm) + ":" + (ss < 10 ? "0" + ss : ss);
+      }
+
+      function drawWallClock() {
+        const p = getWallClockPoint();
+        if (!(p.faceR > 0.5)) return;
+        const now = new Date();
+        const ms = now.getMilliseconds();
+        const sec = now.getSeconds() + ms / 1000;
+        const min = now.getMinutes() + sec / 60;
+        const hour = (now.getHours() % 12) + min / 60;
+
+        const r = p.tickR;
+        const hand = function (angleDeg, inner, outer, width, color) {
+          const a = ((angleDeg - 90) * Math.PI) / 180;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
+          ctx.lineTo(Math.cos(a) * outer, Math.sin(a) * outer);
+          ctx.stroke();
+        };
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((WALL_CLOCK.tiltDeg * Math.PI) / 180);
+        ctx.scale(1, WALL_CLOCK.squash);
+        ctx.shadowColor = "rgba(96, 64, 34, 0.32)";
+        ctx.shadowBlur = Math.max(1, r * 0.10);
+        ctx.shadowOffsetX = r * 0.04;
+        ctx.shadowOffsetY = r * 0.06;
+
+        // 시침·분침 (나무색), 초침 (장미색)
+        hand(hour * 30, -r * 0.10, r * 0.54, Math.max(1.6, r * 0.115), "#5b3f26");
+        hand(min * 6, -r * 0.12, r * 0.78, Math.max(1.2, r * 0.080), "#5b3f26");
+        hand(sec * 6, -r * 0.20, r * 0.86, Math.max(0.8, r * 0.032), "#c2524e");
+
+        // 중심 축
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#7a5330";
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(1.5, r * 0.085), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f3e2c7";
+        ctx.beginPath();
+        ctx.arc(-r * 0.02, -r * 0.02, Math.max(0.6, r * 0.030), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       function renderScene(tick) {
         ctx.clearRect(0, 0, canvasW, canvasH);
 
         drawDioramaBackground();
+        drawWallClock();
 
         if (clickRipple && performance.now() < clickRipple.until) {
           const rp = iso(clickRipple.gx, clickRipple.gy, 0.02);
@@ -3128,10 +3276,76 @@
         renderRightPanel();
       }
 
+      // === 벽시계 안내 (호버 → 현재 시각 툴팁, 클릭 → 캐릭터 대사) ===
+      const clockTipEl = document.getElementById("clockTip");
+      let clockTipUntil = 0;
+
+      function isOverWallClock(px, py) {
+        const p = getWallClockPoint();
+        const dx = px - p.x;
+        const dy = (py - p.y) / (WALL_CLOCK.squash || 1);
+        return Math.hypot(dx, dy) <= p.faceR * 1.25;
+      }
+
+      function placeClockTip() {
+        const p = getWallClockPoint();
+        clockTipEl.style.left = p.x.toFixed(1) + "px";
+        clockTipEl.style.top = (p.y - p.faceR * 1.05).toFixed(1) + "px";
+      }
+
+      function showClockTip(holdMs) {
+        const now = new Date();
+        clockTipEl.textContent = "🕒 지금 " + formatClockText(now);
+        clockTipEl.hidden = false;
+        placeClockTip();
+        if (holdMs) clockTipUntil = performance.now() + holdMs;
+      }
+
+      function hideClockTip() {
+        clockTipEl.hidden = true;
+        clockTipUntil = 0;
+      }
+
+      canvas.addEventListener("mousemove", function (e) {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const over = isOverWallClock(px, py);
+        canvas.style.cursor = over ? "pointer" : "";
+        if (over) {
+          showClockTip(0);
+        } else if (performance.now() > clockTipUntil) {
+          hideClockTip();
+        }
+      });
+
+      canvas.addEventListener("mouseleave", function () {
+        canvas.style.cursor = "";
+        if (performance.now() > clockTipUntil) hideClockTip();
+      });
+
+      setInterval(function () {
+        if (clockTipEl.hidden) return;
+        if (!clockTipUntil || performance.now() <= clockTipUntil) showClockTip(0);
+        else hideClockTip();
+      }, 1000);
+
       canvas.addEventListener("click", function (e) {
         const rect = canvas.getBoundingClientRect();
         const clickX = e.clientX - rect.left;
         const clickY = e.clientY - rect.top;
+
+        // 2-1. 벽시계 클릭 시 현재 시각 안내 + 캐릭터 인사
+        if (isOverWallClock(clickX, clickY)) {
+          const now = new Date();
+          showClockTip(4500);
+          const line = "🕒 지금 " + formatClockText(now) + " · 초침까지 정확!";
+          if (actors[0]) {
+            actors[0].bubble = line;
+            actors[0].bubbleUntil = performance.now() + 4000;
+          }
+          return;
+        }
 
         // 3. 캐릭터 직접 클릭 시 남은 일정·할 일 개수에 따른 대사 반응
         for (let i = actors.length - 1; i >= 0; i--) {
