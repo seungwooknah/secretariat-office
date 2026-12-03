@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261203g" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261203h" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
@@ -1062,7 +1062,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261203g",
+        src: "./diorama-bg.png?v=20261203h",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
@@ -1098,7 +1098,8 @@
         { name: "plant-sofa-left",     box: [262, 772, 332, 898] }, // 소파 왼쪽 화분
         { name: "coffee-table",        box: [520, 764, 648, 874] }, // 타원 티 테이블
         { name: "beanbag-pink",        box: [434, 852, 542, 955] }, // 연한 파스텔 핑크 빈백
-        { name: "beanbag-sky",         box: [632, 812, 732, 922] }  // 연한 하늘색 빈백
+        { name: "beanbag-sky",         box: [632, 812, 732, 922] }, // 연한 하늘색 빈백
+        { name: "brompton",            box: [1116, 498, 1176, 528] }  // 탕비실 오른쪽 벽 모서리에 세워 둔 접이식 브롬톤
       ];
       // 방 바닥(나무 플랫폼) 윤곽 — 이미지 픽셀. 뒤쪽은 벽 밑선을 따라 닫혀 있습니다.
       const FLOOR_POLY = [
@@ -1370,6 +1371,8 @@
             const p = navGridToPx(a.gx, a.gy);
             return {
               id: a.id, gx: a.gx, gy: a.gy, px: p[0], py: p[1],
+              wpCount: a.waypoints ? a.waypoints.length : 0,
+              idleMs: Math.round(performance.now() - (a.lastMovedAt || 0)),
               bubble: a.bubble, bubbleActive: performance.now() < a.bubbleUntil
             };
           });
@@ -1408,7 +1411,9 @@
         const safe = findNearestWalkable(targetGx, targetGy);
         const computed = computePath(actor.gx, actor.gy, safe.gx, safe.gy);
         actor.waypoints = (computed && computed.length > 0) ? computed : [{ gx: safe.gx, gy: safe.gy }];
-        actor.nextRoamAt = performance.now() + 2600;
+        actor.nextRoamAt = performance.now() + 1200 + Math.random() * 800;
+        actor.stillSince = 0;
+        actor.heldSince = 0;
         if (speechText) {
           actor.bubble = speechText;
           actor.bubbleUntil = performance.now() + 2600;
@@ -1429,6 +1434,47 @@
         const dx = ((ax - ay) - (bx - by)) * TILE_W_PX;
         const dy = ((ax + ay) - (bx + by)) * TILE_H_PX;
         return Math.hypot(dx, dy);
+      }
+
+      // === 캐릭터가 제자리에 멈춰 서는 문제 방지 ===
+      //  · 예전에는 두 캐릭터가 145px 안쪽에서 마주 서면 서로의 양보(hold)가 맞물려
+      //    몇 초씩 그 자리에 굳어 있는 일이 있었습니다(실측 7.5초).
+      //  · 지금은 ① 양보는 '상대에게 더 가까워지는 걸음'일 때만·최대 650ms,
+      //           ② 한 프레임도 못 움직이면 900ms 뒤 가까운 통로로 되돌리고 새 목적지,
+      //           ③ 도착 후 휴식은 1.2~2.2초로 제한해 시간이 지나면 반드시 출발합니다.
+      const REST_MIN_MS = 1200;
+      const REST_MAX_MS = 2200;
+      const HOLD_MAX_MS = 650;
+      const STUCK_MS = 900;
+      const WATCHDOG_MS = 2500;
+
+      function actorWalkablePx(actor, margin) {
+        const m = typeof margin === "number" ? margin : NAV_MARGIN * 0.6;
+        const p = navGridToPx(actor.gx, actor.gy);
+        return !navPxBlocked(p[0], p[1], m);
+      }
+
+      // 가구·바닥 밖으로 밀려 있으면 가장 가까운 통로로 되돌립니다.
+      function snapActorToWalkable(actor) {
+        if (actorWalkablePx(actor)) return false;
+        const safe = findNearestWalkable(actor.gx, actor.gy);
+        actor.gx = safe.gx;
+        actor.gy = safe.gy;
+        return true;
+      }
+
+      // 막혔거나 오래 서 있던 캐릭터를 통로로 되돌리고 새 목적지를 잡아 줍니다.
+      function recoverActor(actor, idx, now, reason) {
+        snapActorToWalkable(actor);
+        actor.waypoints = [];
+        actor.heldSince = 0;
+        actor.stillSince = 0;
+        actor.holdBypassUntil = 0;
+        actor.lastMovedAt = now;
+        const picked = pickAutonomousRoamTarget(actor, idx);
+        actor.waypoints = (picked && picked.path && picked.path.length > 0) ? picked.path : [];
+        actor.nextRoamAt = now + REST_MIN_MS + Math.random() * 500;
+        if (window.__officeDebug) console.info("[office] recover " + actor.id + " (" + reason + ")");
       }
 
       // 경로가 상대 캐릭터의 지금 자리 옆을 스쳐 지나가는지 확인합니다.
@@ -3290,8 +3336,10 @@
       const WALL_CLOCK = {
         nx: 0.2712, // 시계판 중심 x (이미지 폭 대비)
         ny: 0.1264, // 시계판 중심 y (이미지 높이 대비)
-        faceR: 0.0158, // 시계판 반지름 (이미지 폭 대비) — 배경에 그려진 눈금까지 덮습니다
-        tickR: 0.0134, // 눈금이 놓인 반지름 (바늘 길이 기준)
+        // 2026-12-03: 너무 작아 시각이 잘 안 읽히던 시계를 약 1.6배로 키우고,
+        //  배경 그림에 박혀 있던 작은 시계는 지운 뒤 나무 테두리까지 캔버스에서 새로 그립니다.
+        faceR: 0.0252, // 시계판(크림색) 반지름 (이미지 폭 대비) — 원래의 약 1.6배
+        tickR: 0.0215, // 눈금이 놓인 반지름 (바늘 길이 기준)
         tiltDeg: -2,   // 시계판이 살짝 기울어 보이는 만큼 바늘도 같이 기울임
         squash: 0.98   // 원근 때문에 시계판이 살짝 눌려 보이는 비율
       };
@@ -3324,15 +3372,18 @@
         const min = now.getMinutes() + sec / 60;
         const hour = (now.getHours() % 12) + min / 60;
 
-        const r = p.tickR;
+        const r = p.tickR;          // 바늘 길이 기준
+        const faceR = p.faceR;      // 크림색 시계판 반지름
+        const frameR = faceR * 1.20; // 따뜻한 우드 프레임 바깥 반지름
+
         const hand = function (angleDeg, inner, outer, width, color) {
           const a = ((angleDeg - 90) * Math.PI) / 180;
-          ctx.strokeStyle = color;
-          ctx.lineWidth = width;
-          ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
           ctx.lineTo(Math.cos(a) * outer, Math.sin(a) * outer);
+          ctx.lineWidth = Math.max(1.6, width);
+          ctx.strokeStyle = color;
+          ctx.lineCap = "round";
           ctx.stroke();
         };
 
@@ -3340,34 +3391,60 @@
         ctx.translate(p.x, p.y);
         ctx.rotate((WALL_CLOCK.tiltDeg * Math.PI) / 180);
         ctx.scale(1, WALL_CLOCK.squash);
-        ctx.shadowColor = "rgba(96, 64, 34, 0.32)";
-        ctx.shadowBlur = Math.max(1, r * 0.10);
-        ctx.shadowOffsetX = r * 0.04;
-        ctx.shadowOffsetY = r * 0.06;
 
-        // 시계판: 배경 그림 위에 나무색 판과 12개 눈금을 다시 그려
-        // 그림에 박혀 있는 바늘 자국과 겹치지 않게 합니다.
-        const faceR = p.faceR * 1.06;
-        const faceGrad = ctx.createRadialGradient(-faceR * 0.25, -faceR * 0.3, faceR * 0.1, 0, 0, faceR);
-        faceGrad.addColorStop(0, "#f2d3a0");
-        faceGrad.addColorStop(1, "#e2b273");
+        // 1) 벽에 드리우는 부드러운 그림자
+        ctx.save();
+        ctx.shadowColor = "rgba(92, 60, 30, 0.38)";
+        ctx.shadowBlur = faceR * 0.34;
+        ctx.shadowOffsetX = faceR * 0.10;
+        ctx.shadowOffsetY = faceR * 0.14;
+        ctx.fillStyle = "#b9894f";
+        ctx.beginPath();
+        ctx.arc(0, 0, frameR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 2) 우드 프레임 — 바깥은 진하고 안쪽으로 밝아지는 나무 테두리, 가장자리 하이라이트
+        const frameGrad = ctx.createLinearGradient(-frameR * 0.7, -frameR * 0.8, frameR * 0.7, frameR * 0.8);
+        frameGrad.addColorStop(0, "#e0b57a");
+        frameGrad.addColorStop(0.45, "#c1934f");
+        frameGrad.addColorStop(1, "#9d6d33");
+        ctx.fillStyle = frameGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, frameR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(104, 68, 30, 0.55)";
+        ctx.lineWidth = Math.max(1.2, faceR * 0.045);
+        ctx.stroke();
+        // 프레임 안쪽 그림자 (시계판이 한 겹 들어가 보이게)
+        const inset = ctx.createRadialGradient(0, 0, faceR * 0.92, 0, 0, frameR);
+        inset.addColorStop(0, "rgba(92, 58, 24, 0.42)");
+        inset.addColorStop(1, "rgba(92, 58, 24, 0)");
+        ctx.fillStyle = inset;
+        ctx.beginPath();
+        ctx.arc(0, 0, frameR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3) 크림색 시계판
+        const faceGrad = ctx.createRadialGradient(-faceR * 0.28, -faceR * 0.34, faceR * 0.08, 0, 0, faceR);
+        faceGrad.addColorStop(0, "#fffaf0");
+        faceGrad.addColorStop(0.62, "#f9efd9");
+        faceGrad.addColorStop(1, "#eeddbe");
         ctx.fillStyle = faceGrad;
         ctx.beginPath();
         ctx.arc(0, 0, faceR, 0, Math.PI * 2);
         ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = "rgba(150, 106, 58, 0.55)";
-        ctx.lineWidth = Math.max(1, r * 0.045);
-        ctx.beginPath();
-        ctx.arc(0, 0, faceR * 0.995, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(150, 106, 58, 0.45)";
+        ctx.lineWidth = Math.max(0.8, faceR * 0.028);
         ctx.stroke();
 
+        // 4) 12개 눈금 — 3·6·9·12시는 길고 굵게
         for (let t = 0; t < 12; t++) {
           const a = ((t * 30 - 90) * Math.PI) / 180;
-          const long = t % 3 === 0;
-          const r0 = long ? r * 0.74 : r * 0.84;
-          ctx.strokeStyle = long ? "#6f4823" : "#8a5c30";
-          ctx.lineWidth = Math.max(1, r * (long ? 0.075 : 0.048));
+          const major = t % 3 === 0;
+          const r0 = major ? r * 0.74 : r * 0.84;
+          ctx.strokeStyle = major ? "#5c3b1c" : "#8a6034";
+          ctx.lineWidth = Math.max(1.2, r * (major ? 0.115 : 0.070));
           ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
@@ -3375,20 +3452,37 @@
           ctx.stroke();
         }
 
-        // 시침·분침 (나무색), 초침 (장미색)
-        hand(hour * 30, -r * 0.10, r * 0.54, Math.max(1.6, r * 0.115), "#5b3f26");
-        hand(min * 6, -r * 0.12, r * 0.78, Math.max(1.2, r * 0.080), "#5b3f26");
-        hand(sec * 6, -r * 0.20, r * 0.86, Math.max(0.8, r * 0.032), "#c2524e");
+        // 5) 숫자 12·3·6·9
+        const numR = r * 0.63;
+        const numFont = Math.max(7, r * 0.42);
+        ctx.fillStyle = "#5d3a19";
+        ctx.font = "800 " + numFont.toFixed(2) + "px 'Helvetica Neue', Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        [["12", 0], ["3", 90], ["6", 180], ["9", 270]].forEach(function (nv) {
+          const a = ((nv[1] - 90) * Math.PI) / 180;
+          ctx.fillText(nv[0], Math.cos(a) * numR, Math.sin(a) * numR * 1.02);
+        });
 
-        // 중심 축
+        // 6) 시침·분침(진한 나무색)과 초침(장미색) — 배경 위에서도 또렷하게
+        ctx.shadowColor = "rgba(80, 50, 20, 0.30)";
+        ctx.shadowBlur = Math.max(1, r * 0.09);
+        ctx.shadowOffsetY = r * 0.03;
+        hand(hour * 30, -r * 0.12, r * 0.48, r * 0.150, "#4a2f14");
+        hand(min * 6, -r * 0.14, r * 0.74, r * 0.095, "#4a2f14");
+        ctx.shadowColor = "rgba(80, 40, 30, 0.25)";
+        hand(sec * 6, -r * 0.24, r * 0.84, Math.max(0.9, r * 0.030), "#c2524e");
+
+        // 7) 중심 축
         ctx.shadowBlur = 0;
-        ctx.fillStyle = "#7a5330";
+        ctx.shadowOffsetY = 0;
+        ctx.fillStyle = "#6b4524";
         ctx.beginPath();
-        ctx.arc(0, 0, Math.max(1.5, r * 0.085), 0, Math.PI * 2);
+        ctx.arc(0, 0, Math.max(2.0, r * 0.10), 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#f3e2c7";
+        ctx.fillStyle = "#f6e6c8";
         ctx.beginPath();
-        ctx.arc(-r * 0.02, -r * 0.02, Math.max(0.6, r * 0.030), 0, Math.PI * 2);
+        ctx.arc(-r * 0.025, -r * 0.03, Math.max(0.8, r * 0.035), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -4646,81 +4740,113 @@
             if (typeof actor.nextRoamAt !== "number" || !isFinite(actor.nextRoamAt)) {
               actor.nextRoamAt = safeNow + 300 + idx * 400;
             }
+            if (typeof actor.lastMovedAt !== "number") actor.lastMovedAt = safeNow;
+
+            // 0) 가구·바닥 밖에 있으면 먼저 통로로 되돌립니다.
+            snapActorToWalkable(actor);
 
             if (actor.waypoints.length > 0) {
-              const target = actor.waypoints[0];
+              let target = actor.waypoints[0];
               if (!target || typeof target.gx !== "number" || typeof target.gy !== "number") {
                 actor.waypoints.shift();
+                actor.stillSince = 0;
                 return;
               }
-              const dx = target.gx - actor.gx;
-              const dy = target.gy - actor.gy;
-              const dist = Math.hypot(dx, dy);
+              let dx = target.gx - actor.gx;
+              let dy = target.gy - actor.gy;
+              let dist = Math.hypot(dx, dy);
 
               if (dist < 0.06) {
                 actor.gx = target.gx;
                 actor.gy = target.gy;
                 actor.waypoints.shift();
+                actor.stillSince = 0;
+                actor.lastMovedAt = safeNow;
                 if (actor.waypoints.length === 0) {
-                  const nextPicked = pickAutonomousRoamTarget(actor, idx);
-                  actor.waypoints = nextPicked.path;
-                  actor.nextRoamAt = safeNow + 1200 + idx * 350;
+                  // 도착 — 1.2~2.2초 쉬었다가 반드시 다음 목적지로 출발합니다.
+                  actor.nextRoamAt = safeNow + REST_MIN_MS + Math.random() * (REST_MAX_MS - REST_MIN_MS);
                 }
-              } else {
-                const speed = 1.2;
-                const step = Math.min(dist, speed * dt);
-                const nextX = actor.gx + (dx / dist) * step;
-                const nextY = actor.gy + (dy / dist) * step;
+                return;
+              }
 
-                const prevX = actor.gx;
-                const prevY = actor.gy;
+              const speed = 1.2;
+              const step = Math.min(dist, speed * dt);
+              let nextX = actor.gx + (dx / dist) * step;
+              let nextY = actor.gy + (dy / dist) * step;
 
-                // 상대 캐릭터와의 간격: 한 칸 나아가면 최소 간격 안으로 들어오는 경우에는
-                // 뒤따르는 쪽(4everbae)이 잠깐 서서 기다립니다. 그래야 스프라이트·이름표가
-                // 겹치지 않고, 서로 밀어내다 가구에 끼는 일도 없습니다.
-                const partnerForMove = actors[1 - idx] || null;
-                let holdForPartner = !!(partnerForMove &&
-                  navScreenDist(nextX, nextY, partnerForMove.gx, partnerForMove.gy) < MIN_SEP_PX * 0.97);
+              // 상대 캐릭터와의 간격: 상대에게 한 발 더 가까워지는 걸음이고 이미
+              // 가까울 때만 잠깐 서서 기다립니다(최대 650ms). 그 뒤에는 새 목적지로 돌아섭니다.
+              const partnerForMove = actors[1 - idx] || null;
+              let holdForPartner = false;
+              if (partnerForMove && safeNow >= (actor.holdBypassUntil || 0)) {
+                const dNow = navScreenDist(actor.gx, actor.gy, partnerForMove.gx, partnerForMove.gy);
+                const dNext = navScreenDist(nextX, nextY, partnerForMove.gx, partnerForMove.gy);
+                holdForPartner = dNext < MIN_SEP_PX && dNext < dNow - 0.2;
                 if (holdForPartner) {
                   if (!actor.heldSince) actor.heldSince = safeNow;
-                  // 서로 마주 보고 오래 서 있으면(막다른 통로) 한 번은 비켜 갑니다.
-                  if (safeNow - actor.heldSince > 900) {
-                    holdForPartner = false;
+                  if (safeNow - actor.heldSince > HOLD_MAX_MS) {
+                    // 막다른 통로에서 서로 비키지 못하는 상태 — 새 목적지로 돌아섭니다.
                     actor.heldSince = 0;
+                    holdForPartner = false;
+                    actor.holdBypassUntil = safeNow + 700;
                     const bypass = pickAutonomousRoamTarget(actor, idx);
-                    actor.waypoints = bypass.path;
+                    actor.waypoints = (bypass && bypass.path && bypass.path.length > 0) ? bypass.path : [];
+                    target = actor.waypoints[0];
+                    if (target) {
+                      dx = target.gx - actor.gx;
+                      dy = target.gy - actor.gy;
+                      dist = Math.hypot(dx, dy);
+                      if (dist > 0.0001) {
+                        const step2 = Math.min(dist, speed * dt);
+                        nextX = actor.gx + (dx / dist) * step2;
+                        nextY = actor.gy + (dy / dist) * step2;
+                      }
+                    }
                   }
                 } else {
                   actor.heldSince = 0;
                 }
+              } else {
+                actor.heldSince = 0;
+              }
 
-                if (!holdForPartner && !isPointBlocked(nextX, nextY, NAV_MARGIN * 0.55)) {
+              const prevX = actor.gx;
+              const prevY = actor.gy;
+              if (!holdForPartner) {
+                if (!isPointBlocked(nextX, nextY, NAV_MARGIN * 0.55)) {
                   actor.gx = nextX;
                   actor.gy = nextY;
-                } else if (!holdForPartner && !isPointBlocked(nextX, actor.gy, NAV_MARGIN * 0.55)) {
+                } else if (!isPointBlocked(nextX, actor.gy, NAV_MARGIN * 0.55)) {
                   actor.gx = nextX;
-                } else if (!holdForPartner && !isPointBlocked(actor.gx, nextY, NAV_MARGIN * 0.55)) {
+                } else if (!isPointBlocked(actor.gx, nextY, NAV_MARGIN * 0.55)) {
                   actor.gy = nextY;
-                } else if (!holdForPartner) {
-                  const picked = pickAutonomousRoamTarget(actor, idx);
-                  actor.waypoints = picked.path;
                 }
+              }
 
-                if (!holdForPartner &&
-                    Math.hypot(actor.gx - prevX, actor.gy - prevY) < 0.0005 && actor.waypoints.length > 0) {
-                  const rePicked = pickAutonomousRoamTarget(actor, idx);
-                  actor.waypoints = rePicked.path;
-                }
-
-                actor.facingLeft = (dx - dy) < 0;
+              const movedNow = Math.hypot(actor.gx - prevX, actor.gy - prevY);
+              if (movedNow >= 0.0005) {
+                actor.stillSince = 0;
+                actor.lastMovedAt = safeNow;
+                const facing = actor.waypoints[0] || target;
+                if (facing) actor.facingLeft = (facing.gx - facing.gy) < (actor.gx - actor.gy);
                 actor.walkPhase += dt * 7.5;
+              } else if (!holdForPartner) {
+                // 양보가 아닌데 한 발도 못 나갔습니다 — 900ms 지나면 새 길로 복귀합니다.
+                if (!actor.stillSince) actor.stillSince = safeNow;
+                if (safeNow - actor.stillSince > STUCK_MS) {
+                  recoverActor(actor, idx, safeNow, "blocked");
+                }
               }
             } else {
-              if (safeNow >= actor.nextRoamAt || fallbackRoamTicker >= 1.2) {
+              // 도착 후 휴식 — nextRoamAt을 넘기면 반드시 다음 목적지로 출발합니다.
+              if (safeNow >= actor.nextRoamAt) {
                 const picked = pickAutonomousRoamTarget(actor, idx);
-                actor.waypoints = picked.path;
-                actor.nextRoamAt = safeNow + 1200 + Math.random() * 900;
-                fallbackRoamTicker = 0;
+                actor.waypoints = (picked && picked.path && picked.path.length > 0) ? picked.path : [];
+                actor.nextRoamAt = safeNow + REST_MIN_MS + Math.random() * (REST_MAX_MS - REST_MIN_MS);
+                actor.stillSince = 0;
+                if (actor.waypoints.length === 0) {
+                  recoverActor(actor, idx, safeNow, "no-path");
+                }
               }
             }
           });
@@ -4756,6 +4882,16 @@
                 if (rest > 0.5) shift(a1, rest);
               }
             }
+          }
+
+          // 마지막 안전망: 목적지가 있는데도 두 캐릭터가 2.5초 넘게 함께 꼼짝하지 않으면
+          //  둘 다 통로로 되돌리고 새 목적지를 잡아 줍니다(영구 정지 방지).
+          const stuckBoth = actors.length > 1 && actors.every(function (a) {
+            return a.waypoints && a.waypoints.length > 0 &&
+              (safeNow - (a.lastMovedAt || 0)) > WATCHDOG_MS;
+          });
+          if (stuckBoth) {
+            actors.forEach(function (a, i) { recoverActor(a, i, safeNow, "watchdog"); });
           }
 
           renderScene(tick);
