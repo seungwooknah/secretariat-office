@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261203" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261203c" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
@@ -1050,7 +1050,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261203b",
+        src: "./diorama-bg.png?v=20261203c",
         w: 1314,
         h: 1197,
         ox: 0.51211, // 바닥 중심 x (이미지 폭 대비)
@@ -1081,7 +1081,6 @@
         { name: "pantry-plant",      box: [840, 395, 935, 525] },
         { name: "mailroom-cubbies",  box: [845, 490, 1062, 705] }, // 문서수발실 우편 분류함
         { name: "mailroom-counter",  box: [748, 615, 1015, 795] }, // 문서수발실 수발 카운터
-        { name: "frontdesk",         box: [744, 750, 946, 942] }, // 오른쪽 아래 책상
         { name: "meeting",           box: [184, 470, 504, 750] }, // 회의 테이블 + 의자들
         { name: "sofa",              box: [328, 700, 654, 918] },
         { name: "sofa-plant-back",   box: [595, 640, 702, 830] },
@@ -1109,7 +1108,8 @@
         [2.08, 7.11], [3.54, 6.62], [4.28, 5.76], [5.16, 4.68], [5.59, 3.33],
         [5.96, 1.92], [6.04, 0.21], [5.77, -1.48], [5.0, -3.32], [3.61, -5.06],
         [2.11, -5.85], [-1.446, -2.320], [-0.659, -1.639], [0.249, -0.589], [1.880, 1.042],
-        [5.180, 1.494], [3.761, -1.883], [3.04, 3.63], [3.19, 4.49], [-3.67, 3.85], [-3.0, 3.64]
+        [5.180, 1.494], [3.761, -1.883], [3.04, 3.63], [3.19, 4.49], [-3.67, 3.85], [-3.0, 3.64],
+        [2.711, -0.441], [3.682, -0.271], [4.572, -0.182], [4.577, -1.067], [5.010, 0.523]
       ];
 
       // gx,gy ↔ 디오라마 이미지 픽셀
