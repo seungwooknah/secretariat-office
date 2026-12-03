@@ -862,8 +862,8 @@
           linkLabel: "Google Drive 열기 ↗",
           pinPos: { nx: 0.2985, ny: 0.5350 },
           spots: {
-            uspecial: { gx: -3.49, gy: -0.77 },
-            "4everbae": { gx: -2.60, gy: -0.90 }
+            uspecial: { gx: -3.67, gy: 3.85 },
+            "4everbae": { gx: -3.00, gy: 3.64 }
           }
         },
         gmail: {
@@ -876,8 +876,8 @@
           linkLabel: "Gmail 열기 ↗",
           pinPos: { nx: 0.4847, ny: 0.4072 },
           spots: {
-            uspecial: { gx: -4.21, gy: -2.65 },
-            "4everbae": { gx: -3.70, gy: -3.56 }
+            uspecial: { gx: -2.79, gy: -3.10 },
+            "4everbae": { gx: -1.51, gy: -2.74 }
           }
         },
         tasks: {
@@ -890,8 +890,8 @@
           linkLabel: "Google Tasks 열기 ↗",
           pinPos: { nx: 0.6968, ny: 0.5122 },
           spots: {
-            uspecial: { gx: -0.86, gy: -1.43 },
-            "4everbae": { gx: -1.56, gy: -2.37 }
+            uspecial: { gx: 2.93, gy: -2.62 },
+            "4everbae": { gx: 3.69, gy: -2.53 }
           }
         },
         schedule: {
@@ -904,8 +904,8 @@
           linkLabel: "Calendar 열기 ↗",
           pinPos: { nx: 0.4283, ny: 0.7224 },
           spots: {
-            uspecial: { gx: 0.23, gy: 0.73 },
-            "4everbae": { gx: 1.78, gy: 1.47 }
+            uspecial: { gx: 3.04, gy: 3.63 },
+            "4everbae": { gx: 3.19, gy: 4.49 }
           }
         },
         keep: {
@@ -918,8 +918,8 @@
           linkLabel: "Google Keep 열기 ↗",
           pinPos: { nx: 0.2302, ny: 0.3396 },
           spots: {
-            uspecial: { gx: -6.86, gy: 3.25 },
-            "4everbae": { gx: -5.73, gy: 4.08 }
+            uspecial: { gx: -6.09, gy: 3.40 },
+            "4everbae": { gx: -5.09, gy: 4.22 }
           }
         },
         pantry: {
@@ -932,8 +932,8 @@
           linkLabel: "휴식 알림 보내기",
           pinPos: { nx: 0.7584, ny: 0.4072 },
           spots: {
-            uspecial: { gx: 1.11, gy: -4.71 },
-            "4everbae": { gx: 1.88, gy: -5.22 }
+            uspecial: { gx: 1.90, gy: -5.63 },
+            "4everbae": { gx: 3.03, gy: -5.14 }
           }
         }
       };
@@ -1062,85 +1062,196 @@
       dioramaBg.img.onload = function () { dioramaBg.loaded = true; };
       dioramaBg.img.src = DIORAMA.src;
 
-      // === 걷기 노드 & A* 그리드 길찾기 ===
-      //  · 디오라마 배경은 AI 로 그린 3/4 뷰 그림이라 정확한 등각 투영이 아닙니다.
-      //    그래서 가구 상자를 수학적으로 맞추는 대신, 이미지에서 실제로 비어 있는
-      //    바닥(좌우 가장자리 통로·앞쪽 가장자리·가운데 러그·가구 사이 통로) 위의
-      //    지점을 36개 찍어 두고, 그 지점 주변만 걸을 수 있는 공간으로 씁니다.
-      //    (가구 위를 지나가거나 방 밖으로 나가는 일이 없습니다.)
-      const WALK_RADIUS = 1.06;
-      const WALK_NODES = [
-        [-6.86, 3.25], [-5.73, 4.08], [-4.48, 4.86], [-3.19, 5.62], [-1.91, 6.30], [-0.70, 6.82],
-        [0.51, 7.15], [1.68, 7.60], [3.07, 6.86], [4.08, 6.09], [4.85, 5.08], [5.12, 3.84],
-        [5.05, 2.44], [4.64, 0.96], [4.60, 0.05], [4.54, -0.89], [3.52, -2.30], [2.90, -3.90],
-        [2.51, -5.13], [1.88, -5.22], [1.11, -4.71], [1.21, -3.76], [2.44, -4.09],
-        [-4.21, -2.65], [-3.70, -3.56], [-3.20, -4.48], [-3.49, -4.68],
-        [-3.49, -0.77], [-2.60, -0.90], [-0.87, -0.28], [-0.86, -1.43], [-1.89, -2.37], [-1.56, -2.37], [-3.07, -2.49],
-        [0.23, 0.73], [1.78, 1.47], [2.49, 2.72], [3.14, 3.37], [3.79, 4.03],
-        [-3.73, 3.88]
+      // === 실제 가구 장애물 & A* 그리드 길찾기 ===
+      //  · 디오라마 배경(1314×1197)에 그려진 가구의 실제 자리를 이미지 픽셀 좌표로
+      //    재서 OBSTACLE_BOXES 에 담았습니다. 캐릭터의 gx,gy 는 iso() 투영으로 이
+      //    이미지 픽셀에 대응되므로, 상자만 맞으면 화면 속 가구와 정확히 일치합니다.
+      //  · 걸을 수 있는 곳 = FLOOR_POLY(방 바닥) 안쪽 − 가구 상자(NAV_MARGIN 여백).
+      //  · A* 는 이 픽셀 격자(8px)에서 돌고, 결과 웨이포인트만 다시 gx,gy 로 바꿉니다.
+      //    (가구를 한 픽셀도 지나지 않으며, 모든 목적지·로밍 지점은 서로 오갈 수 있습니다.)
+      const OBSTACLE_BOXES = [
+        { name: "bookshelf",         box: [114, 332, 452, 626] }, // 왼쪽 책장 + 바닥 화분
+        { name: "sidetable",         box: [447, 382, 532, 502] },
+        { name: "plant-desk",        box: [426, 338, 500, 452] },
+        { name: "bigdesk",           box: [532, 344, 842, 548] }, // 상단 중앙 큰 책상
+        { name: "bigdesk-chair",     box: [554, 286, 672, 422] },
+        { name: "pantry-bar",        box: [900, 378, 1116, 622] }, // 탕비실 커피바
+        { name: "pantry-plant",      box: [834, 334, 926, 518] },
+        { name: "rightdesk",         box: [794, 540, 1008, 732] }, // 오른쪽 중앙 책상
+        { name: "rightdesk-chair-l", box: [758, 474, 872, 592] },
+        { name: "rightdesk-chair-r", box: [944, 610, 1074, 752] },
+        { name: "frontdesk",         box: [744, 712, 946, 942] }, // 오른쪽 아래 책상
+        { name: "meeting",           box: [184, 470, 504, 750] }, // 회의 테이블 + 의자들
+        { name: "sofa",              box: [328, 700, 654, 918] },
+        { name: "sofa-plant-back",   box: [578, 636, 668, 806] },
+        { name: "sofa-plant-left",   box: [278, 812, 352, 962] },
+        { name: "coffee-table",      box: [534, 834, 666, 944] },
+        { name: "beanbag-green",     box: [440, 928, 586, 1062] },
+        { name: "beanbag-yellow",    box: [694, 892, 840, 1014] }
+      ];
+      // 방 바닥(나무 플랫폼) 윤곽 — 이미지 픽셀. 뒤쪽은 벽 밑선을 따라 닫혀 있습니다.
+      const FLOOR_POLY = [
+        [176, 640], [690, 300], [1174, 602], [1228, 668], [1213, 766], [1122, 838],
+        [1065, 928], [996, 999], [915, 1053], [818, 1098], [723, 1127], [620, 1142],
+        [516, 1137], [419, 1113], [334, 1062], [262, 990], [225, 892], [174, 808],
+        [98, 737], [90, 647]
+      ];
+      const NAV_MARGIN = 12;   // 가구 상자 둘레 여백(px) — 캐릭터가 살짝 떨어져 지나갑니다
+      const NAV_STEP = 8;      // A* 격자 간격(px)
+      const NAV_X0 = 40, NAV_Y0 = 60, NAV_X1 = 1274, NAV_Y1 = 1140;
+      const NAV_COLS = Math.round((NAV_X1 - NAV_X0) / NAV_STEP) + 1;
+      const NAV_ROWS = Math.round((NAV_Y1 - NAV_Y0) / NAV_STEP) + 1;
+
+      // 방 안에서 자유롭게 돌아다닐 수 있는 지점들 (gx, gy) — 모두 장애물 밖·통로 위
+      const ROAM_POINTS = [
+        [-5.98, 3.36], [-4.17, 4.87], [-2.52, 5.63], [-0.76, 6.68], [0.62, 7.26],
+        [2.08, 7.11], [3.54, 6.62], [4.28, 5.76], [5.16, 4.68], [5.59, 3.33],
+        [5.96, 1.92], [6.04, 0.21], [5.77, -1.48], [5.0, -3.32], [3.61, -5.06],
+        [2.11, -5.85], [2.93, -2.62], [3.69, -2.53], [-1.91, -3.46], [-2.02, -2.5],
+        [-0.88, -1.22], [0.76, 0.27], [3.04, 3.63], [3.19, 4.49], [-3.67, 3.85], [-3.0, 3.64]
       ];
 
-      const ACTOR_RADIUS = 0.25;
-      const NAV_STEP = 0.20;
-      let NAV_MIN = Infinity, NAV_MAX = -Infinity;
-      WALK_NODES.forEach(function (n) {
-        NAV_MIN = Math.min(NAV_MIN, n[0], n[1]);
-        NAV_MAX = Math.max(NAV_MAX, n[0], n[1]);
-      });
-      NAV_MIN -= WALK_RADIUS + 0.4;
-      NAV_MAX += WALK_RADIUS + 0.4;
+      // gx,gy ↔ 디오라마 이미지 픽셀
+      function navGridToPx(gx, gy) {
+        return [
+          (DIORAMA.ox + (gx - gy) * DIORAMA.tw) * DIORAMA.w,
+          (DIORAMA.oy + (gx + gy) * DIORAMA.th) * DIORAMA.h
+        ];
+      }
+      function navPxToGrid(px, py) {
+        const dx = px / DIORAMA.w - DIORAMA.ox;
+        const dy = py / DIORAMA.h - DIORAMA.oy;
+        return {
+          gx: (dx / DIORAMA.tw + dy / DIORAMA.th) * 0.5,
+          gy: (dy / DIORAMA.th - dx / DIORAMA.tw) * 0.5
+        };
+      }
 
-      function isPointBlocked(gx, gy, pad) {
-        const margin = typeof pad === "number" ? pad : ACTOR_RADIUS;
-        const limit = Math.max(0.5, WALK_RADIUS - margin * 0.6);
-        for (let i = 0; i < WALK_NODES.length; i++) {
-          const dx = gx - WALK_NODES[i][0];
-          const dy = gy - WALK_NODES[i][1];
-          if (dx * dx + dy * dy <= limit * limit) return false;
+      function navPointInFloor(px, py) {
+        let inside = false;
+        for (let i = 0, j = FLOOR_POLY.length - 1; i < FLOOR_POLY.length; j = i++) {
+          const xi = FLOOR_POLY[i][0], yi = FLOOR_POLY[i][1];
+          const xj = FLOOR_POLY[j][0], yj = FLOOR_POLY[j][1];
+          if ((yi > py) !== (yj > py)) {
+            const xin = xi + ((py - yi) * (xj - xi)) / (yj - yi);
+            if (px < xin) inside = !inside;
+          }
+        }
+        return inside;
+      }
+
+      function navPxBlocked(px, py, margin) {
+        const pad = typeof margin === "number" ? margin : NAV_MARGIN;
+        if (!navPointInFloor(px, py)) return true;
+        for (let i = 0; i < OBSTACLE_BOXES.length; i++) {
+          const b = OBSTACLE_BOXES[i].box;
+          if (px >= b[0] - pad && px <= b[2] + pad && py >= b[1] - pad && py <= b[3] + pad) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function isPointBlocked(gx, gy, marginPx) {
+        const p = navGridToPx(gx, gy);
+        return navPxBlocked(p[0], p[1], marginPx);
+      }
+
+      // 가까운 걸을 수 있는 지점 찾기 (픽셀에서 나선형 탐색)
+      function findNearestWalkable(gx, gy) {
+        const p = navGridToPx(gx, gy);
+        const cx = Math.max(NAV_X0, Math.min(NAV_X1, p[0]));
+        const cy = Math.max(NAV_Y0, Math.min(NAV_Y1, p[1]));
+        if (!navPxBlocked(cx, cy, NAV_MARGIN)) return navPxToGrid(cx, cy);
+        for (let rad = NAV_STEP; rad <= 340; rad += NAV_STEP) {
+          const steps = Math.max(8, Math.round(rad / 6));
+          for (let s = 0; s < steps; s++) {
+            const ang = (s / steps) * Math.PI * 2;
+            const nx = cx + Math.cos(ang) * rad;
+            const ny = cy + Math.sin(ang) * rad;
+            if (!navPxBlocked(nx, ny, NAV_MARGIN)) return navPxToGrid(nx, ny);
+          }
+        }
+        return navPxToGrid(cx, cy);
+      }
+
+      function hasLineOfSight(x1, y1, x2, y2) {
+        const a = navGridToPx(x1, y1);
+        const b = navGridToPx(x2, y2);
+        const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const steps = Math.max(2, Math.ceil(dist / 4));
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          if (navPxBlocked(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NAV_MARGIN)) {
+            return false;
+          }
         }
         return true;
       }
 
-      function nearestWalkNode(gx, gy) {
-        let best = WALK_NODES[0] || [0, 0];
-        let bestD = Infinity;
-        for (let i = 0; i < WALK_NODES.length; i++) {
-          const dx = gx - WALK_NODES[i][0];
-          const dy = gy - WALK_NODES[i][1];
-          const d = dx * dx + dy * dy;
-          if (d < bestD) {
-            bestD = d;
-            best = WALK_NODES[i];
-          }
-        }
-        return { gx: best[0], gy: best[1] };
+      function navCellBlocked(cx, cy) {
+        if (cx < 0 || cy < 0 || cx >= NAV_COLS || cy >= NAV_ROWS) return true;
+        return navPxBlocked(NAV_X0 + cx * NAV_STEP, NAV_Y0 + cy * NAV_STEP, NAV_MARGIN);
       }
 
-      function findNearestWalkable(gx, gy) {
-        const clampedX = Math.max(NAV_MIN, Math.min(NAV_MAX, gx));
-        const clampedY = Math.max(NAV_MIN, Math.min(NAV_MAX, gy));
-        if (!isPointBlocked(clampedX, clampedY, ACTOR_RADIUS)) {
-          return { gx: clampedX, gy: clampedY };
-        }
-        for (let rad = 0.18; rad <= 2.6; rad += 0.18) {
-          for (let deg = 0; deg < 360; deg += 15) {
-            const radAng = (deg * Math.PI) / 180;
-            const nx = clampedX + Math.cos(radAng) * rad;
-            const ny = clampedY + Math.sin(radAng) * rad;
-            if (!isPointBlocked(nx, ny, ACTOR_RADIUS)) {
-              return { gx: nx, gy: ny };
-            }
-          }
-        }
-        return nearestWalkNode(clampedX, clampedY);
+      function navToCell(px, py) {
+        return [
+          Math.max(0, Math.min(NAV_COLS - 1, Math.round((px - NAV_X0) / NAV_STEP))),
+          Math.max(0, Math.min(NAV_ROWS - 1, Math.round((py - NAV_Y0) / NAV_STEP)))
+        ];
       }
 
-      function hasLineOfSight(x1, y1, x2, y2) {
-        const dist = Math.hypot(x2 - x1, y2 - y1);
-        const steps = Math.max(2, Math.ceil(dist / 0.08));
+      // 간단한 이진 힙 (A* open list)
+      function navHeapPush(arr, node) {
+        arr.push(node);
+        let i = arr.length - 1;
+        while (i > 0) {
+          const p = (i - 1) >> 1;
+          if (arr[p].f <= arr[i].f) break;
+          const t = arr[p]; arr[p] = arr[i]; arr[i] = t;
+          i = p;
+        }
+      }
+      function navHeapPop(arr) {
+        const top = arr[0];
+        const last = arr.pop();
+        if (arr.length > 0) {
+          arr[0] = last;
+          let i = 0;
+          for (;;) {
+            const l = i * 2 + 1, r = l + 1;
+            let s = i;
+            if (l < arr.length && arr[l].f < arr[s].f) s = l;
+            if (r < arr.length && arr[r].f < arr[s].f) s = r;
+            if (s === i) break;
+            const t = arr[s]; arr[s] = arr[i]; arr[i] = t;
+            i = s;
+          }
+        }
+        return top;
+      }
+
+      // 픽셀 경로를 웨이포인트 수를 줄여 다듬기
+      function navSimplify(pts) {
+        if (pts.length <= 2) return pts;
+        const out = [pts[0]];
+        let anchor = 0;
+        while (anchor < pts.length - 1) {
+          let furthest = anchor + 1;
+          for (let probe = pts.length - 1; probe > anchor; probe--) {
+            if (navPxClearLine(pts[anchor], pts[probe])) { furthest = probe; break; }
+          }
+          out.push(pts[furthest]);
+          anchor = furthest;
+        }
+        return out;
+      }
+      function navPxClearLine(a, b) {
+        const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const steps = Math.max(2, Math.ceil(dist / 4));
         for (let s = 1; s <= steps; s++) {
           const t = s / steps;
-          if (isPointBlocked(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, ACTOR_RADIUS)) {
+          if (navPxBlocked(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NAV_MARGIN)) {
             return false;
           }
         }
@@ -1154,102 +1265,107 @@
           return [safeEnd];
         }
 
-        const cols = Math.round((NAV_MAX - NAV_MIN) / NAV_STEP) + 1;
+        const sp = navGridToPx(safeStart.gx, safeStart.gy);
+        const ep = navGridToPx(safeEnd.gx, safeEnd.gy);
+        const sc = navToCell(sp[0], sp[1]);
+        const ec = navToCell(ep[0], ep[1]);
+        const sx = sc[0], sy = sc[1], ex = ec[0], ey = ec[1];
 
-        function toIdx(val) {
-          return Math.max(0, Math.min(cols - 1, Math.round((val - NAV_MIN) / NAV_STEP)));
-        }
-        function toCoord(idx) {
-          return NAV_MIN + idx * NAV_STEP;
-        }
+        const open = [];
+        const closed = new Uint8Array(NAV_COLS * NAV_ROWS);
+        const bestG = new Float64Array(NAV_COLS * NAV_ROWS).fill(Infinity);
+        const parent = new Int32Array(NAV_COLS * NAV_ROWS).fill(-1);
 
-        const sx = toIdx(safeStart.gx);
-        const sy = toIdx(safeStart.gy);
-        const ex = toIdx(safeEnd.gx);
-        const ey = toIdx(safeEnd.gy);
-
-        const open = [{ x: sx, y: sy, g: 0, f: Math.hypot(ex - sx, ey - sy), parent: null }];
-        const closed = new Set();
-        const bestG = new Map();
-        bestG.set(sx + "," + sy, 0);
+        const startIdx = sy * NAV_COLS + sx;
+        bestG[startIdx] = 0;
+        navHeapPush(open, { x: sx, y: sy, f: Math.hypot(ex - sx, ey - sy), g: 0 });
 
         const dirs = [
           [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
-          [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]
+          [1, 1, 1.41421], [1, -1, 1.41421], [-1, 1, 1.41421], [-1, -1, 1.41421]
         ];
 
         let iterations = 0;
-        while (open.length > 0 && iterations < 3600) {
+        let found = -1;
+        while (open.length > 0 && iterations < 20000) {
           iterations++;
-          open.sort(function (a, b) { return a.f - b.f; });
-          const cur = open.shift();
-          const cKey = cur.x + "," + cur.y;
-          if (closed.has(cKey)) continue;
-          closed.add(cKey);
+          const cur = navHeapPop(open);
+          const cIdx = cur.y * NAV_COLS + cur.x;
+          if (closed[cIdx]) continue;
+          closed[cIdx] = 1;
 
           if (Math.abs(cur.x - ex) <= 1 && Math.abs(cur.y - ey) <= 1) {
-            const rawPath = [{ gx: safeEnd.gx, gy: safeEnd.gy }];
-            let node = cur;
-            while (node && node.parent) {
-              rawPath.unshift({ gx: toCoord(node.x), gy: toCoord(node.y) });
-              node = node.parent;
-            }
-            const smoothed = [];
-            let anchor = safeStart;
-            let idx = 0;
-            while (idx < rawPath.length) {
-              let furthest = idx;
-              for (let probe = rawPath.length - 1; probe > idx; probe--) {
-                if (hasLineOfSight(anchor.gx, anchor.gy, rawPath[probe].gx, rawPath[probe].gy)) {
-                  furthest = probe;
-                  break;
-                }
-              }
-              smoothed.push(rawPath[furthest]);
-              anchor = rawPath[furthest];
-              idx = furthest + 1;
-            }
-            return smoothed;
+            found = cIdx;
+            break;
           }
 
           for (let d = 0; d < dirs.length; d++) {
             const nx = cur.x + dirs[d][0];
             const ny = cur.y + dirs[d][1];
-            if (nx < 0 || nx >= cols || ny < 0 || ny >= cols) continue;
-            const nKey = nx + "," + ny;
-            if (closed.has(nKey)) continue;
-
-            const wx = toCoord(nx);
-            const wy = toCoord(ny);
-            if (isPointBlocked(wx, wy, ACTOR_RADIUS)) continue;
-
+            if (nx < 0 || nx >= NAV_COLS || ny < 0 || ny >= NAV_ROWS) continue;
+            const nIdx = ny * NAV_COLS + nx;
+            if (closed[nIdx]) continue;
+            if (navCellBlocked(nx, ny)) continue;
             if (dirs[d][0] !== 0 && dirs[d][1] !== 0) {
-              if (
-                isPointBlocked(toCoord(cur.x + dirs[d][0]), toCoord(cur.y), ACTOR_RADIUS) ||
-                isPointBlocked(toCoord(cur.x), toCoord(cur.y + dirs[d][1]), ACTOR_RADIUS)
-              ) {
+              if (navCellBlocked(cur.x + dirs[d][0], cur.y) || navCellBlocked(cur.x, cur.y + dirs[d][1])) {
                 continue;
               }
             }
-
             const ng = cur.g + dirs[d][2];
-            if (!bestG.has(nKey) || ng < bestG.get(nKey)) {
-              bestG.set(nKey, ng);
+            if (ng < bestG[nIdx] - 1e-9) {
+              bestG[nIdx] = ng;
+              parent[nIdx] = cIdx;
               const h = Math.hypot(ex - nx, ey - ny);
-              open.push({ x: nx, y: ny, g: ng, f: ng + h, parent: cur });
+              navHeapPush(open, { x: nx, y: ny, f: ng + h, g: ng });
             }
           }
         }
 
-        return [safeEnd];
+        if (found < 0) return [safeEnd];
+
+        const cellPath = [];
+        let node = found;
+        while (node !== -1) {
+          const cx = node % NAV_COLS;
+          const cy = (node - cx) / NAV_COLS;
+          cellPath.push([NAV_X0 + cx * NAV_STEP, NAV_Y0 + cy * NAV_STEP]);
+          node = parent[node];
+        }
+        cellPath.reverse();
+        if (navPxBlocked(sp[0], sp[1], NAV_MARGIN) === false) cellPath.unshift([sp[0], sp[1]]);
+        if (navPxBlocked(ep[0], ep[1], NAV_MARGIN) === false) cellPath.push([ep[0], ep[1]]);
+
+        const smoothed = navSimplify(cellPath);
+        return smoothed.map(function (p) {
+          const g = navPxToGrid(p[0], p[1]);
+          return { gx: g.gx, gy: g.gy };
+        });
       }
+
+      // 검증용(읽기 전용) 내비게이션 핸들 — 배포 페이지에서 경로를 전수 확인할 때 씁니다.
+      window.__officeNav = {
+        OBSTACLE_BOXES: OBSTACLE_BOXES,
+        FLOOR_POLY: FLOOR_POLY,
+        ROAM_POINTS: ROAM_POINTS,
+        ZONES: ZONES,
+        NAV_MARGIN: NAV_MARGIN,
+        gridToPx: navGridToPx,
+        isPointBlocked: isPointBlocked,
+        computePath: computePath,
+        getActors: function () {
+          return actors.map(function (a) {
+            const p = navGridToPx(a.gx, a.gy);
+            return { id: a.id, gx: a.gx, gy: a.gy, px: p[0], py: p[1] };
+          });
+        }
+      };
 
       const actors = [
         {
           id: "uspecial",
           name: "uspecial",
-          gx: -0.87,
-          gy: -0.28,
+          gx: -1.51,
+          gy: -2.74,
           waypoints: [],
           facingLeft: false,
           walkPhase: 0,
@@ -1260,8 +1376,8 @@
         {
           id: "4everbae",
           name: "4everbae",
-          gx: 0.23,
-          gy: 0.73,
+          gx: 3.04,
+          gy: 3.63,
           waypoints: [],
           facingLeft: true,
           walkPhase: 1.4,
@@ -1297,7 +1413,7 @@
         }
 
         for (let attempt = 0; attempt < 14; attempt++) {
-          const base = WALK_NODES[Math.floor(Math.random() * WALK_NODES.length)];
+          const base = ROAM_POINTS[Math.floor(Math.random() * ROAM_POINTS.length)];
           const spread = attempt === 0 ? 0.28 : 0.55;
           const candidate = findNearestWalkable(
             base[0] + (Math.random() - 0.5) * spread,
@@ -1314,7 +1430,7 @@
         }
 
         // 조건을 다 못 맞추면 반대편 구석 노드로라도 보낸다.
-        const fallbackNode = actorIdx === 0 ? WALK_NODES[24] : WALK_NODES[8];
+        const fallbackNode = actorIdx === 0 ? ROAM_POINTS[5] : ROAM_POINTS[13];
         const fallback = findNearestWalkable(fallbackNode[0], fallbackNode[1]);
         const fallbackPath = computePath(actor.gx, actor.gy, fallback.gx, fallback.gy);
         return {
@@ -2962,8 +3078,8 @@
         // (스프라이트 시트는 GIF 캐릭터를 타이트하게 잘라 만들어 여백이 없으므로,
         //  이전 uspecial.png · 4everbae.png(402×355 여백 포함) 때와 같은 체감 크기가
         //  되도록 그리기 높이를 맞춰 둡니다.)
-        // 방을 13% 가량 줄인 만큼 캐릭터도 조금 작게 그려 가구와의 비례를 맞춥니다.
-        return Math.max(46, Math.min(96, canvasW * 0.126));
+        // 가구·방 비율에 맞춰 이전보다 20% 키웠습니다(데스크톱 상한 115px).
+        return Math.max(55, Math.min(115, canvasW * 0.1512));
       }
 
       function drawCharacter(actor, tick) {
@@ -3377,9 +3493,10 @@
         for (let i = actors.length - 1; i >= 0; i--) {
           const act = actors[i];
           const apos = iso(act.gx, act.gy, 0.02);
-          const hitK = getCharacterDrawH() / 114;
+          const drawH = getCharacterDrawH();
+          const hitK = drawH / 114;
           const hitHalfW = Math.max(26, 34 * hitK);
-          if (Math.abs(clickX - apos.x) <= hitHalfW && clickY >= apos.y - 114 * hitK - 10 && clickY <= apos.y + 26 * hitK) {
+          if (Math.abs(clickX - apos.x) <= hitHalfW && clickY >= apos.y - drawH - 10 && clickY <= apos.y + 26 * hitK) {
             const validTasks = Array.isArray(appData.tasksItems)
               ? appData.tasksItems.filter(function (t) { return t && t.indexOf("대기 중") === -1 && t.indexOf("없습니다") === -1; })
               : [];
@@ -4400,12 +4517,12 @@
                 const prevX = actor.gx;
                 const prevY = actor.gy;
 
-                if (!isPointBlocked(nextX, nextY, ACTOR_RADIUS * 0.55)) {
+                if (!isPointBlocked(nextX, nextY, NAV_MARGIN * 0.55)) {
                   actor.gx = nextX;
                   actor.gy = nextY;
-                } else if (!isPointBlocked(nextX, actor.gy, ACTOR_RADIUS * 0.55)) {
+                } else if (!isPointBlocked(nextX, actor.gy, NAV_MARGIN * 0.55)) {
                   actor.gx = nextX;
-                } else if (!isPointBlocked(actor.gx, nextY, ACTOR_RADIUS * 0.55)) {
+                } else if (!isPointBlocked(actor.gx, nextY, NAV_MARGIN * 0.55)) {
                   actor.gy = nextY;
                 } else {
                   const picked = pickAutonomousRoamTarget(actor, idx);
@@ -4474,8 +4591,8 @@
         resizeCanvas();
         selectZone(appData.activeZone || "hq", true);
         fetchWeather();
-        const startA = findNearestWalkable(-3.70, -3.56);
-        const startB = findNearestWalkable(3.02, 2.35);
+        const startA = findNearestWalkable(-1.51, -2.74);
+        const startB = findNearestWalkable(3.04, 3.63);
 
         // ⚡ 무클릭 자동 동기화: 연동 정보가 저장되어 있으면 페이지를 여는 즉시 한 번 받아온다.
         if ((appData.gasUrl && appData.gasKey) || accessToken) {
@@ -4485,10 +4602,10 @@
         actors[0].gy = startA.gy;
         actors[1].gx = startB.gx;
         actors[1].gy = startB.gy;
-        const firstPathA = computePath(actors[0].gx, actors[0].gy, -0.87, -0.28);
-        const firstPathB = computePath(actors[1].gx, actors[1].gy, 2.51, -5.13);
-        actors[0].waypoints = firstPathA.length > 0 ? firstPathA : [{ gx: -0.87, gy: -0.28 }];
-        actors[1].waypoints = firstPathB.length > 0 ? firstPathB : [{ gx: 2.51, gy: -5.13 }];
+        const firstPathA = computePath(actors[0].gx, actors[0].gy, 0.76, 0.27);
+        const firstPathB = computePath(actors[1].gx, actors[1].gy, 1.90, -5.63);
+        actors[0].waypoints = firstPathA.length > 0 ? firstPathA : [{ gx: 0.76, gy: 0.27 }];
+        actors[1].waypoints = firstPathB.length > 0 ? firstPathB : [{ gx: 1.90, gy: -5.63 }];
         const nowInit = performance.now();
         lastTime = nowInit;
         lastFrameNow = nowInit;
