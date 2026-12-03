@@ -1433,6 +1433,26 @@
         return Math.hypot(dx, dy);
       }
 
+      // 경로가 상대 캐릭터의 지금 자리 옆을 스쳐 지나가는지 확인합니다.
+      function pathPassesPartner(actor, path, partner) {
+        if (!partner || !path || path.length === 0) return false;
+        let prevX = actor.gx;
+        let prevY = actor.gy;
+        for (let i = 0; i < path.length; i++) {
+          const wp = path[i];
+          const steps = Math.max(1, Math.round(Math.hypot(wp.gx - prevX, wp.gy - prevY) / 0.25));
+          for (let s = 1; s <= steps; s++) {
+            const t = s / steps;
+            const x = prevX + (wp.gx - prevX) * t;
+            const y = prevY + (wp.gy - prevY) * t;
+            if (navScreenDist(x, y, partner.gx, partner.gy) < MIN_SEP_PX * 1.12) return true;
+          }
+          prevX = wp.gx;
+          prevY = wp.gy;
+        }
+        return false;
+      }
+
       function pickAutonomousRoamTarget(actor, actorIdx) {
         const partner = actors[1 - actorIdx] || null;
 
@@ -1458,6 +1478,8 @@
           if (distFromCurrent < 1.2) continue;
           if (tooCloseToPartner(candidate.gx, candidate.gy)) continue;
           const path = computePath(actor.gx, actor.gy, candidate.gx, candidate.gy);
+          // 가는 길에 상대 캐릭터 바로 옆을 스쳐 지나가야 한다면 다른 지점을 고릅니다.
+          if (partner && pathPassesPartner(actor, path, partner)) continue;
           return {
             target: candidate,
             path: (path && path.length > 0) ? path : [candidate]
