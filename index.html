@@ -145,6 +145,17 @@
       pointer-events: none;
     }
 
+    /* 캐릭터 말풍선 전용 레이어: 구역 배지(.room-pin)보다 위에 그려져
+       "새로운 메일 N건 왔어요" 같은 문구가 배지 뒤로 가려지지 않습니다. */
+    .bubble-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 7;
+    }
+
     /* 구역 라벨: 디오라마 위에 얹히는 깔끔한 흰색 둥근 알약 배지 */
     .room-pin {
       position: absolute;
@@ -662,6 +673,7 @@
           </div>
           <canvas id="officeCanvas"></canvas>
           <div class="pin-layer" id="pinLayer"></div>
+          <canvas class="bubble-canvas" id="bubbleCanvas" aria-hidden="true"></canvas>
           <div class="clock-tip" id="clockTip" hidden></div>
         </div>
 
@@ -860,10 +872,10 @@
           desc: "개방형 유리 탁자와 파스텔 의자가 놓인 중앙 브리핑 라운지입니다.",
           url: "https://drive.google.com/",
           linkLabel: "Google Drive 열기 ↗",
-          pinPos: { nx: 0.2985, ny: 0.5350 },
+          pinPos: { nx: 0.3152, ny: 0.4346 },
           spots: {
-            uspecial: { gx: -3.67, gy: 3.85 },
-            "4everbae": { gx: -3.00, gy: 3.64 }
+            uspecial: { gx: -1.240, gy: 4.321 },
+            "4everbae": { gx: -0.831, gy: 0.770 }
           }
         },
         gmail: {
@@ -874,10 +886,10 @@
           desc: "원목 피전홀 우편 분류함과 편지·서류·작은 소포가 정돈된 문서수발실입니다.",
           url: "https://mail.google.com/mail/u/0/#inbox",
           linkLabel: "Gmail 열기 ↗",
-          pinPos: { nx: 0.6968, ny: 0.5250 },
+          pinPos: { nx: 0.7043, ny: 0.5320 },
           spots: {
-            uspecial: { gx: 3.761, gy: -1.883 },
-            "4everbae": { gx: 4.716, gy: -1.729 }
+            uspecial: { gx: 5.105, gy: 2.085 },
+            "4everbae": { gx: 2.564, gy: 0.699 }
           }
         },
         tasks: {
@@ -888,10 +900,10 @@
           desc: "낮은 원목 칸막이로 둘러싼 집중 부스와 큰 원목 책상이 놓인 실행 공간입니다.",
           url: "https://tasks.google.com/",
           linkLabel: "Google Tasks 열기 ↗",
-          pinPos: { nx: 0.4847, ny: 0.4072 },
+          pinPos: { nx: 0.5063, ny: 0.3212 },
           spots: {
-            uspecial: { gx: -2.272, gy: -3.288 },
-            "4everbae": { gx: -0.911, gy: -1.713 }
+            uspecial: { gx: -0.183, gy: -1.388 },
+            "4everbae": { gx: -1.572, gy: -0.301 }
           }
         },
         schedule: {
@@ -902,10 +914,10 @@
           desc: "그린 소파와 티 테이블, 플로어 램프가 있는 일정 브리핑 방입니다.",
           url: "https://calendar.google.com/",
           linkLabel: "Calendar 열기 ↗",
-          pinPos: { nx: 0.4283, ny: 0.7224 },
+          pinPos: { nx: 0.3975, ny: 0.6126 },
           spots: {
-            uspecial: { gx: 3.04, gy: 3.63 },
-            "4everbae": { gx: 3.19, gy: 4.49 }
+            uspecial: { gx: 4.803, gy: 1.783 },
+            "4everbae": { gx: 5.406, gy: 4.201 }
           }
         },
         keep: {
@@ -916,10 +928,10 @@
           desc: "컬러 바인더 책장과 3단 철제 캐비닛, 스티키 노트 데스크가 배치된 메모 방입니다.",
           url: "https://keep.google.com/",
           linkLabel: "Google Keep 열기 ↗",
-          pinPos: { nx: 0.2302, ny: 0.3396 },
+          pinPos: { nx: 0.2720, ny: 0.2892 },
           spots: {
-            uspecial: { gx: -6.09, gy: 3.40 },
-            "4everbae": { gx: -5.09, gy: 4.22 }
+            uspecial: { gx: -4.625, gy: 2.752 },
+            "4everbae": { gx: -2.488, gy: 5.449 }
           }
         },
         pantry: {
@@ -930,10 +942,10 @@
           desc: "상부 수납장, 커피메이커, 둥근 세라믹 머그잔, 바 스툴이 놓인 독립 휴식실입니다.",
           url: "https://workspace.google.com/",
           linkLabel: "휴식 알림 보내기",
-          pinPos: { nx: 0.7584, ny: 0.4072 },
+          pinPos: { nx: 0.7950, ny: 0.3508 },
           spots: {
-            uspecial: { gx: 1.90, gy: -5.63 },
-            "4everbae": { gx: 3.03, gy: -5.14 }
+            uspecial: { gx: 4.037, gy: -4.098 },
+            "4everbae": { gx: 5.039, gy: -1.776 }
           }
         }
       };
@@ -1050,66 +1062,67 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261203c",
-        w: 1314,
-        h: 1197,
-        ox: 0.51211, // 바닥 중심 x (이미지 폭 대비)
-        oy: 0.64364, // 바닥 중심 y (이미지 높이 대비)
-        tw: 0.042755, // 가로 1칸(gx) 이동량 (이미지 폭 대비)
-        th: 0.025606  // 세로 1칸(gy) 이동량 (이미지 높이 대비)
+        src: "./diorama-bg.png?v=20261203d",
+        w: 1434,
+        h: 1314,
+        ox: 0.50000, // 바닥 중심 x (이미지 폭 대비)
+        oy: 0.50381, // 바닥 중심 y (이미지 높이 대비)
+        tw: 0.042259, // 가로 1칸(gx) 이동량 (이미지 폭 대비)
+        th: 0.025190  // 세로 1칸(gy) 이동량 (이미지 높이 대비)
       };
       const dioramaBg = { img: new Image(), loaded: false };
       dioramaBg.img.onload = function () { dioramaBg.loaded = true; };
       dioramaBg.img.src = DIORAMA.src;
 
       // === 실제 가구 장애물 & A* 그리드 길찾기 ===
-      //  · 디오라마 배경(1314×1197)에 그려진 가구의 실제 자리를 이미지 픽셀 좌표로
+      //  · 디오라마 배경(1434×1314)에 그려진 가구의 실제 자리를 이미지 픽셀 좌표로
       //    재서 OBSTACLE_BOXES 에 담았습니다. 캐릭터의 gx,gy 는 iso() 투영으로 이
       //    이미지 픽셀에 대응되므로, 상자만 맞으면 화면 속 가구와 정확히 일치합니다.
       //  · 걸을 수 있는 곳 = FLOOR_POLY(방 바닥) 안쪽 − 가구 상자(NAV_MARGIN 여백).
       //  · A* 는 이 픽셀 격자(8px)에서 돌고, 결과 웨이포인트만 다시 gx,gy 로 바꿉니다.
       //    (가구를 한 픽셀도 지나지 않으며, 모든 목적지·로밍 지점은 서로 오갈 수 있습니다.)
       const OBSTACLE_BOXES = [
-        { name: "bookshelf",         box: [114, 332, 452, 626] }, // 왼쪽 책장 + 바닥 화분
-        { name: "plant-desk",        box: [430, 340, 525, 470] }, // 책상 옆 화분 선반
-        { name: "booth-fence-left",  box: [440, 382, 645, 525] }, // 할일 부스 왼쪽 낮은 칸막이
-        { name: "booth-fence-front", box: [595, 475, 695, 632] }, // 할일 부스 앞쪽 칸막이(입구 오른편)
-        { name: "booth-fence-right", box: [768, 455, 860, 600] }, // 할일 부스 오른쪽 칸막이
-        { name: "bigdesk",           box: [535, 383, 845, 575] }, // 상단 중앙 큰 책상
-        { name: "bigdesk-chair",     box: [565, 300, 700, 440] },
-        { name: "pantry-bar",        box: [930, 375, 1120, 632] }, // 탕비실 커피바
-        { name: "pantry-plant",      box: [840, 395, 935, 525] },
-        { name: "mailroom-cubbies",  box: [845, 490, 1062, 705] }, // 문서수발실 우편 분류함
-        { name: "mailroom-counter",  box: [748, 615, 1015, 795] }, // 문서수발실 수발 카운터
-        { name: "meeting",           box: [184, 470, 504, 750] }, // 회의 테이블 + 의자들
-        { name: "sofa",              box: [328, 700, 654, 918] },
-        { name: "sofa-plant-back",   box: [595, 640, 702, 830] },
-        { name: "sofa-plant-left",   box: [278, 812, 352, 962] },
-        { name: "coffee-table",      box: [534, 834, 666, 944] },
-        { name: "beanbag-green",     box: [440, 928, 586, 1062] },
-        { name: "beanbag-yellow",    box: [694, 892, 840, 1014] }
+        { name: "bookshelf",         box: [265, 218, 510, 520] }, // 왼쪽 책장(Keep)
+        { name: "plant-shelf",       box: [203, 385, 300, 562] }, // 책장 앞 장미 화분
+        { name: "meeting",           box: [310, 490, 578, 712] }, // 회의 테이블 + 초록 의자들
+        { name: "booth-fence-left",  box: [508, 300, 600, 472] }, // 할일 부스 왼쪽 낮은 칸막이
+        { name: "bigdesk",           box: [545, 300, 900, 505] }, // 상단 중앙 큰 책상
+        { name: "desk-chair",        box: [678, 238, 790, 432] }, // 책상 뒤 초록 의자
+        { name: "booth-fence-front", box: [598, 400, 772, 562] }, // 할일 부스 앞쪽 칸막이
+        { name: "plant-back-right",  box: [935, 282, 1022, 452] }, // 탕비실 옆 프리지아 화분
+        { name: "pantry-bar",        box: [1032, 358, 1262, 562] }, // 탕비실 커피바
+        { name: "mail-cubbies",      box: [900, 462, 1108, 622] }, // 문서수발실 우편 분류함
+        { name: "mail-counter",      box: [868, 598, 1092, 800] }, // 문서수발실 수발 카운터
+        { name: "sofa",              box: [432, 688, 692, 900] }, // 크림 소파
+        { name: "plant-sofa-back",   box: [732, 688, 812, 800] }, // 소파 뒤 화분
+        { name: "plant-sofa-left",   box: [348, 828, 422, 962] }, // 소파 왼쪽 화분
+        { name: "coffee-table",      box: [598, 858, 762, 962] }, // 타원 티 테이블
+        { name: "beanbag-green",     box: [502, 878, 612, 992] }, // 초록 빈백
+        { name: "beanbag-yellow",    box: [718, 818, 832, 932] }  // 겨자색 빈백
       ];
       // 방 바닥(나무 플랫폼) 윤곽 — 이미지 픽셀. 뒤쪽은 벽 밑선을 따라 닫혀 있습니다.
       const FLOOR_POLY = [
-        [176, 640], [690, 300], [1174, 602], [1228, 668], [1213, 766], [1122, 838],
-        [1065, 928], [996, 999], [915, 1053], [818, 1098], [723, 1127], [620, 1142],
-        [516, 1137], [419, 1113], [334, 1062], [262, 990], [225, 892], [174, 808],
-        [98, 737], [90, 647]
+        [215, 600], [795, 300], [1285, 615], [1305, 672], [1285, 735],
+        [1235, 810], [1150, 895], [1035, 985], [900, 1060], [765, 1120],
+        [660, 1145], [545, 1140], [425, 1095], [320, 1015], [232, 918],
+        [168, 812], [128, 710]
       ];
       const NAV_MARGIN = 12;   // 가구 상자 둘레 여백(px) — 캐릭터가 살짝 떨어져 지나갑니다
       const NAV_STEP = 8;      // A* 격자 간격(px)
-      const NAV_X0 = 40, NAV_Y0 = 60, NAV_X1 = 1274, NAV_Y1 = 1140;
+      const NAV_X0 = 60, NAV_Y0 = 240, NAV_X1 = 1400, NAV_Y1 = 1200;
       const NAV_COLS = Math.round((NAV_X1 - NAV_X0) / NAV_STEP) + 1;
       const NAV_ROWS = Math.round((NAV_Y1 - NAV_Y0) / NAV_STEP) + 1;
 
-      // 방 안에서 자유롭게 돌아다닐 수 있는 지점들 (gx, gy) — 모두 장애물 밖·통로 위
+      // 방 안에서 자유롭게 돌아다닐 수 있는 지점들 (gx, gy) — 모두 장애물 밖·통로 위.
+      //  · 방 구석구석(책장 앞 왼쪽 통로, 회의실 앞·옆, 할일 부스 앞, 문서수발실 사방,
+      //    탕비실 앞 오른쪽 통로, 소파·빈백 뒤쪽과 앞쪽 넓은 마루, 바닥 앞 가장자리)을
+      //    고루 덮도록 배치했습니다. 모든 쌍의 A* 경로가 끊김 없이 이어집니다.
       const ROAM_POINTS = [
-        [-5.98, 3.36], [-4.17, 4.87], [-2.52, 5.63], [-0.76, 6.68], [0.62, 7.26],
-        [2.08, 7.11], [3.54, 6.62], [4.28, 5.76], [5.16, 4.68], [5.59, 3.33],
-        [5.96, 1.92], [6.04, 0.21], [5.77, -1.48], [5.0, -3.32], [3.61, -5.06],
-        [2.11, -5.85], [-1.446, -2.320], [-0.659, -1.639], [0.249, -0.589], [1.880, 1.042],
-        [5.180, 1.494], [3.761, -1.883], [3.04, 3.63], [3.19, 4.49], [-3.67, 3.85], [-3.0, 3.64],
-        [2.711, -0.441], [3.682, -0.271], [4.572, -0.182], [4.577, -1.067], [5.010, 0.523]
+        [-0.63, -3.15], [-1.15, -1.00], [2.86, -5.01], [-4.53, 3.20], [0.15, -1.48], [-1.00, 0.49],
+        [4.49, -3.38], [-3.56, 5.50], [2.01, -0.07], [-2.49, 5.24], [-1.37, 4.12], [5.27, -1.71],
+        [5.94, -2.38], [-1.23, 5.61], [4.27, 1.74], [6.27, -0.26], [-0.45, 7.28], [5.12, 1.71],
+        [5.57, 1.26], [2.15, 6.31], [5.94, 2.52], [2.08, 8.02], [4.75, 5.34], [5.86, 4.23],
+        [6.53, 3.56], [4.45, 7.27], [5.56, 6.16], [6.23, 5.49], [4.19, 8.35], [5.53, 7.01]
       ];
 
       // gx,gy ↔ 디오라마 이미지 픽셀
@@ -1345,6 +1358,7 @@
 
       // 검증용(읽기 전용) 내비게이션 핸들 — 배포 페이지에서 경로를 전수 확인할 때 씁니다.
       window.__officeNav = {
+        DIORAMA: DIORAMA,
         OBSTACLE_BOXES: OBSTACLE_BOXES,
         FLOOR_POLY: FLOOR_POLY,
         ROAM_POINTS: ROAM_POINTS,
@@ -1356,7 +1370,10 @@
         getActors: function () {
           return actors.map(function (a) {
             const p = navGridToPx(a.gx, a.gy);
-            return { id: a.id, gx: a.gx, gy: a.gy, px: p[0], py: p[1] };
+            return {
+              id: a.id, gx: a.gx, gy: a.gy, px: p[0], py: p[1],
+              bubble: a.bubble, bubbleActive: performance.now() < a.bubbleUntil
+            };
           });
         }
       };
@@ -1365,8 +1382,8 @@
         {
           id: "uspecial",
           name: "uspecial",
-          gx: -1.51,
-          gy: -2.74,
+          gx: -0.60,
+          gy: -0.30,
           waypoints: [],
           facingLeft: false,
           walkPhase: 0,
@@ -1377,8 +1394,8 @@
         {
           id: "4everbae",
           name: "4everbae",
-          gx: 3.04,
-          gy: 3.63,
+          gx: 4.40,
+          gy: 1.90,
           waypoints: [],
           facingLeft: true,
           walkPhase: 1.4,
@@ -1400,22 +1417,39 @@
         }
       }
 
+      // 두 캐릭터가 서로 붙지 않도록 화면(디오라마 이미지) 픽셀 거리로 재는 기준값.
+      //  · MIN_SEP_PX: 두 캐릭터 스프라이트·이름표가 겹치지 않는 최소 간격
+      //  · ROAM_GAP_PX / ROAM_GAP_TARGET_PX: 다음 목적지를 고를 때 상대의 현재 위치·
+      //    목적지에서 반드시 떨어져 있어야 하는 거리
+      const TILE_W_PX = DIORAMA.tw * DIORAMA.w;
+      const TILE_H_PX = DIORAMA.th * DIORAMA.h;
+      const MIN_SEP_PX = 150;
+      const ROAM_GAP_PX = 250;
+      const ROAM_GAP_TARGET_PX = 230;
+
+      function navScreenDist(ax, ay, bx, by) {
+        const dx = ((ax - ay) - (bx - by)) * TILE_W_PX;
+        const dy = ((ax + ay) - (bx + by)) * TILE_H_PX;
+        return Math.hypot(dx, dy);
+      }
+
       function pickAutonomousRoamTarget(actor, actorIdx) {
         const partner = actors[1 - actorIdx] || null;
 
         function tooCloseToPartner(gx, gy) {
           if (!partner) return false;
-          if (Math.hypot(gx - partner.gx, gy - partner.gy) < 0.9) return true;
+          if (navScreenDist(gx, gy, partner.gx, partner.gy) < ROAM_GAP_PX) return true;
           if (partner.waypoints && partner.waypoints.length > 0) {
             const last = partner.waypoints[partner.waypoints.length - 1];
-            if (last && Math.hypot(gx - last.gx, gy - last.gy) < 1.1) return true;
+            if (last && navScreenDist(gx, gy, last.gx, last.gy) < ROAM_GAP_TARGET_PX) return true;
           }
           return false;
         }
 
-        for (let attempt = 0; attempt < 14; attempt++) {
+        // 1) 상대와 넉넉히 떨어진 지점을 우선 고릅니다 (최대 40회).
+        for (let attempt = 0; attempt < 40; attempt++) {
           const base = ROAM_POINTS[Math.floor(Math.random() * ROAM_POINTS.length)];
-          const spread = attempt === 0 ? 0.28 : 0.55;
+          const spread = attempt < 6 ? 0.28 : 0.6;
           const candidate = findNearestWalkable(
             base[0] + (Math.random() - 0.5) * spread,
             base[1] + (Math.random() - 0.5) * spread
@@ -1430,9 +1464,22 @@
           };
         }
 
-        // 조건을 다 못 맞추면 반대편 구석 노드로라도 보낸다.
-        const fallbackNode = actorIdx === 0 ? ROAM_POINTS[5] : ROAM_POINTS[13];
-        const fallback = findNearestWalkable(fallbackNode[0], fallbackNode[1]);
+        // 2) 그래도 없으면 '상대에서 가장 먼' 로밍 지점을 고릅니다.
+        let farNode = null;
+        let farDist = -1;
+        ROAM_POINTS.forEach(function (node) {
+          const p = findNearestWalkable(node[0], node[1]);
+          if (!partner) {
+            if (farNode === null) farNode = p;
+            return;
+          }
+          const d = navScreenDist(p.gx, p.gy, partner.gx, partner.gy);
+          if (d > farDist) {
+            farDist = d;
+            farNode = p;
+          }
+        });
+        const fallback = farNode || findNearestWalkable(ROAM_POINTS[actorIdx === 0 ? 0 : 15][0], ROAM_POINTS[actorIdx === 0 ? 0 : 15][1]);
         const fallbackPath = computePath(actor.gx, actor.gy, fallback.gx, fallback.gy);
         return {
           target: fallback,
@@ -1443,6 +1490,8 @@
       const stage = document.getElementById("dioramaStage");
       const canvas = document.getElementById("officeCanvas");
       const ctx = canvas.getContext("2d");
+      const bubbleCanvas = document.getElementById("bubbleCanvas");
+      const bubbleCtx = bubbleCanvas.getContext("2d");
       const pinLayer = document.getElementById("pinLayer");
       const toastEl = document.getElementById("toast");
 
@@ -3182,37 +3231,10 @@
         ctx.fillText(actor.name, pos.x, pos.y + 22.5 * k);
         ctx.restore();
 
+        // 말풍선은 구역 배지에 가려지지 않도록 별도 캔버스(bubbleCanvas)에
+        // 그립니다. 여기서는 그릴 위치만 모아 둡니다.
         if (actor.bubble && performance.now() < actor.bubbleUntil) {
-          ctx.save();
-          ctx.font = "700 " + (12 * k).toFixed(1) + "px -apple-system, sans-serif";
-          const hasRedHeart = actor.bubble.indexOf("❤") !== -1;
-          const baseText = hasRedHeart ? actor.bubble.replace("❤", "") : actor.bubble;
-          const baseW = ctx.measureText(baseText).width;
-          const heartW = hasRedHeart ? ctx.measureText("❤").width : 0;
-          const totalTextW = baseW + heartW;
-          const bw = totalTextW + 20 * k;
-          const bx = pos.x - bw * 0.5;
-          const by = pos.y - drawH - 20 * k;
-          ctx.fillStyle = "#fffdf9";
-          ctx.strokeStyle = "#7c4a21";
-          ctx.lineWidth = 1.5 * k;
-          drawRoundedRectPath(ctx, bx, by, bw, 26 * k, 13 * k);
-          ctx.fill();
-          ctx.stroke();
-
-          if (hasRedHeart) {
-            const startX = pos.x - totalTextW * 0.5;
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#2b1d12";
-            ctx.fillText(baseText, startX, by + 17 * k);
-            ctx.fillStyle = "#e11d48";
-            ctx.fillText("❤", startX + baseW, by + 17 * k);
-          } else {
-            ctx.fillStyle = "#2b1d12";
-            ctx.textAlign = "center";
-            ctx.fillText(actor.bubble, pos.x, by + 17 * k);
-          }
-          ctx.restore();
+          pendingBubbles.push({ x: pos.x, y: pos.y, drawH: drawH, k: k, text: actor.bubble });
         }
       }
 
@@ -3246,12 +3268,12 @@
       //  · 배경 이미지에 시계판(눈금만 있고 바늘 없음)이 그려져 있고,
       //    캔버스가 그 위에 현재 시각의 시·분·초침을 매 프레임 그립니다.
       const WALL_CLOCK = {
-        nx: 0.23014, // 시계판 중심 x (이미지 폭 대비)
-        ny: 0.15472, // 시계판 중심 y (이미지 높이 대비)
-        faceR: 0.03196, // 시계판 반지름 (이미지 폭 대비)
-        tickR: 0.02892, // 눈금이 놓인 반지름 (바늘 길이 기준)
+        nx: 0.28102, // 시계판 중심 x (이미지 폭 대비)
+        ny: 0.12329, // 시계판 중심 y (이미지 높이 대비)
+        faceR: 0.02720, // 시계판 반지름 (이미지 폭 대비) — 배경에 그려진 눈금까지 덮습니다
+        tickR: 0.02280, // 눈금이 놓인 반지름 (바늘 길이 기준)
         tiltDeg: -3,   // 시계판이 살짝 기울어 보이는 만큼 바늘도 같이 기울임
-        squash: 0.94   // 원근 때문에 시계판이 살짝 눌려 보이는 비율
+        squash: 0.97   // 원근 때문에 시계판이 살짝 눌려 보이는 비율
       };
 
       function getWallClockPoint() {
@@ -3303,6 +3325,36 @@
         ctx.shadowOffsetX = r * 0.04;
         ctx.shadowOffsetY = r * 0.06;
 
+        // 시계판: 배경 그림 위에 나무색 판과 12개 눈금을 다시 그려
+        // 그림에 박혀 있는 바늘 자국과 겹치지 않게 합니다.
+        const faceR = p.faceR * 1.06;
+        const faceGrad = ctx.createRadialGradient(-faceR * 0.25, -faceR * 0.3, faceR * 0.1, 0, 0, faceR);
+        faceGrad.addColorStop(0, "#f2d3a0");
+        faceGrad.addColorStop(1, "#e2b273");
+        ctx.fillStyle = faceGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, faceR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(150, 106, 58, 0.55)";
+        ctx.lineWidth = Math.max(1, r * 0.045);
+        ctx.beginPath();
+        ctx.arc(0, 0, faceR * 0.995, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let t = 0; t < 12; t++) {
+          const a = ((t * 30 - 90) * Math.PI) / 180;
+          const long = t % 3 === 0;
+          const r0 = long ? r * 0.74 : r * 0.84;
+          ctx.strokeStyle = long ? "#6f4823" : "#8a5c30";
+          ctx.lineWidth = Math.max(1, r * (long ? 0.075 : 0.048));
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          ctx.stroke();
+        }
+
         // 시침·분침 (나무색), 초침 (장미색)
         hand(hour * 30, -r * 0.10, r * 0.54, Math.max(1.6, r * 0.115), "#5b3f26");
         hand(min * 6, -r * 0.12, r * 0.78, Math.max(1.2, r * 0.080), "#5b3f26");
@@ -3321,8 +3373,89 @@
         ctx.restore();
       }
 
+      // === 캐릭터 말풍선 (구역 배지 위 레이어에 그림) ===
+      let pendingBubbles = [];
+
+      function wrapBubbleLines(text, maxW, fontPx) {
+        bubbleCtx.save();
+        bubbleCtx.font = "700 " + fontPx.toFixed(1) + "px -apple-system, sans-serif";
+        const measure = function (s) { return bubbleCtx.measureText(s).width; };
+        if (measure(text) <= maxW) {
+          bubbleCtx.restore();
+          return [text];
+        }
+        const words = text.split(" ");
+        let best = null;
+        for (let i = 1; i < words.length; i++) {
+          const a = words.slice(0, i).join(" ");
+          const b = words.slice(i).join(" ");
+          const wa = measure(a);
+          const wb = measure(b);
+          const score = Math.max(wa, wb);
+          if (!best || score < best.score) best = { lines: [a, b], score: score };
+        }
+        bubbleCtx.restore();
+        return best ? best.lines : [text];
+      }
+
+      function drawSpeechBubbles() {
+        if (!bubbleCtx) return;
+        bubbleCtx.clearRect(0, 0, canvasW, canvasH);
+        if (pendingBubbles.length === 0) return;
+        pendingBubbles.forEach(function (b) {
+          const fontSize = 12 * b.k;
+          const lineH = 15.5 * b.k;
+          const padX = 11 * b.k;
+          const padY = 6.5 * b.k;
+          const lines = wrapBubbleLines(b.text, 168 * b.k, fontSize);
+          bubbleCtx.save();
+          bubbleCtx.font = "700 " + fontSize.toFixed(1) + "px -apple-system, sans-serif";
+          let textW = 0;
+          lines.forEach(function (ln) {
+            textW = Math.max(textW, bubbleCtx.measureText(ln).width);
+          });
+          const bw = textW + padX * 2;
+          const bh = lines.length * lineH + padY * 2;
+          let bx = b.x - bw * 0.5;
+          let by = b.y - b.drawH - 18 * b.k - bh;
+          // 화면 밖으로 나가지 않게 살짝 밀어 넣습니다.
+          bx = Math.max(4, Math.min(canvasW - bw - 4, bx));
+          by = Math.max(4, by);
+          bubbleCtx.fillStyle = "#fffdf9";
+          bubbleCtx.strokeStyle = "#7c4a21";
+          bubbleCtx.lineWidth = 1.5 * b.k;
+          bubbleCtx.shadowColor = "rgba(76, 48, 20, 0.18)";
+          bubbleCtx.shadowBlur = 6 * b.k;
+          bubbleCtx.shadowOffsetY = 2 * b.k;
+          drawRoundedRectPath(bubbleCtx, bx, by, bw, bh, 9 * b.k);
+          bubbleCtx.fill();
+          bubbleCtx.shadowBlur = 0;
+          bubbleCtx.shadowOffsetY = 0;
+          bubbleCtx.stroke();
+          // 꼬리
+          bubbleCtx.beginPath();
+          const tailX = Math.max(bx + 12 * b.k, Math.min(bx + bw - 12 * b.k, b.x));
+          bubbleCtx.moveTo(tailX - 5 * b.k, by + bh - 0.5);
+          bubbleCtx.lineTo(tailX, by + bh + 6 * b.k);
+          bubbleCtx.lineTo(tailX + 5 * b.k, by + bh - 0.5);
+          bubbleCtx.closePath();
+          bubbleCtx.fillStyle = "#fffdf9";
+          bubbleCtx.fill();
+          bubbleCtx.strokeStyle = "#7c4a21";
+          bubbleCtx.stroke();
+          bubbleCtx.fillStyle = "#2b1d12";
+          bubbleCtx.textAlign = "center";
+          bubbleCtx.textBaseline = "middle";
+          lines.forEach(function (ln, i) {
+            bubbleCtx.fillText(ln, bx + bw * 0.5, by + padY + lineH * (i + 0.5) + 0.5);
+          });
+          bubbleCtx.restore();
+        });
+      }
+
       function renderScene(tick) {
         ctx.clearRect(0, 0, canvasW, canvasH);
+        pendingBubbles = [];
 
         drawDioramaBackground();
         drawWallClock();
@@ -3345,6 +3478,8 @@
         sortedActors.forEach(function (actor) {
           drawCharacter(actor, tick);
         });
+
+        drawSpeechBubbles();
       }
 
       function buildPins() {
@@ -3395,6 +3530,11 @@
         canvas.width = Math.round(canvasW * dpr);
         canvas.height = Math.round(canvasH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (bubbleCanvas) {
+          bubbleCanvas.width = Math.round(canvasW * dpr);
+          bubbleCanvas.height = Math.round(canvasH * dpr);
+          bubbleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
         layoutPins();
       }
 
@@ -4545,23 +4685,36 @@
             }
           });
 
-          // 두 캐릭터가 같은 자리에 겹쳐 서지 않도록 살짝만 밀어낸다.
+          // 두 캐릭터가 서로 붙지 않도록 화면 픽셀 기준으로 밀어낸다.
+          //  · 한쪽이 벽·가구에 막혀 밀리지 못하면 남은 몫을 다른 쪽이 더 밀려
+          //    두 스프라이트·이름표가 겹치지 않는 간격을 지킵니다.
           const a0 = actors[0], a1 = actors[1];
           if (a0 && a1) {
-            const sepX = a1.gx - a0.gx;
-            const sepY = a1.gy - a0.gy;
-            const sepD = Math.hypot(sepX, sepY);
-            const MIN_SEP = 0.62;
-            if (sepD > 0.0001 && sepD < MIN_SEP) {
-              const push = (MIN_SEP - sepD) * 0.5;
-              const ux = sepX / sepD;
-              const uy = sepY / sepD;
-              const ax = a0.gx - ux * push;
-              const ay = a0.gy - uy * push;
-              const bx = a1.gx + ux * push;
-              const by = a1.gy + uy * push;
-              if (!isPointBlocked(ax, ay)) { a0.gx = ax; a0.gy = ay; }
-              if (!isPointBlocked(bx, by)) { a1.gx = bx; a1.gy = by; }
+            const sx = ((a1.gx - a1.gy) - (a0.gx - a0.gy)) * TILE_W_PX;
+            const sy = ((a1.gx + a1.gy) - (a0.gx + a0.gy)) * TILE_H_PX;
+            const sepD = Math.hypot(sx, sy);
+            if (sepD > 0.0001 && sepD < MIN_SEP_PX) {
+              const need = MIN_SEP_PX - sepD;
+              const ux = sx / sepD;
+              const uy = sy / sepD;
+              const shift = function (actor, screenPx) {
+                const gx = (ux / TILE_W_PX + uy / TILE_H_PX) * 0.5 * screenPx;
+                const gy = (uy / TILE_H_PX - ux / TILE_W_PX) * 0.5 * screenPx;
+                const nx = actor.gx + gx;
+                const ny = actor.gy + gy;
+                if (isPointBlocked(nx, ny)) return 0;
+                actor.gx = nx;
+                actor.gy = ny;
+                return screenPx;
+              };
+              const moved0 = shift(a0, -need * 0.5);
+              const moved1 = shift(a1, need * 0.5);
+              let rest = need - (Math.abs(moved0) + Math.abs(moved1));
+              if (rest > 0.5) {
+                let extra = shift(a0, -rest);
+                rest -= Math.abs(extra);
+                if (rest > 0.5) shift(a1, rest);
+              }
             }
           }
 
@@ -4589,8 +4742,8 @@
         resizeCanvas();
         selectZone(appData.activeZone || "hq", true);
         fetchWeather();
-        const startA = findNearestWalkable(-1.51, -2.74);
-        const startB = findNearestWalkable(3.04, 3.63);
+        const startA = findNearestWalkable(-0.60, -0.30);
+        const startB = findNearestWalkable(4.40, 1.90);
 
         // ⚡ 무클릭 자동 동기화: 연동 정보가 저장되어 있으면 페이지를 여는 즉시 한 번 받아온다.
         if ((appData.gasUrl && appData.gasKey) || accessToken) {
@@ -4600,10 +4753,10 @@
         actors[0].gy = startA.gy;
         actors[1].gx = startB.gx;
         actors[1].gy = startB.gy;
-        const firstPathA = computePath(actors[0].gx, actors[0].gy, 0.76, 0.27);
-        const firstPathB = computePath(actors[1].gx, actors[1].gy, 1.90, -5.63);
-        actors[0].waypoints = firstPathA.length > 0 ? firstPathA : [{ gx: 0.76, gy: 0.27 }];
-        actors[1].waypoints = firstPathB.length > 0 ? firstPathB : [{ gx: 1.90, gy: -5.63 }];
+        const firstPathA = computePath(actors[0].gx, actors[0].gy, -1.00, 0.49);
+        const firstPathB = computePath(actors[1].gx, actors[1].gy, 5.86, 4.23);
+        actors[0].waypoints = firstPathA.length > 0 ? firstPathA : [{ gx: -1.00, gy: 0.49 }];
+        actors[1].waypoints = firstPathB.length > 0 ? firstPathB : [{ gx: 5.86, gy: 4.23 }];
         const nowInit = performance.now();
         lastTime = nowInit;
         lastFrameNow = nowInit;
