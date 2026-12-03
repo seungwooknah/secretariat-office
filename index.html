@@ -3515,14 +3515,11 @@
               } else {
                 act.bubble = "📋 오늘 일정 " + eventCnt + "건, 할 일 " + taskCnt + "건 남았어요!";
               }
-            } else {
-              if (taskCnt === 0 && eventCnt === 0) {
-                act.bubble = "🌷 할 일 클리어! 탕비실에서 차 한 잔 어때요?";
-              } else if (taskCnt >= 3 || eventCnt >= 2) {
-                act.bubble = "💪 할 일 " + taskCnt + "건 남았어요, 같이 차근차근 끝내요!";
-              } else {
-                act.bubble = "✨ 남은 일정 " + eventCnt + "건 · 할 일 " + taskCnt + "건 체크 완료!";
-              }
+            } else if (act.id === "4everbae") {
+              // 📬 4everbae: 받은편지함 안 읽은 메일 건수 안내
+              act.bubble = appData.gmailSynced
+                ? "새로운 메일 " + getGmailUnreadCount() + "건 왔어요. 확인해주세요"
+                : "📬 아직 메일 동기화 전이에요. Google 동기화를 눌러주세요!";
             }
             act.bubbleUntil = performance.now() + 3600;
             return;
