@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261203" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
@@ -860,10 +860,10 @@
           desc: "개방형 유리 탁자와 파스텔 의자가 놓인 중앙 브리핑 라운지입니다.",
           url: "https://drive.google.com/",
           linkLabel: "Google Drive 열기 ↗",
-          pinPos: { nx: 0.2739, ny: 0.5565 },
+          pinPos: { nx: 0.2985, ny: 0.5350 },
           spots: {
-            uspecial: { gx: -2.65, gy: -2.49 },
-            "4everbae": { gx: -1.59, gy: -2.07 }
+            uspecial: { gx: -3.49, gy: -0.77 },
+            "4everbae": { gx: -2.18, gy: -0.44 }
           }
         },
         gmail: {
@@ -874,10 +874,10 @@
           desc: "우편 분류함과 원목 책꽂이가 배치된 메일 브리핑 방입니다.",
           url: "https://mail.google.com/mail/u/0/#inbox",
           linkLabel: "Gmail 열기 ↗",
-          pinPos: { nx: 0.4826, ny: 0.4010 },
+          pinPos: { nx: 0.4847, ny: 0.4072 },
           spots: {
-            uspecial: { gx: -2.79, gy: -3.51 },
-            "4everbae": { gx: -2.03, gy: -3.39 }
+            uspecial: { gx: -4.21, gy: -2.65 },
+            "4everbae": { gx: -3.70, gy: -3.56 }
           }
         },
         tasks: {
@@ -888,10 +888,10 @@
           desc: "노트북 컴퓨터와 입체 프린터, 5발 회전의자가 놓인 실행 공간입니다.",
           url: "https://tasks.google.com/",
           linkLabel: "Google Tasks 열기 ↗",
-          pinPos: { nx: 0.7269, ny: 0.5220 },
+          pinPos: { nx: 0.6968, ny: 0.5122 },
           spots: {
-            uspecial: { gx: -2.19, gy: -3.23 },
-            "4everbae": { gx: -1.51, gy: -3.03 }
+            uspecial: { gx: -0.86, gy: -1.43 },
+            "4everbae": { gx: -1.56, gy: -2.37 }
           }
         },
         schedule: {
@@ -902,10 +902,10 @@
           desc: "그린 소파와 티 테이블, 플로어 램프가 있는 일정 브리핑 방입니다.",
           url: "https://calendar.google.com/",
           linkLabel: "Calendar 열기 ↗",
-          pinPos: { nx: 0.4354, ny: 0.7641 },
+          pinPos: { nx: 0.4283, ny: 0.7224 },
           spots: {
-            uspecial: { gx: -0.63, gy: -0.55 },
-            "4everbae": { gx: 0.31, gy: -0.17 }
+            uspecial: { gx: 0.23, gy: 0.73 },
+            "4everbae": { gx: 1.78, gy: 1.47 }
           }
         },
         keep: {
@@ -916,10 +916,10 @@
           desc: "컬러 바인더 책장과 3단 철제 캐비닛, 스티키 노트 데스크가 배치된 메모 방입니다.",
           url: "https://keep.google.com/",
           linkLabel: "Google Keep 열기 ↗",
-          pinPos: { nx: 0.2070, ny: 0.3232 },
+          pinPos: { nx: 0.2302, ny: 0.3396 },
           spots: {
-            uspecial: { gx: -2.31, gy: -1.35 },
-            "4everbae": { gx: -1.45, gy: -1.05 }
+            uspecial: { gx: -6.86, gy: 3.25 },
+            "4everbae": { gx: -5.73, gy: 4.08 }
           }
         },
         pantry: {
@@ -930,10 +930,10 @@
           desc: "상부 수납장, 커피메이커, 둥근 세라믹 머그잔, 바 스툴이 놓인 독립 휴식실입니다.",
           url: "https://workspace.google.com/",
           linkLabel: "휴식 알림 보내기",
-          pinPos: { nx: 0.7978, ny: 0.4010 },
+          pinPos: { nx: 0.7584, ny: 0.4072 },
           spots: {
-            uspecial: { gx: -2.65, gy: -2.49 },
-            "4everbae": { gx: -1.70, gy: -2.26 }
+            uspecial: { gx: 1.11, gy: -4.71 },
+            "4everbae": { gx: 1.88, gy: -5.22 }
           }
         }
       };
@@ -1050,44 +1050,70 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png",
+        src: "./diorama-bg.png?v=20261203",
         w: 1314,
         h: 1197,
-        ox: 0.5142,  // 바닥 중심 x (이미지 폭 대비)
-        oy: 0.6733,  // 바닥 중심 y (이미지 높이 대비)
-        tw: 0.04924, // 가로 1칸(gx) 이동량 (이미지 폭 대비)
-        th: 0.02949  // 세로 1칸(gy) 이동량 (이미지 높이 대비)
+        ox: 0.51211, // 바닥 중심 x (이미지 폭 대비)
+        oy: 0.64364, // 바닥 중심 y (이미지 높이 대비)
+        tw: 0.042755, // 가로 1칸(gx) 이동량 (이미지 폭 대비)
+        th: 0.025606  // 세로 1칸(gy) 이동량 (이미지 높이 대비)
       };
       const dioramaBg = { img: new Image(), loaded: false };
       dioramaBg.img.onload = function () { dioramaBg.loaded = true; };
       dioramaBg.img.src = DIORAMA.src;
 
-      // === Obstacle Boxes & A* Grid Pathfinding ===
-      // 디오라마 배경 이미지의 가구는 그림으로만 표현되고, 캐릭터는 방 가운데
-      // 열린 바닥(러그)에서만 움직이도록 별도 장애물 상자를 두지 않습니다.
-      // (구역별 목적지 좌표가 모두 그 열린 바닥 위에 있습니다.)
-      const OBSTACLE_BOXES = [];
+      // === 걷기 노드 & A* 그리드 길찾기 ===
+      //  · 디오라마 배경은 AI 로 그린 3/4 뷰 그림이라 정확한 등각 투영이 아닙니다.
+      //    그래서 가구 상자를 수학적으로 맞추는 대신, 이미지에서 실제로 비어 있는
+      //    바닥(좌우 가장자리 통로·앞쪽 가장자리·가운데 러그·가구 사이 통로) 위의
+      //    지점을 36개 찍어 두고, 그 지점 주변만 걸을 수 있는 공간으로 씁니다.
+      //    (가구 위를 지나가거나 방 밖으로 나가는 일이 없습니다.)
+      const WALK_RADIUS = 1.06;
+      const WALK_NODES = [
+        [-6.86, 3.25], [-5.73, 4.08], [-4.48, 4.86], [-3.19, 5.62], [-1.91, 6.30], [-0.70, 6.82],
+        [0.51, 7.15], [1.68, 7.60], [3.07, 6.86], [4.08, 6.09], [4.85, 5.08], [5.12, 3.84],
+        [5.05, 2.44], [4.64, 0.96], [4.60, 0.05], [4.54, -0.89], [3.52, -2.30], [2.90, -3.90],
+        [2.51, -5.13], [1.88, -5.22], [1.11, -4.71], [1.21, -3.76], [2.44, -4.09],
+        [-4.21, -2.65], [-3.70, -3.56], [-3.20, -4.48], [-3.49, -4.68],
+        [-3.49, -0.77], [-2.18, -0.44], [-0.87, -0.28], [-0.86, -1.43], [-1.89, -2.37], [-1.56, -2.37], [-3.07, -2.49],
+        [0.23, 0.73], [1.78, 1.47], [2.49, 2.72], [3.14, 3.37], [3.79, 4.03],
+        [-3.73, 3.88]
+      ];
 
       const ACTOR_RADIUS = 0.25;
       const NAV_STEP = 0.20;
-      const NAV_MIN = -3.96;
-      const NAV_MAX = 3.96;
+      let NAV_MIN = Infinity, NAV_MAX = -Infinity;
+      WALK_NODES.forEach(function (n) {
+        NAV_MIN = Math.min(NAV_MIN, n[0], n[1]);
+        NAV_MAX = Math.max(NAV_MAX, n[0], n[1]);
+      });
+      NAV_MIN -= WALK_RADIUS + 0.4;
+      NAV_MAX += WALK_RADIUS + 0.4;
 
       function isPointBlocked(gx, gy, pad) {
         const margin = typeof pad === "number" ? pad : ACTOR_RADIUS;
-        if (gx < NAV_MIN || gx > NAV_MAX || gy < NAV_MIN || gy > NAV_MAX) return true;
-        for (let i = 0; i < OBSTACLE_BOXES.length; i++) {
-          const b = OBSTACLE_BOXES[i];
-          if (
-            gx >= b[0] - margin &&
-            gx <= b[2] + margin &&
-            gy >= b[1] - margin &&
-            gy <= b[3] + margin
-          ) {
-            return true;
+        const limit = Math.max(0.5, WALK_RADIUS - margin * 0.6);
+        for (let i = 0; i < WALK_NODES.length; i++) {
+          const dx = gx - WALK_NODES[i][0];
+          const dy = gy - WALK_NODES[i][1];
+          if (dx * dx + dy * dy <= limit * limit) return false;
+        }
+        return true;
+      }
+
+      function nearestWalkNode(gx, gy) {
+        let best = WALK_NODES[0] || [0, 0];
+        let bestD = Infinity;
+        for (let i = 0; i < WALK_NODES.length; i++) {
+          const dx = gx - WALK_NODES[i][0];
+          const dy = gy - WALK_NODES[i][1];
+          const d = dx * dx + dy * dy;
+          if (d < bestD) {
+            bestD = d;
+            best = WALK_NODES[i];
           }
         }
-        return false;
+        return { gx: best[0], gy: best[1] };
       }
 
       function findNearestWalkable(gx, gy) {
@@ -1096,7 +1122,7 @@
         if (!isPointBlocked(clampedX, clampedY, ACTOR_RADIUS)) {
           return { gx: clampedX, gy: clampedY };
         }
-        for (let rad = 0.20; rad <= 2.6; rad += 0.20) {
+        for (let rad = 0.18; rad <= 2.6; rad += 0.18) {
           for (let deg = 0; deg < 360; deg += 15) {
             const radAng = (deg * Math.PI) / 180;
             const nx = clampedX + Math.cos(radAng) * rad;
@@ -1106,7 +1132,7 @@
             }
           }
         }
-        return { gx: -0.95, gy: 0.78 };
+        return nearestWalkNode(clampedX, clampedY);
       }
 
       function hasLineOfSight(x1, y1, x2, y2) {
@@ -1222,8 +1248,8 @@
         {
           id: "uspecial",
           name: "uspecial",
-          gx: -1.03,
-          gy: 0.885,
+          gx: -0.87,
+          gy: -0.28,
           waypoints: [],
           facingLeft: false,
           walkPhase: 0,
@@ -1234,8 +1260,8 @@
         {
           id: "4everbae",
           name: "4everbae",
-          gx: -0.64,
-          gy: -1.28,
+          gx: 0.23,
+          gy: 0.73,
           waypoints: [],
           facingLeft: true,
           walkPhase: 1.4,
@@ -1258,39 +1284,38 @@
       }
 
       function pickAutonomousRoamTarget(actor, actorIdx) {
-        const roamCandidates = [
-          { gx: -2.65, gy: -2.49 },
-          { gx: -1.59, gy: -2.07 },
-          { gx: -2.31, gy: -1.35 },
-          { gx: -1.45, gy: -1.05 },
-          { gx: -2.79, gy: -3.51 },
-          { gx: -2.03, gy: -3.39 },
-          { gx: -0.27, gy: -0.75 },
-          { gx: 0.63, gy: -0.49 },
-          { gx: -2.19, gy: -3.23 },
-          { gx: -1.23, gy: -1.55 }
-        ];
+        const partner = actors[1 - actorIdx] || null;
 
-        for (let attempt = 0; attempt < 10; attempt++) {
-          const base = roamCandidates[(actorIdx + attempt + Math.floor(Math.random() * roamCandidates.length)) % roamCandidates.length];
-          const offsetScale = attempt === 0 ? 0.35 : 0.75;
-          const candidate = findNearestWalkable(
-            base.gx + (Math.random() - 0.5) * offsetScale,
-            base.gy + (Math.random() - 0.5) * offsetScale
-          );
-          const distFromCurrent = Math.hypot(candidate.gx - actor.gx, candidate.gy - actor.gy);
-          const path = computePath(actor.gx, actor.gy, candidate.gx, candidate.gy);
-          if (distFromCurrent > 0.35) {
-            return {
-              target: candidate,
-              path: (path && path.length > 0) ? path : [candidate]
-            };
+        function tooCloseToPartner(gx, gy) {
+          if (!partner) return false;
+          if (Math.hypot(gx - partner.gx, gy - partner.gy) < 0.9) return true;
+          if (partner.waypoints && partner.waypoints.length > 0) {
+            const last = partner.waypoints[partner.waypoints.length - 1];
+            if (last && Math.hypot(gx - last.gx, gy - last.gy) < 1.1) return true;
           }
+          return false;
         }
 
-        const fallback = actorIdx === 0
-          ? findNearestWalkable(-2.65, -2.49)
-          : findNearestWalkable(-1.59, -2.07);
+        for (let attempt = 0; attempt < 14; attempt++) {
+          const base = WALK_NODES[Math.floor(Math.random() * WALK_NODES.length)];
+          const spread = attempt === 0 ? 0.28 : 0.55;
+          const candidate = findNearestWalkable(
+            base[0] + (Math.random() - 0.5) * spread,
+            base[1] + (Math.random() - 0.5) * spread
+          );
+          const distFromCurrent = Math.hypot(candidate.gx - actor.gx, candidate.gy - actor.gy);
+          if (distFromCurrent < 1.2) continue;
+          if (tooCloseToPartner(candidate.gx, candidate.gy)) continue;
+          const path = computePath(actor.gx, actor.gy, candidate.gx, candidate.gy);
+          return {
+            target: candidate,
+            path: (path && path.length > 0) ? path : [candidate]
+          };
+        }
+
+        // 조건을 다 못 맞추면 반대편 구석 노드로라도 보낸다.
+        const fallbackNode = actorIdx === 0 ? WALK_NODES[24] : WALK_NODES[8];
+        const fallback = findNearestWalkable(fallbackNode[0], fallbackNode[1]);
         const fallbackPath = computePath(actor.gx, actor.gy, fallback.gx, fallback.gy);
         return {
           target: fallback,
@@ -2937,7 +2962,8 @@
         // (스프라이트 시트는 GIF 캐릭터를 타이트하게 잘라 만들어 여백이 없으므로,
         //  이전 uspecial.png · 4everbae.png(402×355 여백 포함) 때와 같은 체감 크기가
         //  되도록 그리기 높이를 맞춰 둡니다.)
-        return Math.max(52, Math.min(112, canvasW * 0.145));
+        // 방을 13% 가량 줄인 만큼 캐릭터도 조금 작게 그려 가구와의 비례를 맞춥니다.
+        return Math.max(46, Math.min(96, canvasW * 0.126));
       }
 
       function drawCharacter(actor, tick) {
@@ -3103,10 +3129,10 @@
       //  · 배경 이미지에 시계판(눈금만 있고 바늘 없음)이 그려져 있고,
       //    캔버스가 그 위에 현재 시각의 시·분·초침을 매 프레임 그립니다.
       const WALL_CLOCK = {
-        nx: 0.18219, // 시계판 중심 x (이미지 폭 대비)
-        ny: 0.09415, // 시계판 중심 y (이미지 높이 대비)
-        faceR: 0.03420, // 시계판 반지름 (이미지 폭 대비)
-        tickR: 0.03349, // 눈금이 놓인 반지름 (바늘 길이 기준)
+        nx: 0.23014, // 시계판 중심 x (이미지 폭 대비)
+        ny: 0.15472, // 시계판 중심 y (이미지 높이 대비)
+        faceR: 0.03196, // 시계판 반지름 (이미지 폭 대비)
+        tickR: 0.02892, // 눈금이 놓인 반지름 (바늘 길이 기준)
         tiltDeg: -3,   // 시계판이 살짝 기울어 보이는 만큼 바늘도 같이 기울임
         squash: 0.94   // 원근 때문에 시계판이 살짝 눌려 보이는 비율
       };
@@ -4404,6 +4430,26 @@
             }
           });
 
+          // 두 캐릭터가 같은 자리에 겹쳐 서지 않도록 살짝만 밀어낸다.
+          const a0 = actors[0], a1 = actors[1];
+          if (a0 && a1) {
+            const sepX = a1.gx - a0.gx;
+            const sepY = a1.gy - a0.gy;
+            const sepD = Math.hypot(sepX, sepY);
+            const MIN_SEP = 0.62;
+            if (sepD > 0.0001 && sepD < MIN_SEP) {
+              const push = (MIN_SEP - sepD) * 0.5;
+              const ux = sepX / sepD;
+              const uy = sepY / sepD;
+              const ax = a0.gx - ux * push;
+              const ay = a0.gy - uy * push;
+              const bx = a1.gx + ux * push;
+              const by = a1.gy + uy * push;
+              if (!isPointBlocked(ax, ay)) { a0.gx = ax; a0.gy = ay; }
+              if (!isPointBlocked(bx, by)) { a1.gx = bx; a1.gy = by; }
+            }
+          }
+
           renderScene(tick);
         } catch (err) {
           console.error("Office loop error:", err);
@@ -4428,8 +4474,8 @@
         resizeCanvas();
         selectZone(appData.activeZone || "hq", true);
         fetchWeather();
-        const startA = findNearestWalkable(-0.95, 0.78);
-        const startB = findNearestWalkable(0.92, 0.78);
+        const startA = findNearestWalkable(-3.70, -3.56);
+        const startB = findNearestWalkable(3.02, 2.35);
 
         // ⚡ 무클릭 자동 동기화: 연동 정보가 저장되어 있으면 페이지를 여는 즉시 한 번 받아온다.
         if ((appData.gasUrl && appData.gasKey) || accessToken) {
@@ -4439,10 +4485,10 @@
         actors[0].gy = startA.gy;
         actors[1].gx = startB.gx;
         actors[1].gy = startB.gy;
-        const firstPathA = computePath(actors[0].gx, actors[0].gy, -1.85, 1.35);
-        const firstPathB = computePath(actors[1].gx, actors[1].gy, 1.15, 0.45);
-        actors[0].waypoints = firstPathA.length > 0 ? firstPathA : [{ gx: -1.85, gy: 1.35 }];
-        actors[1].waypoints = firstPathB.length > 0 ? firstPathB : [{ gx: 1.15, gy: 0.45 }];
+        const firstPathA = computePath(actors[0].gx, actors[0].gy, -0.87, -0.28);
+        const firstPathB = computePath(actors[1].gx, actors[1].gy, 2.51, -5.13);
+        actors[0].waypoints = firstPathA.length > 0 ? firstPathA : [{ gx: -0.87, gy: -0.28 }];
+        actors[1].waypoints = firstPathB.length > 0 ? firstPathB : [{ gx: 2.51, gy: -5.13 }];
         const nowInit = performance.now();
         lastTime = nowInit;
         lastFrameNow = nowInit;
