@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261203d" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261203e" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
@@ -911,7 +911,7 @@
           icon: "📅",
           name: "일정",
           title: "📅 일정 라운지",
-          desc: "그린 소파와 티 테이블, 플로어 램프가 있는 일정 브리핑 방입니다.",
+          desc: "크림 소파와 티 테이블, 플로어 램프가 있는 일정 브리핑 방입니다.",
           url: "https://calendar.google.com/",
           linkLabel: "Calendar 열기 ↗",
           pinPos: { nx: 0.3975, ny: 0.6126 },
@@ -1062,7 +1062,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261203d",
+        src: "./diorama-bg.png?v=20261203e",
         w: 1434,
         h: 1314,
         ox: 0.50000, // 바닥 중심 x (이미지 폭 대비)
@@ -1084,10 +1084,10 @@
       const OBSTACLE_BOXES = [
         { name: "bookshelf",         box: [265, 218, 510, 520] }, // 왼쪽 책장(Keep)
         { name: "plant-shelf",       box: [203, 385, 300, 562] }, // 책장 앞 장미 화분
-        { name: "meeting",           box: [310, 490, 578, 712] }, // 회의 테이블 + 초록 의자들
+        { name: "meeting",           box: [310, 490, 578, 712] }, // 회의 테이블 + 라벤더 파스텔 의자들
         { name: "booth-fence-left",  box: [508, 300, 600, 472] }, // 할일 부스 왼쪽 낮은 칸막이
         { name: "bigdesk",           box: [545, 300, 900, 505] }, // 상단 중앙 큰 책상
-        { name: "desk-chair",        box: [678, 238, 790, 432] }, // 책상 뒤 초록 의자
+        { name: "desk-chair",        box: [678, 238, 790, 432] }, // 책상 뒤 하늘색 파스텔 의자
         { name: "booth-fence-front", box: [598, 400, 772, 562] }, // 할일 부스 앞쪽 칸막이
         { name: "plant-back-right",  box: [935, 282, 1022, 452] }, // 탕비실 옆 프리지아 화분
         { name: "pantry-bar",        box: [1032, 358, 1262, 562] }, // 탕비실 커피바
@@ -1097,7 +1097,7 @@
         { name: "plant-sofa-back",   box: [732, 688, 812, 800] }, // 소파 뒤 화분
         { name: "plant-sofa-left",   box: [348, 828, 422, 962] }, // 소파 왼쪽 화분
         { name: "coffee-table",      box: [598, 858, 762, 962] }, // 타원 티 테이블
-        { name: "beanbag-green",     box: [502, 878, 612, 992] }, // 초록 빈백
+        { name: "beanbag-mint",     box: [502, 878, 612, 992] }, // 민트 파스텔 빈백
         { name: "beanbag-yellow",    box: [718, 818, 832, 932] }  // 겨자색 빈백
       ];
       // 방 바닥(나무 플랫폼) 윤곽 — 이미지 픽셀. 뒤쪽은 벽 밑선을 따라 닫혀 있습니다.
