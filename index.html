@@ -14,22 +14,23 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="preload" as="image" href="./diorama-bg.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
-      --bg: #f6efe4;
-      --card: #fffdf9;
+      --bg: #f7f2e8;
+      --card: #fffcf6;
       --wood: #7c4a21;
       --wood-dark: #5c3415;
       --wood-light: #b68456;
-      --gold: #f5e6c8;
-      --gold-border: #e1c799;
+      --gold: #f7e9cf;
+      --gold-border: #e3cba3;
       --text: #36281c;
       --muted: #7b6855;
       --green: #16a34a;
-      --border: #e6d8c3;
-      --shadow: 0 10px 26px rgba(74, 46, 20, 0.08);
+      --border: #eadcc6;
+      --shadow: 0 10px 26px rgba(88, 56, 24, 0.07);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -119,10 +120,12 @@
       aspect-ratio: 1 / 1;
       max-height: 760px;
       margin: 0 auto;
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 42%, #faf4eb 0%, #efe4d4 100%);
-      border: 1px solid #e6d9c7;
+      /* 3D 우드 디오라마 이미지의 크림색 배경과 이어지도록 같은 계열의 그라데이션 */
+      background: radial-gradient(circle at 50% 38%, #fdfaf4 0%, #f9f2e6 52%, #f2e7d5 100%);
+      border: 1px solid #e8dcc9;
+      box-shadow: 0 8px 22px rgba(96, 62, 26, 0.10) inset;
       user-select: none;
       touch-action: manipulation;
     }
@@ -140,37 +143,45 @@
       pointer-events: none;
     }
 
+    /* 구역 라벨: 디오라마 위에 얹히는 깔끔한 흰색 둥근 알약 배지 */
     .room-pin {
       position: absolute;
       transform: translate(-50%, -50%);
       pointer-events: auto;
       appearance: none;
-      border: 1.5px solid #e2cfb2;
-      background: rgba(58, 41, 25, 0.88);
-      color: #fffaf2;
+      border: 1px solid rgba(198, 162, 112, 0.55);
+      background: rgba(255, 253, 248, 0.97);
+      color: #6b4520;
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 12px;
+      padding: 5px 12px;
+      font-size: 12.5px;
       font-weight: 800;
+      letter-spacing: -0.2px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       white-space: nowrap;
-      box-shadow: 0 4px 10px rgba(42, 26, 12, 0.22);
+      box-shadow: 0 3px 10px rgba(96, 62, 26, 0.16), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
+      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
       z-index: 5;
     }
 
     .room-pin:hover {
       transform: translate(-50%, -56%) scale(1.05);
-      background: var(--wood);
+      background: #fffdf8;
+      box-shadow: 0 7px 16px rgba(96, 62, 26, 0.22);
     }
 
     .room-pin.active {
       background: var(--wood);
-      border-color: #fff3dc;
-      box-shadow: 0 5px 14px rgba(124, 74, 33, 0.35);
+      color: #fff8ec;
+      border-color: var(--wood);
+      box-shadow: 0 7px 16px rgba(124, 74, 33, 0.32);
+    }
+
+    @media (max-width: 560px) {
+      .room-pin { font-size: 11px; padding: 4px 9px; gap: 3px; }
     }
 
     .command-bar {
@@ -827,10 +838,10 @@
           desc: "개방형 유리 탁자와 파스텔 의자가 놓인 중앙 브리핑 라운지입니다.",
           url: "https://drive.google.com/",
           linkLabel: "Google Drive 열기 ↗",
-          pinPos: { gx: 0.72, gy: -0.22, z: 0.10 },
+          pinPos: { nx: 0.2702, ny: 0.5429 },
           spots: {
-            uspecial: { gx: -1.65, gy: 0.45 },
-            "4everbae": { gx: 0.55, gy: 0.45 }
+            uspecial: { gx: -2.65, gy: -2.49 },
+            "4everbae": { gx: -1.59, gy: -2.07 }
           }
         },
         gmail: {
@@ -841,10 +852,10 @@
           desc: "우편 분류함과 원목 책꽂이가 배치된 메일 브리핑 방입니다.",
           url: "https://mail.google.com/mail/u/0/#inbox",
           linkLabel: "Gmail 열기 ↗",
-          pinPos: { gx: -2.45, gy: 2.38, z: 0.25 },
+          pinPos: { nx: 0.4718, ny: 0.3927 },
           spots: {
-            uspecial: { gx: -2.25, gy: 1.45 },
-            "4everbae": { gx: -2.25, gy: 1.85 }
+            uspecial: { gx: -2.79, gy: -3.51 },
+            "4everbae": { gx: -2.03, gy: -3.39 }
           }
         },
         tasks: {
@@ -855,10 +866,10 @@
           desc: "노트북 컴퓨터와 입체 프린터, 5발 회전의자가 놓인 실행 공간입니다.",
           url: "https://tasks.google.com/",
           linkLabel: "Google Tasks 열기 ↗",
-          pinPos: { gx: 2.85, gy: 2.35, z: 1.65 },
+          pinPos: { nx: 0.7078, ny: 0.5096 },
           spots: {
-            uspecial: { gx: 1.85, gy: 1.85 },
-            "4everbae": { gx: 1.85, gy: 2.25 }
+            uspecial: { gx: -2.19, gy: -3.23 },
+            "4everbae": { gx: -1.51, gy: -3.03 }
           }
         },
         schedule: {
@@ -869,10 +880,10 @@
           desc: "그린 소파와 티 테이블, 플로어 램프가 있는 일정 브리핑 방입니다.",
           url: "https://calendar.google.com/",
           linkLabel: "Calendar 열기 ↗",
-          pinPos: { gx: -2.85, gy: -2.65, z: 1.65 },
+          pinPos: { nx: 0.4262, ny: 0.7435 },
           spots: {
-            uspecial: { gx: -1.85, gy: -2.05 },
-            "4everbae": { gx: -2.15, gy: -1.85 }
+            uspecial: { gx: -0.27, gy: -0.75 },
+            "4everbae": { gx: 0.63, gy: -0.49 }
           }
         },
         keep: {
@@ -883,10 +894,10 @@
           desc: "컬러 바인더 책장과 3단 철제 캐비닛, 스티키 노트 데스크가 배치된 메모 방입니다.",
           url: "https://keep.google.com/",
           linkLabel: "Google Keep 열기 ↗",
-          pinPos: { gx: 0.15, gy: 2.65, z: 0.55 },
+          pinPos: { nx: 0.2055, ny: 0.3175 },
           spots: {
-            uspecial: { gx: -0.25, gy: 1.85 },
-            "4everbae": { gx: 0.35, gy: 1.85 }
+            uspecial: { gx: -2.31, gy: -1.35 },
+            "4everbae": { gx: -1.45, gy: -1.05 }
           }
         },
         pantry: {
@@ -897,10 +908,10 @@
           desc: "상부 수납장, 커피메이커, 둥근 세라믹 머그잔, 바 스툴이 놓인 독립 휴식실입니다.",
           url: "https://workspace.google.com/",
           linkLabel: "휴식 알림 보내기",
-          pinPos: { gx: 2.85, gy: -2.45, z: 1.65 },
+          pinPos: { nx: 0.7763, ny: 0.3927 },
           spots: {
-            uspecial: { gx: 2.22, gy: -2.05 },
-            "4everbae": { gx: 3.35, gy: -2.15 }
+            uspecial: { gx: -2.65, gy: -2.49 },
+            "4everbae": { gx: -1.70, gy: -2.26 }
           }
         }
       };
@@ -993,35 +1004,28 @@
       sprites["4everbae"].img.onload = function () { sprites["4everbae"].loaded = true; };
       sprites["4everbae"].img.src = "./4everbae.png";
 
+      // === 3D 우드 디오라마 배경 (./diorama-bg.png) ===
+      //  · images 명령으로 만든 빈 미니어처 방 이미지 (캐릭터·글자 없음)
+      //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
+      //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
+      const DIORAMA = {
+        src: "./diorama-bg.png",
+        w: 1314,
+        h: 1197,
+        ox: 0.5023,  // 바닥 중심 x (이미지 폭 대비)
+        oy: 0.6558,  // 바닥 중심 y (이미지 높이 대비)
+        tw: 0.04757, // 가로 1칸(gx) 이동량 (이미지 폭 대비)
+        th: 0.02849  // 세로 1칸(gy) 이동량 (이미지 높이 대비)
+      };
+      const dioramaBg = { img: new Image(), loaded: false };
+      dioramaBg.img.onload = function () { dioramaBg.loaded = true; };
+      dioramaBg.img.src = DIORAMA.src;
+
       // === Obstacle Boxes & A* Grid Pathfinding ===
-      const OBSTACLE_BOXES = [
-        [-4.40, -4.40, -3.38, -3.38],
-        [0.65, -4.40, 1.48, -3.38],
-        [-4.40, 3.38, -3.38, 4.40],
-        [3.52, 3.38, 4.40, 4.40],
-        [-4.25, -1.62, -2.25, -1.32],
-        [-1.55, -4.25, -1.28, -2.35],
-        [-4.25, 0.42, -2.12, 0.72],
-        [-2.18, 0.42, -1.92, 1.15],
-        [-2.18, 2.08, -1.92, 2.58],
-        [-1.55, 2.02, -1.28, 4.20],
-        [0.72, 2.02, 0.98, 4.20],
-        [1.28, 1.08, 4.22, 1.38],
-        [1.36, 2.75, 1.76, 3.35],
-        [-1.98, -1.92, 0.66, 0.72],
-        [1.48, -4.25, 1.78, -1.32],
-        [1.48, -1.62, 2.52, -1.32],
-        [3.48, -1.62, 4.25, -1.32],
-        [1.78, -4.25, 4.25, -3.38],
-        [2.25, -2.78, 3.35, -2.32],
-        [-3.95, -3.38, -1.88, -2.52],
-        [-3.12, -2.45, -2.10, -1.75],
-        [-4.18, 0.78, -2.42, 2.52],
-        [-1.32, 2.38, 0.62, 4.10],
-        [1.58, 1.52, 4.08, 3.38],
-        [0.08, -4.15, 0.56, -3.65],
-        [-4.15, 2.75, -3.65, 3.25]
-      ];
+      // 디오라마 배경 이미지의 가구는 그림으로만 표현되고, 캐릭터는 방 가운데
+      // 열린 바닥(러그)에서만 움직이도록 별도 장애물 상자를 두지 않습니다.
+      // (구역별 목적지 좌표가 모두 그 열린 바닥 위에 있습니다.)
+      const OBSTACLE_BOXES = [];
 
       const ACTOR_RADIUS = 0.25;
       const NAV_STEP = 0.20;
@@ -1177,8 +1181,8 @@
         {
           id: "uspecial",
           name: "uspecial",
-          gx: -0.95,
-          gy: 0.78,
+          gx: -1.03,
+          gy: 0.885,
           waypoints: [],
           facingLeft: false,
           walkPhase: 0,
@@ -1189,8 +1193,8 @@
         {
           id: "4everbae",
           name: "4everbae",
-          gx: 0.92,
-          gy: 0.78,
+          gx: -0.64,
+          gy: -1.28,
           waypoints: [],
           facingLeft: true,
           walkPhase: 1.4,
@@ -1214,16 +1218,16 @@
 
       function pickAutonomousRoamTarget(actor, actorIdx) {
         const roamCandidates = [
-          { gx: -1.85, gy: 1.35 },
-          { gx: 1.15, gy: 0.45 },
-          { gx: -1.25, gy: -1.85 },
-          { gx: 0.45, gy: -2.25 },
-          { gx: -2.45, gy: -0.45 },
-          { gx: 2.85, gy: -1.95 },
-          { gx: 1.95, gy: 1.85 },
-          { gx: -0.25, gy: 1.75 },
-          { gx: -2.25, gy: 1.55 },
-          { gx: 0.0, gy: -3.10 }
+          { gx: -2.65, gy: -2.49 },
+          { gx: -1.59, gy: -2.07 },
+          { gx: -2.31, gy: -1.35 },
+          { gx: -1.45, gy: -1.05 },
+          { gx: -2.79, gy: -3.51 },
+          { gx: -2.03, gy: -3.39 },
+          { gx: -0.27, gy: -0.75 },
+          { gx: 0.63, gy: -0.49 },
+          { gx: -2.19, gy: -3.23 },
+          { gx: -1.23, gy: -1.55 }
         ];
 
         for (let attempt = 0; attempt < 10; attempt++) {
@@ -1244,8 +1248,8 @@
         }
 
         const fallback = actorIdx === 0
-          ? findNearestWalkable(-1.85, 1.35)
-          : findNearestWalkable(1.15, 0.45);
+          ? findNearestWalkable(-2.65, -2.49)
+          : findNearestWalkable(-1.59, -2.07);
         const fallbackPath = computePath(actor.gx, actor.gy, fallback.gx, fallback.gy);
         return {
           target: fallback,
@@ -1884,39 +1888,28 @@
         context.closePath();
       }
 
+      function getDioramaRect() {
+        const scale = Math.min(canvasW / DIORAMA.w, canvasH / DIORAMA.h);
+        const dw = DIORAMA.w * scale;
+        const dh = DIORAMA.h * scale;
+        return {
+          dx: (canvasW - dw) * 0.5,
+          dy: (canvasH - dh) * 0.5,
+          dw: dw,
+          dh: dh
+        };
+      }
+
       function getIsoMetrics() {
-        const padX = 2;
-        const padY = 2;
-        const availW = Math.max(240, canvasW - padX * 2);
-        const availH = Math.max(220, canvasH - padY * 2);
-
-        const corners = [
-          { gx: -4.45, gy: -4.45, z: 3.15 },
-          { gx: 4.45, gy: -4.45, z: 3.15 },
-          { gx: -4.45, gy: 4.45, z: 3.15 },
-          { gx: 4.45, gy: 4.45, z: 0.0 },
-          { gx: -4.45, gy: 4.45, z: 0.0 },
-          { gx: 4.45, gy: -4.45, z: 0.0 }
-        ];
-
-        let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
-        for (let i = 0; i < corners.length; i++) {
-          const c = corners[i];
-          const u = c.gx - c.gy;
-          const v = (c.gx + c.gy) * 0.56 - c.z * 0.78;
-          if (u < minU) minU = u;
-          if (u > maxU) maxU = u;
-          if (v < minV) minV = v;
-          if (v > maxV) maxV = v;
-        }
-
-        const tileW = Math.min(availW / (maxU - minU), availH / (maxV - minV)) * 1.04;
-        const tileH = tileW * 0.56;
-        const zScale = tileW * 0.78;
-        const originX = canvasW * 0.5 - ((minU + maxU) * 0.5) * tileW;
-        const originY = canvasH * 0.5 - ((minV + maxV) * 0.5) * tileW;
-
-        return { originX, originY, tileW, tileH, zScale };
+        const rect = getDioramaRect();
+        const tileW = DIORAMA.tw * rect.dw;
+        return {
+          originX: rect.dx + DIORAMA.ox * rect.dw,
+          originY: rect.dy + DIORAMA.oy * rect.dh,
+          tileW: tileW,
+          tileH: DIORAMA.th * rect.dh,
+          zScale: tileW * 0.78
+        };
       }
 
       function iso(gx, gy, z) {
@@ -2898,20 +2891,27 @@
         ctx.restore();
       }
 
+      function getCharacterDrawH() {
+        // 캐릭터 키: 캔버스 폭에 비례해 디오라마 방 안에서 자연스러운 크기 유지
+        // (데스크톱 760px 캔버스에서 기존과 같은 114px)
+        return Math.max(58, Math.min(124, canvasW * 0.16));
+      }
+
       function drawCharacter(actor, tick) {
         const pos = iso(actor.gx, actor.gy, 0.02);
         const bob = 0;
         const sp = sprites[actor.id];
+        const drawH = getCharacterDrawH();
+        const k = drawH / 114;
 
         ctx.save();
         ctx.fillStyle = "rgba(48, 30, 14, 0.24)";
         ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y + 3, 21, 10.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(pos.x, pos.y + 3 * k, 21 * k, 10.5 * k, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         if (sp && sp.loaded && sp.img.naturalWidth > 0) {
-          const drawH = 114;
           const drawW = (sp.img.naturalWidth / sp.img.naturalHeight) * drawH;
           ctx.save();
           if (actor.facingLeft) {
@@ -2958,34 +2958,34 @@
         }
 
         ctx.save();
-        ctx.font = "800 12.5px -apple-system, sans-serif";
-        const tw = ctx.measureText(actor.name).width + 18;
+        ctx.font = "800 " + (12.5 * k).toFixed(1) + "px -apple-system, sans-serif";
+        const tw = ctx.measureText(actor.name).width + 18 * k;
         ctx.fillStyle = "rgba(255, 253, 249, 0.96)";
         ctx.strokeStyle = "#d9c5a5";
-        ctx.lineWidth = 1.4;
-        drawRoundedRectPath(ctx, pos.x - tw * 0.5, pos.y + 8, tw, 21, 10.5);
+        ctx.lineWidth = 1.4 * k;
+        drawRoundedRectPath(ctx, pos.x - tw * 0.5, pos.y + 8 * k, tw, 21 * k, 10.5 * k);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = "#36281c";
         ctx.textAlign = "center";
-        ctx.fillText(actor.name, pos.x, pos.y + 22.5);
+        ctx.fillText(actor.name, pos.x, pos.y + 22.5 * k);
         ctx.restore();
 
         if (actor.bubble && performance.now() < actor.bubbleUntil) {
           ctx.save();
-          ctx.font = "700 12px -apple-system, sans-serif";
+          ctx.font = "700 " + (12 * k).toFixed(1) + "px -apple-system, sans-serif";
           const hasRedHeart = actor.bubble.indexOf("❤") !== -1;
           const baseText = hasRedHeart ? actor.bubble.replace("❤", "") : actor.bubble;
           const baseW = ctx.measureText(baseText).width;
           const heartW = hasRedHeart ? ctx.measureText("❤").width : 0;
           const totalTextW = baseW + heartW;
-          const bw = totalTextW + 20;
+          const bw = totalTextW + 20 * k;
           const bx = pos.x - bw * 0.5;
-          const by = pos.y - 134;
+          const by = pos.y - drawH - 20 * k;
           ctx.fillStyle = "#fffdf9";
           ctx.strokeStyle = "#7c4a21";
-          ctx.lineWidth = 1.5;
-          drawRoundedRectPath(ctx, bx, by, bw, 26, 13);
+          ctx.lineWidth = 1.5 * k;
+          drawRoundedRectPath(ctx, bx, by, bw, 26 * k, 13 * k);
           ctx.fill();
           ctx.stroke();
 
@@ -2993,99 +2993,48 @@
             const startX = pos.x - totalTextW * 0.5;
             ctx.textAlign = "left";
             ctx.fillStyle = "#2b1d12";
-            ctx.fillText(baseText, startX, by + 17);
+            ctx.fillText(baseText, startX, by + 17 * k);
             ctx.fillStyle = "#e11d48";
-            ctx.fillText("❤", startX + baseW, by + 17);
+            ctx.fillText("❤", startX + baseW, by + 17 * k);
           } else {
             ctx.fillStyle = "#2b1d12";
             ctx.textAlign = "center";
-            ctx.fillText(actor.bubble, pos.x, by + 17);
+            ctx.fillText(actor.bubble, pos.x, by + 17 * k);
           }
           ctx.restore();
         }
       }
 
+      // 3D 우드 디오라마 배경 그리기 (이미지 로딩 전에는 따뜻한 바닥으로 대신)
+      function drawDioramaBackground() {
+        const rect = getDioramaRect();
+        if (dioramaBg.loaded && dioramaBg.img.naturalWidth > 0) {
+          ctx.drawImage(dioramaBg.img, rect.dx, rect.dy, rect.dw, rect.dh);
+          return;
+        }
+        const p1 = iso(-4.40, -4.40, 0);
+        const p2 = iso(4.40, -4.40, 0);
+        const p3 = iso(4.40, 4.40, 0);
+        const p4 = iso(-4.40, 4.40, 0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.lineTo(p4.x, p4.y);
+        ctx.closePath();
+        ctx.fillStyle = "#f4e3c8";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(150, 108, 64, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
       function renderScene(tick) {
         ctx.clearRect(0, 0, canvasW, canvasH);
 
-        drawIsoBox(-4.40, -4.40, 8.80, 8.80, -0.32, "#f8efe0", "#dcc09e", "#bc966d", "rgba(120, 82, 48, 0.26)");
-
-        ctx.save();
-        ctx.strokeStyle = "rgba(165, 130, 92, 0.14)";
-        ctx.lineWidth = 1;
-        for (let g = -4; g <= 4; g += 0.5) {
-          const a1 = iso(g, -4.3, 0.001);
-          const a2 = iso(g, 4.3, 0.001);
-          ctx.beginPath();
-          ctx.moveTo(a1.x, a1.y);
-          ctx.lineTo(a2.x, a2.y);
-          ctx.stroke();
-        }
-        ctx.strokeStyle = "rgba(165, 130, 92, 0.10)";
-        for (let g = -4; g <= 4; g += 1) {
-          const b1 = iso(-4.3, g, 0.001);
-          const b2 = iso(4.3, g, 0.001);
-          ctx.beginPath();
-          ctx.moveTo(b1.x, b1.y);
-          ctx.lineTo(b2.x, b2.y);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        ctx.save();
-        ctx.fillStyle = "rgba(255, 248, 224, 0.26)";
-        const sl1 = iso(-4.20, -2.20, 0.002);
-        const sl2 = iso(-4.20, 0.20, 0.002);
-        const sl3 = iso(-1.45, 0.35, 0.002);
-        const sl4 = iso(-1.45, -1.95, 0.002);
-        ctx.beginPath();
-        ctx.moveTo(sl1.x, sl1.y);
-        ctx.lineTo(sl2.x, sl2.y);
-        ctx.lineTo(sl3.x, sl3.y);
-        ctx.lineTo(sl4.x, sl4.y);
-        ctx.closePath();
-        ctx.fill();
-
-        const sr1 = iso(-2.10, -4.20, 0.002);
-        const sr2 = iso(0.30, -4.20, 0.002);
-        const sr3 = iso(0.45, -1.55, 0.002);
-        const sr4 = iso(-1.85, -1.55, 0.002);
-        ctx.beginPath();
-        ctx.moveTo(sr1.x, sr1.y);
-        ctx.lineTo(sr2.x, sr2.y);
-        ctx.lineTo(sr3.x, sr3.y);
-        ctx.lineTo(sr4.x, sr4.y);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        drawIsoBox(-4.40, -4.40, 0.18, 8.80, 3.05, "#fae6ec", "#f2ccd7", "#f7dce4", "rgba(150, 96, 114, 0.22)");
-        drawIsoBox(-4.22, -4.40, 8.62, 0.18, 3.05, "#fae6ec", "#f7dce4", "#e3b4c2", "rgba(150, 96, 114, 0.22)");
-        drawIsoBox(-4.22, -4.22, 0.06, 8.62, 0.45, "#f0c9d5", "#dfaebd", "#e8bcc9", "rgba(150, 96, 114, 0.18)");
-        drawIsoBox(-4.22, -4.22, 8.62, 0.06, 0.45, "#f0c9d5", "#e8bcc9", "#ce99aa", "rgba(150, 96, 114, 0.18)");
-
-        drawDetailedLeftWindow(-2.25, 0.25);
-        drawDetailedRightWindow(-2.15, 0.35);
-        drawLeftWallArt(0.62, 1.98, "geometric");
-        drawRightWallArt(-3.55, -2.42, "landscape");
-        drawRightWallArt(0.58, 1.68, "worldmap");
-        drawRealtimeWallClock(2.58, 1.78);
-
-        drawCornerFlowerPot(-3.88, -3.88, "freesia");
-        drawCornerFlowerPot(1.06, -3.88, "rose");
-
-        drawCorridorProps();
-
-        drawScheduleRoom();
-        drawPantryRoom(tick);
-        drawRoomWalls();
-        drawHQMeetingArea();
-        drawGmailRoom();
-        drawKeepRoom();
-        drawTasksRoom();
-
-        drawCornerFlowerPot(-3.88, 3.88, "freesia");
-        drawCornerFlowerPot(3.96, 3.88, "rose");
+        drawDioramaBackground();
 
         if (clickRipple && performance.now() < clickRipple.until) {
           const rp = iso(clickRipple.gx, clickRipple.gy, 0.02);
@@ -3126,13 +3075,23 @@
       }
 
       function layoutPins() {
+        const rect = getDioramaRect();
         pinLayer.querySelectorAll(".room-pin").forEach(function (btn) {
           const zk = btn.getAttribute("data-pin");
           const z = ZONES[zk];
-          if (!z) return;
-          const pt = iso(z.pinPos.gx, z.pinPos.gy, z.pinPos.z);
-          btn.style.left = pt.x + "px";
-          btn.style.top = pt.y + "px";
+          if (!z || !z.pinPos) return;
+          let left, top;
+          if (typeof z.pinPos.nx === "number" && typeof z.pinPos.ny === "number") {
+            // 디오라마 이미지 위의 정규화 좌표
+            left = rect.dx + z.pinPos.nx * rect.dw;
+            top = rect.dy + z.pinPos.ny * rect.dh;
+          } else {
+            const pt = iso(z.pinPos.gx, z.pinPos.gy, z.pinPos.z);
+            left = pt.x;
+            top = pt.y;
+          }
+          btn.style.left = left + "px";
+          btn.style.top = top + "px";
         });
       }
 
@@ -3178,7 +3137,9 @@
         for (let i = actors.length - 1; i >= 0; i--) {
           const act = actors[i];
           const apos = iso(act.gx, act.gy, 0.02);
-          if (Math.abs(clickX - apos.x) <= 34 && clickY >= apos.y - 108 && clickY <= apos.y + 26) {
+          const hitK = getCharacterDrawH() / 114;
+          const hitHalfW = Math.max(26, 34 * hitK);
+          if (Math.abs(clickX - apos.x) <= hitHalfW && clickY >= apos.y - 114 * hitK - 10 && clickY <= apos.y + 26 * hitK) {
             const validTasks = Array.isArray(appData.tasksItems)
               ? appData.tasksItems.filter(function (t) { return t && t.indexOf("대기 중") === -1 && t.indexOf("없습니다") === -1; })
               : [];
