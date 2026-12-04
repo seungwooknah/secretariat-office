@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261204h" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261204i" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
@@ -974,7 +974,7 @@
           "생활영어 & 일본어 일일 학습 루틴 유지"
         ],
         ddays: [
-          { title: "DRC 마감", date: "2026-12-02" }
+          { title: "DRC 완료계", date: "2026-12-11" }
         ],
         zones: {
           hq: {
@@ -1010,6 +1010,16 @@
           if (!raw) return JSON.parse(JSON.stringify(defaultStateData));
           const parsed = JSON.parse(raw);
           const merged = Object.assign({}, JSON.parse(JSON.stringify(defaultStateData)), parsed);
+          // 예전 기본 D-Day(12/2 DRC 마감)가 그대로 남아 있으면 새 기본값(12/11 DRC 완료계)으로 옮긴다.
+          // 사용자가 직접 넣은 다른 D-Day 는 건드리지 않는다.
+          if (Array.isArray(merged.ddays)) {
+            merged.ddays = merged.ddays.map(function (d) {
+              if (d && d.title === "DRC 마감" && d.date === "2026-12-02") {
+                return { title: "DRC 완료계", date: "2026-12-11" };
+              }
+              return d;
+            });
+          }
           Object.keys(ZONES).forEach(function (zk) {
             if (!merged.zones[zk]) {
               merged.zones[zk] = JSON.parse(JSON.stringify(defaultStateData.zones[zk]));
@@ -1062,7 +1072,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261204h",
+        src: "./diorama-bg.png?v=20261204i",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
@@ -1099,7 +1109,7 @@
         { name: "coffee-table",        box: [520, 764, 648, 874] }, // 타원 티 테이블
         { name: "beanbag-pink",        box: [434, 852, 542, 955] }, // 연한 파스텔 핑크 빈백
         { name: "beanbag-sky",         box: [632, 812, 732, 922] }, // 연한 하늘색 빈백
-        { name: "brompton",            box: [1106, 516, 1202, 604] }  // 오른쪽 벽 base 에 딱 붙여 세운 접이식 브롬톤(88px) — 탕비실↔Gmail 통로는 왼쪽으로 비켜 엶
+        { name: "brompton",            box: [1118, 514, 1202, 604] }  // 오른쪽 벽 base 에 딱 붙여 세운 접이식 브롬톤(3D 클레이 미니어처, 90px) — 탕비실↔Gmail 통로는 왼쪽으로 비켜 엶
       ];
       // 방 바닥(나무 플랫폼) 윤곽 — 이미지 픽셀. 뒤쪽은 벽 밑선을 따라 닫혀 있습니다.
       const FLOOR_POLY = [
