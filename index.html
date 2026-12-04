@@ -3338,7 +3338,7 @@
 
       // === 벽시계 (디오라마 왼쪽 벽면의 나무 시계판 + 실시간 바늘) ===
       //  · 배경 이미지에 시계판(눈금만 있고 바늘 없음)이 그려져 있고,
-      //    캔버스가 그 위에 현재 시각의 시·분·초침을 매 프레임 그립니다.
+      //    캔버스가 그 위에 현재 시각의 시침·분침을 매 프레임 그립니다.
       const WALL_CLOCK = {
         nx: 0.360500, // 시계판 중심 x (이미지 폭 대비) — Keep 책꽂이 오른쪽 끝과 할일 창문 사이 빈 벽
         ny: 0.170976, // 시계판 중심 y (이미지 높이 대비)
@@ -3742,7 +3742,7 @@
         if (isOverWallClock(clickX, clickY)) {
           const now = new Date();
           showClockTip(4500);
-          const line = "🕒 지금 " + formatClockText(now) + " · 초침까지 정확!";
+          const line = "🕒 지금 " + formatClockText(now) + " · 분침까지 정확!";
           if (actors[0]) {
             actors[0].bubble = line;
             actors[0].bubbleUntil = performance.now() + 4000;
