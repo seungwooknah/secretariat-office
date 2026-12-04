@@ -3653,6 +3653,12 @@
         layoutPins();
       }
 
+      // 💬 명령 탭·구역 배지를 눌러 구역을 옮길 때 4everbae가 띄우는 인사 말풍선.
+      //  · 문구·하트는 승욱님 지정 그대로("항상 함께할께♥️")이며, 최초 로드의 자동 선택
+      //    (silentMove)에서는 조용히 자리만 잡고 말풍선을 띄우지 않습니다.
+      const COMPANION_BUBBLE_TEXT = "항상 함께할께♥️";
+      const COMPANION_BUBBLE_MS = 3000;
+
       function selectZone(zk, silentMove) {
         if (!ZONES[zk]) zk = "hq";
         appData.activeZone = zk;
@@ -3668,7 +3674,8 @@
         if (!silentMove) {
           const z = ZONES[zk];
           assignActorDestination(actors[0], z.spots.uspecial.gx, z.spots.uspecial.gy, z.icon + " " + z.name + " 구역으로 이동!");
-          assignActorDestination(actors[1], z.spots["4everbae"].gx, z.spots["4everbae"].gy);
+          assignActorDestination(actors[1], z.spots["4everbae"].gx, z.spots["4everbae"].gy, COMPANION_BUBBLE_TEXT);
+          actors[1].bubbleUntil = performance.now() + COMPANION_BUBBLE_MS;
         }
 
         renderRightPanel();
