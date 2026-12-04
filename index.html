@@ -3387,7 +3387,7 @@
           ctx.beginPath();
           ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
           ctx.lineTo(Math.cos(a) * outer, Math.sin(a) * outer);
-          ctx.lineWidth = Math.max(1.6, width);
+          ctx.lineWidth = Math.max(1.0, width);
           ctx.strokeStyle = color;
           ctx.lineCap = "round";
           ctx.stroke();
@@ -3471,8 +3471,8 @@
         ctx.shadowColor = "rgba(80, 50, 20, 0.30)";
         ctx.shadowBlur = Math.max(1, r * 0.08);
         ctx.shadowOffsetY = r * 0.025;
-        hand(hour * 30, -r * 0.08, r * 0.52, Math.max(1.7, r * 0.108), "#2c1a09");
-        hand(min * 6, -r * 0.10, r * 0.84, Math.max(1.0, r * 0.062), "#3d2812");
+        hand(hour * 30, -r * 0.08, r * 0.52, Math.max(1.9, r * 0.125), "#2c1a09");
+        hand(min * 6, -r * 0.10, r * 0.84, Math.max(1.0, r * 0.060), "#3d2812");
 
         // 7) 중심 축
         ctx.shadowBlur = 0;
