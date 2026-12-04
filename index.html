@@ -2009,7 +2009,9 @@
         actors[0].bubbleUntil = performance.now() + 4200;
 
         replySpeechTimer = setTimeout(function () {
-          actors[1].bubble = "영원히 사랑해~~❤";
+          // 말풍선 하트는 빨간 하트 이모지(❤️ = U+2764 U+FE0F)로 그립니다.
+          // VS16(FE0F)이 없으면 텍스트 표시(검정 하트)로 떨어져 빨갛게 보이지 않습니다(승욱님 요청).
+          actors[1].bubble = "영원히 사랑해~~❤️";
           actors[1].bubbleUntil = performance.now() + 4500;
         }, 850);
 
