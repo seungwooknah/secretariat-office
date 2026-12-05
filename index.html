@@ -3372,6 +3372,18 @@
         };
       }
 
+      // 🗓️ 벽시계 클릭 시 4everbae가 알려주는 오늘 날짜·요일 (누를 때의 new Date() 기준)
+      const WEEKDAY_KO = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+
+      function formatTodayDateText(d) {
+        return "오늘은 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + WEEKDAY_KO[d.getDay()] + "이에요";
+      }
+
+      // 검증용(읽기 전용) 핸들: 시계 좌표와 날짜 문구를 배포 페이지에서도 그대로 확인합니다.
+      window.__officeNav.WALL_CLOCK = WALL_CLOCK;
+      window.__officeNav.getWallClockPoint = getWallClockPoint;
+      window.__officeNav.formatTodayDateText = formatTodayDateText;
+
       function formatClockText(d) {
         const hh = d.getHours();
         const mm = d.getMinutes();
@@ -3760,6 +3772,11 @@
           if (actors[0]) {
             actors[0].bubble = line;
             actors[0].bubbleUntil = performance.now() + 4000;
+          }
+          // 2-2. 4everbae는 같은 클릭에 오늘 날짜·요일을 알려 줍니다.
+          if (actors[1]) {
+            actors[1].bubble = formatTodayDateText(now);
+            actors[1].bubbleUntil = performance.now() + COMPANION_BUBBLE_MS;
           }
           return;
         }
