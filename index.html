@@ -413,6 +413,86 @@
       overflow-wrap: anywhere;
     }
 
+    /* 💚 탕비실 오늘의 건강 (iPhone 건강) — 크림/베이지 파스텔 3열 미니 카드 */
+    .health-card {
+      background: linear-gradient(180deg, #fdf8ee 0%, #fbf2e2 100%);
+      border: 1px solid #e6d3b3;
+      border-radius: 14px;
+      padding: 10px 12px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .health-card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--wood);
+    }
+
+    .health-card-title small {
+      flex: 0 0 auto;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      background: #f6ecd8;
+      border: 1px solid #e8d7ba;
+      border-radius: 999px;
+      padding: 1px 8px;
+      letter-spacing: -0.2px;
+    }
+
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .health-mini {
+      min-width: 0;
+      background: #fffcf6;
+      border: 1px solid #eeddc2;
+      border-radius: 12px;
+      padding: 8px 5px 7px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      box-shadow: 0 2px 6px rgba(124, 74, 33, 0.04);
+    }
+
+    .health-mini .h-icon { font-size: 14.5px; line-height: 1.1; }
+    .health-mini .h-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+    .health-mini .h-value {
+      width: 100%;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #2b1d12;
+      line-height: 1.32;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .health-mini .h-value.is-empty { color: #b9a68f; font-weight: 700; }
+
+    .health-foot {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      letter-spacing: -0.2px;
+    }
+    .health-foot b { color: var(--wood); font-weight: 800; }
+
     .gmail-row {
       text-decoration: none;
       color: inherit;
@@ -1096,6 +1176,9 @@
           "합동 비서실 핵심 아이디어 및 브리핑 노트 정리",
           "생활영어 & 일본어 일일 학습 루틴 유지"
         ],
+        // 💚 iPhone 건강(걸음수·운동·수면) — Apps Script `all` 응답의 health 로 채워진다.
+        //    공개 저장소에는 개인 수치를 두지 않는다(초기값 null).
+        health: null,
         ddays: [
           { title: "DRC 완료계", date: "2026-12-11" }
         ],
@@ -1159,6 +1242,123 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         } catch (e) {}
+      }
+
+      // ============================================================
+      //  💚 오늘의 건강 (iPhone 건강) — 걸음수·운동·수면 표시
+      //   · Apps Script `all` 응답의 health 객체를 그대로 받아 쓴다.
+      //     { date:'2026-12-05', steps:8420, workoutMinutes:45,
+      //       activeEnergy:320, sleepHours:7.2, updatedAt:'2026-12-05T08:30:00.000Z' }
+      //   · 단축어에서 숫자가 문자열("8,420", "45분", "7시간 12분")로 와도 깔끔히 포맷한다.
+      // ============================================================
+      function healthNum(v) {
+        if (v === null || v === undefined) return null;
+        if (typeof v === "number") return isFinite(v) ? v : null;
+        const s = String(v).replace(/,/g, "").replace(/\s+/g, "").trim();
+        if (!s) return null;
+        const n = Number(s);
+        return isFinite(n) ? n : null;
+      }
+
+      function formatStepsText(h) {
+        const n = healthNum(h && h.steps);
+        if (n === null) return "- 보";
+        return Math.round(n).toLocaleString("ko-KR") + " 보";
+      }
+
+      function formatWorkoutText(h) {
+        const mins = healthNum(h && h.workoutMinutes);
+        const kcal = healthNum(h && h.activeEnergy);
+        const parts = [];
+        if (mins !== null) parts.push(Math.round(mins).toLocaleString("ko-KR") + "분");
+        if (kcal !== null && kcal > 0) parts.push(Math.round(kcal).toLocaleString("ko-KR") + " kcal");
+        return parts.length > 0 ? parts.join(" · ") : "-";
+      }
+
+      function formatSleepText(h) {
+        const raw = h && h.sleepHours;
+        if (raw === null || raw === undefined) return "-";
+        let hours = null;
+        let mins = 0;
+        if (typeof raw === "string") {
+          const s = raw.trim();
+          if (!s) return "-";
+          let m = s.match(/(\d+)\s*시간\s*(?:(\d+)\s*분)?/);
+          if (m) {
+            hours = Number(m[1]);
+            mins = m[2] ? Number(m[2]) : 0;
+          } else {
+            m = s.match(/^(\d+)\s*[:hH]\s*(\d+)?\s*$/);
+            if (m) {
+              hours = Number(m[1]);
+              mins = m[2] ? Number(m[2]) : 0;
+            }
+          }
+        }
+        if (hours === null) {
+          const n = healthNum(raw);
+          if (n === null) return "-";
+          hours = Math.floor(n);
+          mins = Math.round((n - hours) * 60);
+        }
+        if (mins >= 60) { hours += 1; mins = 0; }
+        if (hours < 0) return "-";
+        return hours + "시간" + (mins > 0 ? " " + mins + "분" : "");
+      }
+
+      function hasHealthData(h) {
+        if (!h || typeof h !== "object") return false;
+        return healthNum(h.steps) !== null || healthNum(h.workoutMinutes) !== null ||
+          healthNum(h.activeEnergy) !== null || healthNum(h.sleepHours) !== null ||
+          (typeof h.sleepHours === "string" && h.sleepHours.trim() !== "");
+      }
+
+      function formatHealthFoot(h) {
+        if (!hasHealthData(h)) {
+          return "📱 iPhone 단축어 자동화로 연결하면 매일 걸음수·운동·수면이 자동으로 표시돼요.";
+        }
+        let dateText = (h && typeof h.date === "string") ? h.date.trim() : "";
+        let timeText = "";
+        if (h && h.updatedAt) {
+          const t = new Date(h.updatedAt);
+          if (!isNaN(t.getTime())) {
+            if (!dateText) {
+              dateText = t.getFullYear() + "-" + pad2(t.getMonth() + 1) + "-" + pad2(t.getDate());
+            }
+            timeText = pad2(t.getHours()) + ":" + pad2(t.getMinutes());
+          }
+        }
+        if (!dateText && !timeText) return "마지막 기록: 방금 반영";
+        return "마지막 기록: " + (dateText || "오늘") + (timeText ? " (" + timeText + " 반영)" : "");
+      }
+
+      function buildHealthCardHtml() {
+        const h = (appData.health && typeof appData.health === "object") ? appData.health : null;
+        const hasData = hasHealthData(h);
+        const stepsText = hasData ? formatStepsText(h) : "- 보";
+        const workoutText = hasData ? formatWorkoutText(h) : "-";
+        const sleepText = hasData ? formatSleepText(h) : "-";
+        const emptyCls = function (txt) { return txt === "-" || txt === "- 보" ? " is-empty" : ""; };
+        return (
+          '<div class="health-card" id="healthCard" data-health="' + (hasData ? "on" : "off") + '">' +
+            '<div class="health-card-title"><span>💚 오늘의 건강</span><small>iPhone 건강</small></div>' +
+            '<div class="health-grid">' +
+              '<div class="health-mini">' +
+                '<span class="h-icon">🚶</span><span class="h-label">걸음수</span>' +
+                '<span class="h-value' + emptyCls(stepsText) + '" id="healthSteps">' + escapeHtml(stepsText) + '</span>' +
+              '</div>' +
+              '<div class="health-mini">' +
+                '<span class="h-icon">🏃</span><span class="h-label">운동</span>' +
+                '<span class="h-value' + emptyCls(workoutText) + '" id="healthWorkout">' + escapeHtml(workoutText) + '</span>' +
+              '</div>' +
+              '<div class="health-mini">' +
+                '<span class="h-icon">😴</span><span class="h-label">수면</span>' +
+                '<span class="h-value' + emptyCls(sleepText) + '" id="healthSleep">' + escapeHtml(sleepText) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="health-foot" id="healthFoot">' + escapeHtml(formatHealthFoot(h)) + '</div>' +
+          '</div>'
+        );
       }
 
       // === Character Sprites (GIF 애니메이션 → 스프라이트 시트) ===
@@ -4357,8 +4557,9 @@
               '</form>' +
             '</div>';
         } else if (zk === "pantry") {
+          let pomodoroHtml = "";
           if (isBreakRunning()) {
-            summaryHtml =
+            pomodoroHtml =
               '<div class="briefing-box">' +
                 '<div class="briefing-row">' +
                   '<span>⏳ 15분 포모도로 휴식 타이머</span>' +
@@ -4369,7 +4570,7 @@
                 '</div>' +
               '</div>';
           } else if (breakFinished) {
-            summaryHtml =
+            pomodoroHtml =
               '<div class="briefing-box" style="background:#fef2f2; border-color:#fca5a5;">' +
                 '<div class="briefing-row">' +
                   '<span style="color:#991b1b; font-weight:800;">🔔 15분 휴식 완료! 업무에 복귀하세요.</span>' +
@@ -4377,7 +4578,7 @@
                 '</div>' +
               '</div>';
           } else {
-            summaryHtml =
+            pomodoroHtml =
               '<div class="briefing-box">' +
                 '<div class="briefing-row">' +
                   '<span>⏱️ 포모도로 휴식 타이머</span>' +
@@ -4386,6 +4587,8 @@
                 '<div style="font-size:12px; color:var(--muted);">상단 <strong>휴식 알림 보내기</strong>를 누르면 15분 카운트다운과 함께 티타임이 시작됩니다.</div>' +
               '</div>';
           }
+          // 💚 포모도로 타이머 아래에 오늘의 건강(iPhone 건강) 카드
+          summaryHtml = pomodoroHtml + buildHealthCardHtml();
         }
 
         infoCard.innerHTML =
@@ -4690,6 +4893,12 @@
                 appData.tasksItems = [String(data.notes.tasks)];
               }
             }
+          }
+
+          // 💚 iPhone 건강(걸음수·운동·수면) — health 객체가 오면 캐시(localStorage)에 보관한다.
+          //    응답에 health 가 없으면 기존 캐시를 그대로 유지한다.
+          if (data.health && typeof data.health === "object") {
+            appData.health = data.health;
           }
 
           const nowGas = new Date();
