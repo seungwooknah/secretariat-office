@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261205a" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261205b" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
@@ -1077,7 +1077,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261205a",
+        src: "./diorama-bg.png?v=20261205b",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
@@ -3728,6 +3728,49 @@
         clockTipEl.style.top = (p.y - p.faceR * 1.05).toFixed(1) + "px";
       }
 
+      // === 브롬톤 안내 (호버 → 손가락 커서, 클릭/터치 → 두 캐릭터 운동 격려 말풍선) ===
+      //  · 실제 배치 좌표(OBSTACLE_BOXES.brompton, 이미지 픽셀)를 화면 좌표로 옮겨
+      //    주변 배경 침범을 막기 위해 클릭 판정에만 약간의 여유를 둡니다.
+      const BROMPTON_BUBBLES = {
+        uspecial: "오늘도 브롬톤 타고 달려볼까!",
+        "4everbae": "안전 라이딩! 오늘도 파이팅♥️"
+      };
+
+      function getBromptonRect() {
+        const ob = OBSTACLE_BOXES.filter(function (o) { return o.name === "brompton"; })[0];
+        if (!ob) return null;
+        const r = getDioramaRect();
+        return {
+          x0: r.dx + (ob.box[0] / DIORAMA.w) * r.dw,
+          y0: r.dy + (ob.box[1] / DIORAMA.h) * r.dh,
+          x1: r.dx + (ob.box[2] / DIORAMA.w) * r.dw,
+          y1: r.dy + (ob.box[3] / DIORAMA.h) * r.dh
+        };
+      }
+
+      function isOverBrompton(px, py) {
+        const r = getBromptonRect();
+        if (!r) return false;
+        const pad = Math.max(4, (r.x1 - r.x0) * 0.06);
+        return px >= r.x0 - pad && px <= r.x1 + pad && py >= r.y0 - pad && py <= r.y1 + pad;
+      }
+
+      function showBromptonCheer() {
+        const until = performance.now() + COMPANION_BUBBLE_MS;
+        if (actors[0]) { actors[0].bubble = BROMPTON_BUBBLES.uspecial; actors[0].bubbleUntil = until; }
+        if (actors[1]) { actors[1].bubble = BROMPTON_BUBBLES["4everbae"]; actors[1].bubbleUntil = until; }
+      }
+
+      // 검증용(읽기 전용) 핸들: 브롬톤 클릭 판정과 문구를 배포 페이지에서 확인합니다.
+      window.__officeNav.BROMPTON_BUBBLES = BROMPTON_BUBBLES;
+      window.__officeNav.getBromptonRect = getBromptonRect;
+      window.__officeNav.isOverBrompton = isOverBrompton;
+
+      // 클릭이 어느 분기로 처리됐는지(시계·브롬톤·캐릭터·바닥)를 남기는 검증용 기록.
+      function noteClick(kind) {
+        window.__officeNav.lastClick = { kind: kind, at: performance.now() };
+      }
+
       function showClockTip(holdMs) {
         const now = new Date();
         clockTipEl.textContent = "🕒 지금 " + formatClockText(now);
@@ -3746,7 +3789,7 @@
         const px = e.clientX - rect.left;
         const py = e.clientY - rect.top;
         const over = isOverWallClock(px, py);
-        canvas.style.cursor = over ? "pointer" : "";
+        canvas.style.cursor = (over || isOverBrompton(px, py)) ? "pointer" : "";
         if (over) {
           showClockTip(0);
         } else if (performance.now() > clockTipUntil) {
@@ -3772,6 +3815,7 @@
 
         // 2-1. 벽시계 클릭 시 현재 시각 안내 + 캐릭터 인사
         if (isOverWallClock(clickX, clickY)) {
+          noteClick("clock");
           const now = new Date();
           showClockTip(4500);
           const line = "🕒 지금 " + formatClockText(now) + " · 분침까지 정확!";
@@ -3784,6 +3828,14 @@
             actors[1].bubble = formatTodayDateText(now);
             actors[1].bubbleUntil = performance.now() + COMPANION_BUBBLE_MS;
           }
+          return;
+        }
+
+        // 2-3. 브롬톤 클릭·터치 시 두 캐릭터가 함께 운동 격려 대사를 띄웁니다.
+        //      (아래 캐릭터·바닥 이동 판정으로 흘러가 목적지가 바뀌지 않도록 바로 return)
+        if (isOverBrompton(clickX, clickY)) {
+          noteClick("brompton");
+          showBromptonCheer();
           return;
         }
 
@@ -3819,11 +3871,13 @@
                 : "📬 아직 메일 동기화 전이에요. Google 동기화를 눌러주세요!";
             }
             act.bubbleUntil = performance.now() + 3600;
+            noteClick("actor");
             return;
           }
         }
 
         const pt = screenToIso(clickX, clickY);
+        noteClick("floor");
         const safe = findNearestWalkable(pt.gx, pt.gy);
         clickRipple = { gx: safe.gx, gy: safe.gy, until: performance.now() + 900 };
 
