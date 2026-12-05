@@ -493,6 +493,137 @@
     }
     .health-foot b { color: var(--wood); font-weight: 800; }
 
+    /* ✏️ 운동·수면 직접 기록 — 카드 제목 오른쪽 토글 + 3칸 입력 폼 */
+    .health-title-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .health-edit-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: #6b441e;
+      background: #fff8ea;
+      border: 1px solid #e8d7ba;
+      border-radius: 999px;
+      padding: 3px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .health-edit-btn:hover { background: #fbefd8; }
+    .health-edit-btn[aria-expanded="true"] { background: #f5e6c8; border-color: #dcbf8e; }
+
+    .health-form {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      border-top: 1px dashed #eadcc6;
+      padding-top: 8px;
+    }
+
+    .health-form[hidden] { display: none; }
+
+    .health-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .health-field label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .health-field input {
+      width: 100%;
+      box-sizing: border-box;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      color: #2b1d12;
+      text-align: center;
+      background: #fffcf6;
+      border: 1px solid #e6d3b3;
+      border-radius: 10px;
+      padding: 6px 4px;
+      min-width: 0;
+    }
+
+    .health-field input:focus {
+      outline: 2px solid #d9b98a;
+      outline-offset: 0;
+    }
+
+    .health-field input::placeholder { color: #c8b49a; font-weight: 700; }
+    .health-field input:disabled { opacity: 0.6; }
+
+    .health-form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .health-form-msg {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 11px;
+      line-height: 1.35;
+      letter-spacing: -0.2px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .health-form-msg.is-error { color: #b91c1c; font-weight: 800; }
+    .health-form-msg.is-ok { color: #166534; font-weight: 800; }
+
+    .health-save-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fffaf2;
+      background: var(--wood);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .health-save-btn:hover { background: var(--wood-dark); }
+    .health-save-btn:disabled { opacity: 0.65; cursor: default; }
+
+    .health-cancel-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: #7b6855;
+      background: #fff;
+      border: 1px solid #e2d2b9;
+      border-radius: 9px;
+      padding: 6px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .health-cancel-btn:hover { background: #f7efe0; }
+
     .gmail-row {
       text-decoration: none;
       color: inherit;
@@ -1251,6 +1382,24 @@
       //       activeEnergy:Number, sleepHours:Number(소수 시간), updatedAt:'ISO' }
       //   · 단축어에서 숫자가 문자열("1,234", "45분", "7시간 12분")로 와도 깔끔히 포맷한다.
       // ============================================================
+      // ✏️ 기록 폼 상태 — 60초 자동 동기화가 패널을 다시 그려도 입력 중인 값이 날아가지 않게 보관
+      let healthFormOpen = false;
+      let healthSaving = false;
+      const healthDraft = { steps: "", workout: "", sleep: "" };
+
+      function snapshotHealthDraft() {
+        if (!healthFormOpen) return;
+        // 아직 화면에 펼쳐지기 전(저장된 값으로 채우는 중)이면 새 드래프트를 덮어쓰지 않는다.
+        const formEl = document.getElementById("healthForm");
+        if (!formEl || formEl.hidden) return;
+        const s = document.getElementById("healthStepsInput");
+        const w = document.getElementById("healthWorkoutInput");
+        const z = document.getElementById("healthSleepInput");
+        if (s) healthDraft.steps = s.value;
+        if (w) healthDraft.workout = w.value;
+        if (z) healthDraft.sleep = z.value;
+      }
+
       function healthNum(v) {
         if (v === null || v === undefined) return null;
         if (typeof v === "number") return isFinite(v) ? v : null;
@@ -1306,6 +1455,29 @@
         return hours + "시간" + (mins > 0 ? " " + mins + "분" : "");
       }
 
+      // 수면 시간(소수 시간) — 숫자·"7시간 12분"·"7:12" 모두 7.2 형태로
+      function healthSleepValue(h) {
+        const raw = h && h.sleepHours;
+        if (raw === null || raw === undefined) return null;
+        if (typeof raw === "string") {
+          const s = raw.trim();
+          if (!s) return null;
+          let m = s.match(/(\d+)\s*시간\s*(?:(\d+)\s*분)?/);
+          if (m) return Math.round((Number(m[1]) + (m[2] ? Number(m[2]) : 0) / 60) * 100) / 100;
+          m = s.match(/^(\d+)\s*[:hH]\s*(\d+)\s*$/);
+          if (m) return Math.round((Number(m[1]) + Number(m[2]) / 60) * 100) / 100;
+        }
+        return healthNum(raw);
+      }
+
+      // 캐시된 건강 기록이 오늘 것이 아니면(어제 기록) 오늘 입력에 끌어오지 않는다.
+      function healthRecordForToday(h) {
+        if (!h || typeof h !== "object") return {};
+        const d = typeof h.date === "string" ? h.date.slice(0, 10) : "";
+        if (d && d !== getTodayLocalISO()) return {};
+        return h;
+      }
+
       function hasHealthData(h) {
         if (!h || typeof h !== "object") return false;
         return healthNum(h.steps) !== null || healthNum(h.workoutMinutes) !== null ||
@@ -1314,8 +1486,11 @@
       }
 
       function formatHealthFoot(h) {
+        if (h && h.localOnly) {
+          return "💾 이 브라우저에만 저장된 기록이에요 · ⚙️ 연동 설정에서 웹앱을 연결하면 서버에도 보관돼요.";
+        }
         if (!hasHealthData(h)) {
-          return "📱 iPhone 단축어 자동화로 연결하면 매일 걸음수·운동·수면이 자동으로 표시돼요.";
+          return "📱 iPhone 단축어 자동화로 연결하면 매일 걸음수·운동·수면이 자동으로 표시돼요. ✏️ 기록으로 직접 넣을 수도 있어요.";
         }
         let dateText = (h && typeof h.date === "string") ? h.date.trim() : "";
         let timeText = "";
@@ -1339,9 +1514,19 @@
         const workoutText = hasData ? formatWorkoutText(h) : "-";
         const sleepText = hasData ? formatSleepText(h) : "-";
         const emptyCls = function (txt) { return txt === "-" || txt === "- 보" ? " is-empty" : ""; };
+        const formHidden = healthFormOpen ? "" : " hidden";
+        const expanded = healthFormOpen ? "true" : "false";
         return (
-          '<div class="health-card" id="healthCard" data-health="' + (hasData ? "on" : "off") + '">' +
-            '<div class="health-card-title"><span>💚 오늘의 건강</span><small>iPhone 건강</small></div>' +
+          '<div class="health-card" id="healthCard" data-health="' + (hasData ? "on" : "off") +
+            '" data-health-form="' + (healthFormOpen ? "open" : "closed") + '">' +
+            '<div class="health-card-title">' +
+              '<span>💚 오늘의 건강</span>' +
+              '<span class="health-title-right">' +
+                '<small>iPhone 건강</small>' +
+                '<button type="button" class="health-edit-btn" id="btnHealthEdit" aria-expanded="' + expanded +
+                  '" aria-controls="healthForm" title="운동·수면 시간 직접 기록">✏️ 기록</button>' +
+              '</span>' +
+            '</div>' +
             '<div class="health-grid">' +
               '<div class="health-mini">' +
                 '<span class="h-icon">🚶</span><span class="h-label">걸음수</span>' +
@@ -1357,8 +1542,233 @@
               '</div>' +
             '</div>' +
             '<div class="health-foot" id="healthFoot">' + escapeHtml(formatHealthFoot(h)) + '</div>' +
+            '<form class="health-form" id="healthForm" novalidate' + formHidden + '>' +
+              '<div class="health-field">' +
+                '<label for="healthStepsInput"><span>🚶</span>걸음수 (보)</label>' +
+                '<input type="number" id="healthStepsInput" inputmode="numeric" min="0" max="200000" step="1"' +
+                  ' placeholder="8,420" value="' + escapeHtml(healthDraft.steps) + '" autocomplete="off" />' +
+              '</div>' +
+              '<div class="health-field">' +
+                '<label for="healthWorkoutInput"><span>🏃</span>운동 (분)</label>' +
+                '<input type="number" id="healthWorkoutInput" inputmode="numeric" min="0" max="1440" step="1"' +
+                  ' placeholder="30" value="' + escapeHtml(healthDraft.workout) + '" autocomplete="off" />' +
+              '</div>' +
+              '<div class="health-field">' +
+                '<label for="healthSleepInput"><span>😴</span>수면 (시간)</label>' +
+                '<input type="number" id="healthSleepInput" inputmode="decimal" min="0" max="24" step="0.5"' +
+                  ' placeholder="7.0" value="' + escapeHtml(healthDraft.sleep) + '" autocomplete="off" />' +
+              '</div>' +
+              '<div class="health-form-actions">' +
+                '<span class="health-form-msg" id="healthFormMsg" role="status"></span>' +
+                '<button type="button" class="health-cancel-btn" id="btnHealthCancel">취소</button>' +
+                '<button type="submit" class="health-save-btn" id="btnHealthSave">저장</button>' +
+              '</div>' +
+            '</form>' +
           '</div>'
         );
+      }
+
+      // ---- ✏️ 기록 폼: 열기·닫기·저장 ----------------------------------
+      function setHealthFormMessage(text, kind) {
+        const el = document.getElementById("healthFormMsg");
+        if (!el) return;
+        el.textContent = text || "";
+        el.className = "health-form-msg" + (kind ? " is-" + kind : "");
+      }
+
+      function setHealthFormBusy(busy) {
+        const saveBtn = document.getElementById("btnHealthSave");
+        const cancelBtn = document.getElementById("btnHealthCancel");
+        const editBtn = document.getElementById("btnHealthEdit");
+        const inputs = [document.getElementById("healthStepsInput"),
+          document.getElementById("healthWorkoutInput"), document.getElementById("healthSleepInput")];
+        if (saveBtn) {
+          saveBtn.disabled = !!busy;
+          saveBtn.textContent = busy ? "저장 중…" : "저장";
+        }
+        if (cancelBtn) cancelBtn.disabled = !!busy;
+        if (editBtn) editBtn.disabled = !!busy;
+        inputs.forEach(function (el) { if (el) el.disabled = !!busy; });
+      }
+
+      function openHealthForm() {
+        const h = healthRecordForToday(appData.health);
+        const stepsN = healthNum(h.steps);
+        const workoutN = healthNum(h.workoutMinutes);
+        const sleepN = healthSleepValue(h);
+        healthDraft.steps = stepsN !== null ? String(Math.round(stepsN)) : "";
+        healthDraft.workout = workoutN !== null ? String(Math.round(workoutN)) : "";
+        healthDraft.sleep = sleepN !== null ? String(Math.round(sleepN * 100) / 100) : "";
+        healthFormOpen = true;
+        renderRightPanel();
+      }
+
+      function closeHealthForm() {
+        if (healthSaving) return;
+        healthFormOpen = false;
+        healthDraft.steps = "";
+        healthDraft.workout = "";
+        healthDraft.sleep = "";
+        renderRightPanel();
+      }
+
+      // 입력값 검증: 빈 칸은 '기존 값 유지'로 보고, 값이 있으면 범위를 확인한다.
+      function parseHealthInput(raw, label, min, max, allowDecimal) {
+        const s = String(raw === null || raw === undefined ? "" : raw).replace(/,/g, "").trim();
+        if (!s) return { empty: true, value: null, error: "" };
+        const n = Number(s);
+        if (!isFinite(n)) return { empty: false, value: null, error: label + "은(는) 숫자로 입력해 주세요." };
+        if (!allowDecimal && Math.round(n) !== n) {
+          return { empty: false, value: null, error: label + "은(는) 정수로 입력해 주세요." };
+        }
+        if (n < min || n > max) {
+          return { empty: false, value: null, error: label + "은(는) " + min + "~" + max + " 사이로 입력해 주세요." };
+        }
+        return { empty: false, value: allowDecimal ? Math.round(n * 100) / 100 : Math.round(n), error: "" };
+      }
+
+      // 저장 직전에 서버의 오늘 기록을 한 번 더 읽어, 운동·수면만 고쳐도 걸음수가 지워지지 않게 한다.
+      //  · get_health 가 없는 옛 배포면 all 로 대신 읽는다.
+      async function fetchHealthSnapshotFromAppsScript() {
+        const url = String(appData.gasUrl || "").trim();
+        const key = String(appData.gasKey || "").trim();
+        if (!url || !key) return null;
+        const actions = ["get_health", "all"];
+        for (let i = 0; i < actions.length; i++) {
+          try {
+            const res = await fetch(url, {
+              method: "POST",
+              redirect: "follow",
+              cache: "no-store",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ key: key, action: actions[i] })
+            });
+            if (!res.ok) continue;
+            let data = null;
+            try { data = await res.json(); } catch (e) { data = null; }
+            if (data && data.ok === true) {
+              return (data.health && typeof data.health === "object") ? data.health : null;
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      async function submitHealthForm() {
+        if (healthSaving) return;
+        const stepsEl = document.getElementById("healthStepsInput");
+        const workoutEl = document.getElementById("healthWorkoutInput");
+        const sleepEl = document.getElementById("healthSleepInput");
+        const stepsRes = parseHealthInput(stepsEl ? stepsEl.value : "", "걸음수", 0, 200000, false);
+        const workoutRes = parseHealthInput(workoutEl ? workoutEl.value : "", "운동 시간", 0, 1440, false);
+        const sleepRes = parseHealthInput(sleepEl ? sleepEl.value : "", "수면 시간", 0, 24, true);
+        const firstError = [stepsRes, workoutRes, sleepRes].filter(function (r) { return !!r.error; })[0];
+        if (firstError) {
+          setHealthFormMessage(firstError.error, "error");
+          return;
+        }
+        if (stepsRes.empty && workoutRes.empty && sleepRes.empty) {
+          setHealthFormMessage("운동이나 수면 시간을 하나 이상 입력해 주세요.", "error");
+          return;
+        }
+
+        healthSaving = true;
+        setHealthFormBusy(true);
+        setHealthFormMessage("저장 중…", "");
+
+        const base = (appData.health && typeof appData.health === "object") ? appData.health : {};
+        const url = String(appData.gasUrl || "").trim();
+        const key = String(appData.gasKey || "").trim();
+        const configured = !!(url && key);
+
+        let server = null;
+        if (configured) {
+          try { server = await fetchHealthSnapshotFromAppsScript(); } catch (e) { server = null; }
+        }
+        const serverToday = healthRecordForToday(server);
+        const baseToday = healthRecordForToday(base);
+        const prev = Object.keys(serverToday).length > 0 ? serverToday : baseToday;
+
+        const prevSteps = healthNum(prev.steps);
+        const prevWorkout = healthNum(prev.workoutMinutes);
+        const prevEnergy = healthNum(prev.activeEnergy);
+        const prevSleep = healthSleepValue(prev);
+
+        const record = {
+          date: getTodayLocalISO(),
+          steps: stepsRes.empty ? prevSteps : stepsRes.value,
+          workoutMinutes: workoutRes.empty ? prevWorkout : workoutRes.value,
+          activeEnergy: prevEnergy,
+          sleepHours: sleepRes.empty ? prevSleep : sleepRes.value,
+          updatedAt: new Date().toISOString()
+        };
+
+        let savedRemote = false;
+        let failReason = "";
+        if (configured) {
+          try {
+            const res = await fetch(url, {
+              method: "POST",
+              redirect: "follow",
+              cache: "no-store",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                key: key,
+                action: "save_health",
+                date: record.date,
+                steps: record.steps,
+                workoutMinutes: record.workoutMinutes,
+                activeEnergy: record.activeEnergy,
+                sleepHours: record.sleepHours
+              })
+            });
+            if (res.ok) {
+              let data = null;
+              try { data = await res.json(); } catch (e) { data = null; }
+              if (data && data.ok === true) {
+                appData.health = (data.health && typeof data.health === "object") ? data.health : record;
+                delete appData.health.localOnly;
+                savedRemote = true;
+              } else if (data && data.error === "unauthorized") {
+                failReason = "비밀 키 불일치";
+              } else if (data && data.error === "unknown_action") {
+                failReason = "Apps Script가 예전 버전";
+              } else {
+                failReason = "서버 응답 오류";
+              }
+            } else {
+              failReason = "HTTP " + res.status;
+            }
+          } catch (e) {
+            failReason = "연결 실패";
+          }
+        }
+
+        healthSaving = false;
+        if (savedRemote) {
+          saveStateData();
+          healthFormOpen = false;
+          healthDraft.steps = "";
+          healthDraft.workout = "";
+          healthDraft.sleep = "";
+          renderRightPanel();
+          showToast("💚 오늘의 건강을 저장했어요");
+          return;
+        }
+
+        // 연동 전이거나 서버 저장 실패 → 이 브라우저(localStorage)에 기록하고 안내
+        appData.health = Object.assign({}, record, { localOnly: true });
+        saveStateData();
+        healthFormOpen = false;
+        healthDraft.steps = "";
+        healthDraft.workout = "";
+        healthDraft.sleep = "";
+        renderRightPanel();
+        if (!configured) {
+          showToast("💾 이 기기에 저장했어요 · ⚙️ 연동하면 서버에도 보관됩니다");
+        } else {
+          showToast("⚠️ 서버 저장 실패(" + (failReason || "알 수 없음") + ") · 이 기기에만 저장했어요");
+        }
       }
 
       // === Character Sprites (GIF 애니메이션 → 스프라이트 시트) ===
@@ -4434,6 +4844,8 @@
         const zk = appData.activeZone || "hq";
         const z = ZONES[zk] || ZONES.hq;
         const infoCard = document.getElementById("zoneInfoCard");
+        // 자동 동기화로 다시 그리기 전에, 입력 중인 ✏️ 기록 값을 보관한다.
+        snapshotHealthDraft();
 
         let summaryHtml = "";
         if (zk === "hq") {
@@ -4683,6 +5095,34 @@
         if (btnDismissBreakAlert) {
           btnDismissBreakAlert.addEventListener("click", function () {
             stopBreakTimer(false);
+          });
+        }
+
+        // ✏️ 탕비실 건강 카드 — 운동·수면 직접 기록 폼
+        const btnHealthEdit = document.getElementById("btnHealthEdit");
+        if (btnHealthEdit) {
+          btnHealthEdit.addEventListener("click", function () {
+            if (healthSaving) return;
+            if (healthFormOpen) {
+              closeHealthForm();
+            } else {
+              openHealthForm();
+            }
+          });
+        }
+
+        const healthFormEl = document.getElementById("healthForm");
+        if (healthFormEl) {
+          healthFormEl.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            submitHealthForm();
+          });
+        }
+
+        const btnHealthCancel = document.getElementById("btnHealthCancel");
+        if (btnHealthCancel) {
+          btnHealthCancel.addEventListener("click", function () {
+            closeHealthForm();
           });
         }
 
