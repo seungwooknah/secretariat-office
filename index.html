@@ -210,6 +210,112 @@
       padding: 6px;
     }
 
+    /* ✨ Gemini AI 질문창 + 5줄 이내 요약 답변 박스 */
+    .ai-ask-bar .text-input {
+      font-size: 13px;
+      letter-spacing: -0.2px;
+    }
+
+    .ai-ask-bar .small-btn {
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #8a5730, #6d3f1b);
+    }
+
+    .ai-answer-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      padding: 0 12px;
+      border: 0 solid transparent;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fffdf8 0%, #fbf3e6 100%);
+      box-shadow: 0 8px 18px rgba(124, 74, 33, 0.10);
+      pointer-events: none;
+      transition: max-height 0.28s ease, opacity 0.22s ease, padding 0.28s ease, border-width 0.28s ease;
+    }
+
+    .ai-answer-box.is-open {
+      max-height: 230px;
+      opacity: 1;
+      padding: 8px 12px 9px;
+      border-width: 1.5px;
+      border-style: solid;
+      border-color: #ecdcc2;
+      pointer-events: auto;
+    }
+
+    .ai-answer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ai-answer-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--wood);
+      letter-spacing: -0.2px;
+    }
+
+    .ai-answer-close {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #a58d72;
+      font-size: 18px;
+      line-height: 1;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .ai-answer-close:hover { background: #f2e6d3; color: var(--wood-dark); }
+
+    /* 답변은 최대 5줄까지만 보이고, 넘치면 부드럽게 스크롤됩니다 */
+    .ai-answer-body {
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: #4a3826;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      max-height: calc(1.55em * 5);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+
+    .ai-answer-box[data-state="loading"] .ai-answer-body {
+      color: var(--muted);
+      font-weight: 700;
+      animation: aiPulse 1.4s ease-in-out infinite;
+    }
+
+    .ai-answer-box[data-state="notice"] .ai-answer-body { color: #8a5a1f; font-weight: 700; }
+    .ai-answer-box[data-state="error"] .ai-answer-body { color: #b4492e; font-weight: 700; }
+
+    @keyframes aiPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    @media (max-width: 560px) {
+      .ai-ask-bar .text-input { font-size: 12.5px; padding: 8px 9px; }
+      .ai-ask-bar .small-btn { padding: 8px 12px; font-size: 12.5px; }
+      .ai-answer-body { font-size: 12.2px; }
+    }
+
     .right-panel {
       display: flex;
       flex-direction: column;
@@ -681,16 +787,28 @@
           <div class="clock-tip" id="clockTip" hidden></div>
         </div>
 
-        <form class="command-bar" id="commandForm">
+        <form class="command-bar ai-ask-bar" id="aiAskForm">
           <input
             type="text"
             class="text-input"
-            id="commandInput"
-            placeholder="비서에게 지시하거나 빠른 메모를 남기세요 (예: 탕비실 이동, 브리핑 갱신)..."
+            id="aiQuestionInput"
+            placeholder="✨ Gemini에게 무엇이든 물어보세요 (5줄 이내 핵심 요약)..."
             autocomplete="off"
+            enterkeyhint="send"
+            maxlength="500"
+            aria-label="Gemini에게 질문하기"
           />
-          <button type="submit" class="small-btn">전달</button>
+          <button type="submit" class="small-btn" id="btnAskAi">질문</button>
         </form>
+
+        <!-- ✨ Gemini 요약 답변 박스: 질문 전에는 접혀 있고, 질문하면 5줄 이내로 열립니다 -->
+        <section class="ai-answer-box" id="aiAnswerBox" data-state="idle" aria-live="polite" aria-hidden="true" aria-label="Gemini 요약 답변">
+          <div class="ai-answer-head">
+            <span class="ai-answer-title" id="aiAnswerTitle">✨ Gemini 요약 답변</span>
+            <button type="button" class="ai-answer-close" id="btnCloseAiAnswer" aria-label="답변 닫기">×</button>
+          </div>
+          <div class="ai-answer-body" id="aiAnswerBody"></div>
+        </section>
       </section>
 
       <!-- 우측 슬림 정보 & 학습 패널 -->
@@ -4816,44 +4934,141 @@
         });
       }
 
-      document.getElementById("commandForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        const inp = document.getElementById("commandInput");
-        const text = inp.value.trim();
-        if (!text) return;
-        inp.value = "";
+      /* ---------- ✨ Gemini AI 질문창 + 5줄 이내 요약 답변 박스 ---------- */
+      const aiAnswerBox = document.getElementById("aiAnswerBox");
+      const aiAnswerBody = document.getElementById("aiAnswerBody");
+      const aiAnswerTitle = document.getElementById("aiAnswerTitle");
+      const aiQuestionInput = document.getElementById("aiQuestionInput");
+      // 늦게 도착한 이전 질문의 응답이 새 답변을 덮어쓰지 않도록 순번을 둡니다.
+      let aiAskSeq = 0;
 
-        // 3. 명령창 '메모: ...' 입력 시 Keep 노트에 즉시 저장
-        const memoMatch = text.match(/^메모\s*[:：]\s*(.+)$/);
-        if (memoMatch && memoMatch[1]) {
-          const memoBody = memoMatch[1].trim();
-          if (!Array.isArray(appData.keepItems)) appData.keepItems = [];
-          appData.keepItems.unshift(memoBody);
-          saveStateData();
-          renderRightPanel();
-          actors[0].bubble = "💡 Keep 노트에 메모 저장 완료!";
-          actors[0].bubbleUntil = performance.now() + 2800;
-          showToast("💡 Keep 노트에 '" + memoBody + "' 메모가 추가되었습니다.");
+      function showAiAnswer(state, text, titleText) {
+        aiAnswerBox.setAttribute("data-state", state || "answer");
+        aiAnswerTitle.textContent = titleText || "✨ Gemini 요약 답변";
+        aiAnswerBody.textContent = text || "";
+        aiAnswerBody.scrollTop = 0;
+        aiAnswerBox.classList.add("is-open");
+        aiAnswerBox.setAttribute("aria-hidden", "false");
+        // 화면 밖으로 밀려나면 답변 박스가 다 보이도록 살짝 스크롤합니다(이미 보이면 그대로).
+        requestAnimationFrame(function () {
+          ensureAiAnswerVisible();
+        });
+      }
+
+      function ensureAiAnswerVisible() {
+        try {
+          const rect = aiAnswerBox.getBoundingClientRect();
+          const bodyStyle = getComputedStyle(aiAnswerBody);
+          const lineH = parseFloat(bodyStyle.lineHeight) || 20;
+          // 접힘 애니메이션 중에도 실제 내용 높이로 계산합니다(본문은 최대 5줄).
+          const bodyH = Math.min(aiAnswerBody.scrollHeight || 0, lineH * 5 + 2);
+          const headEl = aiAnswerBox.querySelector(".ai-answer-head");
+          const headH = headEl ? headEl.offsetHeight : 22;
+          const openHeight = Math.min(bodyH + headH + 24, 230);
+          const overflow = rect.top + openHeight - (window.innerHeight - 16);
+          if (overflow > 0) window.scrollBy(0, Math.ceil(overflow));
+        } catch (e) {}
+      }
+
+      function closeAiAnswer() {
+        aiAnswerBox.classList.remove("is-open");
+        aiAnswerBox.setAttribute("aria-hidden", "true");
+        aiAnswerBox.setAttribute("data-state", "idle");
+      }
+
+      // Gemini가 마크다운 기호를 섮어 보내도 답변 박스에는 깔끔한 평문으로 보여 줍니다.
+      function tidyAiAnswer(raw) {
+        return String(raw || "")
+          .replace(/\r\n/g, "\n")
+          .replace(/^\s*[#>*•·\-]+\s?/gm, "")
+          .replace(/\*\*(.+?)\*\*/g, "$1")
+          .replace(/__(.+?)__/g, "$1")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+      }
+
+      // Apps Script(/exec)에 {key, action:"ask_ai", question}을 보내 Gemini 요약 답변을 받습니다.
+      async function askGemini(question) {
+        const url = String(appData.gasUrl || "").trim();
+        const key = String(appData.gasKey || "").trim();
+        if (!url || !key) {
+          showAiAnswer(
+            "notice",
+            "⚙️ 먼저 '연동 설정'에서 Apps Script 주소를 연결하고, Apps Script에 Gemini API 키를 등록해 주세요.",
+            "✨ Gemini 안내"
+          );
           return;
         }
 
-        if (text.indexOf("탕비실") !== -1) selectZone("pantry");
-        else if (text.indexOf("메일") !== -1 || text.toLowerCase().indexOf("gmail") !== -1) selectZone("gmail");
-        else if (text.indexOf("할일") !== -1) selectZone("tasks");
-        else if (text.indexOf("일정") !== -1) selectZone("schedule");
-        else if (text.toLowerCase().indexOf("keep") !== -1) selectZone("keep");
-        else if (text.toLowerCase().indexOf("hq") !== -1 || text.indexOf("본부") !== -1 || text.indexOf("회의실") !== -1) selectZone("hq");
-        else if (text.indexOf("영어") !== -1 || text.indexOf("일본어") !== -1 || text.indexOf("단어") !== -1 || text.indexOf("새로") !== -1) {
-          currentEnglishSet = pickRandomItems(MIN_ENGLISH_SENTENCES, 5);
-          currentJapaneseSet = pickAmPmJapaneseSet();
-          renderRightPanel();
-          actors[0].bubble = "📚 새 영어·일본어 단어 갱신 완료!";
-          actors[0].bubbleUntil = performance.now() + 2600;
-        } else {
-          actors[0].bubble = "💬 '" + text.slice(0, 14) + "' 전달 완료!";
-          actors[0].bubbleUntil = performance.now() + 2600;
+        const seq = ++aiAskSeq;
+        showAiAnswer("loading", "✨ Gemini가 답변을 정리하고 있어요...", "✨ Gemini가 생각하는 중");
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            redirect: "follow",
+            cache: "no-store",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ key: key, action: "ask_ai", question: question })
+          });
+          if (seq !== aiAskSeq) return;
+          if (!res.ok) {
+            showAiAnswer("error", "⚠️ Apps Script 응답 오류 (HTTP " + res.status + ") · 배포 상태를 확인해 주세요.", "✨ Gemini 오류");
+            return;
+          }
+          let data = null;
+          try {
+            data = await res.json();
+          } catch (parseErr) {
+            data = null;
+          }
+          if (seq !== aiAskSeq) return;
+
+          if (data && data.ok === true && typeof data.answer === "string" && data.answer.trim()) {
+            showAiAnswer("answer", tidyAiAnswer(data.answer));
+            return;
+          }
+
+          const errCode = data && data.error ? String(data.error) : "";
+          if (errCode === "missing_gemini_key") {
+            showAiAnswer(
+              "notice",
+              "🔑 Apps Script 스크립트 속성에 GEMINI_API_KEY를 등록하면 바로 답변해 드려요.",
+              "✨ Gemini 안내"
+            );
+            return;
+          }
+          if (errCode === "unauthorized") {
+            showAiAnswer("notice", "🔒 Apps Script 비밀 키가 일치하지 않아요 · '연동 설정'에서 다시 확인해 주세요.", "✨ Gemini 안내");
+            return;
+          }
+          if (errCode === "gemini_key_invalid") {
+            showAiAnswer("notice", "🔑 Gemini API 키가 올바르지 않아요 · 스크립트 속성의 GEMINI_API_KEY를 확인해 주세요.", "✨ Gemini 안내");
+            return;
+          }
+          showAiAnswer("error", "⚠️ 답변을 받지 못했어요. 잠시 뒤 다시 질문해 주세요.", "✨ Gemini 오류");
+        } catch (err) {
+          if (seq !== aiAskSeq) return;
+          showAiAnswer("error", "⚠️ Gemini 연결에 실패했어요 · 네트워크와 Apps Script 배포 권한(모든 사용자)을 확인해 주세요.", "✨ Gemini 오류");
         }
+      }
+
+      document.getElementById("aiAskForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const question = aiQuestionInput.value.trim();
+        if (!question) {
+          aiQuestionInput.focus();
+          return;
+        }
+        aiQuestionInput.value = "";
+        askGemini(question.slice(0, 500));
       });
+
+      document.getElementById("btnCloseAiAnswer").addEventListener("click", function () {
+        // 진행 중인 응답은 무시하고 박스만 닫습니다.
+        aiAskSeq++;
+        closeAiAnswer();
+      });
+
 
       document.getElementById("btnGoogleSync").addEventListener("click", function () {
         triggerSync({ silent: false });
