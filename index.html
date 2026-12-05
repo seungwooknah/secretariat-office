@@ -493,7 +493,7 @@
     }
     .health-foot b { color: var(--wood); font-weight: 800; }
 
-    /* ✏️ 자전거 거리·수면 직접 기록 — 카드 제목 오른쪽 토글 + 3칸 입력 폼 */
+    /* ✏️ 운동·수면 직접 기록 — 카드 제목 오른쪽 토글 + 3칸 입력 폼 */
     .health-title-right {
       display: flex;
       align-items: center;
@@ -1307,7 +1307,7 @@
           "합동 비서실 핵심 아이디어 및 브리핑 노트 정리",
           "생활영어 & 일본어 일일 학습 루틴 유지"
         ],
-        // 💚 iPhone 건강(걸음수·자전거·수면) — Apps Script `all` 응답의 health 로 채워진다.
+        // 💚 오늘의 건강(걸음수·운동·수면) — Apps Script `all` 응답의 health 로 채워진다.
         //    공개 저장소에는 개인 수치를 두지 않는다(초기값 null).
         health: null,
         ddays: [
@@ -1376,17 +1376,20 @@
       }
 
       // ============================================================
-      //  💚 오늘의 건강 (iPhone 건강 · 가민) — 걸음수·자전거(km)·수면 표시
+      //  💚 오늘의 건강 (Google Health · 핏빗 에어) — 걸음수·운동(분)·수면 표시
       //   · Apps Script `all` 응답의 health 객체를 그대로 받아 쓴다.
-      //     { date:'YYYY-MM-DD', steps:Number, cyclingKm:Number(오늘 자전거 운행거리),
-      //       workoutMinutes:Number(옛 기록 호환·표시 안 함), activeEnergy:Number,
-      //       sleepHours:Number(소수 시간), updatedAt:'ISO' }
-      //   · 단축어에서 숫자가 문자열("1,234", "12.4 km", "7시간 12분")로 와도 깔끔히 포맷한다.
+      //     { date:'YYYY-MM-DD', steps:Number, exerciseMinutes:Number(오늘 운동 분),
+      //       exerciseText:String(예: "골프 1시간 32분"), sleepHours:Number(소수 시간),
+      //       cyclingKm:Number(자전거 km·보조), activeEnergy:Number,
+      //       source:'google-health', syncedAt:'ISO', updatedAt:'ISO' }
+      //   · 숫자가 문자열("1,234", "92분", "7시간 12분")로 와도 깔끔히 포맷한다.
       // ============================================================
       // ✏️ 기록 폼 상태 — 60초 자동 동기화가 패널을 다시 그려도 입력 중인 값이 날아가지 않게 보관
       let healthFormOpen = false;
       let healthSaving = false;
-      const healthDraft = { steps: "", cycling: "", sleep: "" };
+      const healthDraft = { steps: "", exercise: "", sleep: "" };
+      // 폼을 열었을 때 채워 둔 값 — 사용자가 실제로 고친 칸만 manualFields 로 보내기 위해 비교한다.
+      const healthInitial = { steps: "", exercise: "", sleep: "" };
 
       function snapshotHealthDraft() {
         if (!healthFormOpen) return;
@@ -1394,10 +1397,10 @@
         const formEl = document.getElementById("healthForm");
         if (!formEl || formEl.hidden) return;
         const s = document.getElementById("healthStepsInput");
-        const c = document.getElementById("healthCyclingInput");
+        const e = document.getElementById("healthExerciseInput");
         const z = document.getElementById("healthSleepInput");
         if (s) healthDraft.steps = s.value;
-        if (c) healthDraft.cycling = c.value;
+        if (e) healthDraft.exercise = e.value;
         if (z) healthDraft.sleep = z.value;
       }
 
@@ -1434,6 +1437,29 @@
         if (km === null || km < 0) return "0 km";
         const rounded = Math.round(km * 10) / 10;
         return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)) + " km";
+      }
+
+      // 오늘 운동 시간(분) — "92분"·"92"·"1시간 32분" 모두 분으로 읽는다.
+      function exerciseNum(v) {
+        if (v === null || v === undefined) return null;
+        if (typeof v === "number") return isFinite(v) ? v : null;
+        const s = String(v).trim();
+        if (!s) return null;
+        let m = s.match(/(\d+)\s*시간\s*(?:(\d+)\s*분)?/);
+        if (m) return Number(m[1]) * 60 + (m[2] ? Number(m[2]) : 0);
+        m = s.match(/(\d+(?:\.\d+)?)/);
+        return m ? Number(m[1]) : null;
+      }
+
+      function formatExerciseText(h) {
+        const m = exerciseNum(h && h.exerciseMinutes);
+        if (m === null) return "-";
+        const mins = Math.round(m);
+        if (mins <= 0) return "0분";
+        const hh = Math.floor(mins / 60);
+        const mm = mins % 60;
+        if (!hh) return mm + "분";
+        return hh + "시간" + (mm ? " " + mm + "분" : "");
       }
 
       function formatSleepText(h) {
@@ -1492,7 +1518,8 @@
 
       function hasHealthData(h) {
         if (!h || typeof h !== "object") return false;
-        return healthNum(h.steps) !== null || cyclingNum(h.cyclingKm) !== null ||
+        return healthNum(h.steps) !== null || exerciseNum(h.exerciseMinutes) !== null ||
+          cyclingNum(h.cyclingKm) !== null ||
           healthNum(h.workoutMinutes) !== null || healthNum(h.activeEnergy) !== null ||
           healthNum(h.sleepHours) !== null ||
           (typeof h.sleepHours === "string" && h.sleepHours.trim() !== "");
@@ -1503,31 +1530,46 @@
           return "💾 이 브라우저에만 저장된 기록이에요 · ⚙️ 연동 설정에서 웹앱을 연결하면 서버에도 보관돼요.";
         }
         if (!hasHealthData(h)) {
-          return "📱 iPhone 단축어 자동화로 연결하면 매일 걸음수·자전거(가민)·수면이 자동으로 표시돼요. ✏️ 기록으로 직접 넣을 수도 있어요.";
+          return "💚 Google Health(핏빗 에어)의 오늘 걸음수·운동·수면이 자동으로 표시돼요. ✏️ 기록으로 직접 넣을 수도 있어요.";
         }
-        let dateText = (h && typeof h.date === "string") ? h.date.trim() : "";
-        let timeText = "";
-        if (h && h.updatedAt) {
-          const t = new Date(h.updatedAt);
+        const parts = [];
+        const exText = (h && typeof h.exerciseText === "string") ? h.exerciseText.trim() : "";
+        if (exText) parts.push("🏃 오늘 " + exText);
+        const km = cyclingNum(h && h.cyclingKm);
+        if (km !== null && km > 0) parts.push("🚴 " + formatCyclingText(h));
+        let syncText = "";
+        if (h && h.syncedAt) {
+          const t = new Date(h.syncedAt);
           if (!isNaN(t.getTime())) {
-            if (!dateText) {
-              dateText = t.getFullYear() + "-" + pad2(t.getMonth() + 1) + "-" + pad2(t.getDate());
-            }
-            timeText = pad2(t.getHours()) + ":" + pad2(t.getMinutes());
+            syncText = "Google Health " + pad2(t.getHours()) + ":" + pad2(t.getMinutes()) + " 동기화";
           }
         }
-        if (!dateText && !timeText) return "마지막 기록: 방금 반영";
-        return "마지막 기록: " + (dateText || "오늘") + (timeText ? " (" + timeText + " 반영)" : "");
+        if (!syncText) {
+          let dateText = (h && typeof h.date === "string") ? h.date.trim() : "";
+          let timeText = "";
+          if (h && h.updatedAt) {
+            const t2 = new Date(h.updatedAt);
+            if (!isNaN(t2.getTime())) {
+              if (!dateText) {
+                dateText = t2.getFullYear() + "-" + pad2(t2.getMonth() + 1) + "-" + pad2(t2.getDate());
+              }
+              timeText = pad2(t2.getHours()) + ":" + pad2(t2.getMinutes());
+            }
+          }
+          if (dateText || timeText) syncText = "마지막 기록: " + (dateText || "오늘") + (timeText ? " (" + timeText + " 반영)" : "");
+        }
+        if (syncText) parts.push(syncText);
+        return parts.length ? parts.join(" · ") : "💚 Google Health(핏빗 에어)에서 오늘 기록을 불러왔어요.";
       }
 
       function buildHealthCardHtml() {
         const h = (appData.health && typeof appData.health === "object") ? appData.health : null;
         const hasData = hasHealthData(h);
         const stepsText = hasData ? formatStepsText(h) : "- 보";
-        const cyclingText = formatCyclingText(h);
+        const exerciseText = hasData ? formatExerciseText(h) : "-";
         const sleepText = hasData ? formatSleepText(h) : "-";
         const emptyCls = function (txt) { return txt === "-" || txt === "- 보" ? " is-empty" : ""; };
-        const cyclingCls = cyclingNum(h && h.cyclingKm) === null ? " is-empty" : "";
+        const exerciseCls = exerciseNum(h && h.exerciseMinutes) === null ? " is-empty" : "";
         const formHidden = healthFormOpen ? "" : " hidden";
         const expanded = healthFormOpen ? "true" : "false";
         return (
@@ -1536,9 +1578,9 @@
             '<div class="health-card-title">' +
               '<span>💚 오늘의 건강</span>' +
               '<span class="health-title-right">' +
-                '<small>iPhone 건강</small>' +
+                '<small>Google Health</small>' +
                 '<button type="button" class="health-edit-btn" id="btnHealthEdit" aria-expanded="' + expanded +
-                  '" aria-controls="healthForm" title="자전거 거리·수면 직접 기록">✏️ 기록</button>' +
+                  '" aria-controls="healthForm" title="운동·수면 직접 기록">✏️ 기록</button>' +
               '</span>' +
             '</div>' +
             '<div class="health-grid">' +
@@ -1547,8 +1589,8 @@
                 '<span class="h-value' + emptyCls(stepsText) + '" id="healthSteps">' + escapeHtml(stepsText) + '</span>' +
               '</div>' +
               '<div class="health-mini">' +
-                '<span class="h-icon">🚴</span><span class="h-label">자전거</span>' +
-                '<span class="h-value' + cyclingCls + '" id="healthCycling">' + escapeHtml(cyclingText) + '</span>' +
+                '<span class="h-icon">🏃</span><span class="h-label">운동</span>' +
+                '<span class="h-value' + exerciseCls + '" id="healthExercise">' + escapeHtml(exerciseText) + '</span>' +
               '</div>' +
               '<div class="health-mini">' +
                 '<span class="h-icon">😴</span><span class="h-label">수면</span>' +
@@ -1563,9 +1605,9 @@
                   ' placeholder="8,420" value="' + escapeHtml(healthDraft.steps) + '" autocomplete="off" />' +
               '</div>' +
               '<div class="health-field">' +
-                '<label for="healthCyclingInput"><span>🚴</span>자전거 (km)</label>' +
-                '<input type="number" id="healthCyclingInput" inputmode="decimal" min="0" max="500" step="0.1"' +
-                  ' placeholder="12.5" value="' + escapeHtml(healthDraft.cycling) + '" autocomplete="off" />' +
+                '<label for="healthExerciseInput"><span>🏃</span>운동 (분)</label>' +
+                '<input type="number" id="healthExerciseInput" inputmode="numeric" min="0" max="1440" step="1"' +
+                  ' placeholder="45" value="' + escapeHtml(healthDraft.exercise) + '" autocomplete="off" />' +
               '</div>' +
               '<div class="health-field">' +
                 '<label for="healthSleepInput"><span>😴</span>수면 (시간)</label>' +
@@ -1595,7 +1637,7 @@
         const cancelBtn = document.getElementById("btnHealthCancel");
         const editBtn = document.getElementById("btnHealthEdit");
         const inputs = [document.getElementById("healthStepsInput"),
-          document.getElementById("healthCyclingInput"), document.getElementById("healthSleepInput")];
+          document.getElementById("healthExerciseInput"), document.getElementById("healthSleepInput")];
         if (saveBtn) {
           saveBtn.disabled = !!busy;
           saveBtn.textContent = busy ? "저장 중…" : "저장";
@@ -1608,26 +1650,41 @@
       function openHealthForm() {
         const h = healthRecordForToday(appData.health);
         const stepsN = healthNum(h.steps);
-        const cyclingN = cyclingNum(h.cyclingKm);
+        const exerciseN = exerciseNum(h.exerciseMinutes);
         const sleepN = healthSleepValue(h);
         healthDraft.steps = stepsN !== null ? String(Math.round(stepsN)) : "";
-        healthDraft.cycling = cyclingN !== null ? String(Math.round(cyclingN * 10) / 10) : "";
+        healthDraft.exercise = exerciseN !== null ? String(Math.round(exerciseN)) : "";
         healthDraft.sleep = sleepN !== null ? String(Math.round(sleepN * 100) / 100) : "";
+        healthInitial.steps = healthDraft.steps;
+        healthInitial.exercise = healthDraft.exercise;
+        healthInitial.sleep = healthDraft.sleep;
         healthFormOpen = true;
         renderRightPanel();
+      }
+
+      // 열었을 때 값과 같으면 '자동값 그대로'로 보고 manualFields 에 넣지 않는다.
+      function healthFieldChanged(kind, value) {
+        const a = String(value === null || value === undefined ? "" : value).replace(/,/g, "").trim();
+        const b = String(healthInitial[kind] || "").replace(/,/g, "").trim();
+        if (!a) return false;
+        if (!b) return true;
+        const an = Number(a);
+        const bn = Number(b);
+        if (isFinite(an) && isFinite(bn)) return Math.round(an * 100) !== Math.round(bn * 100);
+        return a !== b;
       }
 
       function closeHealthForm() {
         if (healthSaving) return;
         healthFormOpen = false;
         healthDraft.steps = "";
-        healthDraft.cycling = "";
+        healthDraft.exercise = "";
         healthDraft.sleep = "";
         renderRightPanel();
       }
 
       // 입력값 검증: 빈 칸은 '기존 값 유지'로 보고, 값이 있으면 범위를 확인한다.
-      //  · 오류 문구의 조사는 받침에 맞춰 '은/는'을 고른다(걸음수는 / 자전거 거리는 / 수면 시간은).
+      //  · 오류 문구의 조사는 받침에 맞춰 '은/는'을 고른다(걸음수는 / 운동 시간은 / 수면 시간은).
       function josaEun(word) {
         const s = String(word || "").trim();
         const code = s ? s.charCodeAt(s.length - 1) : 0;
@@ -1650,7 +1707,7 @@
         return { empty: false, value: allowDecimal ? Math.round(n * 100) / 100 : Math.round(n), error: "" };
       }
 
-      // 저장 직전에 서버의 오늘 기록을 한 번 더 읽어, 자전거·수면만 고쳐도 걸음수가 지워지지 않게 한다.
+      // 저장 직전에 서버의 오늘 기록을 한 번 더 읽어, 운동·수면만 고쳐도 걸음수가 지워지지 않게 한다.
       //  · get_health 가 없는 옛 배포면 all 로 대신 읽는다.
       async function fetchHealthSnapshotFromAppsScript() {
         const url = String(appData.gasUrl || "").trim();
@@ -1680,18 +1737,18 @@
       async function submitHealthForm() {
         if (healthSaving) return;
         const stepsEl = document.getElementById("healthStepsInput");
-        const cyclingEl = document.getElementById("healthCyclingInput");
+        const exerciseEl = document.getElementById("healthExerciseInput");
         const sleepEl = document.getElementById("healthSleepInput");
         const stepsRes = parseHealthInput(stepsEl ? stepsEl.value : "", "걸음수", 0, 200000, false);
-        const cyclingRes = parseHealthInput(cyclingEl ? cyclingEl.value : "", "자전거 거리", 0, 500, true);
+        const exerciseRes = parseHealthInput(exerciseEl ? exerciseEl.value : "", "운동 시간", 0, 1440, false);
         const sleepRes = parseHealthInput(sleepEl ? sleepEl.value : "", "수면 시간", 0, 24, true);
-        const firstError = [stepsRes, cyclingRes, sleepRes].filter(function (r) { return !!r.error; })[0];
+        const firstError = [stepsRes, exerciseRes, sleepRes].filter(function (r) { return !!r.error; })[0];
         if (firstError) {
           setHealthFormMessage(firstError.error, "error");
           return;
         }
-        if (stepsRes.empty && cyclingRes.empty && sleepRes.empty) {
-          setHealthFormMessage("자전거 거리나 수면 시간을 하나 이상 입력해 주세요.", "error");
+        if (stepsRes.empty && exerciseRes.empty && sleepRes.empty) {
+          setHealthFormMessage("운동 시간이나 수면 시간을 하나 이상 입력해 주세요.", "error");
           return;
         }
 
@@ -1715,17 +1772,26 @@
         const prevSteps = healthNum(prev.steps);
         const prevCycling = cyclingNum(prev.cyclingKm);
         const prevWorkout = healthNum(prev.workoutMinutes);
+        const prevExercise = exerciseNum(prev.exerciseMinutes);
         const prevEnergy = healthNum(prev.activeEnergy);
         const prevSleep = healthSleepValue(prev);
 
-        // 운동 시간(workoutMinutes)은 카드에서 빠졌지만 옛 기록을 지우지 않도록 그대로 보낸다.
+        // 직접 '고친' 항목만 서버에서 구글 헬스 자동값보다 우선하게 표시한다(manualFields).
+        //  · 폼을 열 때 채워 둔 값 그대로면 자동값 유지 → 구글 헬스 최신값이 계속 반영된다.
+        const manualFields = [];
+        if (healthFieldChanged("steps", stepsRes.value)) manualFields.push("steps");
+        if (healthFieldChanged("exercise", exerciseRes.value)) manualFields.push("exerciseMinutes");
+        if (healthFieldChanged("sleep", sleepRes.value)) manualFields.push("sleepHours");
+
         const record = {
           date: getTodayLocalISO(),
           steps: stepsRes.empty ? prevSteps : stepsRes.value,
-          cyclingKm: cyclingRes.empty ? prevCycling : cyclingRes.value,
+          exerciseMinutes: exerciseRes.empty ? prevExercise : exerciseRes.value,
+          cyclingKm: prevCycling,
           workoutMinutes: prevWorkout,
           activeEnergy: prevEnergy,
           sleepHours: sleepRes.empty ? prevSleep : sleepRes.value,
+          manualFields: manualFields,
           updatedAt: new Date().toISOString()
         };
 
@@ -1743,10 +1809,12 @@
                 action: "save_health",
                 date: record.date,
                 steps: record.steps,
+                exerciseMinutes: record.exerciseMinutes,
                 cyclingKm: record.cyclingKm,
                 workoutMinutes: record.workoutMinutes,
                 activeEnergy: record.activeEnergy,
-                sleepHours: record.sleepHours
+                sleepHours: record.sleepHours,
+                manualFields: record.manualFields
               })
             });
             if (res.ok) {
@@ -1757,6 +1825,10 @@
                 // 구버전 배포가 cyclingKm 을 모르고 돌려보내도 방금 적은 거리는 화면에 남긴다.
                 if (cyclingNum(saved.cyclingKm) === null && cyclingNum(record.cyclingKm) !== null) {
                   saved.cyclingKm = record.cyclingKm;
+                }
+                // 서버가 합쳐 준 기록이라도 방금 직접 적은 운동 시간은 그대로 보이게 한다.
+                if (exerciseNum(saved.exerciseMinutes) === null && exerciseNum(record.exerciseMinutes) !== null) {
+                  saved.exerciseMinutes = exerciseNum(record.exerciseMinutes);
                 }
                 appData.health = saved;
                 delete appData.health.localOnly;
@@ -1781,7 +1853,7 @@
           saveStateData();
           healthFormOpen = false;
           healthDraft.steps = "";
-          healthDraft.cycling = "";
+          healthDraft.exercise = "";
           healthDraft.sleep = "";
           renderRightPanel();
           showToast("💚 오늘의 건강을 저장했어요");
@@ -1793,7 +1865,7 @@
         saveStateData();
         healthFormOpen = false;
         healthDraft.steps = "";
-        healthDraft.cycling = "";
+        healthDraft.exercise = "";
         healthDraft.sleep = "";
         renderRightPanel();
         if (!configured) {
@@ -5130,7 +5202,7 @@
           });
         }
 
-        // ✏️ 탕비실 건강 카드 — 자전거 거리·수면 직접 기록 폼
+        // ✏️ 탕비실 건강 카드 — 운동·수면 직접 기록 폼
         const btnHealthEdit = document.getElementById("btnHealthEdit");
         if (btnHealthEdit) {
           btnHealthEdit.addEventListener("click", function () {
