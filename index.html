@@ -156,34 +156,38 @@
       z-index: 7;
     }
 
-    /* 구역 라벨: 디오라마 위에 얹히는 깔끔한 흰색 둥근 알약 배지 */
+    /* 구역 라벨: 디오라마 위에 얹히는 둥근 알약 배지.
+       2026-12-05: 배경 디오라마를 가리지 않도록 기본은 작고 반투명한 크림색으로,
+       호버·선택했을 때만 또렷한 원래 스타일로 진해집니다(승욱님 요청). */
     .room-pin {
       position: absolute;
       transform: translate(-50%, -50%);
       pointer-events: auto;
       appearance: none;
-      border: 1px solid rgba(198, 162, 112, 0.55);
-      background: rgba(255, 253, 248, 0.97);
-      color: #6b4520;
+      border: 1px solid rgba(198, 162, 112, 0.42);
+      background: rgba(255, 252, 244, 0.74);
+      color: rgba(107, 69, 32, 0.82);
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12.5px;
+      padding: 4px 10px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: -0.2px;
+      letter-spacing: -0.15px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(96, 62, 26, 0.16), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
+      box-shadow: 0 2px 7px rgba(96, 62, 26, 0.10), 0 1px 0 rgba(255, 255, 255, 0.55) inset;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
       z-index: 5;
     }
 
     .room-pin:hover {
-      transform: translate(-50%, -56%) scale(1.05);
-      background: #fffdf8;
-      box-shadow: 0 7px 16px rgba(96, 62, 26, 0.22);
+      transform: translate(-50%, -56%) scale(1.04);
+      background: rgba(255, 253, 248, 0.98);
+      color: #6b4520;
+      border-color: rgba(198, 162, 112, 0.62);
+      box-shadow: 0 6px 14px rgba(96, 62, 26, 0.20);
     }
 
     .room-pin.active {
@@ -194,7 +198,7 @@
     }
 
     @media (max-width: 560px) {
-      .room-pin { font-size: 11px; padding: 4px 9px; gap: 3px; }
+      .room-pin { font-size: 10px; padding: 3px 8px; gap: 3px; letter-spacing: -0.1px; }
     }
 
     .command-bar {
@@ -872,7 +876,7 @@
           desc: "원목 회의 테이블과 파스텔 하늘색 의자, 꽃병이 놓인 중앙 브리핑 공간입니다.",
           url: "https://drive.google.com/",
           linkLabel: "Google Drive 열기 ↗",
-          pinPos: { nx: 0.2988, ny: 0.4420 },
+          pinPos: { nx: 0.14863, ny: 0.53378 },
           spots: {
             uspecial: { gx: -6.452, gy: -0.763 },
             "4everbae": { gx: -3.833, gy: -2.953 }
@@ -886,7 +890,7 @@
           desc: "원목 우편 분류함과 편지·서류·작은 소포가 정돈된 문서수발실입니다.",
           url: "https://mail.google.com/mail/u/0/#inbox",
           linkLabel: "Gmail 열기 ↗",
-          pinPos: { nx: 0.7317, ny: 0.5004 },
+          pinPos: { nx: 0.82165, ny: 0.58382 },
           spots: {
             uspecial: { gx: -0.152, gy: -3.634 },
             "4everbae": { gx: 1.409, gy: -4.195 }
@@ -900,7 +904,7 @@
           desc: "낮은 원목 칸막이로 둘러싼 집중 부스 안에 파스텔 하늘색 의자와 노트북이 놓인 실행 공간입니다.",
           url: "https://tasks.google.com/",
           linkLabel: "Google Tasks 열기 ↗",
-          pinPos: { nx: 0.4878, ny: 0.3002 },
+          pinPos: { nx: 0.35823, ny: 0.25021 },
           spots: {
             uspecial: { gx: -11.994, gy: -11.65 },
             "4everbae": { gx: -10.687, gy: -13.1 }
@@ -914,7 +918,7 @@
           desc: "크림 소파와 원목 티 테이블, 파스텔 핑크·하늘색 빈백이 놓인 아늑한 일정 브리핑 라운지입니다.",
           url: "https://calendar.google.com/",
           linkLabel: "Calendar 열기 ↗",
-          pinPos: { nx: 0.4230, ny: 0.6672 },
+          pinPos: { nx: 0.43064, ny: 0.81902 },
           spots: {
             uspecial: { gx: 1.467, gy: 5.605 },
             "4everbae": { gx: 3.105, gy: 3.967 }
@@ -928,7 +932,7 @@
           desc: "벽시계 아래 서류함과 꽃 화분이 어우러진 원목 책장 앞 메모 보관 공간입니다.",
           url: "https://keep.google.com/",
           linkLabel: "Google Keep 열기 ↗",
-          pinPos: { nx: 0.2515, ny: 0.3086 },
+          pinPos: { nx: 0.12957, ny: 0.27523 },
           spots: {
             uspecial: { gx: -11.372, gy: -3.7 },
             "4everbae": { gx: -13.484, gy: -6.326 }
@@ -942,7 +946,7 @@
           desc: "커피 머신과 전기포트, 머그잔, 꽃 화분 선반이 놓인 원목 커피바 휴식 공간입니다.",
           url: "https://workspace.google.com/",
           linkLabel: "휴식 알림 보내기",
-          pinPos: { nx: 0.7736, ny: 0.3419 },
+          pinPos: { nx: 0.88796, ny: 0.27106 },
           spots: {
             uspecial: { gx: -7.854, gy: -11.355 },
             "4everbae": { gx: -5.566, gy: -12.721 }
@@ -3301,18 +3305,19 @@
           ctx.restore();
         }
 
+        // 캐릭터 이름표 — 2026-12-05: 배경을 덜 가리도록 글자를 조금 줄이고 반투명하게.
         ctx.save();
-        ctx.font = "800 " + (12.5 * k).toFixed(1) + "px -apple-system, sans-serif";
-        const tw = ctx.measureText(actor.name).width + 18 * k;
-        ctx.fillStyle = "rgba(255, 253, 249, 0.96)";
-        ctx.strokeStyle = "#d9c5a5";
-        ctx.lineWidth = 1.4 * k;
-        drawRoundedRectPath(ctx, pos.x - tw * 0.5, pos.y + 8 * k, tw, 21 * k, 10.5 * k);
+        ctx.font = "800 " + (11.5 * k).toFixed(1) + "px -apple-system, sans-serif";
+        const tw = ctx.measureText(actor.name).width + 16 * k;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.82)";
+        ctx.strokeStyle = "rgba(217, 197, 165, 0.85)";
+        ctx.lineWidth = 1.2 * k;
+        drawRoundedRectPath(ctx, pos.x - tw * 0.5, pos.y + 8 * k, tw, 19 * k, 9.5 * k);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#36281c";
+        ctx.fillStyle = "rgba(54, 40, 28, 0.88)";
         ctx.textAlign = "center";
-        ctx.fillText(actor.name, pos.x, pos.y + 22.5 * k);
+        ctx.fillText(actor.name, pos.x, pos.y + 21 * k);
         ctx.restore();
 
         // 말풍선은 구역 배지에 가려지지 않도록 별도 캔버스(bubbleCanvas)에
