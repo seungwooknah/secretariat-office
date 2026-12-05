@@ -1247,9 +1247,9 @@
       // ============================================================
       //  💚 오늘의 건강 (iPhone 건강) — 걸음수·운동·수면 표시
       //   · Apps Script `all` 응답의 health 객체를 그대로 받아 쓴다.
-      //     { date:'2026-12-05', steps:8420, workoutMinutes:45,
-      //       activeEnergy:320, sleepHours:7.2, updatedAt:'2026-12-05T08:30:00.000Z' }
-      //   · 단축어에서 숫자가 문자열("8,420", "45분", "7시간 12분")로 와도 깔끔히 포맷한다.
+      //     { date:'YYYY-MM-DD', steps:Number, workoutMinutes:Number,
+      //       activeEnergy:Number, sleepHours:Number(소수 시간), updatedAt:'ISO' }
+      //   · 단축어에서 숫자가 문자열("1,234", "45분", "7시간 12분")로 와도 깔끔히 포맷한다.
       // ============================================================
       function healthNum(v) {
         if (v === null || v === undefined) return null;
