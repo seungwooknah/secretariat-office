@@ -5045,6 +5045,10 @@
             showAiAnswer("notice", "🔑 Gemini API 키가 올바르지 않아요 · 스크립트 속성의 GEMINI_API_KEY를 확인해 주세요.", "✨ Gemini 안내");
             return;
           }
+          if (errCode === "unknown_action") {
+            showAiAnswer("notice", "🛠️ Apps Script가 예전 버전이에요 · 새 스크립트로 다시 배포해 주세요.", "✨ Gemini 안내");
+            return;
+          }
           showAiAnswer("error", "⚠️ 답변을 받지 못했어요. 잠시 뒤 다시 질문해 주세요.", "✨ Gemini 오류");
         } catch (err) {
           if (seq !== aiAskSeq) return;
