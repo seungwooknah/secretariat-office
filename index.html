@@ -1213,6 +1213,93 @@
       line-height: 1.35;
     }
 
+    /* ============================================================
+       ✈️ 마일리지 게이지 (우측 패널)
+       ============================================================ */
+    .mileage-card { gap: 8px; }
+
+    .mileage-left {
+      font-size: 12.5px;
+      color: #5b4632;
+      line-height: 1.4;
+    }
+
+    .mileage-left strong { color: var(--wood); font-size: 14px; }
+
+    .mileage-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: #f0e2c9;
+      border: 1px solid #e6d3b3;
+      overflow: hidden;
+    }
+
+    .mileage-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e0b45c 0%, #c98a33 100%);
+      transition: width 0.4s ease;
+    }
+
+    .mileage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #5b4632;
+    }
+
+    .mileage-pct { font-weight: 900; color: var(--wood); }
+
+    .mileage-nums {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .mileage-note {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .mileage-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mileage-form[hidden] { display: none; }
+
+    .mileage-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+    .mileage-field label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .mileage-field input {
+      width: 100%;
+      border: 1px solid #e6d3b3;
+      border-radius: 10px;
+      background: #fffcf6;
+      color: var(--text);
+      font: inherit;
+      font-size: 12.5px;
+      padding: 6px 8px;
+      min-width: 0;
+    }
+
+    .mileage-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
   </style>
 </head>
 <body>
@@ -1276,6 +1363,9 @@
         <section class="status-card travel-card" id="travelModeCard" hidden aria-label="출장 모드"></section>
 
         <section class="status-card" id="zoneInfoCard"></section>
+
+        <!-- ✈️ 마일리지 게이지: 모닝캄 프리미엄까지 남은 마일리지 -->
+        <section class="status-card mileage-card" id="mileageCard" aria-label="마일리지 게이지"></section>
 
         <section class="status-card">
           <div class="card-header-row">
@@ -3287,15 +3377,24 @@
             submitMileageForm();
           });
         }
+        // 일부 브라우저·캐시 조합에서 type=submit 기본 제출이 막히는 경우가 있어
+        // 저장 버튼 클릭을 직접 받아 처리한다(폼 submit 은 Enter 입력용으로 남긴다).
+        const btnSave = document.getElementById("btnMileageSave");
+        if (btnSave) {
+          btnSave.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            submitMileageForm();
+          });
+        }
       }
 
       function submitMileageForm() {
         const skyEl = document.getElementById("mileageSkypassInput");
         const asEl = document.getElementById("mileageAsianaInput");
         const tgEl = document.getElementById("mileageTargetInput");
-        const sky = parseHealthInput(skyEl ? skyEl.value : "", "대한항공 마일리지", 0, 3000000, false);
-        const as = parseHealthInput(asEl ? asEl.value : "", "아시아나 마일리지", 0, 3000000, false);
-        const tg = parseHealthInput(tgEl ? tgEl.value : "", "목표 마일리지", 1000, 3000000, false);
+        const sky = parseHealthInput(skyEl ? skyEl.value : "", "대한항공 마일", 0, 3000000, false);
+        const as = parseHealthInput(asEl ? asEl.value : "", "아시아나 마일", 0, 3000000, false);
+        const tg = parseHealthInput(tgEl ? tgEl.value : "", "목표 마일", 1000, 3000000, false);
         const firstErr = [sky, as, tg].filter(function (r) { return !!r.error; })[0];
         if (firstErr) {
           showToast("✈️ " + firstErr.error);
