@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://script.google.com https://script.googleusercontent.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:; media-src 'self'; manifest-src 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://script.google.com https://script.googleusercontent.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:; media-src 'self'; manifest-src 'self';" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -701,6 +701,24 @@
       white-space: nowrap;
     }
 
+    .weather-chip.is-local {
+      background: #f2fbff;
+      border-color: #b7dff0;
+    }
+
+    .weather-local-note {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: -1px;
+    }
+
+    .study-note {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
     .weather-chip-value {
       font-size: 13px;
       color: var(--text);
@@ -1035,7 +1053,7 @@
             </div>
           </div>
 
-          <div style="font-size:13.5px; font-weight:800; color:var(--wood); margin-top:2px;">🇺🇸 민병철 생활영어 (랜덤 5문장)</div>
+          <div style="font-size:13.5px; font-weight:800; color:var(--wood); margin-top:2px;">🇺🇸 민병철 생활영어 <span id="englishPoolNote" class="study-note"></span></div>
           <ul class="todo-list" id="englishList" style="max-height:none; overflow-y:visible;"></ul>
 
           <div style="font-size:13.5px; font-weight:800; color:var(--wood); margin-top:4px;" id="japaneseSectionTitle">🇯🇵 매일 일본어</div>
@@ -1120,51 +1138,473 @@
       const STORAGE_KEY = "uspecial_4everbae_office_v11";
       const GOOGLE_SCOPES = "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/tasks.readonly";
 
-      const MIN_ENGLISH_SENTENCES = [
-        { en: "It's on the tip of my tongue.", ko: "혀끝에서 맴도는데 생각이 안 나요." },
-        { en: "Let's call it a day.", ko: "오늘은 이만 마무리합시다." },
-        { en: "I couldn't agree with you more.", ko: "전적으로 동감합니다." },
-        { en: "That makes two of us.", ko: "나도 마찬가지예요." },
-        { en: "Better late than never.", ko: "안 하는 것보다 늦게라도 하는 게 낫죠." },
-        { en: "It's out of my hands.", ko: "제 소관이 아니에요 / 어쩔 수 없어요." },
-        { en: "Keep me posted on how it goes.", ko: "진행 상황을 계속 알려주세요." },
-        { en: "I'm running a little behind schedule.", ko: "일정이 조금 늦어지고 있어요." },
-        { en: "Let's play it by ear.", ko: "상황을 봐가면서 결정합시다." },
-        { en: "You took the words right out of my mouth.", ko: "제 말이 바로 그 말이에요." },
-        { en: "It's a piece of cake.", ko: "식은 죽 먹기죠." },
-        { en: "Don't take it personally.", ko: "너무 개인적으로 받아들이지 마세요." },
-        { en: "I'll take a rain check on that.", ko: "다음 기회로 미룰게요." },
-        { en: "Long story short, we made it!", ko: "요약하자면, 우리가 해냈어요!" },
-        { en: "Let's touch base tomorrow morning.", ko: "내일 아침에 다시 연락해서 확인합시다." },
-        { en: "I'm swamped with work right now.", ko: "지금 일이 산더미처럼 밀려 있어요." },
-        { en: "That rings a bell.", ko: "어디서 들어본 것 같아요." },
-        { en: "Hang in there! You're almost done.", ko: "조금만 더 힘내세요! 거의 다 끝났어요." },
-        { en: "It's worth a shot.", ko: "한번 시도해 볼 만한 가치가 있어요." },
-        { en: "I'll sleep on it and let you know.", ko: "하룻밤 자면서 생각해 보고 알려드릴게요." }
+      // 민병철 생활영어 핵심 회화 표현 200선 (제1권~제4권, 각 50문장)
+      const ENGLISH_SENTENCES = [
+        { en: "WHAT DO YOU DO FOR A LIVING?", ko: "직업이 무엇인가요?" },
+        { en: "WHERE CAN I WASH MY HANDS?", ko: "화장실이 어디인가요?" },
+        { en: "WHAT DO YOU THINK OF MY NEW CAR?", ko: "새로 산 제 차를 어떻게 생각하십니까?" },
+        { en: "THAT'S A RIP OFF.", ko: "바가지 썼다." },
+        { en: "I ENJOYED IT VERY MUCH.", ko: "정말 즐거웠습니다." },
+        { en: "HOW ARE YOU DOING?", ko: "안녕하세요?" },
+        { en: "HE'S ON THE PHONE.", ko: "전화 받고 계십니다." },
+        { en: "HOW CAN I GET IN TOUCH WITH YOU?", ko: "어떻게 연락할 수 있나요?" },
+        { en: "ARE YOU FREE TOMORROW?", ko: "내일 시간이 있으세요?" },
+        { en: "HAVE YOU WORKED THERE LONG?", ko: "거기서 근무하신 지가 오래됐습니까?" },
+        { en: "HE JUST STEPPED OUT.", ko: "방금 나가셨습니다." },
+        { en: "ARE YOU MARRIED?", ko: "결혼하셨습니까?" },
+        { en: "HAVE YOU MET JUDY?", ko: "쥬디와 인사를 나눴나요?" },
+        { en: "HOW MUCH DO I OWE YOU?", ko: "얼마입니까?" },
+        { en: "WHAT'S THE WEATHER LIKE TODAY?", ko: "오늘 날씨가 어떻습니까?" },
+        { en: "WHAT'S YOUR FAVORITE KOREAN FOOD?", ko: "가장 좋아하는 한국음식은?" },
+        { en: "WHERE ARE YOU HEADED?", ko: "어디 가십니까?" },
+        { en: "I HEAR YOU'RE GOING TO L.A.", ko: "L.A.에 가신다면서요." },
+        { en: "HOW DO YOU WANT THE BEEF?", ko: "소고기(BEEF)를 어떻게 조리해 드릴까요?" },
+        { en: "HOW DO I GET TO THE POST OFFICE FROM HERE?", ko: "여기서 우체국을 가려면 어떻게 가야 됩니까?" },
+        { en: "I TOSSED AND TURNED ALL NIGHT.", ko: "엎치락뒤치락하다 한잠도 못 잤습니다." },
+        { en: "WHAT DO YOU DO FOR RELAXATION?", ko: "여가를 어떻게 보내세요?" },
+        { en: "IT'S A SMALL WORLD.", ko: "세상 참 좁군요." },
+        { en: "I ENVY YOU.", ko: "당신이 부럽습니다." },
+        { en: "I THOUGHT SO, TOO.", ko: "저도 그렇게 생각했습니다." },
+        { en: "I HAVE TO GET RID OF MY CAR.", ko: "내 차를 처분해야 되겠습니다." },
+        { en: "HELP YOURSELF, PLEASE.", ko: "많이 드십시오." },
+        { en: "I'LL SHOW YOU.", ko: "제가 가르쳐 드리겠습니다." },
+        { en: "THE SOONER THE BETTER.", ko: "빠르면 빠를수록 좋습니다." },
+        { en: "WHEN IS THE MOST CONVENIENT TIME FOR YOU?", ko: "언제가 가장 편한 시간이십니까?" },
+        { en: "I'M SORRY TO HEAR THAT.", ko: "그것 참 안됐군요." },
+        { en: "WHERE ARE YOU FROM?", ko: "고향이 어디십니까?" },
+        { en: "HAVE YOU EVER TRIED KOREAN FOOD?", ko: "한국 음식을 드셔보신 적이 있나요?" },
+        { en: "I WISH TO DISCUSS SOMETHING PERSONAL.", ko: "개인적인 문제를 상의하고 싶습니다." },
+        { en: "I'M SORRY I'M LATE FOR WORK.", ko: "출근에 늦어서 죄송합니다." },
+        { en: "WOULD YOU LIKE TO JOIN ME?", ko: "함께 가시겠어요?" },
+        { en: "HOW OFTEN DO YOU EAT OUT?", ko: "얼마나 자주 외식을 하십니까?" },
+        { en: "SHE NEVER SHOWED UP.", ko: "그녀는 나타나지 않았습니다." },
+        { en: "LUNCH IS ON ME.", ko: "점심은 제가 내겠습니다." },
+        { en: "MAY I SEE YOUR DRIVER'S LICENSE, PLEASE?", ko: "운전면허증 좀 보여주시겠습니까?" },
+        { en: "IS THIS SEAT TAKEN?", ko: "이 자리가 비어 있습니까?" },
+        { en: "ALL I HAVE TO DO IS STUDY ENGLISH.", ko: "영어 공부만 하면 됩니다." },
+        { en: "WOULD YOU CARE FOR A CUP OF COFFEE?", ko: "커피 한잔 드시겠습니까?" },
+        { en: "I'M ON MY WAY.", ko: "지금 가는 중입니다." },
+        { en: "NOT THAT I KNOW OF.", ko: "제가 아는 바로는 아닙니다." },
+        { en: "I CAN'T THINK OF IT OFF HAND.", ko: "생각이 얼른 떠오르지 않습니다." },
+        { en: "SHE TURNS ME OFF.", ko: "그녀를 보면 정이 안 갑니다." },
+        { en: "DO YOU WANT ME TO TURN IT DOWN?", ko: "소리를 낮출까요?" },
+        { en: "DO YOU HAVE ANY PARTICULAR RESTAURANT IN MIND?", ko: "특별히 염두에 둔 식당이라도 있으세요?" },
+        { en: "MAY I HAVE TEN TWENTY CENT STAMPS, PLEASE?", ko: "20센트짜리 우표 10장 주십시오." },
+        { en: "ONCE IN A LIFETIME.", ko: "일생에 한 번 있는." },
+        { en: "FIRST COME FIRST SERVED.", ko: "선착순." },
+        { en: "CAN YOU SAVE MY PLACE, PLEASE?", ko: "제 자리 좀 맡아주시겠어요?" },
+        { en: "CAN YOU KEEP AN EYE ON MY BAG?", ko: "제 가방 좀 봐주시겠습니까?" },
+        { en: "LET'S KEEP IN TOUCH.", ko: "계속 연락하고 지냅시다." },
+        { en: "I DON'T HAVE THE VAGUEST IDEA.", ko: "전혀 감이 안 잡히는군요 (알 길이 없군요)." },
+        { en: "DO YOU HAVE CHANGE FOR A DOLLAR?", ko: "1달러짜리를 바꿀 잔돈이 있으세요?" },
+        { en: "THAT'S A STEAL.", ko: "완전 횡재(거저먹기)군요." },
+        { en: "LET'S CALL IT A DAY.", ko: "오늘은 이만 마칩시다." },
+        { en: "I'M BEING HELPED.", ko: "이미 다른 분이 도와주고 계십니다." },
+        { en: "I COULDN'T HELP IT.", ko: "어쩔 수가 없었습니다." },
+        { en: "SOMETHING'S COME UP.", ko: "급한 일이 생겼습니다." },
+        { en: "I GOOFED UP.", ko: "실수를 저질렀습니다 (망쳤습니다)." },
+        { en: "LET'S GET TO THE POINT.", ko: "본론으로 들어갑시다." },
+        { en: "KEEP THAT IN MIND.", ko: "잊지 말고 명심하세요." },
+        { en: "THAT WAS A CLOSE CALL.", ko: "하마터면 큰일 날 뻔했습니다." },
+        { en: "BUMPER TO BUMPER.", ko: "범퍼를 맞댈 만큼 극심한 정체." },
+        { en: "CHANCES ARE SLIM.", ko: "가능성이 희박합니다." },
+        { en: "FAR FROM IT.", ko: "전혀 그렇지 않습니다 (거리가 멉니다)." },
+        { en: "I'M BEHIND IN MY WORK.", ko: "일이 밀려 있습니다." },
+        { en: "NOT ON YOUR LIFE!", ko: "어림도 없는 소리!" },
+        { en: "IT'S A PAIN IN THE NECK.", ko: "정말 성가시고 골치 아픈 일입니다." },
+        { en: "OFF THE TOP OF MY HEAD.", ko: "지금 당장 떠오르는 생각으로는." },
+        { en: "I'M RETURNING MR. BROWN'S CALL.", ko: "브라운 씨 연락을 받고 다시 전화드리는 중입니다." },
+        { en: "IT'S ON THE TIP OF MY TONGUE.", ko: "혀끝에서 맴도는데 기억이 잘 안 납니다." },
+        { en: "MY MOUTH IS WATERING.", ko: "군침이 도는군요." },
+        { en: "CAN YOU GIVE ME A RAINCHECK ON THAT?", ko: "다음 기회로 미룰 수 없을까요?" },
+        { en: "WHAT DO YOU RECOMMEND?", ko: "어떤 음식을 권하시겠어요?" },
+        { en: "I ACHE ALL OVER.", ko: "온몸이 쑤시고 몸살이 났습니다." },
+        { en: "I HAVE A RUNNY NOSE.", ko: "콧물이 납니다." },
+        { en: "IT'S OUT OF THE QUESTION.", ko: "말도 안 됩니다 (고려할 가치도 없습니다)." },
+        { en: "SUIT YOURSELF.", ko: "마음대로 하십시오." },
+        { en: "BE MY GUEST.", ko: "사양 말고 편히 하세요." },
+        { en: "I CAN'T PINPOINT IT.", ko: "딱 꼬집어 말하기 어렵군요." },
+        { en: "GIVE ME SOME FEEDBACK.", ko: "조언(피드백)을 부탁드립니다." },
+        { en: "COME TO THINK OF IT, I FORGOT TO BRING MY WALLET.", ko: "생각해보니 지갑을 안 가져왔군요." },
+        { en: "I HAVE TO BRUSH UP ON MY ENGLISH.", ko: "영어를 다시 복습해야 합니다." },
+        { en: "THIS MILK HAS GONE BAD.", ko: "이 우유가 상했습니다." },
+        { en: "IT DOESN'T MAKE ANY DIFFERENCE.", ko: "어느 쪽이든 아무 상관없습니다." },
+        { en: "I'M FED UP WITH HIM.", ko: "그 사람에게는 진절머리가 납니다." },
+        { en: "YOU CAN COUNT ON US.", ko: "저희를 믿으셔도 됩니다." },
+        { en: "I'D LIKE A REFUND.", ko: "환불해 주시기 바랍니다." },
+        { en: "IT DOESN'T WORK.", ko: "고장입니다 (작동하지 않습니다)." },
+        { en: "IT'S BETTER THAN NOTHING.", ko: "아예 없는 것보다는 낫습니다." },
+        { en: "SOMEONE'S BREAKING INTO MY APARTMENT.", ko: "누군가 아파트를 부수고 침입하고 있습니다." },
+        { en: "THINK NOTHING OF IT.", ko: "부담 갖지 마세요 (별것 아닙니다)." },
+        { en: "THE SAME TO YOU.", ko: "당신에게도 마찬가지입니다." },
+        { en: "I CAN'T STAND IT.", ko: "더는 참을 수가 없습니다." },
+        { en: "I'M NOT MYSELF TODAY.", ko: "오늘 제정신이 아닙니다 (컨디션 난조)." },
+        { en: "WE'LL HAVE TO WAIT AND SEE.", ko: "두고 보아야지요." },
+        { en: "HERE OR TO GO?", ko: "여기서 드실 건가요, 포장해 가실 건가요?" },
+        { en: "I WAS LOCKED OUT OF MY CAR.", ko: "차 문이 안으로 잠겨 들어갈 수가 없었습니다." },
+        { en: "FILL HER UP.", ko: "기름 가득 채워주세요." },
+        { en: "I'LL PICK YOU UP AT FIVE.", ko: "5시에 차로 모시러 가겠습니다." },
+        { en: "I KNOW / I SEE.", ko: "I KNOW와 I SEE의 차이점 (이미 앎 vs 이제 이해함)." },
+        { en: "CASH OR CHARGE?", ko: "현금인가요, 카드 결제인가요?" },
+        { en: "IT DRIVES ME CRAZY.", ko: "정말 미치겠군요." },
+        { en: "I'M MAD ABOUT ELVIS.", ko: "엘비스를 무척이나 좋아합니다." },
+        { en: "HOW DO I ADDRESS YOU?", ko: "당신을 뭐라고 부르면 될까요?" },
+        { en: "I'M THROUGH WITH YOU.", ko: "당신과는 절교(끝)입니다." },
+        { en: "WHAT WAS YOUR NAME AGAIN?", ko: "성함이 뭐라고 그러셨지요?" },
+        { en: "I'M OFF TOMORROW.", ko: "내일은 제가 쉬는 날입니다." },
+        { en: "HE'S GONE FOR THE DAY.", ko: "그분은 오늘 퇴근하셨습니다." },
+        { en: "TAKE YOUR TIME.", ko: "천천히 하십시오." },
+        { en: "I'M BROKE.", ko: "저는 빈털터리입니다." },
+        { en: "ONE AT A TIME, PLEASE.", ko: "한 번에 하나씩 해주세요." },
+        { en: "WILL YOU TRANSFER THIS CALL TO MR. BROWN'S OFFICE?", ko: "이 전화를 브라운 씨 사무실로 돌려주시겠습니까?" },
+        { en: "I'D LIKE TO BILL TO A THIRD NUMBER.", ko: "제3의 번호로 통화료를 청구해 주십시오." },
+        { en: "WILL YOU GIVE ME CREDIT FOR THE CALL?", ko: "그 전화의 잘못된 요금을 공제해 주시겠습니까?" },
+        { en: "THIS PHONE IS OUT OF ORDER.", ko: "이 전화기가 고장입니다." },
+        { en: "DIRECTORY ASSISTANCE.", ko: "전화번호 안내 서비스." },
+        { en: "I COULDN'T GET THROUGH.", ko: "통화가 연결되지 않았습니다." },
+        { en: "I'LL GET BACK TO YOU IN A FEW MINUTES.", ko: "잠시 후에 다시 연락드리겠습니다." },
+        { en: "WHEN ARE YOU DUE?", ko: "언제가 출산 예정일인가요?" },
+        { en: "IT'S UP TO YOU.", ko: "당신에게 달려 있습니다." },
+        { en: "I WASN'T BORN YESTERDAY.", ko: "세상 물정에 어두운 사람이 아닙니다." },
+        { en: "WHAT'S ON YOUR MIND?", ko: "무슨 생각을 하고 계신가요?" },
+        { en: "I'M JUST BROWSING.", ko: "그냥 둘러보는 중입니다." },
+        { en: "I GOT SICK AND TIRED OF HOTELS.", ko: "호텔 생활에 진절머리가 났습니다." },
+        { en: "I'M DYING FOR A COKE.", ko: "콜라가 너무 마시고 싶습니다." },
+        { en: "SAME HERE.", ko: "저도 같은 것으로 하겠습니다 (동감입니다)." },
+        { en: "LET'S TAKE A BREAK.", ko: "잠깐 쉽시다." },
+        { en: "SO FAR SO GOOD.", ko: "아직까지는 좋습니다." },
+        { en: "SOMEONE BROKE INTO MY TRUNK.", ko: "누군가가 내 차의 트렁크를 털어갔습니다." },
+        { en: "ARE YOU GOING TO THE STATES FOR GOOD?", ko: "미국으로 아주(영구히) 가십니까?" },
+        { en: "WE'RE IN THE SAME BOAT.", ko: "같은 처지이군요." },
+        { en: "DO YOU HAVE ANY OPENINGS?", ko: "일자리가 있습니까?" },
+        { en: "DROP ME OFF AT SEARS.", ko: "시어즈 백화점에서 내려주십시오." },
+        { en: "I HOPE YOU SAVED ROOM FOR DESSERT.", ko: "디저트 드실 배는 남겨두셨길 바랍니다." },
+        { en: "I'D LIKE TO ASK FOR A RAISE.", ko: "급료를 좀 올려주셨으면 합니다." },
+        { en: "GIVE ME A BALL PARK FIGURE.", ko: "대략적인 어림 숫자를 알려주십시오." },
+        { en: "DON'T MENTION IT.", ko: "별말씀을요 (괜찮습니다)." },
+        { en: "YOUR TIE LOOKS GOOD ON YOU.", ko: "넥타이가 참 잘 어울리십니다." },
+        { en: "MAY I ASK YOU A QUESTION POINT-BLANK?", ko: "단도직입적으로 질문해도 되겠습니까?" },
+        { en: "THE KITCHEN SINK IS CLOGGED UP.", ko: "부엌 싱크대가 막혔습니다." },
+        { en: "HE'S TIED UP.", ko: "그는 다른 일에 매여 몹시 바쁩니다." },
+        { en: "DOES IT RING A BELL?", ko: "생각나는 게 있으세요?" },
+        { en: "I DON'T WANT TO TAKE ANY CHANCES.", ko: "위험부담(모험)을 안고 싶지 않습니다." },
+        { en: "I'LL HAVE MY FINGERS CROSSED.", ko: "행운을 빌겠습니다." },
+        { en: "I CAN'T EXPRESS MYSELF VERY WELL IN ENGLISH.", ko: "영어로 제 의사를 충분히 표현할 수가 없습니다." },
+        { en: "COULD YOU PAGE MR. FIELDS, PLEASE?", ko: "필즈 씨를 좀 방송으로 불러주시겠습니까?" },
+        { en: "IT'S A PIECE OF CAKE.", ko: "누워서 떡 먹기지요." },
+        { en: "I'M WORKING ON IT.", ko: "현재 추진(처리) 중입니다." },
+        { en: "YOU DID A GOOD JOB.", ko: "훌륭하게 잘 해냈습니다." },
+        { en: "I CAN'T COME UP WITH IT.", ko: "마련(생각)할 수가 없습니다." },
+        { en: "DROP ME A LINE.", ko: "몇 자 간단히 적어 소식 전해주세요." },
+        { en: "ARE YOU PULLING MY LEG?", ko: "지금 저 놀리시는 건가요?" },
+        { en: "SOONER OR LATER.", ko: "조만간에 (머지않아)." },
+        { en: "I'LL KEEP MY EARS OPEN.", ko: "귀를 기울이고 잘 듣고 다니겠습니다." },
+        { en: "IT SLIPPED MY MIND.", ko: "깜빡 잊었습니다." },
+        { en: "LET'S GO DUTCH.", ko: "각자 부담합시다 (더치페이)." },
+        { en: "HE'S GONE OUT OF BUSINESS.", ko: "그분은 사업을 접고 문을 닫았습니다." },
+        { en: "IT ISN'T MUCH.", ko: "대단한 것은 못 됩니다만." },
+        { en: "NECK AND NECK.", ko: "막상막하 (호각지세)." },
+        { en: "HE'S IN CONFERENCE NOW.", ko: "그분은 지금 회의 중이십니다." },
+        { en: "I'M FEELING UNDER THE WEATHER.", ko: "몸 컨디션이 좋지 않습니다 (몸이 불편합니다)." },
+        { en: "DON'T GET ME WRONG.", ko: "오해하지 마십시오." },
+        { en: "HOW LATE ARE YOU OPEN?", ko: "몇 시까지 영업합니까?" },
+        { en: "I'M UNDER A LOT OF PRESSURE.", ko: "많은 압박(스트레스)에 시달리고 있습니다." },
+        { en: "FIVE MORE HOURS TO GO.", ko: "앞으로 5시간 더 가셔야 합니다." },
+        { en: "I FEEL THE SAME WAY.", ko: "저도 동감입니다." },
+        { en: "A FIFTY-FIFTY CHANCE.", ko: "반반의 확률입니다." },
+        { en: "SHE STOOD ME UP.", ko: "그녀가 저를 바람맞혔습니다." },
+        { en: "WHO'S IN CHARGE?", ko: "책임자가 누구입니까?" },
+        { en: "THERE'S A CALL FOR YOU.", ko: "전화 왔습니다." },
+        { en: "WILL YOU ACCEPT THE CHARGE?", ko: "통화 요금을 부담하시겠습니까? (수신자 부담)" },
+        { en: "WHAT'S THIS REGARDING?", ko: "무슨 용건으로 전화하셨습니까?" },
+        { en: "MAY I SEE YOUR BOARDING PASS, PLEASE?", ko: "탑승권을 보여주시겠습니까?" },
+        { en: "WHAT'S THE PURPOSE OF YOUR VISIT?", ko: "방문 목적은 무엇입니까?" },
+        { en: "TAKE ME TO THE HILTON HOTEL, PLEASE.", ko: "힐튼 호텔로 가주십시오." },
+        { en: "DO YOU HAVE A SINGLE ROOM AVAILABLE?", ko: "1인용 싱글룸 빈방이 있습니까?" },
+        { en: "CAN YOU GIVE ME A WAKE-UP CALL AT SIX?", ko: "내일 아침 6시에 모닝콜을 해주시겠습니까?" },
+        { en: "COULD YOU SUGGEST SOME INTERESTING PLACES TO VISIT?", ko: "관광할 만한 곳을 몇 군데 소개해 주시겠습니까?" },
+        { en: "CAN YOU BREAK A TWENTY DOLLAR BILL?", ko: "20달러짜리 지폐를 잔돈으로 바꿔주실 수 있습니까?" },
+        { en: "YOU HAVE TO PAY IN ADVANCE.", ko: "미리 선불로 지불하셔야 합니다." },
+        { en: "CAN YOU GIVE ME A HAND?", ko: "손 좀 보태주시겠어요? (도와주시겠습니까?)" },
+        { en: "STICK AROUND.", ko: "멀리 가지 말고 주변에 계세요." },
+        { en: "I LIKE THE SOAPS.", ko: "저는 연속극(드라마)을 좋아합니다." },
+        { en: "I'M AN AVERAGE PLAYER.", ko: "실력은 보통 수준입니다." },
+        { en: "WE HAVE THIRTY MINUTES TO KILL.", ko: "30분 정도 시간을 때워야 합니다." },
+        { en: "WHATEVER YOU SAY.", ko: "원하시는 대로 하십시오 (당신 말씀대로)." },
+        { en: "IT'LL COME TO ME.", ko: "곧 생각이 떠오를 것입니다." },
+        { en: "I'M JUST ABOUT TO LEAVE.", ko: "막 떠나려던 참입니다." },
+        { en: "YOU NAME IT.", ko: "말씀만 하십시오 (뭐든지 가능합니다)." },
+        { en: "IF I WERE IN YOUR SHOES.", ko: "만약 제가 당신의 입장이라면." },
+        { en: "SHE'S A BORN SINGER.", ko: "그녀는 타고난 가수입니다." },
+        { en: "I'LL PLAY IT BY EAR.", ko: "상황을 봐가며 임기응변으로 대처하겠습니다." },
+        { en: "YOU SHOULD TAKE ADVANTAGE OF IT.", ko: "그 기회를 잘 이용하셔야 합니다." },
+        { en: "HOW LONG DID IT LAST?", ko: "얼마나 오래 걸렸습니까 (지속되었습니까)?" },
+        { en: "LET'S TALK OVER COFFEE.", ko: "커피 한잔하면서 이야기합시다." }
       ];
 
+      // 일본어 단어 풀 — 일상 · 비즈니스 · 여행 (257개). 날짜 기준으로 매일 오전·오후 4단어가 바뀐다.
       const JAPANESE_WORDS = [
-        { kana: "ありがとう", type: "히라가나", romaji: "arigatou", ko: "고맙습니다" },
-        { kana: "おはよう", type: "히라가나", romaji: "ohayou", ko: "좋은 아침" },
-        { kana: "だいじょうぶ", type: "히라가나", romaji: "daijoubu", ko: "괜찮아요" },
-        { kana: "おつかれさま", type: "히라가나", romaji: "otsukaresama", ko: "수고하셨습니다" },
-        { kana: "がんばって", type: "히라가나", romaji: "ganbatte", ko: "힘내세요" },
-        { kana: "やくそく", type: "히라가나", romaji: "yakusoku", ko: "약속" },
-        { kana: "じかん", type: "히라가나", romaji: "jikan", ko: "시간" },
-        { kana: "しごと", type: "히라가나", romaji: "shigoto", ko: "일 / 업무" },
-        { kana: "てんき", type: "히라가나", romaji: "tenki", ko: "날씨" },
-        { kana: "おいしい", type: "히라가나", romaji: "oishii", ko: "맛있다" },
-        { kana: "コーヒー", type: "카타카나", romaji: "koohii", ko: "커피" },
-        { kana: "スケジュール", type: "카타카나", romaji: "sukejuuru", ko: "스케줄 / 일정" },
-        { kana: "パソコン", type: "카타카나", romaji: "pasokon", ko: "컴퓨터" },
-        { kana: "ミーティング", type: "카타카나", romaji: "miitingu", ko: "미팅 / 회의" },
-        { kana: "メモ", type: "카타카나", romaji: "memo", ko: "메모" },
-        { kana: "メール", type: "카타카나", romaji: "meeru", ko: "이메일" },
-        { kana: "プロジェクト", type: "카타카나", romaji: "purojekuto", ko: "프로젝트" },
-        { kana: "チェック", type: "카타카나", romaji: "chekku", ko: "체크 / 확인" },
-        { kana: "リラックス", type: "카타카나", romaji: "rirakkusu", ko: "휴식 / 릴랙스" },
-        { kana: "アイデア", type: "카타카나", romaji: "aidea", ko: "아이디어" }
+        { kana: "ありがとう", type: "히라가나", romaji: "arigatou", ko: "고맙습니다", cat: "일상" },
+        { kana: "おはよう", type: "히라가나", romaji: "ohayou", ko: "좋은 아침", cat: "일상" },
+        { kana: "こんにちは", type: "히라가나", romaji: "konnichiwa", ko: "안녕하세요", cat: "일상" },
+        { kana: "こんばんは", type: "히라가나", romaji: "konbanwa", ko: "안녕하세요 (저녁)", cat: "일상" },
+        { kana: "おやすみ", type: "히라가나", romaji: "oyasumi", ko: "잘 자요", cat: "일상" },
+        { kana: "さようなら", type: "히라가나", romaji: "sayounara", ko: "안녕히 가세요", cat: "일상" },
+        { kana: "すみません", type: "히라가나", romaji: "sumimasen", ko: "죄송합니다 / 실례합니다", cat: "일상" },
+        { kana: "ごめんなさい", type: "히라가나", romaji: "gomennasai", ko: "미안합니다", cat: "일상" },
+        { kana: "だいじょうぶ", type: "히라가나", romaji: "daijoubu", ko: "괜찮아요", cat: "일상" },
+        { kana: "おつかれさま", type: "히라가나", romaji: "otsukaresama", ko: "수고하셨습니다", cat: "일상" },
+        { kana: "がんばって", type: "히라가나", romaji: "ganbatte", ko: "힘내세요", cat: "일상" },
+        { kana: "やくそく", type: "히라가나", romaji: "yakusoku", ko: "약속", cat: "일상" },
+        { kana: "じかん", type: "히라가나", romaji: "jikan", ko: "시간", cat: "일상" },
+        { kana: "てんき", type: "히라가나", romaji: "tenki", ko: "날씨", cat: "일상" },
+        { kana: "おいしい", type: "히라가나", romaji: "oishii", ko: "맛있다", cat: "일상" },
+        { kana: "たのしい", type: "히라가나", romaji: "tanoshii", ko: "즐겁다", cat: "일상" },
+        { kana: "うれしい", type: "히라가나", romaji: "ureshii", ko: "기쁘다", cat: "일상" },
+        { kana: "かなしい", type: "히라가나", romaji: "kanashii", ko: "슬프다", cat: "일상" },
+        { kana: "つかれた", type: "히라가나", romaji: "tsukareta", ko: "피곤하다", cat: "일상" },
+        { kana: "ねむい", type: "히라가나", romaji: "nemui", ko: "졸리다", cat: "일상" },
+        { kana: "あつい", type: "히라가나", romaji: "atsui", ko: "덥다", cat: "일상" },
+        { kana: "さむい", type: "히라가나", romaji: "samui", ko: "춥다", cat: "일상" },
+        { kana: "おおきい", type: "히라가나", romaji: "ookii", ko: "크다", cat: "일상" },
+        { kana: "ちいさい", type: "히라가나", romaji: "chiisai", ko: "작다", cat: "일상" },
+        { kana: "はやい", type: "히라가나", romaji: "hayai", ko: "빠르다 / 이르다", cat: "일상" },
+        { kana: "おそい", type: "히라가나", romaji: "osoi", ko: "느리다 / 늦다", cat: "일상" },
+        { kana: "やすい", type: "히라가나", romaji: "yasui", ko: "싸다", cat: "일상" },
+        { kana: "たかい", type: "히라가나", romaji: "takai", ko: "비싸다 / 높다", cat: "일상" },
+        { kana: "おめでとう", type: "히라가나", romaji: "omedetou", ko: "축하합니다", cat: "일상" },
+        { kana: "いただきます", type: "히라가나", romaji: "itadakimasu", ko: "잘 먹겠습니다", cat: "일상" },
+        { kana: "ごちそうさま", type: "히라가나", romaji: "gochisousama", ko: "잘 먹었습니다", cat: "일상" },
+        { kana: "おかげさまで", type: "히라가나", romaji: "okagesamade", ko: "덕분입니다", cat: "일상" },
+        { kana: "よろしくおねがいします", type: "히라가나", romaji: "yoroshikuonegaishimasu", ko: "잘 부탁합니다", cat: "비즈니스" },
+        { kana: "おせわになりました", type: "히라가나", romaji: "osewainarimashita", ko: "신세 많이 졌습니다", cat: "비즈니스" },
+        { kana: "またね", type: "히라가나", romaji: "matane", ko: "또 봐요", cat: "일상" },
+        { kana: "いってきます", type: "히라가나", romaji: "ittekimasu", ko: "다녀오겠습니다", cat: "일상" },
+        { kana: "いってらっしゃい", type: "히라가나", romaji: "itterasshai", ko: "다녀오세요", cat: "일상" },
+        { kana: "ただいま", type: "히라가나", romaji: "tadaima", ko: "다녀왔습니다", cat: "일상" },
+        { kana: "おかえりなさい", type: "히라가나", romaji: "okaerinasai", ko: "다녀오셨어요", cat: "일상" },
+        { kana: "どうぞ", type: "히라가나", romaji: "douzo", ko: "어서 하세요", cat: "일상" },
+        { kana: "はじめまして", type: "히라가나", romaji: "hajimemashite", ko: "처음 뵙겠습니다", cat: "일상" },
+        { kana: "げんき", type: "히라가나", romaji: "genki", ko: "건강 / 기운", cat: "일상" },
+        { kana: "びょうき", type: "히라가나", romaji: "byouki", ko: "병", cat: "일상" },
+        { kana: "くすり", type: "히라가나", romaji: "kusuri", ko: "약", cat: "일상" },
+        { kana: "びょういん", type: "히라가나", romaji: "byouin", ko: "병원", cat: "일상" },
+        { kana: "みず", type: "히라가나", romaji: "mizu", ko: "물", cat: "일상" },
+        { kana: "おちゃ", type: "히라가나", romaji: "ocha", ko: "차", cat: "일상" },
+        { kana: "ごはん", type: "히라가나", romaji: "gohan", ko: "밥", cat: "일상" },
+        { kana: "あさごはん", type: "히라가나", romaji: "asagohan", ko: "아침밥", cat: "일상" },
+        { kana: "ひるごはん", type: "히라가나", romaji: "hirugohan", ko: "점심밥", cat: "일상" },
+        { kana: "ばんごはん", type: "히라가나", romaji: "bangohan", ko: "저녁밥", cat: "일상" },
+        { kana: "たべる", type: "히라가나", romaji: "taberu", ko: "먹다", cat: "일상" },
+        { kana: "のむ", type: "히라가나", romaji: "nomu", ko: "마시다", cat: "일상" },
+        { kana: "いく", type: "히라가나", romaji: "iku", ko: "가다", cat: "일상" },
+        { kana: "くる", type: "히라가나", romaji: "kuru", ko: "오다", cat: "일상" },
+        { kana: "かえる", type: "히라가나", romaji: "kaeru", ko: "돌아가다", cat: "일상" },
+        { kana: "みる", type: "히라가나", romaji: "miru", ko: "보다", cat: "일상" },
+        { kana: "きく", type: "히라가나", romaji: "kiku", ko: "듣다 / 묻다", cat: "일상" },
+        { kana: "はなす", type: "히라가나", romaji: "hanasu", ko: "말하다", cat: "일상" },
+        { kana: "よむ", type: "히라가나", romaji: "yomu", ko: "읽다", cat: "일상" },
+        { kana: "かく", type: "히라가나", romaji: "kaku", ko: "쓰다", cat: "일상" },
+        { kana: "わかる", type: "히라가나", romaji: "wakaru", ko: "이해하다", cat: "일상" },
+        { kana: "しらない", type: "히라가나", romaji: "shiranai", ko: "모르다", cat: "일상" },
+        { kana: "おしえて", type: "히라가나", romaji: "oshiete", ko: "가르쳐 주세요", cat: "일상" },
+        { kana: "まって", type: "히라가나", romaji: "matte", ko: "기다려 주세요", cat: "일상" },
+        { kana: "ちょっとまって", type: "히라가나", romaji: "chottomatte", ko: "잠깐만 기다려 주세요", cat: "일상" },
+        { kana: "だめ", type: "히라가나", romaji: "dame", ko: "안 돼요", cat: "일상" },
+        { kana: "もちろん", type: "히라가나", romaji: "mochiron", ko: "물론", cat: "일상" },
+        { kana: "たぶん", type: "히라가나", romaji: "tabun", ko: "아마", cat: "일상" },
+        { kana: "ぜんぜん", type: "히라가나", romaji: "zenzen", ko: "전혀", cat: "일상" },
+        { kana: "とても", type: "히라가나", romaji: "totemo", ko: "아주", cat: "일상" },
+        { kana: "すこし", type: "히라가나", romaji: "sukoshi", ko: "조금", cat: "일상" },
+        { kana: "いま", type: "히라가나", romaji: "ima", ko: "지금", cat: "일상" },
+        { kana: "あとで", type: "히라가나", romaji: "atode", ko: "나중에", cat: "일상" },
+        { kana: "きょう", type: "히라가나", romaji: "kyou", ko: "오늘", cat: "일상" },
+        { kana: "あした", type: "히라가나", romaji: "ashita", ko: "내일", cat: "일상" },
+        { kana: "きのう", type: "히라가나", romaji: "kinou", ko: "어제", cat: "일상" },
+        { kana: "あさ", type: "히라가나", romaji: "asa", ko: "아침", cat: "일상" },
+        { kana: "ひる", type: "히라가나", romaji: "hiru", ko: "낮", cat: "일상" },
+        { kana: "よる", type: "히라가나", romaji: "yoru", ko: "밤", cat: "일상" },
+        { kana: "でんしゃ", type: "히라가나", romaji: "densha", ko: "전철", cat: "여행" },
+        { kana: "くうこう", type: "히라가나", romaji: "kuukou", ko: "공항", cat: "여행" },
+        { kana: "ひこうき", type: "히라가나", romaji: "hikouki", ko: "비행기", cat: "여행" },
+        { kana: "きっぷ", type: "히라가나", romaji: "kippu", ko: "표", cat: "여행" },
+        { kana: "みち", type: "히라가나", romaji: "michi", ko: "길", cat: "여행" },
+        { kana: "ちず", type: "히라가나", romaji: "chizu", ko: "지도", cat: "여행" },
+        { kana: "ちかい", type: "히라가나", romaji: "chikai", ko: "가깝다", cat: "여행" },
+        { kana: "とおい", type: "히라가나", romaji: "tooi", ko: "멀다", cat: "여행" },
+        { kana: "みぎ", type: "히라가나", romaji: "migi", ko: "오른쪽", cat: "여행" },
+        { kana: "ひだり", type: "히라가나", romaji: "hidari", ko: "왼쪽", cat: "여행" },
+        { kana: "まっすぐ", type: "히라가나", romaji: "massugu", ko: "곧장", cat: "여행" },
+        { kana: "おてあらい", type: "히라가나", romaji: "otearai", ko: "화장실", cat: "여행" },
+        { kana: "えき", type: "히라가나", romaji: "eki", ko: "역", cat: "여행" },
+        { kana: "しゅっぱつ", type: "히라가나", romaji: "shuppatsu", ko: "출발", cat: "여행" },
+        { kana: "とうちゃく", type: "히라가나", romaji: "touchaku", ko: "도착", cat: "여행" },
+        { kana: "きをつけて", type: "히라가나", romaji: "kiwotsukete", ko: "조심하세요", cat: "여행" },
+        { kana: "おだいじに", type: "히라가나", romaji: "odaijini", ko: "몸조심하세요", cat: "여행" },
+        { kana: "たすけて", type: "히라가나", romaji: "tasukete", ko: "도와주세요", cat: "여행" },
+        { kana: "しごと", type: "히라가나", romaji: "shigoto", ko: "일 / 업무", cat: "비즈니스" },
+        { kana: "かいぎ", type: "히라가나", romaji: "kaigi", ko: "회의", cat: "비즈니스" },
+        { kana: "しりょう", type: "히라가나", romaji: "shiryou", ko: "자료", cat: "비즈니스" },
+        { kana: "じゅんび", type: "히라가나", romaji: "junbi", ko: "준비", cat: "비즈니스" },
+        { kana: "かくにん", type: "히라가나", romaji: "kakunin", ko: "확인", cat: "비즈니스" },
+        { kana: "しょうかい", type: "히라가나", romaji: "shoukai", ko: "소개", cat: "비즈니스" },
+        { kana: "あんない", type: "히라가나", romaji: "annai", ko: "안내", cat: "비즈니스" },
+        { kana: "よてい", type: "히라가나", romaji: "yotei", ko: "예정", cat: "비즈니스" },
+        { kana: "むり", type: "히라가나", romaji: "muri", ko: "무리", cat: "비즈니스" },
+        { kana: "かならず", type: "히라가나", romaji: "kanarazu", ko: "반드시", cat: "비즈니스" },
+        { kana: "すぐに", type: "히라가나", romaji: "suguni", ko: "곧바로", cat: "비즈니스" },
+        { kana: "ほんとう", type: "히라가나", romaji: "hontou", ko: "정말", cat: "일상" },
+        { kana: "しんぱい", type: "히라가나", romaji: "shinpai", ko: "걱정", cat: "일상" },
+        { kana: "あんしん", type: "히라가나", romaji: "anshin", ko: "안심", cat: "일상" },
+        { kana: "おねがいします", type: "히라가나", romaji: "onegaishimasu", ko: "부탁합니다", cat: "비즈니스" },
+        { kana: "かまいません", type: "히라가나", romaji: "kamaimasen", ko: "괜찮습니다", cat: "비즈니스" },
+        { kana: "もういちど", type: "히라가나", romaji: "mouichido", ko: "다시 한 번", cat: "비즈니스" },
+        { kana: "ゆっくり", type: "히라가나", romaji: "yukkuri", ko: "천천히", cat: "일상" },
+        { kana: "いそいで", type: "히라가나", romaji: "isoide", ko: "서둘러서", cat: "일상" },
+        { kana: "しずかに", type: "히라가나", romaji: "shizukani", ko: "조용히", cat: "일상" },
+        { kana: "けいかく", type: "히라가나", romaji: "keikaku", ko: "계획", cat: "비즈니스" },
+        { kana: "ほうこく", type: "히라가나", romaji: "houkoku", ko: "보고", cat: "비즈니스" },
+        { kana: "れんらく", type: "히라가나", romaji: "renraku", ko: "연락", cat: "비즈니스" },
+        { kana: "ねだん", type: "히라가나", romaji: "nedan", ko: "가격", cat: "일상" },
+        { kana: "めやす", type: "히라가나", romaji: "meyasu", ko: "기준 / 대략", cat: "비즈니스" },
+        { kana: "たいへん", type: "히라가나", romaji: "taihen", ko: "큰일 / 몹시", cat: "일상" },
+        { kana: "ひつよう", type: "히라가나", romaji: "hitsuyou", ko: "필요", cat: "비즈니스" },
+        { kana: "かのう", type: "히라가나", romaji: "kanou", ko: "가능", cat: "비즈니스" },
+        { kana: "ふかのう", type: "히라가나", romaji: "fukanou", ko: "불가능", cat: "비즈니스" },
+        { kana: "コーヒー", type: "카타카나", romaji: "koohii", ko: "커피", cat: "일상" },
+        { kana: "スケジュール", type: "카타카나", romaji: "sukejuuru", ko: "스케줄 / 일정", cat: "비즈니스" },
+        { kana: "パソコン", type: "카타카나", romaji: "pasokon", ko: "컴퓨터", cat: "비즈니스" },
+        { kana: "ミーティング", type: "카타카나", romaji: "miitingu", ko: "회의", cat: "비즈니스" },
+        { kana: "メモ", type: "카타카나", romaji: "memo", ko: "메모", cat: "비즈니스" },
+        { kana: "メール", type: "카타카나", romaji: "meeru", ko: "이메일", cat: "비즈니스" },
+        { kana: "プロジェクト", type: "카타카나", romaji: "purojekuto", ko: "프로젝트", cat: "비즈니스" },
+        { kana: "チェック", type: "카타카나", romaji: "chekku", ko: "확인", cat: "비즈니스" },
+        { kana: "リラックス", type: "카타카나", romaji: "rirakkusu", ko: "휴식 / 릴랙스", cat: "일상" },
+        { kana: "アイデア", type: "카타카나", romaji: "aidea", ko: "아이디어", cat: "비즈니스" },
+        { kana: "ホテル", type: "카타카나", romaji: "hoteru", ko: "호텔", cat: "여행" },
+        { kana: "レストラン", type: "카타카나", romaji: "resutoran", ko: "식당", cat: "여행" },
+        { kana: "タクシー", type: "카타카나", romaji: "takushii", ko: "택시", cat: "여행" },
+        { kana: "バス", type: "카타카나", romaji: "basu", ko: "버스", cat: "여행" },
+        { kana: "チケット", type: "카타카나", romaji: "chiketto", ko: "티켓", cat: "여행" },
+        { kana: "パスポート", type: "카타카나", romaji: "pasupooto", ko: "여권", cat: "여행" },
+        { kana: "スーツケース", type: "카타카나", romaji: "suutsukeesu", ko: "여행 가방", cat: "여행" },
+        { kana: "カメラ", type: "카타카나", romaji: "kamera", ko: "카메라", cat: "여행" },
+        { kana: "スマートフォン", type: "카타카나", romaji: "sumaatofon", ko: "스마트폰", cat: "일상" },
+        { kana: "インターネット", type: "카타카나", romaji: "intaanetto", ko: "인터넷", cat: "비즈니스" },
+        { kana: "パスワード", type: "카타카나", romaji: "pasuwaado", ko: "비밀번호", cat: "비즈니스" },
+        { kana: "データ", type: "카타카나", romaji: "deeta", ko: "데이터", cat: "비즈니스" },
+        { kana: "システム", type: "카타카나", romaji: "shisutemu", ko: "시스템", cat: "비즈니스" },
+        { kana: "サービス", type: "카타카나", romaji: "saabisu", ko: "서비스", cat: "비즈니스" },
+        { kana: "ビジネス", type: "카타카나", romaji: "bijinesu", ko: "비즈니스", cat: "비즈니스" },
+        { kana: "オフィス", type: "카타카나", romaji: "ofisu", ko: "사무실", cat: "비즈니스" },
+        { kana: "プレゼン", type: "카타카나", romaji: "purezen", ko: "프레젠테이션", cat: "비즈니스" },
+        { kana: "コピー", type: "카타카나", romaji: "kopii", ko: "복사", cat: "비즈니스" },
+        { kana: "プリンター", type: "카타카나", romaji: "purintaa", ko: "프린터", cat: "비즈니스" },
+        { kana: "エレベーター", type: "카타카나", romaji: "erebeetaa", ko: "엘리베이터", cat: "비즈니스" },
+        { kana: "カード", type: "카타카나", romaji: "kaado", ko: "카드", cat: "일상" },
+        { kana: "レシート", type: "카타카나", romaji: "reshiito", ko: "영수증", cat: "여행" },
+        { kana: "クレジットカード", type: "카타카나", romaji: "kurejittokaado", ko: "신용카드", cat: "여행" },
+        { kana: "ドル", type: "카타카나", romaji: "doru", ko: "달러", cat: "여행" },
+        { kana: "エアコン", type: "카타카나", romaji: "eakon", ko: "에어컨", cat: "일상" },
+        { kana: "シャワー", type: "카타카나", romaji: "shawaa", ko: "샤워", cat: "여행" },
+        { kana: "トイレ", type: "카타카나", romaji: "toire", ko: "화장실", cat: "일상" },
+        { kana: "タオル", type: "카타카나", romaji: "taoru", ko: "수건", cat: "여행" },
+        { kana: "ベッド", type: "카타카나", romaji: "beddo", ko: "침대", cat: "여행" },
+        { kana: "チェックイン", type: "카타카나", romaji: "chekkuin", ko: "체크인", cat: "여행" },
+        { kana: "チェックアウト", type: "카타카나", romaji: "chekkuauto", ko: "체크아웃", cat: "여행" },
+        { kana: "ツアー", type: "카타카나", romaji: "tsuaa", ko: "투어", cat: "여행" },
+        { kana: "ガイド", type: "카타카나", romaji: "gaido", ko: "안내자 / 가이드", cat: "여행" },
+        { kana: "ビザ", type: "카타카나", romaji: "biza", ko: "비자", cat: "여행" },
+        { kana: "フライト", type: "카타카나", romaji: "furaito", ko: "항공편", cat: "여행" },
+        { kana: "ゲート", type: "카타카나", romaji: "geeto", ko: "탑승구", cat: "여행" },
+        { kana: "セキュリティ", type: "카타카나", romaji: "sekuritii", ko: "보안 검색", cat: "여행" },
+        { kana: "デパート", type: "카타카나", romaji: "depaato", ko: "백화점", cat: "여행" },
+        { kana: "コンビニ", type: "카타카나", romaji: "konbini", ko: "편의점", cat: "여행" },
+        { kana: "スーパー", type: "카타카나", romaji: "suupaa", ko: "슈퍼마켓", cat: "일상" },
+        { kana: "カフェ", type: "카타카나", romaji: "kafe", ko: "카페", cat: "일상" },
+        { kana: "メニュー", type: "카타카나", romaji: "menyuu", ko: "메뉴", cat: "여행" },
+        { kana: "ランチ", type: "카타카나", romaji: "ranchi", ko: "점심", cat: "일상" },
+        { kana: "ディナー", type: "카타카나", romaji: "dinaa", ko: "저녁 식사", cat: "일상" },
+        { kana: "ビール", type: "카타카나", romaji: "biiru", ko: "맥주", cat: "일상" },
+        { kana: "ワイン", type: "카타카나", romaji: "wain", ko: "와인", cat: "일상" },
+        { kana: "ジュース", type: "카타카나", romaji: "juusu", ko: "주스", cat: "일상" },
+        { kana: "サラダ", type: "카타카나", romaji: "sarada", ko: "샐러드", cat: "일상" },
+        { kana: "デザート", type: "카타카나", romaji: "dezaato", ko: "디저트", cat: "일상" },
+        { kana: "チップ", type: "카타카나", romaji: "chippu", ko: "팁", cat: "여행" },
+        { kana: "セール", type: "카타카나", romaji: "seeru", ko: "세일", cat: "일상" },
+        { kana: "サイズ", type: "카타카나", romaji: "saizu", ko: "사이즈", cat: "일상" },
+        { kana: "プレゼント", type: "카타카나", romaji: "purezento", ko: "선물", cat: "일상" },
+        { kana: "パーティー", type: "카타카나", romaji: "paatii", ko: "파티", cat: "일상" },
+        { kana: "イベント", type: "카타카나", romaji: "ibento", ko: "행사", cat: "비즈니스" },
+        { kana: "ニュース", type: "카타카나", romaji: "nyuusu", ko: "뉴스", cat: "일상" },
+        { kana: "テレビ", type: "카타카나", romaji: "terebi", ko: "텔레비전", cat: "일상" },
+        { kana: "ラジオ", type: "카타카나", romaji: "rajio", ko: "라디오", cat: "일상" },
+        { kana: "ミュージック", type: "카타카나", romaji: "myuujikku", ko: "음악", cat: "일상" },
+        { kana: "スポーツ", type: "카타카나", romaji: "supootsu", ko: "스포츠", cat: "일상" },
+        { kana: "ゴルフ", type: "카타카나", romaji: "gorufu", ko: "골프", cat: "일상" },
+        { kana: "テニス", type: "카타카나", romaji: "tenisu", ko: "테니스", cat: "일상" },
+        { kana: "ジョギング", type: "카타카나", romaji: "jogingu", ko: "조깅", cat: "일상" },
+        { kana: "マラソン", type: "카타카나", romaji: "marason", ko: "마라톤", cat: "일상" },
+        { kana: "サイクリング", type: "카타카나", romaji: "saikuringu", ko: "자전거 타기", cat: "일상" },
+        { kana: "ヘルメット", type: "카타카나", romaji: "herumetto", ko: "헬멧", cat: "일상" },
+        { kana: "タイヤ", type: "카타카나", romaji: "taiya", ko: "타이어", cat: "일상" },
+        { kana: "ガソリン", type: "카타카나", romaji: "gasorin", ko: "휘발유", cat: "여행" },
+        { kana: "ドライバー", type: "카타카나", romaji: "doraibaa", ko: "운전기사 / 드라이버", cat: "여행" },
+        { kana: "エンジニア", type: "카타카나", romaji: "enjinia", ko: "엔지니어", cat: "비즈니스" },
+        { kana: "マネージャー", type: "카타카나", romaji: "manejaa", ko: "매니저", cat: "비즈니스" },
+        { kana: "スタッフ", type: "카타카나", romaji: "sutaffu", ko: "직원", cat: "비즈니스" },
+        { kana: "チーム", type: "카타카나", romaji: "chiimu", ko: "팀", cat: "비즈니스" },
+        { kana: "リーダー", type: "카타카나", romaji: "riidaa", ko: "리더", cat: "비즈니스" },
+        { kana: "プラン", type: "카타카나", romaji: "puran", ko: "계획 / 플랜", cat: "비즈니스" },
+        { kana: "ポイント", type: "카타카나", romaji: "pointo", ko: "요점", cat: "비즈니스" },
+        { kana: "レベル", type: "카타카나", romaji: "reberu", ko: "수준", cat: "비즈니스" },
+        { kana: "スキル", type: "카타카나", romaji: "sukiru", ko: "기술", cat: "비즈니스" },
+        { kana: "コスト", type: "카타카나", romaji: "kosuto", ko: "비용", cat: "비즈니스" },
+        { kana: "サンプル", type: "카타카나", romaji: "sanpuru", ko: "샘플", cat: "비즈니스" },
+        { kana: "テスト", type: "카타카나", romaji: "tesuto", ko: "시험 / 테스트", cat: "비즈니스" },
+        { kana: "ミス", type: "카타카나", romaji: "misu", ko: "실수", cat: "비즈니스" },
+        { kana: "トラブル", type: "카타카나", romaji: "toraburu", ko: "문제 / 트러블", cat: "비즈니스" },
+        { kana: "サポート", type: "카타카나", romaji: "sapooto", ko: "지원", cat: "비즈니스" },
+        { kana: "ヒント", type: "카타카나", romaji: "hinto", ko: "힌트", cat: "비즈니스" },
+        { kana: "ルール", type: "카타카나", romaji: "ruuru", ko: "규칙", cat: "비즈니스" },
+        { kana: "ペース", type: "카타카나", romaji: "peesu", ko: "속도 / 페이스", cat: "일상" },
+        { kana: "ゴール", type: "카타카나", romaji: "gooru", ko: "목표 / 결승점", cat: "일상" },
+        { kana: "スタート", type: "카타카나", romaji: "sutaato", ko: "시작", cat: "일상" },
+        { kana: "ストップ", type: "카타카나", romaji: "sutoppu", ko: "정지", cat: "일상" },
+        { kana: "エコ", type: "카타카나", romaji: "eko", ko: "친환경", cat: "비즈니스" },
+        { kana: "ウイルス", type: "카타카나", romaji: "uirusu", ko: "바이러스", cat: "일상" },
+        { kana: "マスク", type: "카타카나", romaji: "masuku", ko: "마스크", cat: "일상" },
+        { kana: "エネルギー", type: "카타카나", romaji: "enerugii", ko: "에너지", cat: "비즈니스" },
+        { kana: "リサイクル", type: "카타카나", romaji: "risaikuru", ko: "재활용", cat: "비즈니스" },
+        { kana: "プレゼンテーション", type: "카타카나", romaji: "purezenteeshon", ko: "발표", cat: "비즈니스" },
+        { kana: "アポイント", type: "카타카나", romaji: "apointo", ko: "약속 / 미팅 예약", cat: "비즈니스" },
+        { kana: "オファー", type: "카타카나", romaji: "ofaa", ko: "제안", cat: "비즈니스" },
+        { kana: "コメント", type: "카타카나", romaji: "komento", ko: "논평", cat: "비즈니스" },
+        { kana: "メッセージ", type: "카타카나", romaji: "messeeji", ko: "메시지", cat: "일상" },
+        { kana: "グループ", type: "카타카나", romaji: "guruupu", ko: "그룹", cat: "비즈니스" },
+        { kana: "オンライン", type: "카타카나", romaji: "onrain", ko: "온라인", cat: "비즈니스" },
+        { kana: "オフライン", type: "카타카나", romaji: "ofurain", ko: "오프라인", cat: "비즈니스" },
+        { kana: "ローカル", type: "카타카나", romaji: "rookaru", ko: "현지의", cat: "비즈니스" },
+        { kana: "グローバル", type: "카타카나", romaji: "guroobaru", ko: "세계적인", cat: "비즈니스" },
+        { kana: "インフラ", type: "카타카나", romaji: "infura", ko: "인프라", cat: "비즈니스" },
+        { kana: "プラント", type: "카타카나", romaji: "puranto", ko: "플랜트 / 설비", cat: "비즈니스" },
+        { kana: "ポンプ", type: "카타카나", romaji: "ponpu", ko: "펌프", cat: "비즈니스" },
+        { kana: "パイプ", type: "카타카나", romaji: "paipu", ko: "파이프", cat: "비즈니스" },
+        { kana: "タンク", type: "카타카나", romaji: "tanku", ko: "탱크", cat: "비즈니스" },
+        { kana: "バルブ", type: "카타카나", romaji: "barubu", ko: "밸브", cat: "비즈니스" },
+        { kana: "タービン", type: "카타카나", romaji: "taabin", ko: "터빈", cat: "비즈니스" },
+        { kana: "メーター", type: "카타카나", romaji: "meetaa", ko: "계량기", cat: "비즈니스" },
+        { kana: "フィルター", type: "카타카나", romaji: "firutaa", ko: "필터", cat: "비즈니스" },
+        { kana: "センサー", type: "카타카나", romaji: "sensaa", ko: "센서", cat: "비즈니스" },
+        { kana: "マニュアル", type: "카타카나", romaji: "manyuaru", ko: "설명서", cat: "비즈니스" },
+        { kana: "レポート", type: "카타카나", romaji: "repooto", ko: "보고서", cat: "비즈니스" },
+        { kana: "サイト", type: "카타카나", romaji: "saito", ko: "현장 / 사이트", cat: "비즈니스" },
+        { kana: "スケッチ", type: "카타카나", romaji: "suketchi", ko: "스케치", cat: "비즈니스" },
+        { kana: "デザイン", type: "카타카나", romaji: "dezain", ko: "디자인", cat: "비즈니스" }
       ];
+
+      const JAPANESE_HIRA = JAPANESE_WORDS.filter(function (w) { return w.type === "히라가나"; });
+      const JAPANESE_KATA = JAPANESE_WORDS.filter(function (w) { return w.type === "카타카나"; });
 
       function pickRandomItems(list, count) {
         const copy = list.slice();
@@ -1177,24 +1617,172 @@
         return copy.slice(0, count);
       }
 
-      function pickAmPmJapaneseSet() {
-        const isMorning = new Date().getHours() < 12;
-        const periodLabel = isMorning ? "🌅 오전" : "🌇 오후";
-        const hiraPool = pickRandomItems(
-          JAPANESE_WORDS.filter(function (w) { return w.type === "히라가나"; }),
-          1
-        );
-        const kataPool = pickRandomItems(
-          JAPANESE_WORDS.filter(function (w) { return w.type === "카타카나"; }),
-          1
-        );
+      // === 날짜 기반 학습 세트 ===
+      // 같은 날에는 항상 같은 조합, 날이 바뀌면 반드시 다른 조합, 한 바퀴 도는 동안 겹치지 않는다.
+      const STUDY_TIME_ZONE = "Asia/Seoul";
+      const studyDateFormatter = (function () {
+        try {
+          return new Intl.DateTimeFormat("en-CA", { timeZone: STUDY_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
+        } catch (e) {
+          return null;
+        }
+      })();
+
+      // 학습 문장은 한국 시간 자정에 하루 단위로 바뀐다 (해외 출장 중에도 같은 리듬).
+      function getStudyDateKey(date) {
+        const d = date || new Date();
+        if (studyDateFormatter) {
+          const parts = studyDateFormatter.formatToParts(d);
+          const pick = function (type) {
+            const hit = parts.filter(function (p) { return p.type === type; })[0];
+            return hit ? hit.value : "";
+          };
+          return pick("year") + "-" + pick("month") + "-" + pick("day");
+        }
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function studyDayNumber(dateKey) {
+        const p = String(dateKey || "").split("-").map(Number);
+        if (p.length !== 3 || !p[0]) return 0;
+        return Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000);
+      }
+
+      function hashSeed(text) {
+        const s = String(text || "");
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      }
+
+      function seededShuffle(list, seed) {
+        const copy = list.slice();
+        let a = seed >>> 0;
+        function rnd() {
+          a = (a + 0x6D2B79F5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        }
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(rnd() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      // 풀 전체를 섞은 고정 순서 위에서 날짜마다 count 칸씩 옆으로 이동하며 잘라 낸다.
+      function pickDailyFromPool(pool, count, tag, dateKey) {
+        if (!pool.length) return [];
+        const perm = seededShuffle(pool, hashSeed("pool|" + tag + "|" + pool.length));
+        const start = (((studyDayNumber(dateKey) * count) % perm.length) + perm.length) % perm.length;
+        const out = [];
+        for (let i = 0; i < count; i++) out.push(perm[(start + i) % perm.length]);
+        return out;
+      }
+
+      function buildEnglishDailySet(dateKey) {
+        return pickDailyFromPool(ENGLISH_SENTENCES, 5, "en", dateKey || getStudyDateKey());
+      }
+
+      function buildJapaneseDailySet(dateKey) {
+        const key = dateKey || getStudyDateKey();
+        const hira = pickDailyFromPool(JAPANESE_HIRA, 2, "ja-hira", key);
+        const kata = pickDailyFromPool(JAPANESE_KATA, 2, "ja-kata", key);
         return [
-          { period: periodLabel, hira: hiraPool[0], kata: kataPool[0] }
+          { period: "🌅 오전", hira: hira[0], kata: kata[0] },
+          { period: "🌇 오후", hira: hira[1], kata: kata[1] }
+        ].filter(function (slot) { return slot.hira && slot.kata; });
+      }
+
+      // 🎲 새로 뽑기: 전체 풀에서 뽑되 지금 보이는 항목은 피한다.
+      function pickFreshItems(pool, count, excludeValues) {
+        const banned = {};
+        (excludeValues || []).forEach(function (v) { banned[v] = true; });
+        const rest = pool.filter(function (item) { return !banned[item.en || item.kana]; });
+        return pickRandomItems(rest.length >= count ? rest : pool, count);
+      }
+
+      function buildJapaneseRandomSet() {
+        const hira = pickRandomItems(JAPANESE_HIRA, 2);
+        const kata = pickRandomItems(JAPANESE_KATA, 2);
+        return [
+          { period: "🌅 오전", hira: hira[0], kata: kata[0] },
+          { period: "🌇 오후", hira: hira[1], kata: kata[1] }
         ];
       }
 
-      let currentEnglishSet = pickRandomItems(MIN_ENGLISH_SENTENCES, 5);
-      let currentJapaneseSet = pickAmPmJapaneseSet();
+      let studyDateKey = getStudyDateKey();
+      let currentEnglishSet = buildEnglishDailySet(studyDateKey);
+      let currentJapaneseSet = buildJapaneseDailySet(studyDateKey);
+
+      // 🎲 새로 뽑은 조합은 그날 안에서는 새로고침(PWA 재실행)해도 유지한다.
+      const STUDY_STORAGE_KEY = "uspecial_4everbae_study_v1";
+
+      function findJapaneseWord(kana) {
+        for (let i = 0; i < JAPANESE_WORDS.length; i++) {
+          if (JAPANESE_WORDS[i].kana === kana) return JAPANESE_WORDS[i];
+        }
+        return null;
+      }
+
+      function loadManualStudySet(dateKey) {
+        try {
+          const raw = JSON.parse(window.localStorage.getItem(STUDY_STORAGE_KEY) || "null");
+          if (!raw || raw.date !== dateKey) return null;
+          const en = (Array.isArray(raw.en) ? raw.en : []).map(function (text) {
+            for (let i = 0; i < ENGLISH_SENTENCES.length; i++) {
+              if (ENGLISH_SENTENCES[i].en === text) return ENGLISH_SENTENCES[i];
+            }
+            return null;
+          }).filter(Boolean);
+          const hira = (Array.isArray(raw.hira) ? raw.hira : []).map(findJapaneseWord).filter(Boolean);
+          const kata = (Array.isArray(raw.kata) ? raw.kata : []).map(findJapaneseWord).filter(Boolean);
+          if (en.length !== 5 || hira.length !== 2 || kata.length !== 2) return null;
+          return {
+            english: en,
+            japanese: [
+              { period: "🌅 오전", hira: hira[0], kata: kata[0] },
+              { period: "🌇 오후", hira: hira[1], kata: kata[1] }
+            ]
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveManualStudySet() {
+        try {
+          window.localStorage.setItem(STUDY_STORAGE_KEY, JSON.stringify({
+            date: studyDateKey,
+            en: currentEnglishSet.map(function (s) { return s.en; }),
+            hira: currentJapaneseSet.map(function (s) { return s.hira.kana; }),
+            kata: currentJapaneseSet.map(function (s) { return s.kata.kana; })
+          }));
+        } catch (e) {}
+      }
+
+      (function restoreManualStudySet() {
+        const saved = loadManualStudySet(studyDateKey);
+        if (!saved) return;
+        currentEnglishSet = saved.english;
+        currentJapaneseSet = saved.japanese;
+      })();
+
+      window.__officeStudy = {
+        englishPoolSize: ENGLISH_SENTENCES.length,
+        japanesePoolSize: JAPANESE_WORDS.length,
+        dateKey: function () { return getStudyDateKey(); },
+        dailyEnglish: function (dateKey) { return buildEnglishDailySet(dateKey); },
+        dailyJapanese: function (dateKey) { return buildJapaneseDailySet(dateKey); },
+        current: function () { return { english: currentEnglishSet, japanese: currentJapaneseSet }; }
+      };
 
       const ZONES = {
         hq: {
@@ -3071,16 +3659,307 @@
       }
 
       // === 2. Open-Meteo 실시간 날씨 & D-Day 계산 ===
+      // 서울·제주는 고정, 세 번째 칸은 기기(브라우저) 시간대를 따라 해외 출장지 현지 날씨를 자동 표시한다.
       const WEATHER_CITIES = [
-        { key: "seoul", label: "서울", latitude: 37.5665, longitude: 126.9780 },
-        { key: "jeju", label: "제주", latitude: 33.4996, longitude: 126.5312 }
+        { key: "seoul", label: "서울", flag: "🇰🇷", latitude: 37.5665, longitude: 126.9780 },
+        { key: "jeju", label: "제주", flag: "🇰🇷", latitude: 33.4996, longitude: 126.5312 }
       ];
+
+      // IANA 타임존 → [도시명, 국기, 위도, 경도]. 자주 가는 출장지(동남아·아프리카·중동·중남미)와 세계 주요 도시.
+      const TIMEZONE_PLACES_RAW = {
+        "Asia/Seoul": ["서울", "🇰🇷", 37.5665, 126.978],
+        "Asia/Tokyo": ["도쿄", "🇯🇵", 35.6762, 139.6503],
+        "Asia/Osaka": ["오사카", "🇯🇵", 34.6937, 135.5023],
+        "Asia/Fukuoka": ["후쿠오카", "🇯🇵", 33.5904, 130.4017],
+        "Asia/Sapporo": ["삿포로", "🇯🇵", 43.0618, 141.3545],
+        "Asia/Shanghai": ["상하이", "🇨🇳", 31.2304, 121.4737],
+        "Asia/Beijing": ["베이징", "🇨🇳", 39.9042, 116.4074],
+        "Asia/Hong_Kong": ["홍콩", "🇭🇰", 22.3193, 114.1694],
+        "Asia/Taipei": ["타이베이", "🇹🇼", 25.033, 121.5654],
+        "Asia/Macau": ["마카오", "🇲🇴", 22.1987, 113.5439],
+        "Asia/Ulaanbaatar": ["울란바토르", "🇲🇳", 47.8864, 106.9057],
+        "Asia/Singapore": ["싱가포르", "🇸🇬", 1.3521, 103.8198],
+        "Asia/Kuala_Lumpur": ["쿠알라룸푸르", "🇲🇾", 3.139, 101.6869],
+        "Asia/Bangkok": ["방콕", "🇹🇭", 13.7563, 100.5018],
+        "Asia/Ho_Chi_Minh": ["호치민", "🇻🇳", 10.8231, 106.6297],
+        "Asia/Hanoi": ["하노이", "🇻🇳", 21.0278, 105.8342],
+        "Asia/Phnom_Penh": ["프놈펜", "🇰🇭", 11.5564, 104.9282],
+        "Asia/Vientiane": ["비엔티안", "🇱🇦", 17.9757, 102.6331],
+        "Asia/Yangon": ["양곤", "🇲🇲", 16.8661, 96.1951],
+        "Asia/Manila": ["마닐라", "🇵🇭", 14.5995, 120.9842],
+        "Asia/Jakarta": ["자카르타", "🇮🇩", -6.2088, 106.8456],
+        "Asia/Makassar": ["마카사르", "🇮🇩", -5.1477, 119.4327],
+        "Asia/Dhaka": ["다카", "🇧🇩", 23.8103, 90.4125],
+        "Asia/Kathmandu": ["카트만두", "🇳🇵", 27.7172, 85.324],
+        "Asia/Colombo": ["콜롬보", "🇱🇰", 6.9271, 79.8612],
+        "Asia/Karachi": ["카라치", "🇵🇰", 24.8607, 67.0011],
+        "Asia/Kolkata": ["뉴델리", "🇮🇳", 28.6139, 77.209],
+        "Asia/Calcutta": ["뉴델리", "🇮🇳", 28.6139, 77.209],
+        "Asia/Dubai": ["두바이", "🇦🇪", 25.2048, 55.2708],
+        "Asia/Muscat": ["무스카트", "🇴🇲", 23.588, 58.3829],
+        "Asia/Riyadh": ["리야드", "🇸🇦", 24.7136, 46.6753],
+        "Asia/Qatar": ["도하", "🇶🇦", 25.2854, 51.531],
+        "Asia/Kuwait": ["쿠웨이트", "🇰🇼", 29.3759, 47.9774],
+        "Asia/Bahrain": ["마나마", "🇧🇭", 26.2285, 50.586],
+        "Asia/Tehran": ["테헤란", "🇮🇷", 35.6892, 51.389],
+        "Asia/Baghdad": ["바그다드", "🇮🇶", 33.3152, 44.3661],
+        "Asia/Beirut": ["베이루트", "🇱🇧", 33.8938, 35.5018],
+        "Asia/Amman": ["암만", "🇯🇴", 31.9454, 35.9284],
+        "Asia/Jerusalem": ["예루살렘", "🇮🇱", 31.7683, 35.2137],
+        "Asia/Damascus": ["다마스쿠스", "🇸🇾", 33.5138, 36.2765],
+        "Asia/Tbilisi": ["트빌리시", "🇬🇪", 41.7151, 44.8271],
+        "Asia/Baku": ["바쿠", "🇦🇿", 40.4093, 49.8671],
+        "Asia/Yerevan": ["예레반", "🇦🇲", 40.1792, 44.4991],
+        "Asia/Almaty": ["알마티", "🇰🇿", 43.222, 76.8512],
+        "Asia/Tashkent": ["타슈켄트", "🇺🇿", 41.2995, 69.2401],
+        "Asia/Bishkek": ["비슈케크", "🇰🇬", 42.8746, 74.5698],
+        "Asia/Dushanbe": ["두샨베", "🇹🇯", 38.5598, 68.787],
+        "Asia/Ashgabat": ["아슈하바트", "🇹🇲", 37.9601, 58.3261],
+        "Asia/Vladivostok": ["블라디보스토크", "🇷🇺", 43.1155, 131.8855],
+        "Asia/Yekaterinburg": ["예카테린부르크", "🇷🇺", 56.8389, 60.6057],
+        "Asia/Novosibirsk": ["노보시비르스크", "🇷🇺", 55.0084, 82.9357],
+        "Asia/Irkutsk": ["이르쿠츠크", "🇷🇺", 52.287, 104.305],
+        "Asia/Krasnoyarsk": ["크라스노야르스크", "🇷🇺", 56.0153, 92.8932],
+        "Asia/Yakutsk": ["야쿠츠크", "🇷🇺", 62.0355, 129.6755],
+        "Europe/Istanbul": ["이스탄불", "🇹🇷", 41.0082, 28.9784],
+        "Europe/London": ["런던", "🇬🇧", 51.5074, -0.1278],
+        "Europe/Paris": ["파리", "🇫🇷", 48.8566, 2.3522],
+        "Europe/Berlin": ["베를린", "🇩🇪", 52.52, 13.405],
+        "Europe/Frankfurt": ["프랑크푸르트", "🇩🇪", 50.1109, 8.6821],
+        "Europe/Rome": ["로마", "🇮🇹", 41.9028, 12.4964],
+        "Europe/Madrid": ["마드리드", "🇪🇸", 40.4168, -3.7038],
+        "Europe/Amsterdam": ["암스테르담", "🇳🇱", 52.3676, 4.9041],
+        "Europe/Brussels": ["브뤼셀", "🇧🇪", 50.8503, 4.3517],
+        "Europe/Zurich": ["취리히", "🇨🇭", 47.3769, 8.5417],
+        "Europe/Vienna": ["빈", "🇦🇹", 48.2082, 16.3738],
+        "Europe/Prague": ["프라하", "🇨🇿", 50.0755, 14.4378],
+        "Europe/Warsaw": ["바르샤바", "🇵🇱", 52.2297, 21.0122],
+        "Europe/Budapest": ["부다페스트", "🇭🇺", 47.4979, 19.0402],
+        "Europe/Stockholm": ["스톡홀름", "🇸🇪", 59.3293, 18.0686],
+        "Europe/Oslo": ["오슬로", "🇳🇴", 59.9139, 10.7522],
+        "Europe/Copenhagen": ["코펜하겐", "🇩🇰", 55.6761, 12.5683],
+        "Europe/Helsinki": ["헬싱키", "🇫🇮", 60.1699, 24.9384],
+        "Europe/Athens": ["아테네", "🇬🇷", 37.9838, 23.7275],
+        "Europe/Lisbon": ["리스본", "🇵🇹", 38.7223, -9.1393],
+        "Europe/Dublin": ["더블린", "🇮🇪", 53.3498, -6.2603],
+        "Europe/Moscow": ["모스크바", "🇷🇺", 55.7558, 37.6173],
+        "Europe/Kiev": ["키이우", "🇺🇦", 50.4501, 30.5234],
+        "Europe/Kyiv": ["키이우", "🇺🇦", 50.4501, 30.5234],
+        "Europe/Bucharest": ["부쿠레슈티", "🇷🇴", 44.4268, 26.1025],
+        "Europe/Sofia": ["소피아", "🇧🇬", 42.6977, 23.3219],
+        "Europe/Belgrade": ["베오그라드", "🇷🇸", 44.7866, 20.4489],
+        "Europe/Zagreb": ["자그레브", "🇭🇷", 45.815, 15.9819],
+        "Europe/Ljubljana": ["류블랴나", "🇸🇮", 46.0569, 14.5058],
+        "Europe/Bratislava": ["브라티슬라바", "🇸🇰", 48.1486, 17.1077],
+        "Europe/Riga": ["리가", "🇱🇻", 56.9496, 24.1052],
+        "Europe/Vilnius": ["빌뉴스", "🇱🇹", 54.6872, 25.2797],
+        "Europe/Tallinn": ["탈린", "🇪🇪", 59.437, 24.7536],
+        "Europe/Reykjavik": ["레이캬비크", "🇮🇸", 64.1466, -21.9426],
+        "Europe/Malta": ["발레타", "🇲🇹", 35.8989, 14.5146],
+        "America/New_York": ["뉴욕", "🇺🇸", 40.7128, -74.006],
+        "America/Chicago": ["시카고", "🇺🇸", 41.8781, -87.6298],
+        "America/Denver": ["덴버", "🇺🇸", 39.7392, -104.9903],
+        "America/Los_Angeles": ["로스앤젤레스", "🇺🇸", 34.0522, -118.2437],
+        "America/Vancouver": ["밴쿠버", "🇨🇦", 49.2827, -123.1207],
+        "America/Toronto": ["토론토", "🇨🇦", 43.6532, -79.3832],
+        "America/Mexico_City": ["멕시코시티", "🇲🇽", 19.4326, -99.1332],
+        "America/Panama": ["파나마시티", "🇵🇦", 8.9824, -79.5199],
+        "America/Bogota": ["보고타", "🇨🇴", 4.711, -74.0721],
+        "America/Lima": ["리마", "🇵🇪", -12.0464, -77.0428],
+        "America/Santiago": ["산티아고", "🇨🇱", -33.4489, -70.6693],
+        "America/Sao_Paulo": ["상파울루", "🇧🇷", -23.5505, -46.6333],
+        "America/Buenos_Aires": ["부에노스아이레스", "🇦🇷", -34.6037, -58.3816],
+        "America/La_Paz": ["라파스", "🇧🇴", -16.4897, -68.1193],
+        "America/Asuncion": ["아순시온", "🇵🇾", -25.2637, -57.5759],
+        "America/Montevideo": ["몬테비데오", "🇺🇾", -34.9011, -56.1645],
+        "America/Caracas": ["카라카스", "🇻🇪", 10.4806, -66.9036],
+        "America/Guatemala": ["과테말라시티", "🇬🇹", 14.6349, -90.5069],
+        "America/Havana": ["아바나", "🇨🇺", 23.1136, -82.3666],
+        "America/Santo_Domingo": ["산토도밍고", "🇩🇴", 18.4861, -69.9312],
+        "America/San_Juan": ["산후안", "🇵🇷", 18.4655, -66.1057],
+        "America/Anchorage": ["앵커리지", "🇺🇸", 61.2181, -149.9003],
+        "America/Guayaquil": ["과야킬", "🇪🇨", -2.1709, -79.9224],
+        "Pacific/Honolulu": ["호놀룰루", "🇺🇸", 21.3069, -157.8583],
+        "Australia/Sydney": ["시드니", "🇦🇺", -33.8688, 151.2093],
+        "Australia/Melbourne": ["멜버른", "🇦🇺", -37.8136, 144.9631],
+        "Australia/Brisbane": ["브리즈번", "🇦🇺", -27.4698, 153.0251],
+        "Australia/Perth": ["퍼스", "🇦🇺", -31.9505, 115.8605],
+        "Australia/Adelaide": ["애들레이드", "🇦🇺", -34.9285, 138.6007],
+        "Pacific/Auckland": ["오클랜드", "🇳🇿", -36.8485, 174.7633],
+        "Pacific/Fiji": ["수바", "🇫🇯", -18.1416, 178.4419],
+        "Pacific/Guam": ["괌", "🇬🇺", 13.4443, 144.7937],
+        "Pacific/Saipan": ["사이판", "🇲🇵", 15.1778, 145.7509],
+        "Pacific/Port_Moresby": ["포트모르즈비", "🇵🇬", -9.4438, 147.1803],
+        "Africa/Cairo": ["카이로", "🇪🇬", 30.0444, 31.2357],
+        "Africa/Johannesburg": ["요하네스버그", "🇿🇦", -26.2041, 28.0473],
+        "Africa/Nairobi": ["나이로비", "🇰🇪", -1.2921, 36.8219],
+        "Africa/Lagos": ["라고스", "🇳🇬", 6.5244, 3.3792],
+        "Africa/Accra": ["아크라", "🇬🇭", 5.6037, -0.187],
+        "Africa/Casablanca": ["카사블랑카", "🇲🇦", 33.5731, -7.5898],
+        "Africa/Tunis": ["튀니스", "🇹🇳", 36.8065, 10.1815],
+        "Africa/Algiers": ["알제", "🇩🇿", 36.7538, 3.0588],
+        "Africa/Kinshasa": ["킨샤사", "🇨🇩", -4.4419, 15.2663],
+        "Africa/Brazzaville": ["브라자빌", "🇨🇬", -4.2634, 15.2429],
+        "Africa/Kigali": ["키갈리", "🇷🇼", -1.9441, 30.0619],
+        "Africa/Addis_Ababa": ["아디스아바바", "🇪🇹", 9.03, 38.74],
+        "Africa/Dar_es_Salaam": ["다르에스살람", "🇹🇿", -6.7924, 39.2083],
+        "Africa/Kampala": ["캄팔라", "🇺🇬", 0.3476, 32.5825],
+        "Africa/Lusaka": ["루사카", "🇿🇲", -15.3875, 28.3228],
+        "Africa/Harare": ["하라레", "🇿🇼", -17.8252, 31.0335],
+        "Africa/Maputo": ["마푸투", "🇲🇿", -25.9692, 32.5732],
+        "Africa/Dakar": ["다카르", "🇸🇳", 14.7167, -17.4677],
+        "Africa/Abidjan": ["아비장", "🇨🇮", 5.36, -4.0083],
+        "Africa/Khartoum": ["하르툼", "🇸🇩", 15.5007, 32.5599],
+        "Africa/Libreville": ["리브르빌", "🇬🇦", 0.4162, 9.4673],
+        "Africa/Douala": ["두알라", "🇨🇲", 4.0511, 9.7679],
+        "Africa/Luanda": ["루안다", "🇦🇴", -8.839, 13.2894],
+        "Africa/Windhoek": ["빈트후크", "🇳🇦", -22.5609, 17.0658],
+        "Africa/Gaborone": ["가보로네", "🇧🇼", -24.6282, 25.9231],
+        "Africa/Mogadishu": ["모가디슈", "🇸🇴", 2.0469, 45.3182]
+      };
+
+      const TIMEZONE_PLACES = {};
+      Object.keys(TIMEZONE_PLACES_RAW).forEach(function (zone) {
+        const v = TIMEZONE_PLACES_RAW[zone];
+        TIMEZONE_PLACES[zone] = { label: v[0], flag: v[1], latitude: v[2], longitude: v[3] };
+      });
+
+      // 브라우저(ICU)가 예전 이름으로 돌려주는 시간대를 현재 이름으로 맞춘다. (예: Asia/Saigon → Asia/Ho_Chi_Minh)
+      const TIMEZONE_ALIASES = {
+        "Asia/Saigon": "Asia/Ho_Chi_Minh",
+        "Asia/Rangoon": "Asia/Yangon",
+        "Asia/Katmandu": "Asia/Kathmandu",
+        "Asia/Dacca": "Asia/Dhaka",
+        "Asia/Calcutta": "Asia/Kolkata",
+        "Asia/Macao": "Asia/Macau",
+        "Asia/Chongqing": "Asia/Shanghai",
+        "Asia/Harbin": "Asia/Shanghai",
+        "Asia/Ulan_Bator": "Asia/Ulaanbaatar",
+        "Europe/Kiev": "Europe/Kyiv",
+        "Africa/Asmera": "Africa/Asmara",
+        "Pacific/Ponape": "Pacific/Pohnpei",
+        "Pacific/Truk": "Pacific/Chuuk",
+        "Asia/Thimbu": "Asia/Thimphu",
+        "Asia/Ashkhabad": "Asia/Ashgabat"
+      };
+
+      function normalizeTimeZone(zone) {
+        const z = String(zone || "").trim();
+        return TIMEZONE_ALIASES[z] || z;
+      }
 
       let weatherState = {
         loading: true,
         seoul: { label: "서울", temp: null, desc: "날씨 불러오는 중...", icon: "🌤️" },
         jeju: { label: "제주", temp: null, desc: "날씨 불러오는 중...", icon: "🌤️" }
       };
+
+      // 현지(기기 시간대) 날씨 칸 상태 — null 이면 아직 확인 전.
+      let localWeatherPlace = null;
+      let localWeatherZone = "";
+
+      function readUrlParam(name) {
+        try {
+          return new URLSearchParams(window.location.search).get(name) || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      // ?tz=Asia/Ho_Chi_Minh · ?loc=10.82,106.63 로 해외 도착 상황을 미리 시험할 수 있다.
+      function getDeviceTimeZone() {
+        const override = readUrlParam("tz").trim();
+        if (override && /^[A-Za-z][A-Za-z0-9_+\-\/]*$/.test(override)) return normalizeTimeZone(override);
+        try {
+          const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          if (zone) return normalizeTimeZone(zone);
+        } catch (e) {}
+        return "Asia/Seoul";
+      }
+
+      function zoneCityName(zone) {
+        const tail = String(zone || "").split("/").pop() || "";
+        return tail.replace(/_/g, " ").replace(/\+/g, " ").trim();
+      }
+
+      function flagFromCountryCode(code) {
+        const cc = String(code || "").toUpperCase();
+        if (!/^[A-Z]{2}$/.test(cc)) return "🌍";
+        return String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65, 0x1F1E6 + cc.charCodeAt(1) - 65);
+      }
+
+      function formatZoneClock(zone) {
+        try {
+          return new Intl.DateTimeFormat("ko-KR", {
+            timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: false
+          }).format(new Date());
+        } catch (e) {
+          return "";
+        }
+      }
+
+      async function resolveLocalWeatherPlace() {
+        const zone = getDeviceTimeZone();
+        const coordOverride = readUrlParam("loc").trim();
+        if (coordOverride) {
+          const parts = coordOverride.split(",");
+          const lat = Number(parts[0]);
+          const lng = Number(parts[1]);
+          if (isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+            const known = TIMEZONE_PLACES[zone] || {};
+            return {
+              zone: zone,
+              label: known.label || zoneCityName(zone) || "현지",
+              flag: known.flag || "📍",
+              latitude: lat,
+              longitude: lng,
+              sameAsSeoul: false
+            };
+          }
+        }
+        const fixed = TIMEZONE_PLACES[zone];
+        if (fixed) return Object.assign({ zone: zone, sameAsSeoul: zone === "Asia/Seoul" }, fixed);
+
+        // 모르는 시간대는 타임존 이름을 도시명으로 바꿔 Open-Meteo 지오코딩으로 좌표를 찾는다.
+        const cityName = zoneCityName(zone);
+        try {
+          const res = await fetch(
+            "https://geocoding-api.open-meteo.com/v1/search?count=1&language=ko&format=json&name=" +
+            encodeURIComponent(cityName)
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const hit = data && Array.isArray(data.results) ? data.results[0] : null;
+            if (hit && isFinite(hit.latitude) && isFinite(hit.longitude)) {
+              return {
+                zone: zone,
+                label: hit.name || cityName,
+                flag: flagFromCountryCode(hit.country_code),
+                latitude: hit.latitude,
+                longitude: hit.longitude,
+                sameAsSeoul: false
+              };
+            }
+          }
+        } catch (e) {}
+        return { zone: zone, label: cityName || "현지", flag: "🌍", latitude: null, longitude: null, sameAsSeoul: false };
+      }
+
+      function getWeatherChipList() {
+        const list = WEATHER_CITIES.map(function (c) {
+          return { key: c.key, label: c.label, flag: c.flag };
+        });
+        if (localWeatherPlace && !localWeatherPlace.sameAsSeoul) {
+          list.push({
+            key: "local",
+            label: localWeatherPlace.label,
+            flag: localWeatherPlace.flag || "🌍",
+            isLocal: true,
+            zone: localWeatherPlace.zone
+          });
+        }
+        return list;
+      }
 
       function mapWeatherCode(code) {
         if (code === 0) return { icon: "☀️", desc: "맑음" };
@@ -3094,6 +3973,9 @@
       }
 
       async function fetchOneCityWeather(city) {
+        if (city.latitude === null || city.longitude === null || city.latitude === undefined) {
+          throw new Error(city.key + " weather coords missing");
+        }
         const url =
           "https://api.open-meteo.com/v1/forecast?latitude=" + city.latitude +
           "&longitude=" + city.longitude +
@@ -3111,20 +3993,45 @@
         };
       }
 
-      // 서울·제주를 동시에 조회하고, 한쪽이 실패해도 나머지는 그대로 표시한다.
+      // 서울·제주(+해외 현지)를 동시에 조회하고, 한쪽이 실패해도 나머지는 그대로 표시한다.
       async function fetchWeather() {
-        const results = await Promise.allSettled(WEATHER_CITIES.map(fetchOneCityWeather));
+        const place = await resolveLocalWeatherPlace();
+        localWeatherPlace = place;
+        localWeatherZone = place.zone;
+        const cities = WEATHER_CITIES.slice();
+        if (!place.sameAsSeoul) {
+          cities.push({
+            key: "local",
+            label: place.label,
+            flag: place.flag,
+            latitude: place.latitude,
+            longitude: place.longitude,
+            isLocal: true
+          });
+        } else {
+          delete weatherState.local;
+        }
+        const results = await Promise.allSettled(cities.map(fetchOneCityWeather));
         results.forEach(function (result, idx) {
-          const city = WEATHER_CITIES[idx];
+          const city = cities[idx];
           weatherState[city.key] = result.status === "fulfilled"
             ? result.value
-            : { label: city.label, temp: null, desc: "조회 대기", icon: "🌤️" };
+            : { label: city.label, temp: null, desc: city.isLocal ? "현지 날씨 확인 불가" : "조회 대기", icon: "🌤️" };
         });
         weatherState.loading = false;
         if ((appData.activeZone || "hq") === "hq") {
           renderRightPanel();
         }
       }
+
+      window.__officeWeather = {
+        getPlace: function () { return localWeatherPlace ? Object.assign({}, localWeatherPlace) : null; },
+        getState: function () { return JSON.parse(JSON.stringify(weatherState)); },
+        zone: function () { return getDeviceTimeZone(); },
+        chips: function () { return getWeatherChipList(); },
+        resolve: function () { return resolveLocalWeatherPlace(); },
+        refresh: fetchWeather
+      };
 
       function formatDDayBadge(dateStr) {
         if (!dateStr) return "D-?";
@@ -4955,18 +5862,30 @@
         if (zk === "hq") {
           const gmailUnread = getGmailUnreadCount();
           const showUnreadPill = gmailUnread > 0 && String(appData.gmailSummary || "").indexOf("안 읽음") === -1;
-          const weatherChipsHtml = WEATHER_CITIES.map(function (city) {
+          const weatherChipsHtml = getWeatherChipList().map(function (city) {
             const w = weatherState[city.key] || { temp: null, desc: "날씨 불러오는 중...", icon: "🌤️" };
-            const valueHtml = w.temp !== null && w.temp !== undefined
-              ? "<strong>" + escapeHtml(w.temp) + "°C</strong> · " + escapeHtml(w.desc)
+            const valueHtml = (w.temp !== null && w.temp !== undefined)
+              ? (w.icon ? escapeHtml(w.icon) + " " : "") + "<strong>" + escapeHtml(w.temp) + "°C</strong> · " + escapeHtml(w.desc)
               : escapeHtml(w.desc);
+            const labelText = (city.flag ? city.flag + " " : "") + (city.isLocal ? "현지 · " + city.label : city.label);
+            const chipTitle = city.isLocal
+              ? ' title="기기 시간대 ' + escapeHtml(city.zone) + ' · 현지 시각 ' + escapeHtml(formatZoneClock(city.zone)) + '"'
+              : "";
             return (
-              '<div class="weather-chip">' +
-                '<span class="weather-chip-city">' + escapeHtml(w.icon + " " + city.label) + '</span>' +
+              '<div class="weather-chip' + (city.isLocal ? " is-local" : "") + '"' + chipTitle + '>' +
+                '<span class="weather-chip-city">' + escapeHtml(labelText) + '</span>' +
                 '<span class="weather-chip-value">' + valueHtml + '</span>' +
               '</div>'
             );
           }).join("");
+          let weatherLocalNoteHtml = "";
+          if (localWeatherPlace && localWeatherPlace.sameAsSeoul) {
+            weatherLocalNoteHtml =
+              '<div class="weather-local-note">📍 기기 시간대가 서울(' + escapeHtml(localWeatherPlace.zone) + ')이라 현지 날씨는 서울과 같습니다. 해외에 도착하면 현지 날씨 칸이 자동으로 추가됩니다.</div>';
+          } else if (localWeatherPlace && !localWeatherPlace.sameAsSeoul) {
+            weatherLocalNoteHtml =
+              '<div class="weather-local-note">🌍 기기 시간대 ' + escapeHtml(localWeatherPlace.zone) + ' · 현지 시각 ' + escapeHtml(formatZoneClock(localWeatherPlace.zone)) + ' (서울 ' + escapeHtml(formatZoneClock("Asia/Seoul")) + ')</div>';
+          }
           const sortedDDays = sortDDaysByDate(appData.ddays);
           appData.ddays = sortedDDays;
           const todayIsoStr = getTodayLocalISO();
@@ -4988,6 +5907,7 @@
             '<div class="briefing-box" style="background:#f7f2e7;">' +
               '<div style="font-weight:800; color:var(--wood); font-size:13px;">🌍 실시간 날씨</div>' +
               '<div class="weather-chips">' + weatherChipsHtml + '</div>' +
+              weatherLocalNoteHtml +
               ddayItemsHtml +
               '<form id="ddayAddForm" style="display:flex; gap:5px; margin-top:2px; flex-wrap:wrap;">' +
                 '<input type="date" class="text-input" id="ddayDateInput" value="' + todayIsoStr + '" style="flex:0 0 132px; padding:6px 8px; font-size:12.5px;" />' +
@@ -5230,6 +6150,11 @@
           });
         }
 
+        const englishNoteEl = document.getElementById("englishPoolNote");
+        if (englishNoteEl) {
+          englishNoteEl.textContent = "· " + ENGLISH_SENTENCES.length + "문장 중 5문장 · 매일 자동 변경";
+        }
+
         const englishListEl = document.getElementById("englishList");
         if (englishListEl) {
           englishListEl.innerHTML = currentEnglishSet.map(function (item, idx) {
@@ -5256,7 +6181,8 @@
 
         const japaneseTitleEl = document.getElementById("japaneseSectionTitle");
         if (japaneseTitleEl) {
-          japaneseTitleEl.textContent = "🇯🇵 매일 일본어";
+          japaneseTitleEl.innerHTML = "🇯🇵 매일 일본어" +
+            '<span class="study-note"> · ' + JAPANESE_WORDS.length + '단어 중 4단어 · 매일 자동 변경</span>';
         }
 
         const japaneseListEl = document.getElementById("japaneseList");
@@ -5265,8 +6191,11 @@
             return (
               '<li class="todo-item" style="flex-direction:column; align-items:stretch; gap:6px; padding:8px 11px;">' +
                 '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">' +
+                  '<span style="font-size:11px; font-weight:800; color:#8a5a2b;">' + escapeHtml(slot.period) + '</span>' +
+                '</div>' +
+                '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">' +
                   '<div style="display:flex; align-items:center; gap:7px; min-width:0;">' +
-                    '<span style="font-size:11.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:#f5e6c8; color:#6b441e; white-space:nowrap;">' + escapeHtml(slot.hira.type) + '</span>' +
+                    '<span style="font-size:11.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:#f5e6c8; color:#6b441e; white-space:nowrap;">' + escapeHtml(slot.hira.type + (slot.hira.cat ? " · " + slot.hira.cat : "")) + '</span>' +
                     '<strong style="font-size:15px; color:#2b1d12;">' + escapeHtml(slot.hira.kana) + '</strong>' +
                     '<span style="font-size:12px; color:var(--muted);">(' + escapeHtml(slot.hira.romaji) + ')</span>' +
                   '</div>' +
@@ -5277,7 +6206,7 @@
                 '</div>' +
                 '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; border-top:1px dashed #eadcc6; padding-top:5px;">' +
                   '<div style="display:flex; align-items:center; gap:7px; min-width:0;">' +
-                    '<span style="font-size:11.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:#e0f2fe; color:#075985; white-space:nowrap;">' + escapeHtml(slot.kata.type) + '</span>' +
+                    '<span style="font-size:11.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:#e0f2fe; color:#075985; white-space:nowrap;">' + escapeHtml(slot.kata.type + (slot.kata.cat ? " · " + slot.kata.cat : "")) + '</span>' +
                     '<strong style="font-size:15px; color:#2b1d12;">' + escapeHtml(slot.kata.kana) + '</strong>' +
                     '<span style="font-size:12px; color:var(--muted);">(' + escapeHtml(slot.kata.romaji) + ')</span>' +
                   '</div>' +
@@ -5630,11 +6559,27 @@
         triggerSync({ silent: true });
       }, AUTO_SYNC_INTERVAL_MS);
 
-      // 10분마다 서울·제주 날씨 자동 새로고침
+      // 10분마다 서울·제주(+현지) 날씨 자동 새로고침
       setInterval(function () {
         if (document.visibilityState !== "visible") return;
         fetchWeather();
       }, WEATHER_REFRESH_INTERVAL_MS);
+
+      // 1분마다 기기 시간대가 바뀌었는지 확인 — 해외 도착·귀국 시 현지 날씨 칸이 자동으로 붙거나 빠진다.
+      setInterval(function () {
+        if (getDeviceTimeZone() !== localWeatherZone) fetchWeather();
+      }, 60 * 1000);
+
+      // 날짜가 바뀌면 학습 문장·일본어 단어를 새로 뽑는다 (한국 시간 자정 기준).
+      setInterval(function () {
+        const todayKey = getStudyDateKey();
+        if (todayKey === studyDateKey) return;
+        studyDateKey = todayKey;
+        currentEnglishSet = buildEnglishDailySet(studyDateKey);
+        currentJapaneseSet = buildJapaneseDailySet(studyDateKey);
+        try { window.localStorage.removeItem(STUDY_STORAGE_KEY); } catch (e) {}
+        renderRightPanel();
+      }, 60 * 1000);
 
       // 탭/PWA가 다시 앞으로 나올 때: 30초 이상 지났으면 조용히 한 번 동기화
       document.addEventListener("visibilitychange", function () {
@@ -5680,10 +6625,11 @@
       const btnRefreshStudy = document.getElementById("btnRefreshStudy");
       if (btnRefreshStudy) {
         btnRefreshStudy.addEventListener("click", function () {
-          currentEnglishSet = pickRandomItems(MIN_ENGLISH_SENTENCES, 5);
-          currentJapaneseSet = pickAmPmJapaneseSet();
+          currentEnglishSet = pickFreshItems(ENGLISH_SENTENCES, 5, currentEnglishSet.map(function (s) { return s.en; }));
+          currentJapaneseSet = buildJapaneseRandomSet();
+          saveManualStudySet();
           renderRightPanel();
-          showToast("🎲 새로운 생활영어 5문장 & 오전/오후 일본어 단어를 뽑았어요!");
+          showToast("🎲 생활영어 5문장 & 일본어 4단어를 전체 풀에서 새로 뽑았어요!");
         });
       }
 
