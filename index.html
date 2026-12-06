@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://script.google.com https://script.googleusercontent.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:; media-src 'self'; manifest-src 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://open.er-api.com https://script.google.com https://script.googleusercontent.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:; media-src 'self'; manifest-src 'self';" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -983,6 +983,164 @@
       transform: translate(-50%, -100%);
     }
     .clock-tip[hidden] { display: none; }
+
+    /* ============================================================
+       ⏳ 마감 레이더 · 🎂 기념일 보드 (회의실 패널)
+       ============================================================ */
+    .radar-board {
+      background: linear-gradient(180deg, #fdf8ee 0%, #fbf2e2 100%);
+      border: 1px solid #e6d3b3;
+      border-radius: 14px;
+      padding: 10px 12px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .radar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--wood);
+    }
+
+    .radar-head .radar-count {
+      flex: 0 0 auto;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      background: #f6ecd8;
+      border: 1px solid #e8d7ba;
+      border-radius: 999px;
+      padding: 1px 8px;
+    }
+
+    .radar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 238px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .radar-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 5px 7px;
+      border-radius: 11px;
+      background: #fffcf6;
+      border: 1px solid #eeddc2;
+      min-width: 0;
+    }
+
+    .radar-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .radar-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #2b1d12;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .radar-meta {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .radar-chip {
+      flex: 0 0 auto;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .radar-chip.is-d3 { background: #fee2e2; color: #b91c1c; }
+    .radar-chip.is-d7 { background: #ffedd5; color: #c2410c; }
+    .radar-chip.is-neutral { background: #f5e6c8; color: #6b441e; }
+    .radar-chip.is-past { background: #efe7db; color: #8a7a66; }
+
+    .radar-empty {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .radar-form {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 1px;
+    }
+
+    .radar-form[hidden] { display: none; }
+
+    .radar-form .text-input {
+      padding: 6px 8px;
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .radar-foot {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .anni-board {
+      background: linear-gradient(180deg, #fdf6f8 0%, #fbf1e6 100%);
+      border: 1px solid #ecd6c3;
+      border-radius: 14px;
+      padding: 10px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .anni-month {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #9a5b3d;
+      letter-spacing: -0.2px;
+    }
+
+    .anni-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 3px 1px;
+      font-size: 12.5px;
+      min-width: 0;
+    }
+
+    .anni-title {
+      font-weight: 800;
+      color: #2b1d12;
+      overflow-wrap: anywhere;
+    }
+
+    .anni-when {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
   </style>
 </head>
 <body>
@@ -1932,7 +2090,11 @@
       function loadStateData() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return JSON.parse(JSON.stringify(defaultStateData));
+          if (!raw) {
+            const fresh = JSON.parse(JSON.stringify(defaultStateData));
+            ensureFeatureFields(fresh);
+            return fresh;
+          }
           const parsed = JSON.parse(raw);
           const merged = Object.assign({}, JSON.parse(JSON.stringify(defaultStateData)), parsed);
           // 예전 기본 D-Day(12/2 DRC 마감)가 그대로 남아 있으면 새 기본값(12/11 DRC 완료계)으로 옮긴다.
@@ -1950,6 +2112,7 @@
               merged.zones[zk] = JSON.parse(JSON.stringify(defaultStateData.zones[zk]));
             }
           });
+          ensureFeatureFields(merged);
           return merged;
         } catch (e) {
           return JSON.parse(JSON.stringify(defaultStateData));
@@ -1961,6 +2124,37 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         } catch (e) {}
+      }
+
+      // ============================================================
+      //  ⏳ 마감 레이더 · 🌍 출장 모드 · ✈️ 마일리지 · 🩺 혈압 · 🎂 기념일
+      //   · 사람 이름·일정·수치는 코드에 넣지 않는다. 일정은 Apps Script(캘린더),
+      //     기록은 스크립트 속성·이 브라우저(localStorage)에서만 읽는다.
+      //   · 새 저장 항목의 기본값은 처음 한 번만 심고, 이후엔 저장된 값을 그대로 쓴다.
+      // ============================================================
+      function ensureFeatureFields(obj) {
+        if (!obj || typeof obj !== "object") return;
+        if (!Array.isArray(obj.deadlines)) {
+          // ⏳ 마감 레이더 기본 시드(직접 추가·삭제 가능)
+          obj.deadlines = [
+            { id: "seed-1", date: "2026-12-07", title: "KOTRA 수요포럼 참가신청", source: "seed" },
+            { id: "seed-2", date: "2026-12-10", title: "대한환경공학회 피지컬 AI 기술수요조사", source: "seed" },
+            { id: "seed-3", date: "2026-12-11", title: "18:00 서울물재생시설공단 평가위원 인력풀", source: "seed" },
+            { id: "seed-4", date: "2026-12-11", title: "DRC 완료계·최종성과물·사업비 정산", source: "seed" },
+            { id: "seed-5", date: "2026-12-15", title: "KWP 워크숍 발표자료 / 국회 물산업 토론회", source: "seed" },
+            { id: "seed-6", date: "2026-12-17", title: "KEITI 구매·계약업무 설문", source: "seed" },
+            { id: "seed-7", date: "2026-12-29", title: "한국물환경학회 임원 승인 서류", source: "seed" },
+            { id: "seed-8", date: "2026-12-31", title: "에콰도르 예타 초안", source: "seed" }
+          ];
+        }
+        // ✈️ 마일리지 게이지 기본값 — 승욱님이 2026-11-24 두 항공사에서 직접 확인한 값.
+        if (!obj.mileage || typeof obj.mileage !== "object") {
+          obj.mileage = { skypass: 420191, asiana: 49140, target: 500000, updatedAt: "2026-11-24" };
+        }
+        if (!Array.isArray(obj.events60)) obj.events60 = [];
+        if (typeof obj.events60At !== "number") obj.events60At = 0;
+        if (!Array.isArray(obj.bp)) obj.bp = [];
+        if (!obj.tripMemos || typeof obj.tripMemos !== "object") obj.tripMemos = {};
       }
 
       // ============================================================
@@ -2461,6 +2655,898 @@
         } else {
           showToast("⚠️ 서버 저장 실패(" + (failReason || "알 수 없음") + ") · 이 기기에만 저장했어요");
         }
+      }
+
+      // ============================================================
+      //  ⏳ 마감 레이더 · 🌍 출장 모드 · ✈️ 마일리지 · 🩺 혈압 · 🎂 기념일
+      // ============================================================
+      const DEADLINE_CAL_PATTERN = /(마감|제출|신청|완료계|보고회|회신|등록|정산|설문|승인|초안|입찰|공고)/;
+      const ANNIVERSARY_PATTERN = /(생일|기념일|결혼|🎂|❤️|❤|♥|출생|돐|돌잔치|제사|추모|Birthday|Anniversary)/i;
+      const WEEKDAY_KO_CHIP = ["일", "월", "화", "수", "목", "금", "토"];
+
+      function dateOnlyToDate(dateStr) {
+        const p = String(dateStr || "").split("-");
+        if (p.length !== 3) return null;
+        const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      // 오늘(기기 날짜 0시) 기준 남은 일수 — 오늘 0, 내일 1, 어제 -1
+      function dayDiffFromToday(dateStr) {
+        const target = dateOnlyToDate(dateStr);
+        if (!target) return null;
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((target - today) / (1000 * 60 * 60 * 24));
+      }
+
+      function formatMonthDayLabel(dateStr) {
+        const d = dateOnlyToDate(dateStr);
+        if (!d) return String(dateStr || "");
+        return (d.getMonth() + 1) + "/" + pad2(d.getDate());
+      }
+
+      function formatMonthDayWeekday(dateStr) {
+        const d = dateOnlyToDate(dateStr);
+        if (!d) return String(dateStr || "");
+        return formatMonthDayLabel(dateStr) + " (" + WEEKDAY_KO_CHIP[d.getDay()] + ")";
+      }
+
+      // 일정의 날짜(YYYY-MM-DD). 시간이 있는 일정은 서울 기준 달력 날짜로 본다.
+      function eventStartDate(ev) {
+        if (!ev) return "";
+        const raw = String(ev.start || "");
+        if (!raw) return "";
+        if (ev.allDay || raw.length <= 10) return raw.slice(0, 10);
+        const d = new Date(raw);
+        if (isNaN(d.getTime())) return raw.slice(0, 10);
+        try {
+          return new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+          }).format(d);
+        } catch (e) {
+          return raw.slice(0, 10);
+        }
+      }
+
+      function ddayChipClass(diff) {
+        if (diff === null) return "is-neutral";
+        if (diff < 0) return "is-past";
+        if (diff <= 3) return "is-d3";
+        if (diff <= 7) return "is-d7";
+        return "is-neutral";
+      }
+
+      function ddayChipText(diff) {
+        if (diff === null) return "D-?";
+        if (diff === 0) return "D-Day";
+        if (diff > 0) return "D-" + diff;
+        return "D+" + Math.abs(diff);
+      }
+
+      // ---- ⏳ 마감 레이더 ----------------------------------------
+      let deadlineFormOpen = false;
+
+      function getManualDeadlines() {
+        return Array.isArray(appData.deadlines) ? appData.deadlines.filter(function (d) {
+          return d && typeof d === "object" && String(d.date || "").length >= 10 && String(d.title || "").trim();
+        }) : [];
+      }
+
+      // 캘린더(향후 60일)에서 마감·제출·신청·회신 성격의 일정만 후보로 뽑는다.
+      function getCalendarDeadlineCandidates() {
+        const events = Array.isArray(appData.events60) ? appData.events60 : [];
+        const out = [];
+        events.forEach(function (ev) {
+          if (!ev || !ev.title) return;
+          const title = String(ev.title);
+          if (!DEADLINE_CAL_PATTERN.test(title)) return;
+          const date = eventStartDate(ev);
+          if (!date) return;
+          const diff = dayDiffFromToday(date);
+          if (diff === null || diff < 0) return;
+          out.push({ key: "cal|" + date + "|" + title, title: title, date: date, source: "calendar" });
+        });
+        return out;
+      }
+
+      // 직접 추가한 마감과 캘린더 후보를 합쳐 D-day 오름차순으로 정리한다.
+      function getDeadlineItems() {
+        const manual = getManualDeadlines().map(function (d) {
+          return {
+            id: String(d.id || ""),
+            key: "manual|" + String(d.id || d.date + d.title),
+            title: String(d.title),
+            date: String(d.date).slice(0, 10),
+            source: d.source === "seed" ? "seed" : "manual"
+          };
+        });
+        const seen = {};
+        manual.forEach(function (m) {
+          seen[m.date + "|" + m.title.replace(/\s+/g, "")] = true;
+        });
+        const cal = getCalendarDeadlineCandidates().filter(function (c) {
+          const k = c.date + "|" + c.title.replace(/\s+/g, "");
+          if (seen[k]) return false;
+          seen[k] = true;
+          return true;
+        });
+        const all = manual.concat(cal);
+        all.forEach(function (item) { item.diff = dayDiffFromToday(item.date); });
+        all.sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+          return a.title < b.title ? -1 : (a.title > b.title ? 1 : 0);
+        });
+        return all;
+      }
+
+      function buildDeadlineRadarHtml() {
+        const items = getDeadlineItems();
+        const rows = items.map(function (item) {
+          const diff = item.diff;
+          const srcLabel = item.source === "manual" ? "직접 추가" : (item.source === "seed" ? "기본 등록" : "캘린더");
+          return (
+            '<div class="radar-item" data-radar-key="' + escapeHtml(item.key) + '">' +
+              '<div class="radar-item-main">' +
+                '<span class="radar-title">' + escapeHtml(item.title) + '</span>' +
+                '<span class="radar-meta">' + escapeHtml(formatMonthDayWeekday(item.date)) + ' · ' + escapeHtml(srcLabel) + '</span>' +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:4px; flex:0 0 auto;">' +
+                '<span class="radar-chip ' + ddayChipClass(diff) + '">' + escapeHtml(ddayChipText(diff)) + '</span>' +
+                (item.source !== "calendar"
+                  ? '<button type="button" class="del-btn" data-del-deadline="' + escapeHtml(item.id) + '" title="이 마감 지우기">✕</button>'
+                  : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+        const todayIsoStr = getTodayLocalISO();
+        return (
+          '<div class="radar-board" id="deadlineBoard">' +
+            '<div class="radar-head">' +
+              '<span>⏳ 마감 레이더</span>' +
+              '<span class="radar-count">' + items.length + '건</span>' +
+              '<button type="button" class="pill-btn" id="btnToggleDeadlineForm" aria-expanded="' + (deadlineFormOpen ? "true" : "false") + '">+ 마감</button>' +
+            '</div>' +
+            '<div class="radar-list">' +
+              (rows || '<div class="radar-empty">⏳ 다가오는 마감이 없어요. <strong>+ 마감</strong>으로 직접 추가하거나, 캘린더 제목에 ‘마감·제출·신청·회신’이 들어간 일정을 넣어 두면 자동으로 모입니다.</div>') +
+            '</div>' +
+            '<form class="radar-form" id="deadlineAddForm"' + (deadlineFormOpen ? "" : " hidden") + '>' +
+              '<input type="date" class="text-input" id="deadlineDateInput" value="' + todayIsoStr + '" style="flex:0 0 126px;" aria-label="마감 날짜" />' +
+              '<input type="text" class="text-input" id="deadlineTitleInput" placeholder="마감 일정 (예: 초안 제출)" style="flex:1 1 140px;" autocomplete="off" aria-label="마감 제목" />' +
+              '<button type="submit" class="small-btn" style="padding:6px 10px; font-size:12px;">추가</button>' +
+            '</form>' +
+            '<div class="radar-foot">🗓️ 레이더는 앞으로 60일 캘린더의 마감·제출·신청·회신 일정과 직접 추가한 마감을 함께 보여 줘요. 붉은 D-3 이내 · 주황 D-7 이내.</div>' +
+          '</div>'
+        );
+      }
+
+      // ---- 🎂 기념일 보드 ----------------------------------------
+      function getAnniversaryItems() {
+        const events = Array.isArray(appData.events60) ? appData.events60 : [];
+        const out = [];
+        events.forEach(function (ev) {
+          if (!ev || !ev.title) return;
+          const title = String(ev.title);
+          const isAnniv = ANNIVERSARY_PATTERN.test(title) || (ev.allDay === true && ev.recurring === true);
+          if (!isAnniv) return;
+          const date = eventStartDate(ev);
+          if (!date) return;
+          const diff = dayDiffFromToday(date);
+          if (diff === null || diff < 0) return;
+          out.push({ key: "anniv|" + date + "|" + title, title: title, date: date, diff: diff });
+        });
+        out.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+        return out;
+      }
+
+      function buildAnniversaryHtml() {
+        const items = getAnniversaryItems();
+        const now = new Date();
+        const thisKey = now.getFullYear() + "-" + pad2(now.getMonth() + 1);
+        const nextD = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+        const nextKey = nextD.getFullYear() + "-" + pad2(nextD.getMonth() + 1);
+        const groups = [
+          { key: thisKey, label: (now.getMonth() + 1) + "월" },
+          { key: nextKey, label: (nextD.getMonth() + 1) + "월" }
+        ];
+        let body = "";
+        groups.forEach(function (g) {
+          const list = items.filter(function (it) { return it.date.slice(0, 7) === g.key; });
+          if (!list.length) return;
+          body += '<div class="anni-month">' + escapeHtml(g.label) + '</div>';
+          body += list.map(function (it) {
+            const remainText = it.diff === 0 ? "오늘" : it.diff + "일 남음";
+            return (
+              '<div class="anni-item">' +
+                '<div style="min-width:0;">' +
+                  '<div class="anni-title">' + escapeHtml(it.title) + '</div>' +
+                  '<div class="anni-when">' + escapeHtml(formatMonthDayWeekday(it.date)) + ' · ' + escapeHtml(remainText) + '</div>' +
+                '</div>' +
+                '<span class="radar-chip ' + ddayChipClass(it.diff) + '">' + escapeHtml(ddayChipText(it.diff)) + '</span>' +
+              '</div>'
+            );
+          }).join("");
+        });
+        if (!body) {
+          body = '<div class="radar-empty">🎂 앞으로 60일 안에 등록된 생일·기념일 일정이 아직 없어요. 캘린더에 제목에 ‘생일’·‘기념일’이 들어간 일정을 넣어 두면 자동으로 모입니다.</div>';
+        }
+        return (
+          '<div class="anni-board" id="anniversaryBoard">' +
+            '<div class="radar-head"><span>🎂 기념일 보드</span><span class="radar-count">' + items.length + '건</span></div>' +
+            body +
+          '</div>'
+        );
+      }
+
+      // ---- 🌍 출장 모드 ----------------------------------------
+      const TRAVEL_EVENT_PATTERN = /(항공|출장|공항|출국|귀국|탑승|비행|인천|김포)|(^|[\s(\[])(KE|OZ|TG|ET|QR|EK|CX|NH|JL|7C|LJ|BX|SQ|MH|VN|GA|WY|RJ|AY)\s?\d{2,4}\b/i;
+      const TRAVEL_PLACES = [
+        { re: /킨샤사|콩고|kinshasa|congo/i, zone: "Africa/Kinshasa" },
+        { re: /호치민|사이공|ho\s*chi\s*minh|saigon/i, zone: "Asia/Ho_Chi_Minh" },
+        { re: /하노이|hanoi/i, zone: "Asia/Hanoi" },
+        { re: /비엔티안|라오스|vientiane|laos/i, zone: "Asia/Vientiane" },
+        { re: /무스카트|오만|muscat|oman/i, zone: "Asia/Muscat" },
+        { re: /암만|요르단|amman|jordan/i, zone: "Asia/Amman" },
+        { re: /과야킬|키토|에콰도르|guayaquil|quito|ecuador/i, zone: "America/Guayaquil" },
+        { re: /아디스아바바|에티오피아|addis/i, zone: "Africa/Addis_Ababa" },
+        { re: /도쿄|나리타|하네다|tokyo|narita|haneda/i, zone: "Asia/Tokyo" },
+        { re: /오사카|간사이|osaka|kansai/i, zone: "Asia/Osaka" },
+        { re: /삿포로|sapporo/i, zone: "Asia/Sapporo" },
+        { re: /후쿠오카|fukuoka/i, zone: "Asia/Fukuoka" },
+        { re: /방콕|bangkok/i, zone: "Asia/Bangkok" },
+        { re: /두바이|dubai/i, zone: "Asia/Dubai" },
+        { re: /상하이|shanghai/i, zone: "Asia/Shanghai" },
+        { re: /싱가포르|singapore/i, zone: "Asia/Singapore" },
+        { re: /울란바토르|몽골|ulaanbaatar|mongolia/i, zone: "Asia/Ulaanbaatar" },
+        { re: /나이로비|케냐|nairobi|kenya/i, zone: "Africa/Nairobi" }
+      ];
+
+      function resolveTravelPlace(title, location) {
+        const text = String(title || "") + " " + String(location || "");
+        for (let i = 0; i < TRAVEL_PLACES.length; i++) {
+          if (TRAVEL_PLACES[i].re.test(text)) {
+            const zone = normalizeTimeZone(TRAVEL_PLACES[i].zone);
+            const known = TIMEZONE_PLACES[zone];
+            if (known) {
+              return { zone: zone, label: known.label, flag: known.flag, latitude: known.latitude, longitude: known.longitude };
+            }
+          }
+        }
+        // 목록에 없는 도시는 시간대 표의 한글 도시 이름으로 찾아본다(서울 제외).
+        const zones = Object.keys(TIMEZONE_PLACES);
+        for (let j = 0; j < zones.length; j++) {
+          const known = TIMEZONE_PLACES[zones[j]];
+          if (zones[j] === "Asia/Seoul" || !known || !known.label) continue;
+          if (known.label.length >= 2 && text.indexOf(known.label) >= 0) {
+            return { zone: zones[j], label: known.label, flag: known.flag, latitude: known.latitude, longitude: known.longitude };
+          }
+        }
+        return null;
+      }
+
+      function getUpcomingTrip() {
+        const events = Array.isArray(appData.events60) ? appData.events60 : [];
+        const cands = [];
+        events.forEach(function (ev) {
+          if (!ev || !ev.title) return;
+          const title = String(ev.title);
+          if (!TRAVEL_EVENT_PATTERN.test(title)) return;
+          const date = eventStartDate(ev);
+          if (!date) return;
+          const diff = dayDiffFromToday(date);
+          if (diff === null || diff < -7 || diff > 30) return;
+          cands.push({ date: date, diff: diff, title: title, location: String(ev.location || "") });
+        });
+        if (cands.length === 0) return null;
+        cands.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+        const first = cands[0];
+        let place = resolveTravelPlace(first.title, first.location);
+        for (let i = 0; i < cands.length && !place; i++) {
+          place = resolveTravelPlace(cands[i].title, cands[i].location);
+        }
+        const departDate = dateOnlyToDate(first.date);
+        let lastDate = first.date;
+        cands.forEach(function (c) {
+          if (!departDate) return;
+          const d = dateOnlyToDate(c.date);
+          if (!d) return;
+          const gap = Math.round((d - departDate) / 86400000);
+          if (gap >= 0 && gap <= 21 && c.date > lastDate) lastDate = c.date;
+        });
+        return {
+          key: (place ? place.zone : "unknown") + "|" + first.date,
+          depart: first.date,
+          ret: lastDate !== first.date ? lastDate : "",
+          title: first.title,
+          place: place
+        };
+      }
+
+      let travelWeather = { key: "", at: 0, temp: null, desc: "", icon: "" };
+      let travelWeatherFetching = false;
+      const exchangeRates = { at: 0, usdKrw: null, vndKrw100: null, loading: false };
+
+      function zoneOffsetMinutes(zone, when) {
+        try {
+          const d = when || new Date();
+          const parts = {};
+          new Intl.DateTimeFormat("en-US", {
+            timeZone: zone, hour12: false,
+            year: "numeric", month: "2-digit", day: "2-digit",
+            hour: "2-digit", minute: "2-digit", second: "2-digit"
+          }).formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+          const asUtc = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day),
+            Number(parts.hour) % 24, Number(parts.minute), Number(parts.second));
+          return Math.round((asUtc - Math.floor(d.getTime() / 1000) * 1000) / 60000);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function timeDiffFromSeoulText(zone) {
+        const a = zoneOffsetMinutes(zone);
+        const b = zoneOffsetMinutes("Asia/Seoul");
+        if (a === null || b === null) return "";
+        const diffMin = a - b;
+        if (diffMin === 0) return "서울과 시차 없음";
+        const absMin = Math.abs(diffMin);
+        const h = Math.floor(absMin / 60);
+        const m = absMin % 60;
+        const hText = m === 0 ? h + "시간" : h + "시간 " + m + "분";
+        return "서울보다 " + hText + (diffMin > 0 ? " 빠름" : " 느림");
+      }
+
+      function travelCurrency(zone) {
+        if (zone === "Asia/Ho_Chi_Minh" || zone === "Asia/Hanoi") return { code: "VND", name: "베트남 동" };
+        if (zone === "Asia/Tokyo" || zone === "Asia/Osaka" || zone === "Asia/Sapporo" || zone === "Asia/Fukuoka") return { code: "JPY", name: "엔" };
+        return { code: "USD", name: "달러" };
+      }
+
+      function ensureTravelWeather(place) {
+        if (!place || place.latitude === null || place.latitude === undefined) return;
+        if (travelWeatherFetching) return;
+        const key = place.zone;
+        if (travelWeather.key === key && Date.now() - travelWeather.at < 30 * 60 * 1000) return;
+        travelWeatherFetching = true;
+        fetchOneCityWeather({ key: "travel", label: place.label, latitude: place.latitude, longitude: place.longitude })
+          .then(function (w) {
+            travelWeather = { key: key, at: Date.now(), temp: w.temp, desc: w.desc, icon: w.icon };
+            travelWeatherFetching = false;
+            renderTravelCard();
+          })
+          .catch(function () {
+            travelWeather = { key: key, at: Date.now(), temp: null, desc: "", icon: "" };
+            travelWeatherFetching = false;
+          });
+      }
+
+      function ensureExchangeRates() {
+        if (exchangeRates.loading) return;
+        if (exchangeRates.at && Date.now() - exchangeRates.at < 6 * 60 * 60 * 1000) return;
+        exchangeRates.loading = true;
+        fetch("https://open.er-api.com/v6/latest/USD")
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            const rates = data && data.rates ? data.rates : null;
+            if (rates && isFinite(rates.KRW)) {
+              exchangeRates.usdKrw = Number(rates.KRW);
+              exchangeRates.vndKrw100 = (isFinite(rates.VND) && Number(rates.VND) > 0)
+                ? (Number(rates.KRW) / Number(rates.VND)) * 100 : null;
+              exchangeRates.jpyKrw100 = (isFinite(rates.JPY) && Number(rates.JPY) > 0)
+                ? (Number(rates.KRW) / Number(rates.JPY)) * 100 : null;
+            }
+            exchangeRates.at = Date.now();
+            exchangeRates.loading = false;
+            renderTravelCard();
+          })
+          .catch(function () {
+            exchangeRates.at = Date.now();
+            exchangeRates.loading = false;
+          });
+      }
+
+      function formatRate(value, digits) {
+        if (value === null || value === undefined || !isFinite(value)) return "";
+        return Number(value).toLocaleString("ko-KR", { maximumFractionDigits: digits === undefined ? 0 : digits });
+      }
+
+      function renderTravelCard() {
+        const card = document.getElementById("travelModeCard");
+        if (!card) return;
+        const trip = getUpcomingTrip();
+        if (!trip) {
+          card.hidden = true;
+          card.innerHTML = "";
+          return;
+        }
+        const diff = dayDiffFromToday(trip.depart);
+        const zone = trip.place ? trip.place.zone : "";
+        const placeText = trip.place
+          ? (trip.place.flag ? trip.place.flag + " " : "") + trip.place.label
+          : "목적지 미확인";
+        let ddayText = ddayChipText(diff);
+        let ddayCls = "travel-dday" + (diff <= 3 ? " is-soon" : "");
+        if (diff !== null && diff < 0) {
+          ddayText = "출장 중 " + (Math.abs(diff) + 1) + "일째";
+          ddayCls = "travel-dday is-now";
+        }
+        const periodText = trip.ret
+          ? formatMonthDayLabel(trip.depart) + " (" + (dateOnlyToDate(trip.depart) ? WEEKDAY_KO_CHIP[dateOnlyToDate(trip.depart).getDay()] : "") + ") ~ " + formatMonthDayLabel(trip.ret) + " (" + (dateOnlyToDate(trip.ret) ? WEEKDAY_KO_CHIP[dateOnlyToDate(trip.ret).getDay()] : "") + ")"
+          : formatMonthDayLabel(trip.depart) + " (" + (dateOnlyToDate(trip.depart) ? WEEKDAY_KO_CHIP[dateOnlyToDate(trip.depart).getDay()] : "") + ")";
+        const rows = [];
+        rows.push(
+          '<div class="travel-row"><span class="k">출국일</span><span class="v">' + escapeHtml(periodText) + (diff > 0 ? " · " + diff + "일 후" : "") + '</span></div>'
+        );
+        if (zone) {
+          rows.push(
+            '<div class="travel-row"><span class="k">현지 시각 <span class="v" id="travelLocalClock" style="font-weight:900;">' + escapeHtml(formatZoneClock(zone)) + '</span></span><span class="v">서울 ' + escapeHtml(formatZoneClock("Asia/Seoul")) + '</span></div>'
+          );
+          const tdiff = timeDiffFromSeoulText(zone);
+          if (tdiff) rows.push('<div class="travel-row"><span class="k">시차</span><span class="v">' + escapeHtml(tdiff) + '</span></div>');
+          const wLoaded = travelWeather.key === zone && travelWeather.temp !== null && travelWeather.temp !== undefined;
+          if (wLoaded) {
+            rows.push(
+              '<div class="travel-row" id="travelWeatherRow"><span class="k">현지 날씨</span><span class="v">' + escapeHtml((travelWeather.icon || "") + " " + travelWeather.temp + "°C · " + travelWeather.desc) + '</span></div>'
+            );
+          }
+          const cur = travelCurrency(zone);
+          let rateText = "";
+          if (cur.code === "VND" && exchangeRates.vndKrw100) rateText = "100 VND = " + formatRate(exchangeRates.vndKrw100, 0) + "원";
+          else if (cur.code === "JPY" && exchangeRates.jpyKrw100) rateText = "100 JPY = " + formatRate(exchangeRates.jpyKrw100, 0) + "원";
+          if (exchangeRates.usdKrw) {
+            rateText = (rateText ? rateText + " · " : "") + "1 USD = " + formatRate(exchangeRates.usdKrw, 0) + "원";
+          }
+          if (rateText) rows.push('<div class="travel-row" id="travelRateRow"><span class="k">환율</span><span class="v">' + escapeHtml(rateText) + '</span></div>');
+        }
+        const memo = String((appData.tripMemos && appData.tripMemos[trip.key]) || "");
+        card.hidden = false;
+        card.innerHTML =
+          '<div class="travel-head">' +
+            '<span class="travel-place">🌍 ' + escapeHtml(placeText) + '</span>' +
+            '<span class="' + ddayCls + '">' + escapeHtml(ddayText) + '</span>' +
+          '</div>' +
+          rows.join("") +
+          '<input type="text" class="travel-memo" id="travelMemoInput" autocomplete="off" maxlength="200" placeholder="호텔·현지 연락처 메모" value="' + escapeHtml(memo) + '" aria-label="출장 메모" />' +
+          '<div class="travel-foot">🗺️ 캘린더의 항공·출장 일정에서 자동으로 찾았어요 · 메모는 이 브라우저에만 저장합니다.</div>';
+        const memoInput = document.getElementById("travelMemoInput");
+        if (memoInput) {
+          memoInput.addEventListener("input", function () {
+            if (!appData.tripMemos || typeof appData.tripMemos !== "object") appData.tripMemos = {};
+            appData.tripMemos[trip.key] = memoInput.value;
+            saveStateData();
+          });
+        }
+        if (zone && trip.place) ensureTravelWeather(trip.place);
+        if (zone) ensureExchangeRates();
+      }
+
+      // 현지 시각은 1분마다, 카드는 60초 동기화 때 함께 갱신된다(입력 중 메모는 유지).
+      setInterval(function () {
+        const card = document.getElementById("travelModeCard");
+        if (!card || card.hidden) return;
+        const trip = getUpcomingTrip();
+        const clockEl = document.getElementById("travelLocalClock");
+        if (trip && trip.place && clockEl) {
+          clockEl.textContent = formatZoneClock(trip.place.zone);
+        }
+      }, 60 * 1000);
+
+      // ---- ✈️ 마일리지 게이지 ------------------------------------
+      let mileageEditOpen = false;
+
+      function mileageValues() {
+        const m = (appData.mileage && typeof appData.mileage === "object") ? appData.mileage : {};
+        const skypass = healthNum(m.skypass);
+        const asiana = healthNum(m.asiana);
+        const target = healthNum(m.target);
+        const total = (skypass || 0) + (asiana || 0);
+        const goal = (target && target > 0) ? target : 500000;
+        const remain = Math.max(0, goal - total);
+        const pct = goal > 0 ? Math.round((total / goal) * 1000) / 10 : 0;
+        return {
+          skypass: skypass === null ? 0 : skypass,
+          asiana: asiana === null ? 0 : asiana,
+          target: goal,
+          total: total,
+          remain: remain,
+          pct: Math.min(100, pct),
+          updatedAt: String(m.updatedAt || "")
+        };
+      }
+
+      function renderMileageCard() {
+        const card = document.getElementById("mileageCard");
+        if (!card) return;
+        const v = mileageValues();
+        const numsFmt = function (n) { return Number(n || 0).toLocaleString("ko-KR"); };
+        const form = mileageEditOpen
+          ? '<form class="mileage-form" id="mileageForm">' +
+              '<div class="mileage-field"><label for="mileageSkypassInput">대한항공 스카이패스</label>' +
+                '<input type="number" id="mileageSkypassInput" inputmode="numeric" min="0" max="3000000" step="1" value="' + v.skypass + '" /></div>' +
+              '<div class="mileage-field"><label for="mileageAsianaInput">아시아나(운항편 평생)</label>' +
+                '<input type="number" id="mileageAsianaInput" inputmode="numeric" min="0" max="3000000" step="1" value="' + v.asiana + '" /></div>' +
+              '<div class="mileage-field"><label for="mileageTargetInput">목표(모닝캄 프리미엄)</label>' +
+                '<input type="number" id="mileageTargetInput" inputmode="numeric" min="1000" max="3000000" step="1" value="' + v.target + '" /></div>' +
+              '<div class="mileage-actions">' +
+                '<button type="button" class="health-cancel-btn" id="btnMileageCancel">취소</button>' +
+                '<button type="submit" class="health-save-btn" id="btnMileageSave">저장</button>' +
+              '</div>' +
+            '</form>'
+          : '';
+        card.innerHTML =
+          '<div class="card-header-row">' +
+            '<h3 class="card-title" style="font-size:15px;">✈️ 마일리지 게이지</h3>' +
+            '<button type="button" class="pill-btn" id="btnMileageEdit" aria-expanded="' + (mileageEditOpen ? "true" : "false") + '">✏️ 수정</button>' +
+          '</div>' +
+          '<div class="mileage-left">' +
+            (v.remain > 0
+              ? '모닝캄 프리미엄까지 <strong>' + numsFmt(v.remain) + '</strong>마일 남았어요'
+              : '<strong>🎉 목표 ' + numsFmt(v.target) + '마일을 채웠어요</strong>') +
+          '</div>' +
+          '<div class="mileage-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + v.pct + '">' +
+            '<div class="mileage-fill" style="width:' + v.pct + '%;"></div>' +
+          '</div>' +
+          '<div class="mileage-row"><span>합산 ' + numsFmt(v.total) + ' / ' + numsFmt(v.target) + '</span><span class="mileage-pct">' + v.pct + '%</span></div>' +
+          '<div class="mileage-nums">대한항공 ' + numsFmt(v.skypass) + ' · 아시아나 ' + numsFmt(v.asiana) + '</div>' +
+          '<div class="mileage-note">✈️ 12-17 양사(대한항공·아시아나) 통합 전 기준' + (v.updatedAt ? ' · 마지막 갱신 ' + escapeHtml(v.updatedAt) : '') + ' · ✏️ 수정으로 직접 고칠 수 있어요.</div>' +
+          form;
+        const btnEdit = document.getElementById("btnMileageEdit");
+        if (btnEdit) {
+          btnEdit.addEventListener("click", function () {
+            mileageEditOpen = !mileageEditOpen;
+            renderMileageCard();
+          });
+        }
+        const btnCancel = document.getElementById("btnMileageCancel");
+        if (btnCancel) {
+          btnCancel.addEventListener("click", function () {
+            mileageEditOpen = false;
+            renderMileageCard();
+          });
+        }
+        const formEl = document.getElementById("mileageForm");
+        if (formEl) {
+          formEl.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            submitMileageForm();
+          });
+        }
+      }
+
+      function submitMileageForm() {
+        const skyEl = document.getElementById("mileageSkypassInput");
+        const asEl = document.getElementById("mileageAsianaInput");
+        const tgEl = document.getElementById("mileageTargetInput");
+        const sky = parseHealthInput(skyEl ? skyEl.value : "", "대한항공 마일리지", 0, 3000000, false);
+        const as = parseHealthInput(asEl ? asEl.value : "", "아시아나 마일리지", 0, 3000000, false);
+        const tg = parseHealthInput(tgEl ? tgEl.value : "", "목표 마일리지", 1000, 3000000, false);
+        const firstErr = [sky, as, tg].filter(function (r) { return !!r.error; })[0];
+        if (firstErr) {
+          showToast("✈️ " + firstErr.error);
+          return;
+        }
+        const today = new Date();
+        appData.mileage = {
+          skypass: sky.empty ? 0 : sky.value,
+          asiana: as.empty ? 0 : as.value,
+          target: tg.empty ? 500000 : tg.value,
+          updatedAt: today.getFullYear() + "-" + pad2(today.getMonth() + 1) + "-" + pad2(today.getDate())
+        };
+        saveStateData();
+        mileageEditOpen = false;
+        renderMileageCard();
+        showToast("✈️ 마일리지 게이지를 저장했어요");
+      }
+
+      // ---- 🩺 혈압 기록 --------------------------------------------
+      let bpSlot = "morning";
+      let bpSaving = false;
+      const bpDraft = { sys: "", dia: "", pulse: "" };
+
+      function bpEntryValid(e) {
+        if (!e || typeof e !== "object") return false;
+        const sys = healthNum(e.sys);
+        const dia = healthNum(e.dia);
+        if (sys === null || dia === null) return false;
+        if (sys < 40 || sys > 300 || dia < 20 || dia > 250) return false;
+        return /^\d{4}-\d{2}-\d{2}/.test(String(e.date || ""));
+      }
+
+      function normalizeBpEntry(e) {
+        const pulse = healthNum(e.pulse);
+        return {
+          date: String(e.date || "").slice(0, 10),
+          slot: String(e.slot || "morning") === "evening" ? "evening" : "morning",
+          sys: Math.round(healthNum(e.sys)),
+          dia: Math.round(healthNum(e.dia)),
+          pulse: (pulse === null || pulse < 20 || pulse > 250) ? null : Math.round(pulse)
+        };
+      }
+
+      function getBpList() {
+        const raw = Array.isArray(appData.bp) ? appData.bp : [];
+        return raw.filter(bpEntryValid).map(normalizeBpEntry).sort(function (a, b) {
+          const ka = a.date + "|" + (a.slot === "evening" ? "2" : "1");
+          const kb = b.date + "|" + (b.slot === "evening" ? "2" : "1");
+          return ka < kb ? -1 : (ka > kb ? 1 : 0);
+        });
+      }
+
+      // 서버 기록과 이 브라우저 기록을 같은 날짜·시간대 기준으로 합친다(서버 우선).
+      function mergeBpLists(localList, serverList) {
+        const out = [];
+        const seen = {};
+        (Array.isArray(serverList) ? serverList : []).filter(bpEntryValid).forEach(function (e) {
+          const n = normalizeBpEntry(e);
+          const k = n.date + "|" + n.slot;
+          if (seen[k]) return;
+          seen[k] = true;
+          out.push(n);
+        });
+        (Array.isArray(localList) ? localList : []).filter(bpEntryValid).forEach(function (e) {
+          const n = normalizeBpEntry(e);
+          const k = n.date + "|" + n.slot;
+          if (seen[k]) return;
+          seen[k] = true;
+          out.push(n);
+        });
+        out.sort(function (a, b) {
+          const ka = a.date + "|" + (a.slot === "evening" ? "2" : "1");
+          const kb = b.date + "|" + (b.slot === "evening" ? "2" : "1");
+          return ka < kb ? -1 : (ka > kb ? 1 : 0);
+        });
+        return out;
+      }
+
+      function bpRecentEntries(days) {
+        const span = days || 14;
+        const cut = new Date();
+        cut.setDate(cut.getDate() - (span - 1));
+        const cutIso = cut.getFullYear() + "-" + pad2(cut.getMonth() + 1) + "-" + pad2(cut.getDate());
+        return getBpList().filter(function (e) { return e.date >= cutIso; });
+      }
+
+      function buildBpChartSvg(entries) {
+        if (!entries.length) return "";
+        const W = 300, H = 108, padL = 30, padR = 8, padT = 10, padB = 20;
+        const vals = [];
+        entries.forEach(function (e) { vals.push(e.sys, e.dia); });
+        let min = Math.min.apply(null, vals) - 8;
+        let max = Math.max.apply(null, vals) + 8;
+        if (max - min < 40) { const mid = (max + min) / 2; min = mid - 20; max = mid + 20; }
+        const xAt = function (i) {
+          if (entries.length === 1) return padL + (W - padL - padR) / 2;
+          return padL + (i * (W - padL - padR)) / (entries.length - 1);
+        };
+        const yAt = function (v) { return padT + ((max - v) / (max - min)) * (H - padT - padB); };
+        let grid = "";
+        [max, (max + min) / 2, min].forEach(function (v) {
+          const y = yAt(v);
+          grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#eadcc6" stroke-width="1" />';
+          grid += '<text x="' + (padL - 4) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" font-size="7.5" fill="#9a8875">' + Math.round(v) + '</text>';
+        });
+        const line = function (key, color) {
+          const pts = entries.map(function (e, i) { return xAt(i).toFixed(1) + "," + yAt(e[key]).toFixed(1); }).join(" ");
+          const dots = entries.map(function (e, i) {
+            return '<circle cx="' + xAt(i).toFixed(1) + '" cy="' + yAt(e[key]).toFixed(1) + '" r="2.1" fill="' + color + '" />';
+          }).join("");
+          return '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />' + dots;
+        };
+        const first = entries[0];
+        const last = entries[entries.length - 1];
+        const labels =
+          '<text x="' + padL + '" y="' + (H - 5) + '" font-size="7.5" fill="#9a8875">' + escapeHtml(formatMonthDayLabel(first.date)) + '</text>' +
+          (entries.length > 1 ? '<text x="' + (W - padR) + '" y="' + (H - 5) + '" text-anchor="end" font-size="7.5" fill="#9a8875">' + escapeHtml(formatMonthDayLabel(last.date)) + '</text>' : '');
+        return '<svg class="bp-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 14일 혈압 추이">' +
+          grid + line("sys", "#d9534f") + line("dia", "#4a7fb5") + labels + '</svg>';
+      }
+
+      function bpSummaryHtml(entries) {
+        if (!entries.length) return '<div class="bp-empty">최근 14일 기록이 없어요. 아침·저녁 수축기·이완기를 적으면 추이가 그려집니다.</div>';
+        let hi = entries[0], lo = entries[0], sumSys = 0, sumDia = 0;
+        entries.forEach(function (e) {
+          if (e.sys > hi.sys) hi = e;
+          if (e.sys < lo.sys) lo = e;
+          sumSys += e.sys; sumDia += e.dia;
+        });
+        const avgSys = Math.round(sumSys / entries.length);
+        const avgDia = Math.round(sumDia / entries.length);
+        return '<div class="bp-summary">' +
+          '<span class="bp-stat">최고 ' + hi.sys + '/' + hi.dia + '</span>' +
+          '<span class="bp-stat">최저 ' + lo.sys + '/' + lo.dia + '</span>' +
+          '<span class="bp-stat">평균 ' + avgSys + '/' + avgDia + '</span>' +
+          '<span class="bp-stat">최근 14일 ' + entries.length + '회</span>' +
+        '</div>';
+      }
+
+      function snapshotBpDraft() {
+        const s = document.getElementById("bpSysInput");
+        const d = document.getElementById("bpDiaInput");
+        const p = document.getElementById("bpPulseInput");
+        if (s) bpDraft.sys = s.value;
+        if (d) bpDraft.dia = d.value;
+        if (p) bpDraft.pulse = p.value;
+      }
+
+      function buildBpCardHtml() {
+        const recent = bpRecentEntries(14);
+        const chart = buildBpChartSvg(recent);
+        return (
+          '<div class="bp-card" id="bpCard">' +
+            '<div class="health-card-title">' +
+              '<span>🩺 혈압</span>' +
+              '<span class="health-title-right"><small>직접 기록</small></span>' +
+            '</div>' +
+            '<div class="bp-slot-toggle" role="group" aria-label="측정 시간대">' +
+              '<button type="button" class="bp-slot-btn' + (bpSlot === "morning" ? " is-active" : "") + '" data-bp-slot="morning">아침</button>' +
+              '<button type="button" class="bp-slot-btn' + (bpSlot === "evening" ? " is-active" : "") + '" data-bp-slot="evening">저녁</button>' +
+            '</div>' +
+            '<form class="bp-form" id="bpForm" novalidate>' +
+              '<div class="bp-field"><label for="bpSysInput">수축기</label>' +
+                '<input type="number" id="bpSysInput" inputmode="numeric" min="40" max="300" step="1" value="' + escapeHtml(bpDraft.sys) + '" autocomplete="off" /></div>' +
+              '<div class="bp-field"><label for="bpDiaInput">이완기</label>' +
+                '<input type="number" id="bpDiaInput" inputmode="numeric" min="20" max="250" step="1" value="' + escapeHtml(bpDraft.dia) + '" autocomplete="off" /></div>' +
+              '<div class="bp-field"><label for="bpPulseInput">맥박</label>' +
+                '<input type="number" id="bpPulseInput" inputmode="numeric" min="20" max="250" step="1" value="' + escapeHtml(bpDraft.pulse) + '" autocomplete="off" /></div>' +
+              '<div class="bp-actions">' +
+                '<span class="health-form-msg" id="bpFormMsg" role="status"></span>' +
+                '<button type="submit" class="health-save-btn" id="btnBpSave">저장</button>' +
+              '</div>' +
+            '</form>' +
+            (chart ? '<div class="bp-chart-wrap">' + chart +
+              '<div class="bp-legend"><span><span class="dot" style="background:#d9534f;"></span>수축기</span><span><span class="dot" style="background:#4a7fb5;"></span>이완기</span></div></div>' : '') +
+            bpSummaryHtml(recent) +
+            '<div class="health-foot">🩺 기록만 보관·표시합니다(의학적 판단은 하지 않아요). 같은 날짜·시간대는 다시 적으면 덮어씁니다.</div>' +
+          '</div>'
+        );
+      }
+
+      function setBpFormMessage(text, kind) {
+        const el = document.getElementById("bpFormMsg");
+        if (!el) return;
+        el.textContent = text || "";
+        el.className = "health-form-msg" + (kind ? " is-" + kind : "");
+      }
+
+      async function submitBpForm() {
+        if (bpSaving) return;
+        const sysEl = document.getElementById("bpSysInput");
+        const diaEl = document.getElementById("bpDiaInput");
+        const pulseEl = document.getElementById("bpPulseInput");
+        const sysRes = parseHealthInput(sysEl ? sysEl.value : "", "수축기", 40, 300, false);
+        const diaRes = parseHealthInput(diaEl ? diaEl.value : "", "이완기", 20, 250, false);
+        const pulseRes = parseHealthInput(pulseEl ? pulseEl.value : "", "맥박", 20, 250, false);
+        const firstErr = [sysRes, diaRes, pulseRes].filter(function (r) { return !!r.error; })[0];
+        if (firstErr) {
+          setBpFormMessage(firstErr.error, "error");
+          return;
+        }
+        if (sysRes.empty || diaRes.empty) {
+          setBpFormMessage("수축기·이완기를 입력해 주세요.", "error");
+          return;
+        }
+        if (sysRes.value <= diaRes.value) {
+          setBpFormMessage("수축기가 이완기보다 큰 값이어야 해요.", "error");
+          return;
+        }
+        const entry = {
+          date: getTodayLocalISO(),
+          slot: bpSlot,
+          sys: sysRes.value,
+          dia: diaRes.value,
+          pulse: pulseRes.empty ? null : pulseRes.value
+        };
+        const url = String(appData.gasUrl || "").trim();
+        const key = String(appData.gasKey || "").trim();
+        const configured = !!(url && key);
+        bpSaving = true;
+        const saveBtn = document.getElementById("btnBpSave");
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "저장 중…"; }
+        setBpFormMessage("저장 중…", "");
+        let savedRemote = false;
+        if (configured) {
+          try {
+            const res = await fetch(url, {
+              method: "POST",
+              redirect: "follow",
+              cache: "no-store",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ key: key, action: "save_health", bp: [entry] })
+            });
+            if (res.ok) {
+              let data = null;
+              try { data = await res.json(); } catch (e) { data = null; }
+              if (data && data.ok === true && Array.isArray(data.bp)) {
+                appData.bp = mergeBpLists(appData.bp, data.bp);
+                savedRemote = true;
+              }
+            }
+          } catch (e) { savedRemote = false; }
+        }
+        if (!savedRemote) {
+          appData.bp = mergeBpLists([entry], appData.bp);
+        }
+        saveStateData();
+        bpSaving = false;
+        bpDraft.sys = ""; bpDraft.dia = ""; bpDraft.pulse = "";
+        renderRightPanel();
+        if (savedRemote) {
+          showToast("🩺 혈압을 기록했어요");
+        } else if (!configured) {
+          showToast("💾 이 기기에 혈압을 저장했어요 · ⚙️ 연동하면 서버에도 보관됩니다");
+        } else {
+          showToast("⚠️ 서버 저장 실패 · 이 기기에만 저장했어요");
+        }
+      }
+
+      // 위 기능 카드들의 버튼·폼 연결 (renderRightPanel 끝에서 매번 다시 연결)
+      function bindFeaturePanels() {
+        const btnToggle = document.getElementById("btnToggleDeadlineForm");
+        if (btnToggle) {
+          btnToggle.addEventListener("click", function () {
+            deadlineFormOpen = !deadlineFormOpen;
+            renderRightPanel();
+            if (deadlineFormOpen) {
+              const inp = document.getElementById("deadlineTitleInput");
+              if (inp) inp.focus();
+            }
+          });
+        }
+        const radarForm = document.getElementById("deadlineAddForm");
+        if (radarForm) {
+          radarForm.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            const dateEl = document.getElementById("deadlineDateInput");
+            const titleEl = document.getElementById("deadlineTitleInput");
+            const dateVal = (dateEl ? dateEl.value : "").trim();
+            const titleVal = (titleEl ? titleEl.value : "").trim();
+            if (!dateVal || !titleVal) {
+              showToast("⏳ 날짜와 마감 내용을 모두 입력해 주세요.");
+              return;
+            }
+            if (!Array.isArray(appData.deadlines)) appData.deadlines = [];
+            appData.deadlines.push({
+              id: "m-" + Date.now(),
+              title: titleVal,
+              date: dateVal,
+              source: "manual"
+            });
+            saveStateData();
+            deadlineFormOpen = false;
+            renderRightPanel();
+            showToast("⏳ 마감을 추가했어요");
+          });
+        }
+        document.querySelectorAll("[data-del-deadline]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = btn.getAttribute("data-del-deadline");
+            if (!Array.isArray(appData.deadlines)) return;
+            appData.deadlines = appData.deadlines.filter(function (d) { return String(d.id || "") !== String(id); });
+            saveStateData();
+            renderRightPanel();
+          });
+        });
+        document.querySelectorAll("[data-bp-slot]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            bpSlot = btn.getAttribute("data-bp-slot") === "evening" ? "evening" : "morning";
+            renderRightPanel();
+          });
+        });
+        const bpForm = document.getElementById("bpForm");
+        if (bpForm) {
+          bpForm.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            submitBpForm();
+          });
+        }
+        ["bpSysInput", "bpDiaInput", "bpPulseInput"].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener("input", function () {
+            snapshotBpDraft();
+          });
+        });
       }
 
       // === Character Sprites (GIF 애니메이션 → 스프라이트 시트) ===
@@ -5857,6 +6943,7 @@
         const infoCard = document.getElementById("zoneInfoCard");
         // 자동 동기화로 다시 그리기 전에, 입력 중인 ✏️ 기록 값을 보관한다.
         snapshotHealthDraft();
+        snapshotBpDraft();
 
         let summaryHtml = "";
         if (zk === "hq") {
@@ -5925,6 +7012,8 @@
               '<div class="briefing-row"><span class="briefing-label">💡 Keep 메모</span><strong>' + escapeHtml((appData.keepItems && appData.keepItems[0]) || "메모 대기 중") + '</strong></div>' +
               '<div style="font-size:12px; color:var(--muted);">마지막 동기화: ' + escapeHtml(appData.lastSyncText) + ' · 캐릭터를 클릭하면 오늘 브리핑을 말해줘요!</div>' +
             '</div>';
+          // ⏳ 마감 레이더는 회의실 패널 맨 위, 🎂 기념일 보드는 맨 아래에 붙인다.
+          summaryHtml = buildDeadlineRadarHtml() + summaryHtml;
         } else if (zk === "gmail") {
           const gList = Array.isArray(appData.gmailItems) ? appData.gmailItems : [];
           const gmailRowsHtml = gList.length === 0
@@ -6024,6 +7113,7 @@
               '</div>';
           }
           // 💚 포모도로 타이머 아래에 오늘의 건강(iPhone 건강) 카드
+          // 🩺 그 아래에 혈압 기록 카드를 붙인다.
           summaryHtml = pomodoroHtml + buildHealthCardHtml();
         }
 
@@ -6236,6 +7326,11 @@
             });
           });
         }
+
+        // 🌍 출장 모드 · ✈️ 마일리지 · ⏳🩺🎂 카드 버튼 연결
+        renderTravelCard();
+        renderMileageCard();
+        bindFeaturePanels();
       }
 
       // 401: 토큰 만료 → 조용한 재발급 1회 시도, 실패하면 재연결을 분명히 알린다.
@@ -6368,8 +7463,7 @@
             }
           }
 
-          // 💚 iPhone 건강(걸음수·자전거·수면) — health 객체가 오면 캐시(localStorage)에 보관한다.
-          //    응답에 health 가 없으면 기존 캐시를 그대로 유지하고, 구버전 배포가 cyclingKm 을
+          // 💚 iPhone 건강(걸음수·자전거·수면) — health 객체가 오면 캐시(localStorage)에 보관한다.          //    응답에 health 가 없으면 기존 캐시를 그대로 유지하고, 구버전 배포가 cyclingKm 을
           //    모르고 보낸 오늘 기록이면 이 기기에 남아 있는 오늘 자전거 거리를 살린다.
           if (data.health && typeof data.health === "object") {
             const incoming = data.health;
@@ -6385,9 +7479,15 @@
           appData.lastSyncText = pad2(nowGas.getHours()) + ":" + pad2(nowGas.getMinutes());
           lastGoogleSyncAt = Date.now();
           needsReauth = false;
+          // 🩺 혈압 기록(버전 12~ 서버) — 받아오면 이 브라우저 기록과 합친다(서버 우선).
+          if (Array.isArray(data.bp)) {
+            appData.bp = mergeBpLists(appData.bp, data.bp);
+          }
           saveStateData();
           renderRightPanel();
           if (!silent) showToast("✅ Apps Script 동기화 완료!");
+          // ⏳ 마감 레이더·🎂 기념일 보드용 60일 일정도 함께 상신한다(1시간 캐시).
+          refreshEvents60();
           return true;
         } catch (err) {
           // 네트워크 단절·JSON 파싱 실패도 조용한 동기화에서 화면에 남깁니다.
@@ -6396,6 +7496,51 @@
           renderRightPanel();
           if (!silent) showToast("⚠️ Apps Script 연결 실패 · 웹앱 URL과 배포 권한(모든 사용자)을 확인해 주세요.");
           return false;
+        }
+      }
+
+      // ⏳ 마감 레이더·🎂 기념일 보드용 — 앞으로 60일 일정(events60)을 1시간에 한 번 받아 둔다.
+      let events60Fetching = false;
+      async function refreshEvents60(force) {
+        const url = String(appData.gasUrl || "").trim();
+        const key = String(appData.gasKey || "").trim();
+        if (!url || !key) return false;
+        if (events60Fetching) return false;
+        const at = Number(appData.events60At || 0);
+        if (!force && at && Date.now() - at < 60 * 60 * 1000) return false;
+        events60Fetching = true;
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            redirect: "follow",
+            cache: "no-store",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ key: key, action: "events60" })
+          });
+          if (!res.ok) return false;
+          let data = null;
+          try { data = await res.json(); } catch (e) { data = null; }
+          if (!data || data.ok !== true || !Array.isArray(data.events)) return false;
+          appData.events60 = data.events.map(function (ev) {
+            if (!ev || typeof ev !== "object") return null;
+            return {
+              id: String(ev.id || ""),
+              title: String(ev.title || ""),
+              start: String(ev.start || ""),
+              end: String(ev.end || ""),
+              location: String(ev.location || ""),
+              allDay: ev.allDay === true,
+              recurring: ev.recurring === true
+            };
+          }).filter(function (ev) { return !!ev && !!ev.title; });
+          appData.events60At = Date.now();
+          saveStateData();
+          renderRightPanel();
+          return true;
+        } catch (e) {
+          return false;
+        } finally {
+          events60Fetching = false;
         }
       }
 
@@ -7084,6 +8229,8 @@
         if ((appData.gasUrl && appData.gasKey) || accessToken) {
           triggerSync({ silent: true });
         }
+        // ⏳ 마감 레이더·🎂 기념일 보드용 60일 일정(1시간 캐시)
+        if (appData.gasUrl && appData.gasKey) refreshEvents60();
         actors[0].gx = startA.gx;
         actors[0].gy = startA.gy;
         actors[1].gx = startB.gx;
