@@ -490,6 +490,8 @@
       color: var(--muted);
       line-height: 1.45;
       letter-spacing: -0.2px;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
     }
     .health-foot b { color: var(--wood); font-weight: 800; }
 
@@ -2323,14 +2325,30 @@
       }
 
       // ============================================================
-      //  💚 오늘의 건강 (Google Health · 핏빗 에어) — 걸음수·운동(분)·수면 표시
+      //  💚 오늘의 건강 (Google Health · 가민 커넥트) — 걸음수·운동·수면
       //   · Apps Script `all` 응답의 health 객체를 그대로 받아 쓴다.
-      //     { date:'YYYY-MM-DD', steps:Number, exerciseMinutes:Number(오늘 운동 분),
-      //       exerciseText:String(예: "골프 1시간 32분"), sleepHours:Number(소수 시간),
-      //       cyclingKm:Number(자전거 km·보조), activeEnergy:Number,
-      //       source:'google-health', syncedAt:'ISO', updatedAt:'ISO' }
-      //   · 숫자가 문자열("1,234", "92분", "7시간 12분")로 와도 깔끔히 포맷한다.
+      //     { date, steps, exerciseMinutes, exerciseText, sleepHours, cyclingKm(옛 필드),
+      //       cycling:{date,km,minutes,rides,source,syncedAt,items:[{start,minutes,meters,source}]},
+      //       running:{date,km,minutes,sessions,source,items:[...]},
+      //       sessions:[{kind,start,minutes,meters,source,name}],
+      //       source:'google-health', syncedAt, updatedAt }
+      //   · 같은 라이딩을 기기·앱이 각각 기록하면 Google Health 가 세션을 여러 개 돌려준다
+      //     (예: 자전거 58분 · 1시간 58분 · 1시간 5분 = 같은 라이딩 1건).
+      //     dedupeHealthSessions 가 겹치는 세션을 한 건으로 접는다 — Apps Script 와 같은 규칙.
+      //   · 거리는 항상 '미터'로 다루고, 화면 표기는 formatDistanceMeters 한 곳에서만 바꾼다.
       // ============================================================
+
+      /** 활동 세션 병합 규칙 — Apps Script(secretariat-apps-script.gs)의 HEALTH_DEDUPE 와 반드시 같은 값 */
+      const HEALTH_DEDUPE = {
+        gapMinutes: 10,        // 두 세션이 10분 이내로 붙어 있으면 같은 활동 후보
+        overlapRatio: 0.5,     // 짧은 세션의 절반 이상이 겹치면 후보
+        containRatio: 0.9,     // 한 세션이 다른 세션 안에 거의 들어 있으면 같은 활동
+        durationRatio: 0.45,   // 길이 차이가 45% 이내
+        distanceRatio: 0.45    // 거리 차이가 45% 이내
+      };
+      /** 대표 기록의 출처 우선순위(작을수록 우선): 가민 > 직접 입력 > Google Health */
+      const HEALTH_SOURCE_RANK = { garmin: 0, manual: 1, "google-health": 2 };
+
       // ✏️ 기록 폼 상태 — 60초 자동 동기화가 패널을 다시 그려도 입력 중인 값이 날아가지 않게 보관
       let healthFormOpen = false;
       let healthSaving = false;
@@ -2366,9 +2384,26 @@
         return Math.round(n).toLocaleString("ko-KR") + " 보";
       }
 
-      // 자전거 운행거리 — 오늘 라딩이 없거나 기록이 없으면 '0 km'.
-      //  · 소수 1자리까지, 정수면 '.0' 없이 표시한다(12.4 km / 37 km / 0 km)
-      //  · 단축어가 "12.4 km"처럼 단위를 붙여 보내도 숫자로 읽는다.
+      /**
+       * 거리 표기 — 미터를 km/m 로 바꾸는 유일한 자리.
+       *   36,040 m → "36.04 km" · 850 m → "850 m" · 123,456 m → "123 km"
+       *   (1 km 이상은 소수 2자리까지, 100 km 이상은 정수, 1 km 미만은 미터)
+       *   · 예전 버그: Google Health 의 distanceMillimeters(밀리미터)를 /1000 한 '미터' 값을
+       *     km 로 그대로 써서 "36040.2 km" 로 보였다. 거리는 반드시 미터로 받아 여기서만 바꾼다.
+       */
+      function formatDistanceMeters(meters) {
+        const m = healthNum(meters);
+        if (m === null || m < 0) return "";
+        if (m === 0) return "0 km";
+        if (m < 1000) return Math.round(m).toLocaleString("ko-KR") + " m";
+        const km = m / 1000;
+        if (km >= 100) return Math.round(km).toLocaleString("ko-KR") + " km";
+        let s = km.toFixed(2);
+        if (s.slice(-1) === "0") s = s.slice(0, -1);   // 36.00 → 36.0
+        return s + " km";
+      }
+
+      /** 옛 필드 cyclingKm(km) 읽기 — 단축어가 "12.4 km" 처럼 단위를 붙여 보내도 숫자로 읽는다. */
       function cyclingNum(v) {
         if (v === null || v === undefined) return null;
         if (typeof v === "number") return isFinite(v) ? v : null;
@@ -2377,13 +2412,6 @@
         if (!s) return null;
         const n = Number(s);
         return isFinite(n) ? n : null;
-      }
-
-      function formatCyclingText(h) {
-        const km = cyclingNum(h && h.cyclingKm);
-        if (km === null || km < 0) return "0 km";
-        const rounded = Math.round(km * 10) / 10;
-        return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)) + " km";
       }
 
       // 오늘 운동 시간(분) — "92분"·"92"·"1시간 32분" 모두 분으로 읽는다.
@@ -2398,15 +2426,20 @@
         return m ? Number(m[1]) : null;
       }
 
-      function formatExerciseText(h) {
-        const m = exerciseNum(h && h.exerciseMinutes);
-        if (m === null) return "-";
-        const mins = Math.round(m);
+      /** 분 → "1시간 58분" */
+      function formatMinutesText(minutes) {
+        const mins = Math.round(Number(minutes) || 0);
         if (mins <= 0) return "0분";
         const hh = Math.floor(mins / 60);
         const mm = mins % 60;
         if (!hh) return mm + "분";
         return hh + "시간" + (mm ? " " + mm + "분" : "");
+      }
+
+      function formatExerciseText(h) {
+        const m = exerciseNum(h && h.exerciseMinutes);
+        if (m === null) return "-";
+        return formatMinutesText(m);
       }
 
       function formatSleepText(h) {
@@ -2463,8 +2496,248 @@
         return h;
       }
 
+      /* ---- 활동 세션(자전거·조깅) — 표준화·중복 병합·집계 ---------------- */
+
+      function healthKindOf(name, type) {
+        const t = String(type || "").toUpperCase();
+        const n = String(name || "");
+        if (t.indexOf("BIKING") >= 0 || t.indexOf("CYCLING") >= 0 || t.indexOf("SPINNING") >= 0 ||
+            t.indexOf("VIRTUAL_RIDE") >= 0 || /자전거|사이클|라이딩/.test(n)) return "cycling";
+        if (t.indexOf("RUNNING") >= 0 || t.indexOf("JOGGING") >= 0 || /러닝|달리기|조깅/.test(n)) return "running";
+        if (t.indexOf("WALK") >= 0 || /걷기|걸기|산책|워킹/.test(n)) return "walking";
+        return "other";
+      }
+
+      function healthNormSource(src) {
+        const v = String(src || "").toLowerCase();
+        if (!v) return "";
+        if (v.indexOf("garmin") >= 0) return "garmin";
+        if (v.indexOf("manual") >= 0 || v.indexOf("직접") >= 0) return "manual";
+        if (v.indexOf("google") >= 0 || v.indexOf("fitbit") >= 0 || v.indexOf("health") >= 0) return "google-health";
+        return v;
+      }
+
+      function healthSourceRank(src) {
+        const r = HEALTH_SOURCE_RANK[healthNormSource(src)];
+        return r === undefined ? 9 : r;
+      }
+
+      function healthSourceLabel(src) {
+        const s = healthNormSource(src);
+        if (s === "garmin") return "가민";
+        if (s === "manual") return "직접 입력";
+        if (s === "google-health") return "Google Health";
+        return "";
+      }
+
+      function normalizeHealthSession(raw) {
+        const x = raw || {};
+        const name = String(x.name || "").trim();
+        const given = String(x.kind || "");
+        const kind = (given === "cycling" || given === "running" || given === "walking" || given === "other")
+          ? given : healthKindOf(name, x.type);
+        const minutes = healthNum(x.minutes);
+        let meters = null;
+        if (x.meters !== null && x.meters !== undefined) meters = healthNum(x.meters);
+        else if (x.km !== null && x.km !== undefined) {
+          const km = healthNum(x.km);
+          meters = km === null ? null : km * 1000;
+        }
+        // 이미 정리된 세션(startMs 만 있는)을 다시 정리해도 시각이 사라지지 않게 한다.
+        let startMs = null;
+        if (typeof x.startMs === "number" && isFinite(x.startMs)) startMs = x.startMs;
+        else if (x.start) {
+          const t = new Date(x.start).getTime();
+          if (!isNaN(t)) startMs = t;
+        }
+        return {
+          kind: kind,
+          name: name,
+          minutes: (minutes === null || minutes < 0) ? 0 : Math.round(minutes * 10) / 10,
+          meters: (meters === null || meters < 0) ? null : Math.round(meters),
+          startMs: startMs,
+          source: healthNormSource(x.source)
+        };
+      }
+
+      /** 건강 기록에서 활동 세션 목록을 뽑는다(새 sessions · 저장된 cycling/running · 옛 exerciseNames). */
+      function healthSessionList(h) {
+        const rows = [];
+        if (h && Array.isArray(h.sessions)) {
+          h.sessions.forEach(function (x) { rows.push(normalizeHealthSession(x)); });
+        }
+        ["cycling", "running"].forEach(function (kind) {
+          const g = h && h[kind];
+          if (!g || typeof g !== "object") return;
+          let items = Array.isArray(g.items) ? g.items.slice() : [];
+          if (!items.length && ((g.minutes !== null && g.minutes !== undefined) ||
+              (g.km !== null && g.km !== undefined) || (g.meters !== null && g.meters !== undefined))) {
+            items = [{ start: g.start, minutes: g.minutes, km: g.km, meters: g.meters, source: g.source }];
+          }
+          items.forEach(function (x) {
+            rows.push(normalizeHealthSession(Object.assign({}, x, { kind: kind })));
+          });
+        });
+        if (!rows.length && h && Array.isArray(h.exerciseNames)) {
+          h.exerciseNames.forEach(function (n) {
+            rows.push(normalizeHealthSession({ name: n.name, minutes: n.minutes, source: "google-health" }));
+          });
+        }
+        return rows;
+      }
+
+      /** 두 세션이 같은 활동인지 — Apps Script sameActivity_ 와 같은 규칙 */
+      function sameHealthActivity(a, b) {
+        if (!a || !b || a.kind !== b.kind) return false;
+        if (a.startMs !== null && b.startMs !== null) {
+          const aEnd = a.startMs + a.minutes * 60000;
+          const bEnd = b.startMs + b.minutes * 60000;
+          const gapMs = HEALTH_DEDUPE.gapMinutes * 60000;
+          const overlap = Math.min(aEnd, bEnd) - Math.max(a.startMs, b.startMs);
+          const shorter = Math.max(1, Math.min(aEnd - a.startMs, bEnd - b.startMs));
+          const ratio = overlap / shorter;
+          const touching = Math.abs(b.startMs - aEnd) <= gapMs || Math.abs(a.startMs - bEnd) <= gapMs ||
+            (a.startMs <= bEnd && b.startMs <= aEnd);
+          if (!touching) return false;
+          if (a.meters !== null && b.meters !== null) {
+            const maxM = Math.max(a.meters, b.meters) || 1;
+            if (Math.abs(a.meters - b.meters) / maxM > HEALTH_DEDUPE.distanceRatio) return false;
+          }
+          // 같은 종류의 운동을 한 사람이 동시에 두 개 할 수는 없다 — 시간이 조금이라도 겹치는데
+          // 둘 중 하나에 거리 기록이 없으면 같은 활동을 반쪽만 기록한 것으로 본다.
+          if (overlap > 0 && (a.meters === null || b.meters === null)) return true;
+          if (ratio >= HEALTH_DEDUPE.containRatio) return true;
+          if (ratio < HEALTH_DEDUPE.overlapRatio) return false;
+          const maxMin = Math.max(a.minutes, b.minutes) || 1;
+          return Math.abs(a.minutes - b.minutes) / maxMin <= HEALTH_DEDUPE.durationRatio;
+        }
+        const maxMin = Math.max(a.minutes, b.minutes) || 1;
+        if (a.minutes > 0 && b.minutes > 0 && Math.abs(a.minutes - b.minutes) / maxMin > 0.1) return false;
+        if (a.meters !== null && b.meters !== null) {
+          const maxM = Math.max(a.meters, b.meters) || 1;
+          if (Math.abs(a.meters - b.meters) / maxM > 0.1) return false;
+        }
+        return (a.minutes > 0 || a.meters !== null);
+      }
+
+      /** 세션 목록에서 같은 활동을 한 건으로 접는다(대표값 = 가장 긴 시간·가장 큰 거리, 출처 가민 우선). */
+      function dedupeHealthSessions(list) {
+        const rows = (Array.isArray(list) ? list : []).map(normalizeHealthSession)
+          .filter(function (x) { return x.minutes > 0 || (x.meters !== null && x.meters > 0); });
+        const groups = [];
+        rows.forEach(function (x) {
+          for (let i = 0; i < groups.length; i++) {
+            for (let j = 0; j < groups[i].length; j++) {
+              if (sameHealthActivity(groups[i][j], x)) { groups[i].push(x); return; }
+            }
+          }
+          groups.push([x]);
+        });
+        return groups.map(function (g) {
+          let minutes = 0, meters = null, source = "", rank = 99, earliest = null, name = "";
+          g.forEach(function (x) {
+            if (x.minutes > minutes) minutes = x.minutes;
+            if (x.meters !== null && (meters === null || x.meters > meters)) meters = x.meters;
+            if (x.startMs !== null && (earliest === null || x.startMs < earliest)) earliest = x.startMs;
+            if (x.source && healthSourceRank(x.source) < rank) { rank = healthSourceRank(x.source); source = x.source; }
+            if (!name && x.name) name = x.name;
+          });
+          return {
+            kind: g[0].kind,
+            name: name,
+            minutes: Math.round(minutes * 10) / 10,
+            meters: meters,
+            startMs: earliest,
+            source: source || g[0].source || "",
+            merged: g.length
+          };
+        }).sort(function (a, b) {
+          const at = (a.startMs === null) ? Number.MAX_SAFE_INTEGER : a.startMs;
+          const bt = (b.startMs === null) ? Number.MAX_SAFE_INTEGER : b.startMs;
+          return at - bt;
+        });
+      }
+
+      /** 세션 목록 → 종류별 집계(자전거·조깅·기타) + 중복 제거 후 운동 시간 */
+      function summarizeHealthSessions(list) {
+        const sessions = dedupeHealthSessions(list);
+        const out = { sessions: sessions, cycling: null, running: null, others: [], walking: null, exerciseMinutes: 0 };
+        sessions.forEach(function (x) {
+          if (x.kind === "walking") {
+            // 걷기는 걸음수로 이미 잡히므로 운동 합계에서는 빼고, 길게 잡힌 날만 따로 보여 준다.
+            out.walking = out.walking || { minutes: 0, count: 0 };
+            out.walking.minutes += x.minutes || 0;
+            out.walking.count += 1;
+            return;
+          }
+          out.exerciseMinutes += x.minutes || 0;
+          if (x.kind === "cycling" || x.kind === "running") {
+            const key = x.kind;
+            if (!out[key]) {
+              out[key] = { km: null, meters: 0, hasDistance: false, minutes: 0, count: 0, source: "", items: [] };
+            }
+            const g = out[key];
+            g.count += 1;
+            g.minutes += x.minutes || 0;
+            if (x.meters !== null) { g.meters += x.meters; g.hasDistance = true; }
+            if (!g.source || healthSourceRank(x.source) < healthSourceRank(g.source)) g.source = x.source || g.source;
+            g.items.push(x);
+          } else {
+            const label = x.name || "운동";
+            let g = null;
+            out.others.forEach(function (o) { if (o.name === label) g = o; });
+            if (!g) {
+              g = { name: label, minutes: 0, count: 0, kind: "other" };
+              out.others.push(g);
+            }
+            g.minutes += x.minutes || 0;
+            g.count += 1;
+          }
+        });
+        ["cycling", "running"].forEach(function (k) {
+          const g = out[k];
+          if (!g) return;
+          g.km = g.hasDistance ? Math.round((g.meters / 1000) * 100) / 100 : null;
+          g.minutes = Math.round(g.minutes);
+        });
+        out.exerciseMinutes = Math.round(out.exerciseMinutes);
+        return out;
+      }
+
+      /** 활동 이름·종류 → 이모지 (골프 ⛳ · 등산 🥾 · 수영 🏊 · 테니스 🎾 · 걷기 🚶) */
+      function healthActivityIcon(name, kind) {
+        const n = String(name || "");
+        if (kind === "cycling") return "🚴";
+        if (kind === "running") return "🏃";
+        if (kind === "walking") return "🚶";
+        if (/골프|golf/i.test(n)) return "⛳";
+        if (/등산|하이킹|hiking/i.test(n)) return "🥾";
+        if (/수영|swim/i.test(n)) return "🏊";
+        if (/테니스|tennis/i.test(n)) return "🎾";
+        if (/요가|yoga/i.test(n)) return "🧘";
+        if (/근력|웨이트|weight/i.test(n)) return "🏋️";
+        if (/자전거|사이클|라이딩|bike|cycl/i.test(n)) return "🚴";
+        if (/러닝|달리기|조깅|run|jog/i.test(n)) return "🏃";
+        return "🏃";
+      }
+
+      /** "자전거 1시간 58분 · 36.04 km (가민)" — 횟수는 2회 이상일 때만 앞에 붙인다. */
+      function formatActivityLine(label, group, unit) {
+        const parts = [];
+        if (!group) return "";
+        if (group.count > 1) parts.push(group.count + unit);
+        parts.push(formatMinutesText(group.minutes));
+        if (group.hasDistance && group.meters > 0) parts.push(formatDistanceMeters(group.meters));
+        let line = label + " " + parts.join(" · ");
+        const src = healthSourceLabel(group.source);
+        if (src && src !== "Google Health") line += " (" + src + ")";
+        return line;
+      }
+
       function hasHealthData(h) {
         if (!h || typeof h !== "object") return false;
+        if (h.cycling || h.running) return true;
+        if (Array.isArray(h.sessions) && h.sessions.length > 0) return true;
         return healthNum(h.steps) !== null || exerciseNum(h.exerciseMinutes) !== null ||
           cyclingNum(h.cyclingKm) !== null ||
           healthNum(h.workoutMinutes) !== null || healthNum(h.activeEnergy) !== null ||
@@ -2472,18 +2745,58 @@
           (typeof h.sleepHours === "string" && h.sleepHours.trim() !== "");
       }
 
-      function formatHealthFoot(h) {
+      /** 오늘의 건강 카드 값 — 운동 칸은 중복 제거 후 총 시간, 아래 줄은 활동별 한 번씩 */
+      function healthCardModel(h) {
+        const sum = summarizeHealthSessions(healthSessionList(h));
+        const manual = (h && Array.isArray(h.manualFields)) ? h.manualFields : [];
+        const hasSessions = sum.sessions.length > 0;
+        let exerciseText = "-";
+        if (manual.indexOf("exerciseMinutes") >= 0) {
+          exerciseText = formatExerciseText(h);
+        } else if (hasSessions) {
+          exerciseText = formatMinutesText(sum.exerciseMinutes);
+        } else {
+          exerciseText = formatExerciseText(h);
+        }
+        return {
+          sum: sum,
+          stepsText: formatStepsText(h),
+          exerciseText: exerciseText,
+          sleepText: formatSleepText(h),
+          hasData: hasHealthData(h)
+        };
+      }
+
+      /** 카드 아래 한 줄 설명 — 활동별 내역(중복 없이) + 동기화 시각 */
+      function formatHealthFoot(h, model) {
         if (h && h.localOnly) {
           return "💾 이 브라우저에만 저장된 기록이에요 · ⚙️ 연동 설정에서 웹앱을 연결하면 서버에도 보관돼요.";
         }
-        if (!hasHealthData(h)) {
-          return "💚 Google Health(핏빗 에어)의 오늘 걸음수·운동·수면이 자동으로 표시돼요. ✏️ 기록으로 직접 넣을 수도 있어요.";
-        }
+        const sum = (model && model.sum) || summarizeHealthSessions(healthSessionList(h));
         const parts = [];
-        const exText = (h && typeof h.exerciseText === "string") ? h.exerciseText.trim() : "";
-        if (exText) parts.push("🏃 오늘 " + exText);
-        const km = cyclingNum(h && h.cyclingKm);
-        if (km !== null && km > 0) parts.push("🚴 " + formatCyclingText(h));
+        if (sum.sessions.length === 0) {
+          // 옛 응답(exerciseNames·exerciseText 없이 운동명 문자열만) — 그대로 한 줄로 보여 준다.
+          const exText = (h && typeof h.exerciseText === "string") ? h.exerciseText.trim() : "";
+          if (exText) parts.push("🏃 오늘 " + exText);
+        } else {
+          if (sum.cycling) parts.push("🚴 " + formatActivityLine("자전거", sum.cycling, "회"));
+          if (sum.running) parts.push("🏃 " + formatActivityLine("조깅", sum.running, "회"));
+          sum.others.forEach(function (x) {
+            const line = (x.count > 1 ? x.count + "회 · " : "") + formatMinutesText(x.minutes);
+            parts.push(healthActivityIcon(x.name, "other") + " " + (x.name || "운동") + " " + line);
+          });
+          // 걷기는 걸음수와 겹치므로 합계에서 빼고, 30분 이상 길게 잡힌 날만 표시한다.
+          if (sum.walking && sum.walking.minutes >= 30) {
+            parts.push("🚶 걷기 " + formatMinutesText(sum.walking.minutes));
+          }
+        }
+        // 예전 기록(cyclingKm 만 있는 응답·단축어 저장값)도 자전거 줄로 보여 준다.
+        if (!sum.cycling) {
+          const legacyKm = cyclingNum(h && h.cyclingKm);
+          if (legacyKm !== null && legacyKm > 0 && legacyKm < 500) {
+            parts.push("🚴 자전거 " + formatDistanceMeters(legacyKm * 1000));
+          }
+        }
         let syncText = "";
         if (h && h.syncedAt) {
           const t = new Date(h.syncedAt);
@@ -2506,26 +2819,36 @@
           if (dateText || timeText) syncText = "마지막 기록: " + (dateText || "오늘") + (timeText ? " (" + timeText + " 반영)" : "");
         }
         if (syncText) parts.push(syncText);
-        return parts.length ? parts.join(" · ") : "💚 Google Health(핏빗 에어)에서 오늘 기록을 불러왔어요.";
+        if (!parts.length) return "💚 Google Health(핏빗 에어)의 오늘 걸음수·운동·수면이 자동으로 표시돼요. ✏️ 기록으로 직접 넣을 수도 있어요.";
+        return parts.join(" · ");
       }
 
       function buildHealthCardHtml() {
         const h = (appData.health && typeof appData.health === "object") ? appData.health : null;
-        const hasData = hasHealthData(h);
-        const stepsText = hasData ? formatStepsText(h) : "- 보";
-        const exerciseText = hasData ? formatExerciseText(h) : "-";
-        const sleepText = hasData ? formatSleepText(h) : "-";
+        const model = healthCardModel(h);
+        const hasData = model.hasData;
+        const stepsText = hasData ? model.stepsText : "- 보";
+        const exerciseText = hasData ? model.exerciseText : "-";
+        const sleepText = hasData ? model.sleepText : "-";
         const emptyCls = function (txt) { return txt === "-" || txt === "- 보" ? " is-empty" : ""; };
-        const exerciseCls = exerciseNum(h && h.exerciseMinutes) === null ? " is-empty" : "";
+        const exerciseCls = exerciseNum(h && h.exerciseMinutes) === null && model.sum.exerciseMinutes <= 0 ? " is-empty" : "";
+        // 🚴 가민 동기화 배지 — 가민 자전거 기록이 오늘 카드에 쓰이면 마지막 동기화 시각을 보여 준다
+        let badge = "Google Health";
+        if (model.sum.cycling && model.sum.cycling.source === "garmin") {
+          const synced = (h && h.cycling && h.cycling.syncedAt) ? new Date(h.cycling.syncedAt) : null;
+          badge = "🚴 가민 동기화" + (synced && !isNaN(synced.getTime())
+            ? " " + pad2(synced.getHours()) + ":" + pad2(synced.getMinutes()) : "");
+        }
         const formHidden = healthFormOpen ? "" : " hidden";
         const expanded = healthFormOpen ? "true" : "false";
         return (
           '<div class="health-card" id="healthCard" data-health="' + (hasData ? "on" : "off") +
-            '" data-health-form="' + (healthFormOpen ? "open" : "closed") + '">' +
+            '" data-health-form="' + (healthFormOpen ? "open" : "closed") +
+            '" data-cycling="' + escapeHtml(model.sum.cycling ? String(model.sum.cycling.minutes) : "") + '">' +
             '<div class="health-card-title">' +
               '<span>💚 오늘의 건강</span>' +
               '<span class="health-title-right">' +
-                '<small>Google Health</small>' +
+                '<small id="healthSourceBadge">' + escapeHtml(badge) + '</small>' +
                 '<button type="button" class="health-edit-btn" id="btnHealthEdit" aria-expanded="' + expanded +
                   '" aria-controls="healthForm" title="운동·수면 직접 기록">✏️ 기록</button>' +
               '</span>' +
@@ -2536,7 +2859,7 @@
                 '<span class="h-value' + emptyCls(stepsText) + '" id="healthSteps">' + escapeHtml(stepsText) + '</span>' +
               '</div>' +
               '<div class="health-mini">' +
-                '<span class="h-icon">🏃</span><span class="h-label">운동</span>' +
+                '<span class="h-icon">💪</span><span class="h-label">운동</span>' +
                 '<span class="h-value' + exerciseCls + '" id="healthExercise">' + escapeHtml(exerciseText) + '</span>' +
               '</div>' +
               '<div class="health-mini">' +
@@ -2544,7 +2867,7 @@
                 '<span class="h-value' + emptyCls(sleepText) + '" id="healthSleep">' + escapeHtml(sleepText) + '</span>' +
               '</div>' +
             '</div>' +
-            '<div class="health-foot" id="healthFoot">' + escapeHtml(formatHealthFoot(h)) + '</div>' +
+            '<div class="health-foot" id="healthFoot">' + escapeHtml(formatHealthFoot(h, model)) + '</div>' +
             '<form class="health-form" id="healthForm" novalidate' + formHidden + '>' +
               '<div class="health-field">' +
                 '<label for="healthStepsInput"><span>🚶</span>걸음수 (보)</label>' +
@@ -2552,7 +2875,7 @@
                   ' placeholder="8,420" value="' + escapeHtml(healthDraft.steps) + '" autocomplete="off" />' +
               '</div>' +
               '<div class="health-field">' +
-                '<label for="healthExerciseInput"><span>🏃</span>운동 (분)</label>' +
+                '<label for="healthExerciseInput"><span>💪</span>운동 (분)</label>' +
                 '<input type="number" id="healthExerciseInput" inputmode="numeric" min="0" max="1440" step="1"' +
                   ' placeholder="45" value="' + escapeHtml(healthDraft.exercise) + '" autocomplete="off" />' +
               '</div>' +
@@ -2570,6 +2893,19 @@
           '</div>'
         );
       }
+
+      // 🔍 단위·집계 검증용(테스트에서 호출) — 화면에는 쓰이지 않는다.
+      window.__officeHealth = {
+        dedupe: function (list) { return dedupeHealthSessions(list); },
+        summarize: function (list) { return summarizeHealthSessions(list); },
+        formatDistance: formatDistanceMeters,
+        debugLine: function (list) {
+          const sum = summarizeHealthSessions(list);
+          if (!sum.cycling) return "";
+          return "자전거 " + sum.cycling.count + "회 · " + sum.cycling.minutes + "분 · " +
+            formatDistanceMeters(sum.cycling.meters);
+        }
+      };
 
       // ---- ✏️ 기록 폼: 열기·닫기·저장 ----------------------------------
       function setHealthFormMessage(text, kind) {
@@ -7384,14 +7720,15 @@
             }
           }
 
-          // 💚 iPhone 건강(걸음수·자전거·수면) — health 객체가 오면 캐시(localStorage)에 보관한다.          //    응답에 health 가 없으면 기존 캐시를 그대로 유지하고, 구버전 배포가 cyclingKm 을
-          //    모르고 보낸 오늘 기록이면 이 기기에 남아 있는 오늘 자전거 거리를 살린다.
+          // 💚 iPhone 건강(걸음수·자전거·수면) — health 객체가 오면 캐시(localStorage)에 보관한다.
+          //    응답에 health 가 없으면 기존 캐시를 그대로 유지하고, 구버전 배포(cycling 없음)가
+          //    오늘 기록을 보냈으면 이 기기에 남아 있는 오늘 자전거 기록을 살린다.
           if (data.health && typeof data.health === "object") {
             const incoming = data.health;
             const cachedToday = healthRecordForToday(appData.health);
-            if (cyclingNum(incoming.cyclingKm) === null && cyclingNum(cachedToday.cyclingKm) !== null &&
+            if (!incoming.cycling && cachedToday.cycling &&
                 String(incoming.date || "").slice(0, 10) === getTodayLocalISO()) {
-              incoming.cyclingKm = cyclingNum(cachedToday.cyclingKm);
+              incoming.cycling = cachedToday.cycling;
             }
             appData.health = incoming;
           }
