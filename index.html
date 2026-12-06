@@ -1141,6 +1141,78 @@
       color: var(--muted);
     }
 
+    /* ============================================================
+       🌍 출장 모드 카드 (우측 패널 상단)
+       ============================================================ */
+    .travel-card {
+      background: linear-gradient(160deg, #eef6ff 0%, #fdf7ea 60%, #fdf1f4 100%);
+      border: 1.5px solid #d8c6a8;
+    }
+
+    .travel-card[hidden] { display: none; }
+
+    .travel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .travel-place {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #2b1d12;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .travel-dday {
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .travel-dday.is-soon { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .travel-dday.is-now { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+
+    .travel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .travel-row .k { color: var(--muted); font-weight: 700; flex: 0 0 auto; }
+    .travel-row .v { font-weight: 800; color: #2b1d12; text-align: right; overflow-wrap: anywhere; }
+
+    .travel-memo {
+      width: 100%;
+      border: 1px solid #e6d3b3;
+      border-radius: 10px;
+      background: #fffcf6;
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      padding: 6px 9px;
+    }
+
+    .travel-memo:focus { outline: none; border-color: var(--wood-light); }
+
+    .travel-foot {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
   </style>
 </head>
 <body>
@@ -1200,6 +1272,9 @@
 
       <!-- 우측 슬림 정보 & 학습 패널 -->
       <aside class="right-panel">
+        <!-- 🌍 출장 모드: 다가오는 항공·출장 일정이 있을 때만 보입니다. -->
+        <section class="status-card travel-card" id="travelModeCard" hidden aria-label="출장 모드"></section>
+
         <section class="status-card" id="zoneInfoCard"></section>
 
         <section class="status-card">
