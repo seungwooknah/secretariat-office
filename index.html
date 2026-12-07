@@ -3833,6 +3833,25 @@
         "4everbae": makeSpriteSheet("./4everbae-sheet.png", 30, 162, 300, 100, "./4everbae.png")
       };
 
+      // === 💋 두 캐릭터 만남 키스 애니메이션 시트 (성과물1 GIF → 투명 배경) ===
+      //  · 성과물1 `downloads/artifact1-characters-kiss.gif`(65프레임·50ms·480×480 흰 배경)에서
+      //    배경을 지우고 두 프레임에 한 번꼴(33프레임·100ms ≈ 3.3초)로 줄여 만든 시트입니다.
+      //  · 셀 180×220 은 원본 480px 중 x 60~420 / y 40~480 창을 0.5배로 줄인 것이고,
+      //    셀 안에서 캐릭터 발바닥은 아래에서 28.5px(원본 y=423)에 놓입니다.
+      //  · 첫 화면(스프라이트·배경·동기화)을 방해하지 않도록 1.5초 뒤에 받아 옵니다.
+      const kissSheet = {
+        img: new Image(),
+        loaded: false,
+        src: "./kiss-sheet.png?v=20261207k",
+        frames: 33,
+        cellW: 180,
+        cellH: 220,
+        delay: 100
+      };
+      kissSheet.img.onload = function () { kissSheet.loaded = true; };
+      kissSheet.img.onerror = function () { kissSheet.loaded = false; };
+      setTimeout(function () { kissSheet.img.src = kissSheet.src; }, 1500);
+
       // === 3D 우드 디오라마 배경 (./diorama-bg.png) ===
       //  · images 명령으로 만든 빈 미니어처 방 이미지 (캐릭터·글자 없음)
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
@@ -4359,6 +4378,30 @@
           return true;
         },
         computePath: computePath,
+        // 💋 만남·키스 검증용 핸들
+        getKissAlpha: function () { return getKissPairAlpha(); },
+        getKiss: function () {
+          const p = iso(kissScene.midGx, kissScene.midGy, 0);
+          return {
+            phase: kissScene.phase,
+            count: kissScene.count,
+            frame: kissScene.phase === "play" ? Math.min(KISS.frames - 1, Math.floor((performance.now() - kissScene.playStart) / KISS.delay)) : -1,
+            sheetLoaded: kissSheetReady(),
+            readyInMs: Math.max(0, Math.round(kissScene.readyAt - performance.now())),
+            mid: p,
+            spotA: kissScene.spotA || null,
+            spotB: kissScene.spotB || null,
+            waypoints: actors.map(function (x) {
+              return (x.waypoints || []).slice(0, 4);
+            }),
+            cooldownMinMs: KISS.cooldownMinMs,
+            cooldownMaxMs: KISS.cooldownMaxMs
+          };
+        },
+        forceKiss: function () {
+          kissScene.readyAt = 0;
+          return tryStartKiss(performance.now(), true);
+        },
         getActors: function () {
           return actors.map(function (a) {
             const p = navGridToPx(a.gx, a.gy);
@@ -4401,6 +4444,8 @@
 
       function assignActorDestination(actor, targetGx, targetGy, speechText) {
         if (!actor) return;
+        // 구역 이동·휴식 알림 같은 특수 연출 중에는 그 캐릭터로 키스를 시작하지 않습니다.
+        actor.scriptedUntil = performance.now() + 7000;
         const safe = findNearestWalkable(targetGx, targetGy);
         const computed = computePath(actor.gx, actor.gy, safe.gx, safe.gy);
         actor.waypoints = (computed && computed.length > 0) ? computed : [{ gx: safe.gx, gy: safe.gy }];
@@ -4458,6 +4503,7 @@
 
       // 막혔거나 오래 서 있던 캐릭터를 통로로 되돌리고 새 목적지를 잡아 줍니다.
       function recoverActor(actor, idx, now, reason) {
+        if (kissScene.phase === "approach") abortKiss("recover:" + reason);
         snapActorToWalkable(actor);
         actor.waypoints = [];
         actor.heldSince = 0;
@@ -4544,6 +4590,182 @@
           target: fallback,
           path: (fallbackPath && fallbackPath.length > 0) ? fallbackPath : [fallback]
         };
+      }
+
+      // === 💋 두 캐릭터가 만나면 키스, 끝나면 각자 랜덤 이동 ===
+      //  · 평소에는 MIN_SEP_PX 로 서로 비켜 가지만, 쿨다운(15~25초)이 끝난 뒤 가끔
+      //    한 쪽이 상대 쪽으로 다가가 만나면 두 스프라이트·이름표를 감추고 그 자리에서
+      //    투명 배경 키스 애니메이션을 한 바퀴(≈3.3초) 재생합니다.
+      //  · 재생이 끝나면 다시 각자의 캐릭터로 돌아와 서로 멀찍이 떨어진 새 목적지로
+      //    걸어갑니다(겹치지 않게).
+      const KISS = {
+        frames: 33,
+        delay: 100,
+        cellW: 180,
+        cellH: 220,
+        // 시트 셀(220px)은 원본 440px 높이를 담고 그 안의 전신 캐릭터는 308px 입니다.
+        //  → 화면에서 캐릭터 키를 drawH 로 맞추려면 셀 높이는 drawH × 440/308
+        cellToCharK: 440 / 308,
+        // 발바닥(원본 y=423)보다 셀 끝(480)이 57px 더 아래 → 캐릭터 키의 57/308 만큼 내려 그립니다.
+        feetDipK: 57 / 308,
+        triggerPx: 145,          // 이보다 가까워지면 만남으로 전환
+        approachRangePx: 380,    // 이보다 멀리 있으면 이번 만남은 미룹니다(걸어오는 시간)
+        approachOffsetPx: 62,    // 다가가는 쪽이 상대 앞에 서는 거리(화면 px)
+        playDistPx: 118,         // 이보다 가까워지면 키스 재생으로 바꿉니다
+        cooldownMinMs: 15000,
+        cooldownMaxMs: 25000,
+        approachMaxMs: 10000,
+        encounterChance: 0.35,   // 새 목적지를 고를 때 '만나러 가기'를 고르는 확률
+        fadeInMs: 260,
+        fadeOutMs: 300
+      };
+      const kissScene = {
+        phase: "idle",           // idle | approach | play
+        since: 0,
+        deadline: 0,
+        playStart: 0,
+        playUntil: 0,
+        readyAt: 0,
+        midGx: 0,
+        midGy: 0,
+        count: 0
+      };
+
+      function kissBusy() {
+        return kissScene.phase === "approach" || kissScene.phase === "play";
+      }
+
+      function kissSheetReady() {
+        return kissSheet.loaded && kissSheet.img.naturalWidth > 0;
+      }
+
+      // 두 사람 모두 로밍 중이고(특수 연출·구역 이동이 아니고), 쿨다운이 끝났을 때만 만남 가능.
+      function kissReady(now) {
+        if (kissScene.phase !== "idle") return false;
+        if (!kissSheetReady()) return false;
+        if (now < kissScene.readyAt) return false;
+        if (actors.length !== 2) return false;
+        return actors.every(function (a) { return now >= (a.scriptedUntil || 0); });
+      }
+
+      // 화면 기준 한 점에서 (ux,uy) 방향으로 px 만큼 옮긴 지점을 그리드 좌표로 돌려줍니다.
+      function kissOffsetSpot(px, py, ux, uy, offset) {
+        return navPxToGrid(px + ux * offset, py + uy * offset);
+      }
+
+      // 만남 시작: 두 사람이 만남 지점 양옆으로 걸어가게 합니다(스프라이트는 아직 그대로).
+      // 경로 길이(화면 px) — 걸어가는 데 얼마나 걸리는지 비교할 때 씁니다.
+      function pathLengthPx(x0, y0, path) {
+        let total = 0, px = x0, py = y0;
+        for (let i = 0; i < path.length; i++) {
+          total += navScreenDist(px, py, path[i].gx, path[i].gy);
+          px = path[i].gx; py = path[i].gy;
+        }
+        return total;
+      }
+
+      function tryStartKiss(now, force) {
+        if (actors.length !== 2) return false;
+        if (kissScene.phase !== "idle") return false;
+        if (!kissSheetReady()) return false;
+        if (!force) {
+          if (!kissReady(now)) return false;
+          if (Math.random() > KISS.encounterChance) return false;
+        }
+        const a = actors[0];
+        const b = actors[1];
+        const pa = navGridToPx(a.gx, a.gy);
+        const pb = navGridToPx(b.gx, b.gy);
+        const gap = navScreenDist(a.gx, a.gy, b.gx, b.gy);
+        if (!force && gap > KISS.approachRangePx) return false;
+        if (gap < KISS.triggerPx * 0.55) return false;
+
+        // 한 사람만 상대 쪽으로 걸어가고(짧은 길 쪽), 상대는 그 자리에서 기다립니다.
+        //  만남 자리 = 상대 앞 84px 지점(걸을 수 있는 마루) — 가구 안이면 이번 만남은 미룹니다.
+        let ux = pa[0] - pb[0], uy = pa[1] - pb[1];
+        const ul = Math.hypot(ux, uy);
+        if (ul < 1) return false;
+        ux /= ul; uy /= ul;
+
+        const candidates = [
+          { mover: a, waiter: b, ox: ux, oy: uy },     // a 가 b 쪽으로(방향 = b→a)
+          { mover: b, waiter: a, ox: -ux, oy: -uy }    // b 가 a 쪽으로
+        ];
+        let best = null;
+        for (let i = 0; i < candidates.length; i++) {
+          const c = candidates[i];
+          const w = navGridToPx(c.waiter.gx, c.waiter.gy);
+          const rawS = kissOffsetSpot(w[0], w[1], c.ox, c.oy, KISS.approachOffsetPx);
+          const spot = findNearestWalkable(rawS.gx, rawS.gy);
+          if (isPointBlocked(spot.gx, spot.gy)) continue;
+          if (navScreenDist(spot.gx, spot.gy, c.waiter.gx, c.waiter.gy) < 40) continue;
+          if (navScreenDist(spot.gx, spot.gy, c.mover.gx, c.mover.gy) < 40) continue;
+          const path = computePath(c.mover.gx, c.mover.gy, spot.gx, spot.gy);
+          if (!path || path.length === 0) continue;
+          const len = pathLengthPx(c.mover.gx, c.mover.gy, path);
+          if (!best || len < best.len) best = { mover: c.mover, waiter: c.waiter, spot: spot, path: path, len: len };
+        }
+        if (!best) return false;
+        if (!force && best.len > KISS.approachRangePx * 2.6) return false;
+
+        kissScene.phase = "approach";
+        kissScene.since = now;
+        kissScene.deadline = now + KISS.approachMaxMs;
+        kissScene.spotA = { gx: best.spot.gx, gy: best.spot.gy };
+        kissScene.spotB = { gx: best.waiter.gx, gy: best.waiter.gy };
+        best.mover.waypoints = best.path;
+        best.waiter.waypoints = [];
+        best.mover.stillSince = 0; best.mover.heldSince = 0;
+        best.waiter.stillSince = 0; best.waiter.heldSince = 0;
+        if (window.__officeDebug) console.info("[office] kiss approach gap=" + Math.round(gap) + " len=" + Math.round(best.len) + " mover=" + best.mover.id);
+        return true;
+      }
+
+      function startKissPlay(now) {
+        const a = actors[0];
+        const b = actors[1];
+        kissScene.phase = "play";
+        kissScene.playStart = now;
+        kissScene.playUntil = now + KISS.frames * KISS.delay;
+        kissScene.midGx = (a.gx + b.gx) * 0.5;
+        kissScene.midGy = (a.gy + b.gy) * 0.5;
+        kissScene.count += 1;
+        a.waypoints = []; b.waypoints = [];
+        a.heldSince = 0; b.heldSince = 0;
+        // 재생 동안 '오래 멈춰 있다'로 오해해 새 목적지를 잡지 않도록 시각을 갱신합니다.
+        a.lastMovedAt = now; b.lastMovedAt = now;
+        if (window.__officeDebug) console.info("[office] kiss play #" + kissScene.count);
+      }
+
+      // 키스 끝: 다시 각자 캐릭터로 돌아와 서로 먼 새 목적지로 출발합니다.
+      function endKiss(now) {
+        kissScene.phase = "idle";
+        kissScene.playStart = 0;
+        kissScene.readyAt = now + KISS.cooldownMinMs + Math.random() * (KISS.cooldownMaxMs - KISS.cooldownMinMs);
+        actors.forEach(function (actor) {
+          actor.waypoints = [];
+          actor.heldSince = 0;
+          actor.stillSince = 0;
+          actor.holdBypassUntil = now + 500;
+          actor.lastMovedAt = now;
+          actor.nextRoamAt = now + 120;
+        });
+        if (window.__officeDebug) console.info("[office] kiss end");
+      }
+
+      // 구역 탭처럼 특수 연출이 시작되면 진행 중인 만남은 조용히 접습니다.
+      function abortKiss(reason) {
+        if (kissScene.phase === "idle") return;
+        const now = performance.now();
+        kissScene.phase = "idle";
+        kissScene.playStart = 0;
+        kissScene.readyAt = now + 4000;
+        actors.forEach(function (actor) {
+          actor.waypoints = [];
+          actor.heldSince = 0;
+          actor.nextRoamAt = now + 250;
+        });
+        if (window.__officeDebug) console.info("[office] kiss abort (" + reason + ")");
       }
 
       const stage = document.getElementById("dioramaStage");
@@ -6619,6 +6841,47 @@
         }
       }
 
+      // 💋 키스 애니메이션 한 장 그리기 — 두 캐릭터가 만난 자리(중앙)에 발을 딛고 서서
+      //   한 바퀴 도는 동안 시작·끝은 부드럽게 나타나고 사라집니다. 하반신은 시트에서
+      //   부드럽게 퇴색되어 바닥에 자연스럽게 잠깁니다.
+      // 키스 재생 중 두 캐릭터와 키스 그림 사이의 알파(시작·끝은 서로 겹쳐 바뀜).
+      function getKissPairAlpha() {
+        if (kissScene.phase !== "play") return 0;
+        const elapsed = Math.max(0, performance.now() - kissScene.playStart);
+        const total = KISS.frames * KISS.delay;
+        const alphaIn = Math.min(1, elapsed / KISS.fadeInMs);
+        const alphaOut = Math.min(1, Math.max(0, total - elapsed) / KISS.fadeOutMs);
+        return Math.max(0, Math.min(alphaIn, alphaOut));
+      }
+
+      function drawKissPair(tick, pairAlpha) {
+        if (!kissSheetReady()) return;
+        const alpha = typeof pairAlpha === "number" ? pairAlpha : getKissPairAlpha();
+        if (alpha <= 0.01) return;
+        const elapsed = Math.max(0, performance.now() - kissScene.playStart);
+
+        const pos = iso(kissScene.midGx, kissScene.midGy, 0);
+        const drawH = getCharacterDrawH();
+        const cellH = drawH * KISS.cellToCharK;
+        const cellW = cellH * (KISS.cellW / KISS.cellH);
+        const frame = Math.max(0, Math.min(KISS.frames - 1, Math.floor(elapsed / KISS.delay)));
+        const top = pos.y + drawH * KISS.feetDipK - cellH;
+
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.22;
+        ctx.fillStyle = "rgba(48, 30, 14, 1)";
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y + 3, cellW * 0.26, cellW * 0.11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(
+          kissSheet.img,
+          frame * KISS.cellW, 0, KISS.cellW, KISS.cellH,
+          pos.x - cellW * 0.5, top, cellW, cellH
+        );
+        ctx.restore();
+      }
+
       // 3D 우드 디오라마 배경 그리기 (이미지 로딩 전에는 따뜻한 바닥으로 대신)
       function drawDioramaBackground() {
         const rect = getDioramaRect();
@@ -6914,9 +7177,23 @@
         const sortedActors = actors.slice().sort(function (a, b) {
           return (a.gx + a.gy) - (b.gx + b.gy);
         });
-        sortedActors.forEach(function (actor) {
-          drawCharacter(actor, tick);
-        });
+        if (kissScene.phase === "play") {
+          // 두 캐릭터 → 키스 애니메이션으로 서로 겹쳐 바뀌도록 알파를 나눕니다.
+          const pairAlpha = getKissPairAlpha();
+          if (pairAlpha < 0.999) {
+            ctx.save();
+            ctx.globalAlpha = 1 - pairAlpha;
+            sortedActors.forEach(function (actor) {
+              drawCharacter(actor, tick);
+            });
+            ctx.restore();
+          }
+          drawKissPair(tick, pairAlpha);
+        } else {
+          sortedActors.forEach(function (actor) {
+            drawCharacter(actor, tick);
+          });
+        }
 
         drawSpeechBubbles();
       }
@@ -6985,6 +7262,7 @@
 
       function selectZone(zk, silentMove) {
         if (!ZONES[zk]) zk = "hq";
+        if (!silentMove) abortKiss("zone");
         appData.activeZone = zk;
         saveStateData();
 
@@ -8370,7 +8648,22 @@
         fallbackRoamTicker += dt;
 
         try {
+          // 💋 키스 연출 진행 — 다가오기(approach) → 재생(play) → 각자 복귀
+          if (kissScene.phase === "play") {
+            if (safeNow >= kissScene.playUntil) endKiss(safeNow);
+          } else if (kissScene.phase === "approach") {
+            const kA = actors[0], kB = actors[1];
+            const kissDist = navScreenDist(kA.gx, kA.gy, kB.gx, kB.gy);
+            if (kissDist < KISS.playDistPx) {
+              startKissPlay(safeNow);
+            } else if (safeNow >= kissScene.deadline) {
+              if (kissDist < KISS.playDistPx + 30) startKissPlay(safeNow);
+              else abortKiss("timeout");
+            }
+          }
+
           actors.forEach(function (actor, idx) {
+            if (kissScene.phase === "play") return; // 재생 중에는 두 캐릭터를 그 자리에 세워 둡니다
             if (!Array.isArray(actor.waypoints)) actor.waypoints = [];
             if (typeof actor.nextRoamAt !== "number" || !isFinite(actor.nextRoamAt)) {
               actor.nextRoamAt = safeNow + 300 + idx * 400;
@@ -8413,7 +8706,7 @@
               // 가까울 때만 잠깐 서서 기다립니다(최대 650ms). 그 뒤에는 새 목적지로 돌아섭니다.
               const partnerForMove = actors[1 - idx] || null;
               let holdForPartner = false;
-              if (partnerForMove && safeNow >= (actor.holdBypassUntil || 0)) {
+              if (partnerForMove && !kissBusy() && safeNow >= (actor.holdBypassUntil || 0)) {
                 const dNow = navScreenDist(actor.gx, actor.gy, partnerForMove.gx, partnerForMove.gy);
                 const dNext = navScreenDist(nextX, nextY, partnerForMove.gx, partnerForMove.gy);
                 holdForPartner = dNext < MIN_SEP_PX && dNext < dNow - 0.2;
@@ -8472,9 +8765,13 @@
                   recoverActor(actor, idx, safeNow, "blocked");
                 }
               }
+            } else if (kissScene.phase === "approach") {
+              // 💋 만남 지점으로 걸어가는 중 — 여기서는 새 목적지를 잡지 않고 도착만 기다립니다.
             } else {
               // 도착 후 휴식 — nextRoamAt을 넘기면 반드시 다음 목적지로 출발합니다.
               if (safeNow >= actor.nextRoamAt) {
+                // 쿨다운이 끝났으면 가끔 상대 쪽으로 만나러 갑니다(두 사람 모두 목적지 배정).
+                if (tryStartKiss(safeNow, false)) return;
                 const picked = pickAutonomousRoamTarget(actor, idx);
                 actor.waypoints = (picked && picked.path && picked.path.length > 0) ? picked.path : [];
                 actor.nextRoamAt = safeNow + REST_MIN_MS + Math.random() * (REST_MAX_MS - REST_MIN_MS);
@@ -8490,7 +8787,7 @@
           //  · 한쪽이 벽·가구에 막혀 밀리지 못하면 남은 몫을 다른 쪽이 더 밀려
           //    두 스프라이트·이름표가 겹치지 않는 간격을 지킵니다.
           const a0 = actors[0], a1 = actors[1];
-          if (a0 && a1) {
+          if (a0 && a1 && !kissBusy()) {
             const sx = ((a1.gx - a1.gy) - (a0.gx - a0.gy)) * TILE_W_PX;
             const sy = ((a1.gx + a1.gy) - (a0.gx + a0.gy)) * TILE_H_PX;
             const sepD = Math.hypot(sx, sy);
@@ -8519,9 +8816,16 @@
             }
           }
 
+          // 쿨다운이 끝난 뒤 두 캐릭터가 스스로 가까워지면 그 자리에서 만나 키스합니다.
+          if (kissScene.phase === "idle" && actors.length === 2 && kissReady(safeNow)) {
+            if (navScreenDist(actors[0].gx, actors[0].gy, actors[1].gx, actors[1].gy) < KISS.triggerPx) {
+              startKissPlay(safeNow);
+            }
+          }
+
           // 마지막 안전망: 목적지가 있는데도 두 캐릭터가 2.5초 넘게 함께 꼼짝하지 않으면
           //  둘 다 통로로 되돌리고 새 목적지를 잡아 줍니다(영구 정지 방지).
-          const stuckBoth = actors.length > 1 && actors.every(function (a) {
+          const stuckBoth = !kissBusy() && actors.length > 1 && actors.every(function (a) {
             return a.waypoints && a.waypoints.length > 0 &&
               (safeNow - (a.lastMovedAt || 0)) > WATCHDOG_MS;
           });
@@ -8571,6 +8875,8 @@
         actors[0].waypoints = firstPathA.length > 0 ? firstPathA : [{ gx: -1.00, gy: 0.49 }];
         actors[1].waypoints = firstPathB.length > 0 ? firstPathB : [{ gx: 5.86, gy: 4.23 }];
         const nowInit = performance.now();
+        // 첫 만남은 화면이 자리잡은 뒤(9초)부터 — 로딩 직후 두 캐릭터가 몰려다니는 동안은 쉽니다.
+        kissScene.readyAt = nowInit + 9000;
         lastTime = nowInit;
         lastFrameNow = nowInit;
         actors[0].nextRoamAt = nowInit + 100;
