@@ -987,7 +987,8 @@
     .clock-tip[hidden] { display: none; }
 
     /* ============================================================
-       ⏳ 마감 레이더 · 🎂 기념일 보드 (회의실 패널)
+       ⏳ 마감 레이더(회의실 패널) · 🎂 기념일 보드(💡 Keep 탭)
+         — 2026-12-06 기념일 보드·마일리지 게이지는 Keep 탭으로 옮겼습니다.
        ============================================================ */
     .radar-board {
       background: linear-gradient(180deg, #fdf8ee 0%, #fbf2e2 100%);
@@ -2295,7 +2296,7 @@
       }
 
       // ============================================================
-      //  ⏳ 마감 레이더 · 🌍 출장 모드 · ✈️ 마일리지 · 🩺 혈압 · 🎂 기념일
+      //  ⏳ 마감 레이더 · 🌍 출장 모드 · ✈️ 마일리지 · 🎂 기념일(기본값·패턴)
       //   · 사람 이름·일정·수치는 코드에 넣지 않는다. 일정은 Apps Script(캘린더),
       //     기록은 스크립트 속성·이 브라우저(localStorage)에서만 읽는다.
       //   · 새 저장 항목의 기본값은 처음 한 번만 심고, 이후엔 저장된 값을 그대로 쓴다.
@@ -3159,7 +3160,7 @@
       }
 
       // ============================================================
-      //  ⏳ 마감 레이더 · 🌍 출장 모드 · ✈️ 마일리지 · 🩺 혈압 · 🎂 기념일
+      //  ⏳ 마감 레이더 · 🌍 출장 모드 · ✈️ 마일리지 · 🎂 기념일 (표시는 회의실 + Keep 탭)
       // ============================================================
       const DEADLINE_CAL_PATTERN = /(마감|제출|신청|완료계|보고회|회신|등록|정산|설문|승인|초안|입찰|공고)/;
       const ANNIVERSARY_PATTERN = /(생일|기념일|결혼|🎂|❤️|❤|♥|출생|돐|돌잔치|제사|추모|Birthday|Anniversary)/i;
@@ -3833,20 +3834,20 @@
         "4everbae": makeSpriteSheet("./4everbae-sheet.png", 30, 162, 300, 100, "./4everbae.png")
       };
 
-      // === 💋 두 캐릭터 만남 키스 애니메이션 시트 (성과물1 GIF → 투명 배경) ===
-      //  · 성과물1 `downloads/artifact1-characters-kiss.gif`(65프레임·50ms·480×480 흰 배경)에서
-      //    배경을 지우고 두 프레임에 한 번꼴(33프레임·100ms ≈ 3.3초)로 줄여 만든 시트입니다.
-      //  · 셀 180×220 은 원본 480px 중 x 60~420 / y 40~480 창을 0.5배로 줄인 것이고,
-      //    셀 안에서 캐릭터 발바닥은 아래에서 28.5px(원본 y=423)에 놓입니다.
+      // === 💋 두 캐릭터 만남 키스 시트 (전신 키스 그림 → 투명 배경) ===
+      //  · 성과물1 GIF의 키스 클로즈업은 무릎 아래가 프레임 밖으로 잘려 하반신이 마루 위로 흐려 보였습니다.
+      //    그래서 하반신(바지·스커트·구두·힐)까지 온전히 이어 그린 전신 키스 그림을 새로 만들어
+      //    (work/kiss-integration/kiss_full_01.png) 숨쉬듯 아주 미세하게 흔든 10프레임(130ms 순환) 시트로
+      //    다시 만들었습니다. 셀 180×250, 셀 안 캐릭터 키 231px, 발바닥은 셀 아래에서 3px.
       //  · 첫 화면(스프라이트·배경·동기화)을 방해하지 않도록 1.5초 뒤에 받아 옵니다.
       const kissSheet = {
         img: new Image(),
         loaded: false,
-        src: "./kiss-sheet.png?v=20261207k",
-        frames: 33,
+        src: "./kiss-sheet.png?v=20261207m",
+        frames: 10,
         cellW: 180,
-        cellH: 220,
-        delay: 100
+        cellH: 250,
+        delay: 130
       };
       kissSheet.img.onload = function () { kissSheet.loaded = true; };
       kissSheet.img.onerror = function () { kissSheet.loaded = false; };
@@ -4379,13 +4380,18 @@
         },
         computePath: computePath,
         // 💋 만남·키스 검증용 핸들
-        getKissAlpha: function () { return getKissPairAlpha(); },
+        getKissAlpha: function () { return getKissSheetAlpha(); },
         getKiss: function () {
           const p = iso(kissScene.midGx, kissScene.midGy, 0);
           return {
             phase: kissScene.phase,
             count: kissScene.count,
-            frame: kissScene.phase === "play" ? Math.min(KISS.frames - 1, Math.floor((performance.now() - kissScene.playStart) / KISS.delay)) : -1,
+            frames: KISS.frames,
+            playMs: KISS.playMs,
+            overlapFrames: kissScene.overlapFrames,
+            sheetAlpha: getKissSheetAlpha(),
+            elapsed: kissScene.phase === "play" ? Math.round(performance.now() - kissScene.playStart) : -1,
+            frame: kissScene.phase === "play" ? Math.floor((performance.now() - kissScene.playStart) / KISS.delay) % KISS.frames : -1,
             sheetLoaded: kissSheetReady(),
             readyInMs: Math.max(0, Math.round(kissScene.readyAt - performance.now())),
             mid: p,
@@ -4604,19 +4610,19 @@
       // === 💋 두 캐릭터가 만나면 키스, 끝나면 각자 랜덤 이동 ===
       //  · 평소에는 MIN_SEP_PX 로 서로 비켜 가지만, 쿨다운(15~25초)이 끝난 뒤 가끔
       //    한 쪽이 상대 쪽으로 다가가 만나면 두 스프라이트·이름표를 감추고 그 자리에서
-      //    투명 배경 키스 애니메이션을 한 바퀴(≈3.3초) 재생합니다.
+      //    전신 키스 그림을 약 2.9초 보여 줍니다(시트 10프레임이 숨쉬듯 순환).
       //  · 재생이 끝나면 다시 각자의 캐릭터로 돌아와 서로 멀찍이 떨어진 새 목적지로
       //    걸어갑니다(겹치지 않게).
       const KISS = {
-        frames: 33,
-        delay: 100,
-        cellW: 180,
-        cellH: 220,
-        // 시트 셀(220px)은 원본 440px 높이를 담고 그 안의 전신 캐릭터는 308px 입니다.
-        //  → 화면에서 캐릭터 키를 drawH 로 맞추려면 셀 높이는 drawH × 440/308
-        cellToCharK: 440 / 308,
-        // 발바닥(원본 y=423)보다 셀 끝(480)이 57px 더 아래 → 캐릭터 키의 57/308 만큼 내려 그립니다.
-        feetDipK: 57 / 308,
+        frames: kissSheet.frames, // 시트 프레임 수(10프레임 = 숨쉬기 1.3초 순환)
+        delay: kissSheet.delay,
+        cellW: kissSheet.cellW,
+        cellH: kissSheet.cellH,
+        // 시트 셀(250px) 안의 전신 캐릭터는 231px 입니다.
+        //  → 화면에서 캐릭터 키를 drawH 로 맞추려면 셀 높이는 drawH × 250/231
+        cellToCharK: 250 / 231,
+        // 발바닥이 셀 아래에서 3px 위(y=247) → 캐릭터 키의 3/231 만큼 내려 그립니다.
+        feetDipK: 3 / 231,
         triggerPx: 170,          // 이보다 가까워지면 만나러 다가갑니다(MIN_SEP 150보다 살짝 위)
         approachRangePx: 430,    // 이보다 멀리 있으면 이번 만남은 미룹니다(걸어오는 시간)
         approachOffsetPx: 62,    // 다가가는 쪽이 상대 앞에 서는 거리(화면 px)
@@ -4626,8 +4632,10 @@
         approachMaxMs: 10000,
         encounterChance: 0.45,   // 새 목적지를 고를 때 '만나러 가기'를 고르는 확률
         seekChance: 0.75,        // 로밍 목적지를 고를 때 '상대 근처로' 고르는 확률(쿨다운이 끝났을 때)
-        fadeInMs: 260,
-        fadeOutMs: 300
+        playMs: 2900,            // 키스 장면을 보여 주는 시간(시트 1.3초를 두 바퀴 넘게 순환)
+        sheetInMs: 100,          // 키스 그림이 나타나는 시간(개별 캐릭터는 이때 이미 감춤)
+        sheetOutMs: 200,         // 끝나기 직전 키스 그림이 사라지는 시간
+        popK: 0.06               // 시작할 때 살짝 다가오는 느낌(1 → 1.06배)
       };
       const kissScene = {
         phase: "idle",           // idle | approach | play
@@ -4638,7 +4646,10 @@
         readyAt: 0,
         midGx: 0,
         midGy: 0,
-        count: 0
+        count: 0,
+        hearts: [],              // 키스 동안 두 사람 사이에서 피어오르는 작은 하트
+        nextHeartAt: 0,
+        overlapFrames: 0         // 두 캐릭터와 키스 그림이 같은 프레임에 함께 그려진 횟수(0이어야 함)
       };
 
       function kissBusy() {
@@ -4742,10 +4753,13 @@
         const b = actors[1];
         kissScene.phase = "play";
         kissScene.playStart = now;
-        kissScene.playUntil = now + KISS.frames * KISS.delay;
+        kissScene.playUntil = now + KISS.playMs;
         kissScene.midGx = (a.gx + b.gx) * 0.5;
         kissScene.midGy = (a.gy + b.gy) * 0.5;
         kissScene.count += 1;
+        kissScene.hearts = [];
+        kissScene.nextHeartAt = now + 150;
+        for (let i = 0; i < 3; i++) spawnKissHeart(now + i * 40);   // 나타나는 순간 하트가 피어오름
         a.waypoints = []; b.waypoints = [];
         a.heldSince = 0; b.heldSince = 0;
         // 재생 동안 '오래 멈춰 있다'로 오해해 새 목적지를 잡지 않도록 시각을 갱신합니다.
@@ -4757,6 +4771,8 @@
       function endKiss(now) {
         kissScene.phase = "idle";
         kissScene.playStart = 0;
+        // 각자 캐릭터로 돌아가는 순간에도 작은 하트 몇 개가 남아 부드럽게 잇습니다.
+        for (let i = 0; i < 4; i++) spawnKissHeart(now + i * 30);
         kissScene.readyAt = now + KISS.cooldownMinMs + Math.random() * (KISS.cooldownMaxMs - KISS.cooldownMinMs);
         actors.forEach(function (actor) {
           actor.waypoints = [];
@@ -4775,6 +4791,7 @@
         const now = performance.now();
         kissScene.phase = "idle";
         kissScene.playStart = 0;
+        kissScene.hearts = [];
         kissScene.readyAt = now + 4000;
         actors.forEach(function (actor) {
           actor.waypoints = [];
@@ -6859,37 +6876,94 @@
         }
       }
 
-      // 💋 키스 애니메이션 한 장 그리기 — 두 캐릭터가 만난 자리(중앙)에 발을 딛고 서서
-      //   한 바퀴 도는 동안 시작·끝은 부드럽게 나타나고 사라집니다. 하반신은 시트에서
-      //   부드럽게 퇴색되어 바닥에 자연스럽게 잠깁니다.
-      // 키스 재생 중 두 캐릭터와 키스 그림 사이의 알파(시작·끝은 서로 겹쳐 바뀜).
-      function getKissPairAlpha() {
+      // 💋 키스 그림 — 두 캐릭터가 만난 자리(중앙)에 발을 딛고 선 전신 키스.
+      //   · 개별 캐릭터와 키스 그림을 **동시에** 그리지 않습니다(얼굴 4개 겹침 0).
+      //     두 사람이 모이는 순간 개별 캐릭터는 즉시 감추고 키스 그림만 단독으로 그리며,
+      //     끝나면 키스 그림을 감춘 뒤 개별 캐릭터를 다시 그립니다.
+      //   · 시작할 때 1.06 → 1.0 으로 살짝 다가오고, 작은 하트가 피어올라 전환을 부드럽게 잇습니다.
+      // 키스 그림의 알파(나타날 때·사라질 때만 부드럽게).
+      function getKissSheetAlpha() {
         if (kissScene.phase !== "play") return 0;
-        const elapsed = Math.max(0, performance.now() - kissScene.playStart);
-        const total = KISS.frames * KISS.delay;
-        const alphaIn = Math.min(1, elapsed / KISS.fadeInMs);
-        const alphaOut = Math.min(1, Math.max(0, total - elapsed) / KISS.fadeOutMs);
+        const now = performance.now();
+        const elapsed = Math.max(0, now - kissScene.playStart);
+        const remain = Math.max(0, kissScene.playUntil - now);
+        // 시작할 때 알파를 0 에서 올리면 한두 프레임 '빈 바닥'이 보이므로 0.72 에서 시작합니다.
+        const alphaIn = 0.72 + 0.28 * Math.min(1, elapsed / KISS.sheetInMs);
+        const alphaOut = Math.min(1, remain / KISS.sheetOutMs);
         return Math.max(0, Math.min(alphaIn, alphaOut));
       }
 
-      function drawKissPair(tick, pairAlpha) {
-        if (!kissSheetReady()) return;
-        const alpha = typeof pairAlpha === "number" ? pairAlpha : getKissPairAlpha();
-        if (alpha <= 0.01) return;
-        const elapsed = Math.max(0, performance.now() - kissScene.playStart);
+      // 작은 하트 하나 — 두 사람 사이 위에서 천천히 떠오릅니다.
+      function spawnKissHeart(now) {
+        const drawH = getCharacterDrawH();
+        const p = iso(kissScene.midGx, kissScene.midGy, 0);
+        const side = Math.random() < 0.5 ? -1 : 1;
+        kissScene.hearts.push({
+          x: p.x + side * drawH * (0.06 + Math.random() * 0.22),
+          y: p.y - drawH * (0.95 + Math.random() * 0.22),
+          vx: side * (0.004 + Math.random() * 0.008),
+          vy: -(0.018 + Math.random() * 0.018),
+          size: drawH * (0.035 + Math.random() * 0.03),
+          born: now,
+          life: 950 + Math.random() * 550,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function drawHeartMark(x, y, s, rot, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#f4779b";
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.35);
+        ctx.bezierCurveTo(-s, -s * 0.45, -s * 0.45, -s * 1.05, 0, -s * 0.45);
+        ctx.bezierCurveTo(s * 0.45, -s * 1.05, s, -s * 0.45, 0, s * 0.35);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawKissHearts(now) {
+        if (!kissScene.hearts.length) return;
+        kissScene.hearts = kissScene.hearts.filter(function (h) { return now - h.born < h.life; });
+        kissScene.hearts.forEach(function (h) {
+          const t = (now - h.born) / h.life;
+          const a = Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * 0.85;
+          const x = h.x + Math.sin(h.phase + t * 3) * 5 + h.vx * (now - h.born);
+          const y = h.y + h.vy * (now - h.born);
+          drawHeartMark(x, y, h.size, Math.sin(h.phase + t * 2) * 0.25, a);
+        });
+      }
+
+      // 키스 그림 한 장 그리기. 그렸으면 true.
+      function drawKissPair(tick) {
+        if (!kissSheetReady()) return false;
+        const now = performance.now();
+        const elapsed = Math.max(0, now - kissScene.playStart);
+        const alpha = getKissSheetAlpha();
+
+        if (kissScene.phase === "play" && now >= kissScene.nextHeartAt && now < kissScene.playUntil - 320) {
+          spawnKissHeart(now);
+          kissScene.nextHeartAt = now + 300 + Math.random() * 140;
+        }
+
+        if (alpha <= 0.01) return false;
 
         const pos = iso(kissScene.midGx, kissScene.midGy, 0);
         const drawH = getCharacterDrawH();
-        const cellH = drawH * KISS.cellToCharK;
+        const pop = 1 + KISS.popK * Math.max(0, 1 - elapsed / 320);
+        const cellH = drawH * KISS.cellToCharK * pop;
         const cellW = cellH * (KISS.cellW / KISS.cellH);
-        const frame = Math.max(0, Math.min(KISS.frames - 1, Math.floor(elapsed / KISS.delay)));
-        const top = pos.y + drawH * KISS.feetDipK - cellH;
+        const frame = Math.floor(elapsed / KISS.delay) % KISS.frames;
+        const feetY = pos.y + drawH * KISS.feetDipK;
+        const top = feetY - cellH;
 
         ctx.save();
         ctx.globalAlpha = alpha * 0.22;
         ctx.fillStyle = "rgba(48, 30, 14, 1)";
         ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y + 3, cellW * 0.26, cellW * 0.11, 0, 0, Math.PI * 2);
+        ctx.ellipse(pos.x, feetY - 2, cellW * 0.24, cellW * 0.09, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = alpha;
         ctx.drawImage(
@@ -6898,6 +6972,7 @@
           pos.x - cellW * 0.5, top, cellW, cellH
         );
         ctx.restore();
+        return true;
       }
 
       // 3D 우드 디오라마 배경 그리기 (이미지 로딩 전에는 따뜻한 바닥으로 대신)
@@ -7195,23 +7270,20 @@
         const sortedActors = actors.slice().sort(function (a, b) {
           return (a.gx + a.gy) - (b.gx + b.gy);
         });
+        // 교차 반투명 없음 — 키스 중에는 개별 캐릭터를 그리지 않고 키스 그림만 단독으로,
+        // 키스가 끝나면 키스 그림을 감추고 개별 캐릭터만 그립니다(얼굴 4개 겹침 0).
+        let drewChars = false;
+        let drewKiss = false;
         if (kissScene.phase === "play") {
-          // 두 캐릭터 → 키스 애니메이션으로 서로 겹쳐 바뀌도록 알파를 나눕니다.
-          const pairAlpha = getKissPairAlpha();
-          if (pairAlpha < 0.999) {
-            ctx.save();
-            ctx.globalAlpha = 1 - pairAlpha;
-            sortedActors.forEach(function (actor) {
-              drawCharacter(actor, tick);
-            });
-            ctx.restore();
-          }
-          drawKissPair(tick, pairAlpha);
+          drewKiss = drawKissPair(tick);
         } else {
           sortedActors.forEach(function (actor) {
             drawCharacter(actor, tick);
           });
+          drewChars = sortedActors.length > 0;
         }
+        if (drewChars && drewKiss) kissScene.overlapFrames += 1;
+        drawKissHearts(performance.now());   // 키스 그림과 무관한 작은 하트(전환을 부드럽게)
 
         drawSpeechBubbles();
       }
