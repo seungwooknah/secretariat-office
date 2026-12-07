@@ -4538,6 +4538,9 @@
 
       function pickAutonomousRoamTarget(actor, actorIdx) {
         const partner = actors[1 - actorIdx] || null;
+        // 💋 만날 수 있는 상태면 가끔 '상대 근처'를 목적지로 골라, 이동 중 자연스럽게 마주치게 합니다.
+        const seekingKiss = !!partner && kissScene.phase === "idle" && kissSheetReady() &&
+          performance.now() >= kissScene.readyAt && Math.random() < KISS.seekChance;
 
         function tooCloseToPartner(gx, gy) {
           if (!partner) return false;
@@ -4559,10 +4562,16 @@
           );
           const distFromCurrent = Math.hypot(candidate.gx - actor.gx, candidate.gy - actor.gy);
           if (distFromCurrent < 1.2) continue;
-          if (tooCloseToPartner(candidate.gx, candidate.gy)) continue;
+          if (seekingKiss) {
+            // 만나러 가는 중 — 상대에게서 90~320px 떨어진 목적지만 받습니다(비켜 가기 규칙은 잠시 풀림).
+            const dToPartner = navScreenDist(candidate.gx, candidate.gy, partner.gx, partner.gy);
+            if (dToPartner > KISS.triggerPx || dToPartner < 95) continue;
+          } else if (tooCloseToPartner(candidate.gx, candidate.gy)) {
+            continue;
+          }
           const path = computePath(actor.gx, actor.gy, candidate.gx, candidate.gy);
           // 가는 길에 상대 캐릭터 바로 옆을 스쳐 지나가야 한다면 다른 지점을 고릅니다.
-          if (partner && pathPassesPartner(actor, path, partner)) continue;
+          if (!seekingKiss && partner && pathPassesPartner(actor, path, partner)) continue;
           return {
             target: candidate,
             path: (path && path.length > 0) ? path : [candidate]
@@ -4608,14 +4617,15 @@
         cellToCharK: 440 / 308,
         // 발바닥(원본 y=423)보다 셀 끝(480)이 57px 더 아래 → 캐릭터 키의 57/308 만큼 내려 그립니다.
         feetDipK: 57 / 308,
-        triggerPx: 145,          // 이보다 가까워지면 만남으로 전환
-        approachRangePx: 380,    // 이보다 멀리 있으면 이번 만남은 미룹니다(걸어오는 시간)
+        triggerPx: 170,          // 이보다 가까워지면 만나러 다가갑니다(MIN_SEP 150보다 살짝 위)
+        approachRangePx: 430,    // 이보다 멀리 있으면 이번 만남은 미룹니다(걸어오는 시간)
         approachOffsetPx: 62,    // 다가가는 쪽이 상대 앞에 서는 거리(화면 px)
         playDistPx: 118,         // 이보다 가까워지면 키스 재생으로 바꿉니다
         cooldownMinMs: 15000,
         cooldownMaxMs: 25000,
         approachMaxMs: 10000,
-        encounterChance: 0.35,   // 새 목적지를 고를 때 '만나러 가기'를 고르는 확률
+        encounterChance: 0.45,   // 새 목적지를 고를 때 '만나러 가기'를 고르는 확률
+        seekChance: 0.75,        // 로밍 목적지를 고를 때 '상대 근처로' 고르는 확률(쿨다운이 끝났을 때)
         fadeInMs: 260,
         fadeOutMs: 300
       };
@@ -4671,12 +4681,19 @@
           if (!kissReady(now)) return false;
           if (Math.random() > KISS.encounterChance) return false;
         }
+        return startKissApproach(now);
+      }
+
+      // 다가가기 시작 — 어느 쪽이든 짧은 길 쪽이 상대 앞으로 걸어가고 상대는 그 자리에서 기다립니다.
+      function startKissApproach(now) {
+        if (actors.length !== 2) return false;
+        if (kissScene.phase !== "idle") return false;
         const a = actors[0];
         const b = actors[1];
         const pa = navGridToPx(a.gx, a.gy);
         const pb = navGridToPx(b.gx, b.gy);
         const gap = navScreenDist(a.gx, a.gy, b.gx, b.gy);
-        if (!force && gap > KISS.approachRangePx) return false;
+        if (gap > KISS.approachRangePx) return false;
         if (gap < KISS.triggerPx * 0.55) return false;
 
         // 한 사람만 상대 쪽으로 걸어가고(짧은 길 쪽), 상대는 그 자리에서 기다립니다.
@@ -4705,7 +4722,7 @@
           if (!best || len < best.len) best = { mover: c.mover, waiter: c.waiter, spot: spot, path: path, len: len };
         }
         if (!best) return false;
-        if (!force && best.len > KISS.approachRangePx * 2.6) return false;
+        if (best.len > KISS.approachRangePx * 2.6) return false;
 
         kissScene.phase = "approach";
         kissScene.since = now;
@@ -8817,10 +8834,10 @@
             }
           }
 
-          // 쿨다운이 끝난 뒤 두 캐릭터가 스스로 가까워지면 그 자리에서 만나 키스합니다.
+          // 쿨다운이 끝난 뒤 두 캐릭터가 스스로 가까워지면, 그 자리에서 다가가 만나 키스합니다.
           if (kissScene.phase === "idle" && actors.length === 2 && kissReady(safeNow)) {
             if (navScreenDist(actors[0].gx, actors[0].gy, actors[1].gx, actors[1].gy) < KISS.triggerPx) {
-              startKissPlay(safeNow);
+              startKissApproach(safeNow);
             }
           }
 
