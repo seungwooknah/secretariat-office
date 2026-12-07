@@ -3972,17 +3972,28 @@
       //  · 걸을 수 있는 곳 = FLOOR_POLY(방 바닥) 안쪽 − 가구 상자(NAV_MARGIN 여백).
       //  · A* 는 이 픽셀 격자(8px)에서 돌고, 결과 웨이포인트만 다시 gx,gy 로 바꿉니다.
       //    (가구를 한 픽셀도 지나지 않으며, 모든 목적지·로밍 지점은 서로 오갈 수 있습니다.)
+      //  · 상자(box)는 화면 좌표의 축정렬 사각형이라, 사선(아이소메트릭)으로 놓인 가구는
+      //    네 귀퉁이가 실제 가구보다 바닥을 훨씬 넓게 덮습니다. 그 탓에 책장–회의실,
+      //    탕비실–문서수발실처럼 두 가구 사이의 사선 마루 통로가 완전히 막혔습니다.
+      //    그래서 그 네 가구는 실제 바닥 윤곽을 딴 폴리곤(poly)으로 정의하고, 좁은 통로를
+      //    지날 때만 여백을 줄이도록 margin 을 따로 두었습니다. box 는 배지·클릭 영역 등
+      //    다른 곳에서 쓰는 넉넉한 경계로 그대로 남겨 둡니다.
       const OBSTACLE_BOXES = [
-        { name: "bookshelf",           box: [222, 248, 437, 480] }, // 왼쪽 책장(Keep)
+        { name: "bookshelf",           box: [222, 248, 437, 480], margin: 4,   // 왼쪽 책장(Keep) — 앞면 윤곽
+          poly: [[238, 292], [430, 244], [430, 436], [238, 462]] },
         { name: "plant-shelf",         box: [152, 378, 224, 516] }, // 책장 앞 장미 화분
-        { name: "meeting",             box: [258, 466, 507, 652] }, // 회의 테이블 + 스카이블루 파스텔 의자들
+        { name: "meeting",             box: [258, 466, 507, 652], margin: 4,   // 회의 테이블 + 스카이블루 파스텔 의자들 — 의자 등받이 윤곽
+          poly: [[256, 522], [298, 480], [424, 468], [470, 490], [508, 514],
+                 [520, 562], [506, 606], [470, 652], [380, 662], [300, 644], [262, 600]] },
         { name: "booth-fence-left",    box: [592, 306, 700, 440] }, // 할일 부스 앞쪽 낮은 칸막이
         { name: "bigdesk",             box: [603, 276, 846, 422] }, // 상단 중앙 큰 책상
         { name: "desk-chair",          box: [633, 220, 706, 312] }, // 책상 뒤 하늘색 파스텔 의자
         { name: "booth-fence-right",   box: [812, 288, 856, 402] }, // 책상 오른쪽 낮은 칸막이
         { name: "plant-back-right",    box: [853, 256, 924, 392] }, // 탕비실 쪽 큰 화분
-        { name: "pantry-bar",          box: [906, 346, 1104, 512] }, // 탕비실 커피바
-        { name: "mail-cubbies",        box: [880, 480, 1050, 672] }, // 문서수발실 우편 분류함
+        { name: "pantry-bar",          box: [906, 346, 1104, 512], margin: 4,  // 탕비실 커피바 — 걸레받이 윤곽(아래 사선)
+          poly: [[898, 332], [1104, 384], [1100, 504], [900, 446]] },
+        { name: "mail-cubbies",        box: [880, 480, 1050, 672], margin: 4,  // 문서수발실 우편 분류함 — 상판 뒤·옆 윤곽
+          poly: [[883, 477], [1045, 512], [1058, 556], [1042, 650], [886, 664]] },
         { name: "mail-counter",        box: [824, 566, 1012, 726] }, // 문서수발실 수발 카운터
         { name: "sofa",                box: [370, 692, 594, 848] }, // 크림 소파
         { name: "plant-rug",           box: [688, 681, 753, 795] }, // 러그 오른쪽 가장자리로 옮긴 장미 화분(잎까지)
@@ -3992,6 +4003,16 @@
         { name: "beanbag-sky",         box: [632, 812, 732, 922] }, // 연한 하늘색 빈백
         { name: "brompton",            box: [1109, 514, 1202, 604] }  // 오른쪽 벽 base 에 딱 붙여 세운 접이식 브롬톤(새 심플 실루엣 기반 3D 클레이 미니어처, 93×90px) — 탕비실↔Gmail 통로는 왼쪽으로 비켜 엶
       ];
+      // 폴리곤 장애물의 경계 상자(빠른 제외 판정용)를 미리 계산해 둡니다.
+      OBSTACLE_BOXES.forEach(function (o) {
+        if (!o.poly) return;
+        const xs = o.poly.map(function (p) { return p[0]; });
+        const ys = o.poly.map(function (p) { return p[1]; });
+        o.bounds = [
+          Math.min.apply(null, xs), Math.min.apply(null, ys),
+          Math.max.apply(null, xs), Math.max.apply(null, ys)
+        ];
+      });
       // 방 바닥(나무 플랫폼) 윤곽 — 이미지 픽셀. 뒤쪽은 벽 밑선을 따라 닫혀 있습니다.
       const FLOOR_POLY = [
         [166, 471], [698, 410], [1081, 483], [1171, 513], [1226, 618], [1231, 657],
@@ -4018,7 +4039,11 @@
         [-6.245, -2.969], [-12.813, -10.831], [-11.305, -9.839],
         [-3.77, -10.874], [-2.272, -9.514], [1.984, 0.087],
         // 탕비실 ↔ Gmail 사이 통로 (커피바 오른쪽 끝과 문서수발실 오른쪽 사이, 브롬톤 비껴 선 마루)
-        [-5.609, -12.678], [-4.83, -11.813], [-2.775, -10.154], [-2.487, -9.728]
+        [-5.609, -12.678], [-4.83, -11.813], [-2.775, -10.154], [-2.487, -9.728],
+        // Keep 책장 앞 ↔ 회의실 테이블 뒤 사선 마루 통로 (책장 걸레받이와 의자 등받이 사이)
+        [-14.997, -8.79], [-14.751, -9.751], [-14.43, -10.499],
+        // 탕비실 커피바 ↔ 문서수발실 우편 분류함 사이 사선 마루 통로 (분류함 상판 뒤)
+        [-8.967, -14.105], [-8.143, -14.143], [-7.173, -13.828]
       ];
 
       // gx,gy ↔ 디오라마 이미지 픽셀
@@ -4050,12 +4075,43 @@
         return inside;
       }
 
+      // 폴리곤(가구 바닥 윤곽)과 점 사이의 최단 거리(px). 윤곽 안이면 0.
+      //  · 사선 가구 통로는 폭이 좁아, 점 하나만 보고 막으면 검증이 실패할 수 있습니다.
+      //    실제 거리를 재 두면 margin 만큼만 밀어내므로 통로 폭을 정확히 살릴 수 있습니다.
+      function navPolyDistance(poly, px, py) {
+        let inside = false;
+        let best = Infinity;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const ax = poly[j][0], ay = poly[j][1], bx = poly[i][0], by = poly[i][1];
+          if ((ay > py) !== (by > py)) {
+            const xin = ax + ((py - ay) * (bx - ax)) / (by - ay);
+            if (px < xin) inside = !inside;
+          }
+          const dx = bx - ax, dy = by - ay;
+          const len2 = dx * dx + dy * dy;
+          let t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+          t = t < 0 ? 0 : (t > 1 ? 1 : t);
+          const ex = px - (ax + t * dx), ey = py - (ay + t * dy);
+          const d2 = ex * ex + ey * ey;
+          if (d2 < best) best = d2;
+        }
+        return inside ? 0 : Math.sqrt(best);
+      }
+
       function navPxBlocked(px, py, margin) {
         const pad = typeof margin === "number" ? margin : NAV_MARGIN;
         if (!navPointInFloor(px, py)) return true;
         for (let i = 0; i < OBSTACLE_BOXES.length; i++) {
-          const b = OBSTACLE_BOXES[i].box;
-          if (px >= b[0] - pad && px <= b[2] + pad && py >= b[1] - pad && py <= b[3] + pad) {
+          const o = OBSTACLE_BOXES[i];
+          const p = typeof o.margin === "number" ? Math.min(pad, o.margin) : pad;
+          if (o.poly) {
+            const bb = o.bounds;
+            if (px < bb[0] - p || px > bb[2] + p || py < bb[1] - p || py > bb[3] + p) continue;
+            if (navPolyDistance(o.poly, px, py) <= p) return true;
+            continue;
+          }
+          const b = o.box;
+          if (px >= b[0] - p && px <= b[2] + p && py >= b[1] - p && py <= b[3] + p) {
             return true;
           }
         }
@@ -4280,7 +4336,28 @@
         },
         getWindowCanvasRect: getWindowCanvasRect,
         gridToPx: navGridToPx,
+        pxToGrid: navPxToGrid,
         isPointBlocked: isPointBlocked,
+        pxBlocked: function (px, py, margin) { return navPxBlocked(px, py, margin); },
+        polyDistance: navPolyDistance,
+        // 검증용: 캐릭터를 지정한 지점까지 실제로 걸어가게 합니다(통로 관통 확인·시각화).
+        walkTo: function (actorId, gx, gy) {
+          const a = actors.filter(function (x) { return x.id === actorId; })[0];
+          if (!a) return false;
+          assignActorDestination(a, gx, gy, "");
+          return true;
+        },
+        // 검증용: 캐릭터를 지정한 걸을 수 있는 지점에 세워 둡니다(시험 시작 위치 지정).
+        place: function (actorId, gx, gy) {
+          const a = actors.filter(function (x) { return x.id === actorId; })[0];
+          if (!a) return false;
+          const safe = findNearestWalkable(gx, gy);
+          a.gx = safe.gx;
+          a.gy = safe.gy;
+          a.waypoints = [];
+          a.nextRoamAt = performance.now() + 60000;
+          return true;
+        },
         computePath: computePath,
         getActors: function () {
           return actors.map(function (a) {
