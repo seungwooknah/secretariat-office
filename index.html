@@ -3844,10 +3844,11 @@
       const kissSheet = {
         img: new Image(),
         loaded: false,
-        src: "./kiss-sheet.png?v=20261208b",
+        src: "./kiss-sheet.png?v=20261208c",
         frames: 26,
         cellW: 180,
         cellH: 207,
+        charHInCell: 190,   // 시트 실측: 셀 207px 안에서 보이는 캐릭터 키(26프레임 중앙값)
         delay: 145
       };
       kissSheet.img.onload = function () { kissSheet.loaded = true; };
@@ -4405,6 +4406,47 @@
             cooldownMaxMs: KISS.cooldownMaxMs
           };
         },
+        // 🧍 크기 검증용: 로밍 스프라이트와 키스 그림을 **실제 PNG 로 같은 크기로 그려**
+        //   보이는 키(머리끝~발끝)와 발바닥 위치를 잽니다(검사 스크립트가 읽습니다).
+        getSizeMetrics: function () {
+          const drawH = getCharacterDrawH();
+          const cellH = drawH * KISS.cellToCharK;
+          function alphaBox(img, sx, sy, sw, sh, dw, dh) {
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.ceil(dw));
+            c.height = Math.max(1, Math.ceil(dh));
+            const g = c.getContext('2d');
+            g.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+            const d = g.getImageData(0, 0, c.width, c.height).data;
+            let top = -1, bot = -1;
+            for (let y = 0; y < c.height; y++) {
+              for (let x = 0; x < c.width; x++) {
+                if (d[(y * c.width + x) * 4 + 3] > 40) {
+                  if (top < 0) top = y;
+                  bot = y;
+                  break;
+                }
+              }
+            }
+            return { top: top, bot: bot, h: bot - top + 1, cellH: dh };
+          }
+          const sp = sprites.uspecial;
+          const sBox = alphaBox(sp.img, 0, 0, sp.cellW, sp.cellH, (sp.cellW / sp.cellH) * drawH, drawH);
+          const kBox = alphaBox(kissSheet.img, 0, 0, kissSheet.cellW, kissSheet.cellH,
+            cellH * (kissSheet.cellW / kissSheet.cellH), cellH);
+          // 화면 좌표(pos.y 기준): 로밍 발바닥 = pos.y+6-여백, 키스 발바닥 = 셀 위쪽 - 셀 윗여백 + 바닥 y
+          const feetKiss = 6 - drawH * (4 / 300) + (kBox.bot - KISS.footCellY * (cellH / kissSheet.cellH));
+          return {
+            drawH: Math.round(drawH * 100) / 100,
+            roamVisibleH: sBox.h,
+            kissVisibleH: kBox.h,
+            heightDiff: Math.round((kBox.h - sBox.h) * 100) / 100,
+            roamFootY: Math.round((6 - (drawH - sBox.bot)) * 100) / 100,
+            kissFootY: Math.round(feetKiss * 100) / 100,
+            footDiff: Math.round((feetKiss - (6 - (drawH - sBox.bot))) * 100) / 100,
+            cellToCharK: KISS.cellToCharK
+          };
+        },
         forceKiss: function () {
           kissScene.readyAt = 0;
           return tryStartKiss(performance.now(), true);
@@ -4619,11 +4661,17 @@
         delay: kissSheet.delay,
         cellW: kissSheet.cellW,
         cellH: kissSheet.cellH,
-        // 시트 셀(207px) 안의 전신 캐릭터는 189px 입니다.
-        //  → 화면에서 캐릭터 키를 drawH 로 맞추려면 셀 높이는 drawH × 207/189
-        cellToCharK: 207 / 189.4,
-        // 발바닥이 셀 아래에서 2.6px 위(y=204.4) → 캐릭터 키의 2.6/189 만큼 내려 그립니다.
-        feetDipK: 2.6 / 189.4,
+        // 🧍 크기 맞춤 (2026-12-08) — 키스 그림이 로밍 스프라이트보다 3.4px 커 보이고
+        //   발밑이 4.1px 떠 보여 전환 순간 캐릭터가 '커지며 들리는' 것처럼 보였습니다.
+        //   두 그림의 **보이는 키(머리끝~발끝)** 와 **발바닥 높이**를 실측해 1:1 로 맞춥니다.
+        //   · 로밍 시트: 셀 300px 중 보이는 캐릭터 292px, 발바닥은 셀 아래에서 4px
+        //     (drawCharacter 는 셀을 pos.y-drawH+6 ~ pos.y+6 에 그립니다)
+        //       → 화면 키 = drawH×292/300, 발바닥 = pos.y+6-drawH×4/300
+        //   · 키스 시트: 셀 207px 중 보이는 캐릭터 190px(charHInCell), 발바닥 y=204
+        //       → 셀을 drawH×K 로 그렸을 때 키 = drawH×K×190/207 이므로
+        //         K = (292/300)×(207/190) = 1.06 이면 두 키가 같아집니다.
+        cellToCharK: (292 / 300) * (kissSheet.cellH / kissSheet.charHInCell),
+        footCellY: 204,          // 셀 안 발바닥 y(시트 실측) — 이 높이를 로밍 발바닥에 앉힙니다.
         triggerPx: 170,          // 이보다 가까워지면 만나러 다가갑니다(MIN_SEP 150보다 살짝 위)
         approachRangePx: 430,    // 이보다 멀리 있으면 이번 만남은 미룹니다(걸어오는 시간)
         // 다가가는 쪽이 상대 앞에 서는 거리·시트로 넘기는 거리는 캐릭터 키에 비례해야 합니다.
@@ -4639,7 +4687,7 @@
         playMs: 3770,            // 시트 26프레임(145ms×26=3.77초)을 한 번 끝까지 보여 주는 시간(넘치면 첫 프레임이 스칩니다)
         sheetInMs: 140,          // 키스 그림이 나타나는 시간(개별 캐릭터는 이때 이미 감춤)
         sheetOutMs: 200,         // 끝나기 직전 키스 그림이 사라지는 시간
-        popK: 0.04               // 시작할 때 살짝 다가오는 느낌(1 → 1.04배)
+        popK: 0.008              // 시작할 때 살짝 다가오는 느낌(1 → 1.008배, 1px 이내)
       };
       const kissScene = {
         phase: "idle",           // idle | approach | play
@@ -6970,8 +7018,9 @@
         const cellH = drawH * KISS.cellToCharK * pop;
         const cellW = cellH * (KISS.cellW / KISS.cellH);
         const frame = Math.floor(elapsed / KISS.delay) % KISS.frames;
-        const feetY = pos.y + drawH * KISS.feetDipK;
-        const top = feetY - cellH;
+        // 발바닥을 로밍 스프라이트와 같은 높이(pos.y+6-drawH×4/300)에 앉힙니다.
+        const feetY = pos.y + 6 - drawH * (4 / 300);
+        const top = feetY - cellH * (KISS.footCellY / KISS.cellH);
 
         ctx.save();
         ctx.globalAlpha = alpha * 0.22;
