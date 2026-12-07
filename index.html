@@ -4653,8 +4653,7 @@
         return navPxToGrid(px + ux * offset, py + uy * offset);
       }
 
-      // 만남 시작: 두 사람이 만남 지점 양옆으로 걸어가게 합니다(스프라이트는 아직 그대로).
-      // 경로 길이(화면 px) — 걸어가는 데 얼마나 걸리는지 비교할 때 씁니다.
+      // 경로 길이(화면 px) — 어느 쪽이 더 짧게 걸어갈 수 있는지 비교할 때 씁니다.
       function pathLengthPx(x0, y0, path) {
         let total = 0, px = x0, py = y0;
         for (let i = 0; i < path.length; i++) {
@@ -4681,7 +4680,7 @@
         if (gap < KISS.triggerPx * 0.55) return false;
 
         // 한 사람만 상대 쪽으로 걸어가고(짧은 길 쪽), 상대는 그 자리에서 기다립니다.
-        //  만남 자리 = 상대 앞 84px 지점(걸을 수 있는 마루) — 가구 안이면 이번 만남은 미룹니다.
+        //  만남 자리 = 상대 앞 62px 지점(걸을 수 있는 마루) — 가구 안이면 이번 만남은 미룹니다.
         let ux = pa[0] - pb[0], uy = pa[1] - pb[1];
         const ul = Math.hypot(ux, uy);
         if (ul < 1) return false;
@@ -4763,6 +4762,8 @@
         actors.forEach(function (actor) {
           actor.waypoints = [];
           actor.heldSince = 0;
+          actor.stillSince = 0;
+          actor.lastMovedAt = now;
           actor.nextRoamAt = now + 250;
         });
         if (window.__officeDebug) console.info("[office] kiss abort (" + reason + ")");
