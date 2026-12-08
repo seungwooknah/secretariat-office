@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- build: 2026-12-08 v62 — 키스 그림 배율 보정(KISS_SIZE_GAIN 1.12: 머리·몸집 차이만큼 키를 키워 '작아 보임' 제거) -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -4388,6 +4389,10 @@
         getKissAlpha: function () { return getKissSheetAlpha(); },
         getKiss: function () {
           const p = iso(kissScene.midGx, kissScene.midGy, 0);
+          const nowMs = performance.now();
+          const el = kissScene.phase === "play" ? Math.max(0, nowMs - kissScene.playStart) : -1;
+          const rm = kissScene.phase === "play" ? Math.max(0, kissScene.playUntil - nowMs) : -1;
+          const sc = kissScene.phase === "play" ? kissPairScale(el, rm) : 0;
           return {
             phase: kissScene.phase,
             count: kissScene.count,
@@ -4395,7 +4400,12 @@
             playMs: KISS.playMs,
             overlapFrames: kissScene.overlapFrames,
             sheetAlpha: getKissSheetAlpha(),
-            elapsed: kissScene.phase === "play" ? Math.round(performance.now() - kissScene.playStart) : -1,
+            elapsed: kissScene.phase === "play" ? Math.round(nowMs - kissScene.playStart) : -1,
+            pairVisibleH: sc > 0
+              ? Math.round(getCharacterDrawH() * KISS.cellToCharK * sc *
+                           (kissSheet.charHInCell / kissSheet.cellH) * 10) / 10
+              : 0,
+            pairScale: Math.round(sc * 10000) / 10000,
             frame: kissScene.phase === "play" ? Math.floor((performance.now() - kissScene.playStart) / KISS.delay) % KISS.frames : -1,
             sheetLoaded: kissSheetReady(),
             readyInMs: Math.max(0, Math.round(kissScene.readyAt - performance.now())),
@@ -4406,7 +4416,8 @@
               return (x.waypoints || []).slice(0, 4);
             }),
             cooldownMinMs: KISS.cooldownMinMs,
-            cooldownMaxMs: KISS.cooldownMaxMs
+            cooldownMaxMs: KISS.cooldownMaxMs,
+            sizeGain: KISS_SIZE_GAIN   // v62: 키스 그림 배율(로밍 대비)
           };
         },
         // 🧍 크기 검증용: 로밍 스프라이트와 키스 그림을 **실제 PNG 로 같은 크기로 그려**
@@ -4495,7 +4506,8 @@
             roamFootY: Math.round((6 - (drawH - sM.bot)) * 100) / 100,
             kissFootY: Math.round(feetKiss * 100) / 100,
             footDiff: Math.round((feetKiss - (6 - (drawH - sM.bot))) * 100) / 100,
-            cellToCharK: KISS.cellToCharK
+            cellToCharK: KISS.cellToCharK,
+            sizeGain: KISS_SIZE_GAIN
           };
         },
         forceKiss: function () {
@@ -4707,6 +4719,13 @@
       //    전신 키스 그림을 약 2.9초 보여 줍니다(시트 10프레임이 숨쉬듯 순환).
       //  · 재생이 끝나면 다시 각자의 캐릭터로 돌아와 서로 멀찍이 떨어진 새 목적지로
       //    걸어갑니다(겹치지 않게).
+      // 🧍 v62: 키만 맞추면 '작아 보이는' 이유 — 두 그림의 **머리·몸 비율**이 다릅니다.
+      //   · 로밍 스프라이트는 머리가 큰 2.5등신(키의 38~47%가 머리 폭, 실루엣 면적 0.241×키²)
+      //   · 키스 시트는 몸이 긴 3.3~3.5등신(키의 31~33%가 머리 폭, 실루엣 면적 0.192×키²)
+      //   그래서 머리끝~발끝만 1:1 로 맞추면 사람 눈에는 얼굴·몸집이 20%쯤 작아진 것처럼 보입니다.
+      //   실루엣 **면적(시각적 덩어리)** 이 같아지는 배율 = √(0.241/0.192) ≈ 1.12 → 키 12% 큼.
+      //   발바닥은 그대로 마루에 붙이고 위로만 커집니다(발높이 보정은 아래 drawKissPair).
+      const KISS_SIZE_GAIN = 1.12;
       const KISS = {
         frames: kissSheet.frames, // 시트 프레임 수(26프레임 = 다가가기→입맞춤→물러나기 3.77초)
         delay: kissSheet.delay,
@@ -4720,13 +4739,15 @@
         //   · 키스 시트: 셀 222px 중 보이는 남자 189.4px(charHInCell), 발바닥 y=204.4
         //       → 셀을 drawH×K 로 그렸을 때 키 = drawH×K×189.4/222 이므로
         //         K = (292/300)×(222/189.4) = 1.140 이면 두 키가 같아집니다.
+        //         (v62부터는 여기에 KISS_SIZE_GAIN 1.12를 더 곱해 키를 12% 크게 — 위 주석 참고)
         //   · v60: 남자 발바닥을 **26프레임 모두 204.4(캔버스 1199)** 에 고정했습니다.
         //     예전에는 '그림에서 가장 낮은 픽셀'(여자 힐)을 바닥에 맞춰, 여자 힐이 남자 발보다
         //     낮은 정도가 프레임마다 199~202px 로 달라 두 사람이 위아래로 흔들렸습니다.
         //   · v61: v60 뒤에도 남아 있던 '미세하게 작아짐' 의 원인 — 입맞춤 프레임에서 여자
         //     뒤꿈치 조각이 인물 경계를 넘어와 남자 발끝을 1224로 읽히게 해 그 프레임만 0.975배로
         //     축소되던 것을, 인물 마스크의 **가장 큰 덩어리**로만 재도록 고쳤습니다.
-        cellToCharK: (292 / 300) * (kissSheet.cellH / kissSheet.charHInCell),
+        //  · v62: 여기에 KISS_SIZE_GAIN(1.12)을 곱합니다 — 위 주석의 '머리·몸집' 차이 보정.
+        cellToCharK: (292 / 300) * (kissSheet.cellH / kissSheet.charHInCell) * KISS_SIZE_GAIN,
         footCellY: 204.4,        // 셀 안 남자 발바닥 y(시트 실측, 26프레임 동일) — 이 높이를 로밍 발바닥에 앉힙니다.
                                  //  (여자는 턱을 축으로 6.8% 키워 발이 210.8 에 — 살짝 앞에 선 정도)
         // 여자 키 보정은 시트를 만들 때 **키프레임마다 턱(입술)을 축으로** 넣었습니다(v61).
@@ -4746,6 +4767,7 @@
         playMs: 3770,            // 시트 26프레임(145ms×26=3.77초)을 한 번 끝까지 보여 주는 시간(넘치면 첫 프레임이 스칩니다)
         sheetInMs: 140,          // 키스 그림이 나타나는 시간(개별 캐릭터는 이때 이미 감춤)
         sheetOutMs: 200,         // 끝나기 직전 키스 그림이 사라지는 시간
+        growMs: 300,             // v62: 전환 순간에는 로밍과 같은 키로 시작해 이 시간 동안 ×1.12 로 자라듯 커집니다
         popK: 0                 // v59: 시작할 때의 확대(pop)를 없앴습니다 — 크기 변화 0
       };
       const kissScene = {
@@ -7057,6 +7079,13 @@
         });
       }
 
+      // v62: 키스 그림의 현재 배율(1 = cellToCharK 그대로 · 전환 경계에서는 배율/gain 만큼 작게 시작)
+      function kissPairScale(elapsed, remain) {
+        const ease = Math.max(0, Math.min(1, elapsed / KISS.growMs, remain / KISS.sheetOutMs));
+        return ((1 + (KISS_SIZE_GAIN - 1) * ease) / KISS_SIZE_GAIN) *
+               (1 + KISS.popK * Math.max(0, 1 - elapsed / 320));
+      }
+
       // 키스 그림 한 장 그리기. 그렸으면 true.
       function drawKissPair(tick) {
         if (!kissSheetReady()) return false;
@@ -7073,7 +7102,12 @@
 
         const pos = iso(kissScene.midGx, kissScene.midGy, 0);
         const drawH = getCharacterDrawH();
-        const pop = 1 + KISS.popK * Math.max(0, 1 - elapsed / 320);
+        // v62: cellToCharK 에는 배율(KISS_SIZE_GAIN)이 이미 들어 있으므로,
+        //   전환 경계(첫 프레임)에서는 ×1.0(로밍과 같은 키)로 시작해 growMs 동안 배율까지
+        //   '한 걸음 앞으로' 커지듯 자랍니다. 끝날 때는 남은 sheetOutMs 동안 다시 로밍 키로 줄어
+        //   사라지므로, 키스가 끝나고 개별 캐릭터가 나타날 때도 크기가 튀지 않습니다.
+        const remain = Math.max(0, kissScene.playUntil - now);
+        const pop = kissPairScale(elapsed, remain);
         const cellH = drawH * KISS.cellToCharK * pop;
         const cellW = cellH * (KISS.cellW / KISS.cellH);
         const frame = Math.floor(elapsed / KISS.delay) % KISS.frames;
