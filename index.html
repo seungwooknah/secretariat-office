@@ -3839,16 +3839,17 @@
       //    그래서 하반신(바지·스커트·구두·힐)까지 온전히 이어 그린 전신 키스 그림을 새로 만들고,
       //    여기에 **마주 서기 → 한 걸음 다가서기 → 고개 기울이기 → 입맞춤 → 물러나기 → 수줍은 미소**
       //    여섯 자세를 images --edit 로 이어 그려 26프레임(145ms, 3.77초) 전신 동작 시퀀스로 만들었습니다.
-      //    셀 180×207, 셀 안 캐릭터 키 189px, 발바닥은 셀 아래에서 2.6px.
+      //    셀 180×222, 셀 안 남자 키 190px, 남자 발바닥은 셀 위에서 199px.
+      //    (v59: 시트 안 여자 키를 로밍과 맞추느라 발이 5px 내려와 셀 아래를 늘렸습니다)
       //  · 첫 화면(스프라이트·배경·동기화)을 방해하지 않도록 1.5초 뒤에 받아 옵니다.
       const kissSheet = {
         img: new Image(),
         loaded: false,
-        src: "./kiss-sheet.png?v=20261208c",
+        src: "./kiss-sheet.png?v=20261208d",
         frames: 26,
         cellW: 180,
-        cellH: 207,
-        charHInCell: 190,   // 시트 실측: 셀 207px 안에서 보이는 캐릭터 키(26프레임 중앙값)
+        cellH: 222,         // v59: 여자 키 보정으로 발이 내려와 셀 아래를 15px 늘렸습니다
+        charHInCell: 190,   // 시트 실측: 셀 222px 안에서 보이는 남자 캐릭터 키(26프레임 중앙값)
         delay: 145
       };
       kissSheet.img.onload = function () { kissSheet.loaded = true; };
@@ -4408,42 +4409,90 @@
         },
         // 🧍 크기 검증용: 로밍 스프라이트와 키스 그림을 **실제 PNG 로 같은 크기로 그려**
         //   보이는 키(머리끝~발끝)와 발바닥 위치를 잽니다(검사 스크립트가 읽습니다).
+        //   v59: 남자뿐 아니라 **여자(4everbae)** 도 같이 재서 두 사람 모두 비교합니다.
         getSizeMetrics: function () {
           const drawH = getCharacterDrawH();
           const cellH = drawH * KISS.cellToCharK;
-          function alphaBox(img, sx, sy, sw, sh, dw, dh) {
+          const cellW = cellH * (kissSheet.cellW / kissSheet.cellH);
+          // 셀을 실제 크기로 그린 뒤, x 범위를 나눠(top/bot)를 잽니다.
+          function boxes(img, sx, sy, sw, sh, dw, dh, splits) {
             const c = document.createElement('canvas');
             c.width = Math.max(1, Math.ceil(dw));
             c.height = Math.max(1, Math.ceil(dh));
             const g = c.getContext('2d');
             g.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
             const d = g.getImageData(0, 0, c.width, c.height).data;
-            let top = -1, bot = -1;
-            for (let y = 0; y < c.height; y++) {
-              for (let x = 0; x < c.width; x++) {
-                if (d[(y * c.width + x) * 4 + 3] > 40) {
-                  if (top < 0) top = y;
-                  bot = y;
-                  break;
+            const out = [];
+            const ranges = splits || [[0, c.width]];
+            ranges.forEach(function (rg) {
+              let top = -1, bot = -1;
+              for (let y = 0; y < c.height; y++) {
+                for (let x = Math.max(0, rg[0]); x < Math.min(c.width, rg[1]); x++) {
+                  if (d[(y * c.width + x) * 4 + 3] > 40) {
+                    if (top < 0) top = y;
+                    bot = y;
+                    break;
+                  }
                 }
               }
-            }
-            return { top: top, bot: bot, h: bot - top + 1, cellH: dh };
+              out.push({ top: top, bot: bot, h: (top < 0 ? 0 : bot - top + 1), cellH: dh });
+            });
+            return out;
           }
-          const sp = sprites.uspecial;
-          const sBox = alphaBox(sp.img, 0, 0, sp.cellW, sp.cellH, (sp.cellW / sp.cellH) * drawH, drawH);
-          const kBox = alphaBox(kissSheet.img, 0, 0, kissSheet.cellW, kissSheet.cellH,
-            cellH * (kissSheet.cellW / kissSheet.cellH), cellH);
-          // 화면 좌표(pos.y 기준): 로밍 발바닥 = pos.y+6-여백, 키스 발바닥 = 셀 위쪽 - 셀 윗여백 + 바닥 y
-          const feetKiss = 6 - drawH * (4 / 300) + (kBox.bot - KISS.footCellY * (cellH / kissSheet.cellH));
+          // 키스 시트: 프레임마다 두 사람의 경계(가운데에서 가장 좁은 열)를 찾아 좌/우 상자를 잽니다.
+          function sheetFigures() {
+            const cols = [];
+            for (let f = 0; f < kissSheet.frames; f++) {
+              const c = document.createElement('canvas');
+              c.width = Math.ceil(cellW);
+              c.height = Math.ceil(cellH);
+              const g = c.getContext('2d');
+              g.drawImage(kissSheet.img, f * kissSheet.cellW, 0, kissSheet.cellW, kissSheet.cellH,
+                0, 0, cellW, cellH);
+              const d = g.getImageData(0, 0, c.width, c.height).data;
+              const cnt = new Int32Array(c.width);
+              for (let y = 0; y < c.height; y++) {
+                for (let x = 0; x < c.width; x++) {
+                  if (d[(y * c.width + x) * 4 + 3] > 40) cnt[x]++;
+                }
+              }
+              let lo = 0, hi = c.width - 1;
+              while (lo < c.width && cnt[lo] === 0) lo++;
+              while (hi > 0 && cnt[hi] === 0) hi--;
+              const a = Math.round(lo + (hi - lo) * 0.30), b = Math.round(hi - (hi - lo) * 0.30);
+              let seam = a;
+              for (let x = a; x <= b; x++) if (cnt[x] < cnt[seam]) seam = x;
+              const m = boxes(kissSheet.img, f * kissSheet.cellW, 0, kissSheet.cellW, kissSheet.cellH,
+                cellW, cellH, [[0, seam], [seam, c.width]]);
+              cols.push({ frame: f, seam: seam, male: m[0], female: m[1] });
+            }
+            return cols;
+          }
+          const med = function (xs) { const s = xs.slice().sort(function (a, b) { return a - b; }); return s[Math.floor(s.length / 2)]; };
+          const spM = sprites.uspecial, spF = sprites['4everbae'] || sprites.four_ever_bae;
+          const sM = boxes(spM.img, 0, 0, spM.cellW, spM.cellH, (spM.cellW / spM.cellH) * drawH, drawH)[0];
+          const sF = spF ? boxes(spF.img, 0, 0, spF.cellW, spF.cellH, (spF.cellW / spF.cellH) * drawH, drawH)[0] : null;
+          const figs = sheetFigures();
+          const mH = med(figs.map(function (x) { return x.male.h; }));
+          const fH = med(figs.map(function (x) { return x.female.h; }));
+          const mBot = med(figs.map(function (x) { return x.male.bot; }));
+          // 화면 좌표(pos.y 기준): 로밍 발바닥 = pos.y+6-여백, 키스 발바닥 = pos.y+6-여백 + (상자 아래 - footCellY 비례)
+          const feetKiss = 6 - drawH * (4 / 300) + (mBot - KISS.footCellY * (cellH / kissSheet.cellH));
           return {
             drawH: Math.round(drawH * 100) / 100,
-            roamVisibleH: sBox.h,
-            kissVisibleH: kBox.h,
-            heightDiff: Math.round((kBox.h - sBox.h) * 100) / 100,
-            roamFootY: Math.round((6 - (drawH - sBox.bot)) * 100) / 100,
+            roamVisibleH: sM.h,
+            kissVisibleH: mH,
+            heightDiff: Math.round((mH - sM.h) * 100) / 100,
+            roamVisibleH_F: sF ? sF.h : null,
+            kissVisibleH_F: fH,
+            heightDiff_F: sF ? Math.round((fH - sF.h) * 100) / 100 : null,
+            kissHeightMin: Math.min.apply(null, figs.map(function (x) { return x.male.h; })),
+            kissHeightMax: Math.max.apply(null, figs.map(function (x) { return x.male.h; })),
+            kissHeightMin_F: Math.min.apply(null, figs.map(function (x) { return x.female.h; })),
+            kissHeightMax_F: Math.max.apply(null, figs.map(function (x) { return x.female.h; })),
+            roamFootY: Math.round((6 - (drawH - sM.bot)) * 100) / 100,
             kissFootY: Math.round(feetKiss * 100) / 100,
-            footDiff: Math.round((feetKiss - (6 - (drawH - sBox.bot))) * 100) / 100,
+            footDiff: Math.round((feetKiss - (6 - (drawH - sM.bot))) * 100) / 100,
             cellToCharK: KISS.cellToCharK
           };
         },
@@ -4661,17 +4710,18 @@
         delay: kissSheet.delay,
         cellW: kissSheet.cellW,
         cellH: kissSheet.cellH,
-        // 🧍 크기 맞춤 (2026-12-08) — 키스 그림이 로밍 스프라이트보다 3.4px 커 보이고
-        //   발밑이 4.1px 떠 보여 전환 순간 캐릭터가 '커지며 들리는' 것처럼 보였습니다.
-        //   두 그림의 **보이는 키(머리끝~발끝)** 와 **발바닥 높이**를 실측해 1:1 로 맞춥니다.
+        // 🧍 크기 맞춤 (2026-12-08 v59) — 두 그림의 **보이는 키(머리끝~발끝)** 와
+        //   **발바닥 높이**를 실측해 1:1 로 맞춥니다.
         //   · 로밍 시트: 셀 300px 중 보이는 캐릭터 292px, 발바닥은 셀 아래에서 4px
         //     (drawCharacter 는 셀을 pos.y-drawH+6 ~ pos.y+6 에 그립니다)
         //       → 화면 키 = drawH×292/300, 발바닥 = pos.y+6-drawH×4/300
-        //   · 키스 시트: 셀 207px 중 보이는 캐릭터 190px(charHInCell), 발바닥 y=204
-        //       → 셀을 drawH×K 로 그렸을 때 키 = drawH×K×190/207 이므로
-        //         K = (292/300)×(207/190) = 1.06 이면 두 키가 같아집니다.
+        //   · 키스 시트: 셀 222px 중 보이는 남자 190px(charHInCell), 발바닥 y=199
+        //       → 셀을 drawH×K 로 그렸을 때 키 = drawH×K×190/222 이므로
+        //         K = (292/300)×(222/190) = 1.137 이면 두 키가 같아집니다.
         cellToCharK: (292 / 300) * (kissSheet.cellH / kissSheet.charHInCell),
-        footCellY: 204,          // 셀 안 발바닥 y(시트 실측) — 이 높이를 로밍 발바닥에 앉힙니다.
+        footCellY: 199,          // 셀 안 남자 발바닥 y(시트 실측) — 이 높이를 로밍 발바닥에 앉힙니다.
+                                 //  (여자는 턱을 축으로 5.8% 키워 발이 204 에 — 살짝 앞에 선 정도)
+        femaleStatureK: 1.058,   // 키스 그림의 여자 키 보정(로밍 291/300 대비 부족분 5.5%)
         triggerPx: 170,          // 이보다 가까워지면 만나러 다가갑니다(MIN_SEP 150보다 살짝 위)
         approachRangePx: 430,    // 이보다 멀리 있으면 이번 만남은 미룹니다(걸어오는 시간)
         // 다가가는 쪽이 상대 앞에 서는 거리·시트로 넘기는 거리는 캐릭터 키에 비례해야 합니다.
@@ -4687,7 +4737,7 @@
         playMs: 3770,            // 시트 26프레임(145ms×26=3.77초)을 한 번 끝까지 보여 주는 시간(넘치면 첫 프레임이 스칩니다)
         sheetInMs: 140,          // 키스 그림이 나타나는 시간(개별 캐릭터는 이때 이미 감춤)
         sheetOutMs: 200,         // 끝나기 직전 키스 그림이 사라지는 시간
-        popK: 0.008              // 시작할 때 살짝 다가오는 느낌(1 → 1.008배, 1px 이내)
+        popK: 0                 // v59: 시작할 때의 확대(pop)를 없앴습니다 — 크기 변화 0
       };
       const kissScene = {
         phase: "idle",           // idle | approach | play
