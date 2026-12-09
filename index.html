@@ -7679,13 +7679,8 @@
         [574, 747], [556, 765], [511, 763], [498, 731]
       ];
 
-      function isOverSofaCushion(px, py) {
-        const r = getDioramaRect();
-        if (!r || !r.dw || !r.dh) return false;
-        const x = ((px - r.dx) / r.dw) * DIORAMA.w;
-        const y = ((py - r.dy) / r.dh) * DIORAMA.h;
+      function pointInPoly(x, y, P) {
         let inside = false;
-        const P = SECRET_CUSHION_POLY;
         for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
           const xi = P[i][0], yi = P[i][1];
           const xj = P[j][0], yj = P[j][1];
@@ -7694,6 +7689,39 @@
           }
         }
         return inside;
+      }
+
+      // 다각형 꼭짓점에서 가장 가까운 변까지의 거리(가로·세로 다른 비율로 늘린 타원 거리)
+      function distanceToPoly(x, y, P, padX, padY) {
+        let best = Infinity;
+        for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+          const x1 = P[j][0], y1 = P[j][1], x2 = P[i][0], y2 = P[i][1];
+          const dx = x2 - x1, dy = y2 - y1;
+          const len2 = dx * dx + dy * dy;
+          let t = len2 ? ((x - x1) * dx + (y - y1) * dy) / len2 : 0;
+          t = Math.max(0, Math.min(1, t));
+          const d = Math.hypot((x - (x1 + t * dx)) / padX, (y - (y1 + t * dy)) / padY);
+          if (d < best) best = d;
+        }
+        return best;
+      }
+
+      // 터치 기기(손가락)에서만 판정을 7 CSS px 만큼 넓혀 잡습니다.
+      //  · 휴대폰 390px에서는 쿠션이 20px 남짓이라 손가락으로 정확히 누르기 어렵습니다.
+      //  · 데스크톱 판정은 배경 이미지 픽셈 그대로 유지합니다(마우스는 정확하니까).
+      const COARSE_POINTER = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+
+      function isOverSofaCushion(px, py) {
+        const r = getDioramaRect();
+        if (!r || !r.dw || !r.dh) return false;
+        const x = ((px - r.dx) / r.dw) * DIORAMA.w;
+        const y = ((py - r.dy) / r.dh) * DIORAMA.h;
+        const P = SECRET_CUSHION_POLY;
+        if (pointInPoly(x, y, P)) return true;
+        if (!COARSE_POINTER) return false;
+        const padX = (7 * DIORAMA.w) / r.dw;
+        const padY = (7 * DIORAMA.h) / r.dh;
+        return distanceToPoly(x, y, P, padX, padY) <= 1;
       }
 
       const secretCushionOverlay = document.getElementById("secretCushionOverlay");
