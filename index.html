@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: 2026-12-08 v62 — 키스 그림 배율 보정(KISS_SIZE_GAIN 1.12: 머리·몸집 차이만큼 키를 키워 '작아 보임' 제거) -->
+<!-- build: 2026-12-10 v68 — 💋 키스 시퀀스를 원본 영상처럼 약 10초로: 프레임별 체류 시간표(마주 보기 1.9s → 다가가기 2.13s → 입맞춤 절정 3.90s → 수줍은 미소 2.30s) + 유지 구간의 미세한 호흡 흔들림 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -3925,7 +3925,8 @@
       //  · 성과물1 GIF의 키스 클로즈업은 무릎 아래가 프레임 밖으로 잘려 하반신이 마루 위로 흐려 보였습니다.
       //    그래서 하반신(바지·스커트·구두·힐)까지 온전히 이어 그린 전신 키스 그림을 새로 만들고,
       //    여기에 **마주 서기 → 한 걸음 다가서기 → 고개 기울이기 → 입맞춤 → 물러나기 → 수줍은 미소**
-      //    여섯 자세를 images --edit 로 이어 그려 26프레임(145ms, 3.77초) 전신 동작 시퀀스로 만들었습니다.
+      //    여섯 자세를 images --edit 로 이어 그려 26프레임 전신 동작 시퀀스로 만들었습니다.
+      //    (시트 자체의 프레임 간격은 145ms지만, 화면 재생은 v68 체류 시간표로 약 10초입니다 — 아래 KISS_BEATS)
       //    셀 180×222, 셀 안 남자 키 189.4px, 남자 발바닥은 셀 위에서 204.4px(26프레임 동일).
       //    (v60: 입맞춤 절정 프레임이 6.6% 작아 보이던 원인 — 하트 테두리 잔여 픽셀이
       //     남자 키 측정을 1194px 로 부풀려 그 프레임만 0.934배로 축소되던 것 — 을 고쳤습니다)
@@ -4492,7 +4493,8 @@
                            (kissSheet.charHInCell / kissSheet.cellH) * 10) / 10
               : 0,
             pairScale: Math.round(sc * 10000) / 10000,
-            frame: kissScene.phase === "play" ? Math.floor((performance.now() - kissScene.playStart) / KISS.delay) % KISS.frames : -1,
+            frame: kissScene.phase === "play" ? kissFrameAt(performance.now() - kissScene.playStart) : -1,
+            beats: KISS_BEATS,       // v68: 프레임별 체류 시간표 [프레임, ms] — 검사 스크립트가 액트별 길이를 확인합니다
             sheetLoaded: kissSheetReady(),
             readyInMs: Math.max(0, Math.round(kissScene.readyAt - performance.now())),
             mid: p,
@@ -4802,7 +4804,7 @@
       // === 💋 두 캐릭터가 만나면 키스, 끝나면 각자 랜덤 이동 ===
       //  · 평소에는 MIN_SEP_PX 로 서로 비켜 가지만, 쿨다운(15~25초)이 끝난 뒤 가끔
       //    한 쪽이 상대 쪽으로 다가가 만나면 두 스프라이트·이름표를 감추고 그 자리에서
-      //    전신 키스 그림을 약 2.9초 보여 줍니다(시트 10프레임이 숨쉬듯 순환).
+      //    전신 키스 그림을 **약 10초**(v68 체류 시간표 10.23초 — 예전 3.77초) 보여 줍니다.
       //  · 재생이 끝나면 다시 각자의 캐릭터로 돌아와 서로 멀찍이 떨어진 새 목적지로
       //    걸어갑니다(겹치지 않게).
       // 🧍 v62: 키만 맞추면 '작아 보이는' 이유 — 두 그림의 **머리·몸 비율**이 다릅니다.
@@ -4812,8 +4814,46 @@
       //   실루엣 **면적(시각적 덩어리)** 이 같아지는 배율 = √(0.241/0.192) ≈ 1.12 → 키 12% 큼.
       //   발바닥은 그대로 마루에 붙이고 위로만 커집니다(발높이 보정은 아래 drawKissPair).
       const KISS_SIZE_GAIN = 1.12;
+
+      // 💋 v68: 재생 시간을 원본 영상처럼 **약 10초**로 — 프레임별 체류 시간표.
+      //  · 26프레임을 145ms 로 균등 재생하면 3.77초라 자세가 '휙' 지나갔습니다.
+      //    시트 그림은 그대로 두고 **프레임마다 머무는 시간**만 바꿔 10.23초로 늘렸습니다.
+      //  · 네 액트의 리듬:
+      //      ① 마주 서서 바라보기      1.90초  프레임 0~1 (0.95초씩)
+      //      ② 다가가며 고개 기울이기  2.13초  프레임 2~13 (150 → 210ms, 다가갈수록 느리게)
+      //      ③ 입맞춤 절정·하트 둥실   3.90초  프레임 14~18 을 핑퐁(390ms) — 시트의 숨쉬는 다섯 프레임
+      //      ④ 물러나며 수줍은 미소    2.30초  프레임 19~25 (마지막 미소 0.68초 머묾)
+      //  · 시간이 끝나면 기존과 똑같이 endKiss() 로 로밍 복귀합니다(playMs 가 남은 시간의 기준).
+      const KISS_BEATS = [
+        // ① 마주 서서 바라보기 — 1.90s
+        [0, 950], [1, 950],
+        // ② 다가가며 고개 기울이기 — 2.13s
+        [2, 150], [3, 150], [4, 160], [5, 160], [6, 160],
+        [7, 180], [8, 190], [9, 190], [10, 180], [11, 200], [12, 210], [13, 200],
+        // ③ 입맞춤 절정·하트 둥실 유지 — 3.90s (14→18→15 를 오가며 숨쉬는 흔들림 유지)
+        [14, 390], [15, 390], [16, 390], [17, 390], [18, 390],
+        [17, 390], [16, 390], [15, 390], [14, 390], [15, 390],
+        // ④ 물러나며 수줍은 미소 — 2.30s
+        [19, 200], [20, 210], [21, 230], [22, 260], [23, 260], [24, 460], [25, 680]
+      ];
+      const KISS_PLAY_MS = KISS_BEATS.reduce(function (s, b) { return s + b[1]; }, 0);   // 10,230ms
+      // 체류 시간표를 누적해 둔 경계값 — 경과 시간(ms)으로 지금 보여 줄 시트 프레임을 찾습니다.
+      const KISS_BEAT_ENDS = (function () {
+        const ends = [];
+        let acc = 0;
+        KISS_BEATS.forEach(function (b) { acc += b[1]; ends.push(acc); });
+        return ends;
+      })();
+      function kissFrameAt(ms) {
+        const t = Math.max(0, ms);
+        for (let i = 0; i < KISS_BEAT_ENDS.length; i++) {
+          if (t < KISS_BEAT_ENDS[i]) return KISS_BEATS[i][0];
+        }
+        return KISS_BEATS[KISS_BEATS.length - 1][0];
+      }
+
       const KISS = {
-        frames: kissSheet.frames, // 시트 프레임 수(26프레임 = 다가가기→입맞춤→물러나기 3.77초)
+        frames: kissSheet.frames, // 시트 그림 수(26프레임 = 다가가기→입맞춤→물러나기) — 재생 길이는 playMs(체류 시간표)
         delay: kissSheet.delay,
         cellW: kissSheet.cellW,
         cellH: kissSheet.cellH,
@@ -4850,7 +4890,7 @@
         approachMaxMs: 16000,    // 시트 첫 프레임 자세까지 실제로 걸어가야 하므로 여유를 둡니다
         encounterChance: 0.45,   // 새 목적지를 고를 때 '만나러 가기'를 고르는 확률
         seekChance: 0.75,        // 로밍 목적지를 고를 때 '상대 근처로' 고르는 확률(쿨다운이 끝났을 때)
-        playMs: 3770,            // 시트 26프레임(145ms×26=3.77초)을 한 번 끝까지 보여 주는 시간(넘치면 첫 프레임이 스칩니다)
+        playMs: KISS_PLAY_MS,    // v68: 체류 시간표 합 10,230ms — 한 번 끝까지(약 10초) 보여 주는 시간
         sheetInMs: 140,          // 키스 그림이 나타나는 시간(개별 캐릭터는 이때 이미 감춤)
         sheetOutMs: 200,         // 끝나기 직전 키스 그림이 사라지는 시간
         growMs: 300,             // v62: 전환 순간에는 로밍과 같은 키로 시작해 이 시간 동안 ×1.12 로 자라듯 커집니다
@@ -7196,7 +7236,12 @@
         const pop = kissPairScale(elapsed, remain);
         const cellH = drawH * KISS.cellToCharK * pop;
         const cellW = cellH * (KISS.cellW / KISS.cellH);
-        const frame = Math.floor(elapsed / KISS.delay) % KISS.frames;
+        const frame = kissFrameAt(elapsed);
+        // v68: 10초로 늘리면서 마주 보기(1.9초)·입맞춤 절정(3.9초)처럼 같은 자세가 이어지는
+        //  구간이 길어져 그림이 멈춘 듯 보입니다. 발바닥을 축으로 아주 작은 회전만 더해
+        //  두 사람이 함께 천천히 숨쉬듯 흔들리게 합니다(±0.4°, 4.4초 주기).
+        //  크기(cellToCharK·KISS_SIZE_GAIN)와 발바닥 접지는 그대로입니다 — 회전축이 발바닥.
+        const swayDeg = Math.sin(elapsed / 1000 * (Math.PI * 2 / 4.4)) * 0.4;
         // 발바닥을 로밍 스프라이트와 같은 높이(pos.y+6-drawH×4/300)에 앉힙니다.
         const feetY = pos.y + 6 - drawH * (4 / 300);
         const top = feetY - cellH * (KISS.footCellY / KISS.cellH);
@@ -7208,6 +7253,9 @@
         ctx.ellipse(pos.x, feetY - 2, cellW * 0.24, cellW * 0.09, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = alpha;
+        ctx.translate(pos.x, feetY);
+        ctx.rotate(swayDeg * Math.PI / 180);
+        ctx.translate(-pos.x, -feetY);
         ctx.drawImage(
           kissSheet.img,
           frame * KISS.cellW, 0, KISS.cellW, KISS.cellH,
