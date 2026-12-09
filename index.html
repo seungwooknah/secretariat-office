@@ -4479,7 +4479,7 @@
           const nowMs = performance.now();
           const el = kissScene.phase === "play" ? Math.max(0, nowMs - kissScene.playStart) : -1;
           const rm = kissScene.phase === "play" ? Math.max(0, kissScene.playUntil - nowMs) : -1;
-          const sc = kissScene.phase === "play" ? kissPairScale(el, rm) : 0;
+          const sc = kissScene.phase === "play" ? kissPairScale() : 0;
           return {
             phase: kissScene.phase,
             count: kissScene.count,
@@ -4493,6 +4493,8 @@
                            (kissSheet.charHInCell / kissSheet.cellH) * 10) / 10
               : 0,
             pairScale: Math.round(sc * 10000) / 10000,
+            fadeInMs: KISS.sheetInMs,        // v70: 진입 알파 램프 길이(즉시 컷)
+            fadeOutMs: KISS.sheetOutMs,      // v70: 종료 알파 램프 길이(즉시 컷)
             frame: kissScene.phase === "play" ? kissFrameAt(performance.now() - kissScene.playStart) : -1,
             beats: KISS_BEATS,       // v69: 프레임별 체류 시간표 [프레임, ms] — 검사 스크립트가 액트별 길이를 확인합니다
             heartFromMs: KISS_HEART_FROM_MS,   // v69: 하트가 피어오르기 시작하는 시각(프레임 11 = 1.62초)
@@ -4600,6 +4602,102 @@
             sizeGain: KISS_SIZE_GAIN
           };
         },
+        // 🧍 v70: 연출 전 구간 크기 검증용 — 26프레임을 **화면 배율 그대로** 오프스크린에 그려
+        //   남/여 실루엣의 높이·폭·면적·정수리·발바닥을 잽니다(가장 큰 덩어리 기준).
+        //   v62 처럼 시간에 따라 배율이 변하는 코드가 다시 들어오면 이 값이 흔들려 검사에서 잡힙니다.
+        measureKissFrames: function (refH) {
+          // refH 를 주면 그 높이로 그려 잽니다 — 화면이 작은 모바일에서도 1px 반올림 오차에
+          //  묻히지 않게 '그림 자체의 배율 안정성'을 보기 위한 것입니다.
+          const drawH = (typeof refH === "number" && refH > 0) ? refH : getCharacterDrawH();
+          const cellH = drawH * KISS.cellToCharK * kissPairScale();
+          const cellW = cellH * (kissSheet.cellW / kissSheet.cellH);
+          const W = Math.max(1, Math.ceil(cellW));
+          const H = Math.max(1, Math.ceil(cellH));
+          const cv = document.createElement('canvas');
+          cv.width = W; cv.height = H;
+          const g = cv.getContext('2d');
+          function largestComponent(px, w, h, x0, x1) {
+            // 4-연결 최대 덩어리(면적·경계) — 여자 뒤꿈치·머리카락 조각이 경계를 넘어와도 안 흔들립니다.
+            const seen = new Uint8Array(w * h);
+            let best = null;
+            for (let y = 0; y < h; y++) {
+              for (let x = x0; x < x1; x++) {
+                const i = y * w + x;
+                if (seen[i] || px[i * 4 + 3] <= 40) continue;
+                let area = 0, top = y, bot = y, left = x, right = x;
+                const stack = [i];
+                seen[i] = 1;
+                while (stack.length) {
+                  const j = stack.pop();
+                  const jy = (j / w) | 0, jx = j - jy * w;
+                  area++;
+                  if (jy < top) top = jy;
+                  if (jy > bot) bot = jy;
+                  if (jx < left) left = jx;
+                  if (jx > right) right = jx;
+                  const nb = [j - w, j + w, j - 1, j + 1];
+                  const nx = [jx, jx, jx - 1, jx + 1];
+                  for (let k = 0; k < 4; k++) {
+                    const n = nb[k], nxx = nx[k];
+                    if (n < 0 || n >= w * h || nxx < x0 || nxx >= x1) continue;
+                    if (seen[n] || px[n * 4 + 3] <= 40) continue;
+                    seen[n] = 1;
+                    stack.push(n);
+                  }
+                }
+                if (!best || area > best.area) best = { area: area, top: top, bot: bot, left: left, right: right };
+              }
+            }
+            if (!best) return null;
+            best.h = best.bot - best.top + 1;
+            best.w = best.right - best.left + 1;
+            // 머리 높이(정수리~목) — 그림 배율의 닻. 목 = 머리 최대폭의 55% 아래로 좁아지는 첫 줄.
+            const widths = [];
+            for (let y = best.top; y <= best.bot; y++) {
+              let lo = -1, hi = -1;
+              for (let x = best.left; x <= best.right; x++) {
+                if (px[(y * w + x) * 4 + 3] > 40) { if (lo < 0) lo = x; hi = x; }
+              }
+              widths.push(lo < 0 ? 0 : hi - lo + 1);
+            }
+            const headLimit = Math.max(3, Math.round(widths.length * 0.35));
+            let hw = 0;
+            for (let i = 0; i < headLimit; i++) hw = Math.max(hw, widths[i]);
+            let neck = Math.round(widths.length * 0.33);
+            for (let i = Math.round(widths.length * 0.25); i < Math.round(widths.length * 0.5); i++) {
+              if (widths[i] < hw * 0.55) { neck = i; break; }
+            }
+            best.head_h = neck;
+            return best;
+          }
+          const rows = [];
+          for (let f = 0; f < kissSheet.frames; f++) {
+            g.clearRect(0, 0, W, H);
+            g.drawImage(kissSheet.img, f * kissSheet.cellW, 0, kissSheet.cellW, kissSheet.cellH,
+              0, 0, cellW, cellH);
+            const px = g.getImageData(0, 0, W, H).data;
+            // 두 사람 경계 = 중간 구간에서 세로 픽셀이 가장 적은 열
+            const cnt = new Int32Array(W);
+            let lo = 0, hi = W - 1;
+            for (let x = 0; x < W; x++) {
+              let c = 0;
+              for (let y = 0; y < H; y++) if (px[(y * W + x) * 4 + 3] > 40) c++;
+              cnt[x] = c;
+            }
+            while (lo < W && cnt[lo] === 0) lo++;
+            while (hi > 0 && cnt[hi] === 0) hi--;
+            const a = Math.round(lo + (hi - lo) * 0.30), b = Math.round(hi - (hi - lo) * 0.30);
+            let seam = a;
+            for (let x = a; x <= b; x++) if (cnt[x] < cnt[seam]) seam = x;
+            rows.push({
+              frame: f,
+              male: largestComponent(px, W, H, 0, seam),
+              female: largestComponent(px, W, H, seam, W)
+            });
+          }
+          return { drawH: drawH, cellW: cellW, cellH: cellH, scale: kissPairScale(),
+                   sizeGain: KISS_SIZE_GAIN, rows: rows };
+        },
         forceKiss: function () {
           kissScene.readyAt = 0;
           return tryStartKiss(performance.now(), true);
@@ -4607,8 +4705,10 @@
         getActors: function () {
           return actors.map(function (a) {
             const p = navGridToPx(a.gx, a.gy);
+            const s = iso(a.gx, a.gy, 0.02);        // 화면에 실제로 그려지는 자리(캔버스 px)
             return {
               id: a.id, gx: a.gx, gy: a.gy, px: p[0], py: p[1],
+              sx: s.x, sy: s.y,
               wpCount: a.waypoints ? a.waypoints.length : 0,
               idleMs: Math.round(performance.now() - (a.lastMovedAt || 0)),
               bubble: a.bubble, bubbleActive: performance.now() < a.bubbleUntil
@@ -4809,13 +4909,20 @@
       //    전신 키스 그림을 **약 5초**(v69 체류 시간표 5.00초 — v68의 10.23초) 보여 줍니다.
       //  · 재생이 끝나면 다시 각자의 캐릭터로 돌아와 서로 멀찍이 떨어진 새 목적지로
       //    걸어갑니다(겹치지 않게).
-      // 🧍 v62: 키만 맞추면 '작아 보이는' 이유 — 두 그림의 **머리·몸 비율**이 다릅니다.
-      //   · 로밍 스프라이트는 머리가 큰 2.5등신(키의 38~47%가 머리 폭, 실루엣 면적 0.241×키²)
-      //   · 키스 시트는 몸이 긴 3.3~3.5등신(키의 31~33%가 머리 폭, 실루엣 면적 0.192×키²)
-      //   그래서 머리끝~발끝만 1:1 로 맞추면 사람 눈에는 얼굴·몸집이 20%쯤 작아진 것처럼 보입니다.
-      //   실루엣 **면적(시각적 덩어리)** 이 같아지는 배율 = √(0.241/0.192) ≈ 1.12 → 키 12% 큼.
-      //   발바닥은 그대로 마루에 붙이고 위로만 커집니다(발높이 보정은 아래 drawKissPair).
-      const KISS_SIZE_GAIN = 1.12;
+      // 🧍 키만 맞추면 '작아 보이는' 이유 — 두 그림의 **머리·몸 비율**이 다릅니다.
+      //   · 로밍 스프라이트는 머리가 큰 2.5등신(실루엣 면적 0.242×키²)
+      //   · 키스 시트는 몸이 긴 3.3~3.5등신(실루엣 면적 0.193×키²)
+      //   그래서 머리끝~발끝만 1:1 로 맞추면 사람 눈에는 얼굴·몸집이 작아진 것처럼 보입니다
+      //   (12-08 실측: ×1.00 이면 머리 면적 −15.6% · 실루엣 면적 −21% → v58~v61 의 '작아 보인다').
+      //   실루엣 **면적(시각적 덩어리)** 이 같아지는 배율 = √(0.242/0.193) ≈ 1.12.
+      //   ×1.12 실측: 머리 면적 +5.3% · 실루엣 면적 −1.1%(진입 단차 1%대) · 키 +12.6%
+      //     → 키가 12% 큰 것은 키스 그림이 다리가 긴 3.4등신이라서이고, 머리 크기는 로밍과 맞습니다.
+      // 🧍 v70: **연출 전체에 이 배율 하나만** 씁니다. v62 의 '전환 300ms 동안 자랐다가
+      //   끝나기 전 200ms 동안 다시 줄어드는' 스케일 애니메이션은 사용자가 "캐릭터 크기 변화가 있다"고
+      //   지적해 완전히 없앴습니다(첫 프레임 111px → 125px → 다시 111px, ±12.6% 가 원인이었음).
+      //   지금은 첫 프레임부터 마지막 프레임까지 125px 고정이고, 진입·종료는 로밍 그림과 섞지 않는
+      //   **즉시 컷**(키스 그림만 140ms 알파 램프)입니다 — 겹쳐 크로스페이드하면 잔상이 보여서 택하지 않았습니다.
+      const KISS_SIZE_GAIN = 1.12;   // 키스 그림 고정 배율(로밍 대비) — 연출 중 변하지 않습니다.
 
       // 💋 v69: 재생 시간을 **약 5초**로 — v68의 10.23초 체류 시간표를 네 액트 비율 그대로 반으로 줄였습니다.
       //  · 프레임 그림(26장·kiss-sheet.png)과 네 액트의 리듬 비율은 손대지 않고 **머무는 시간만** 절반으로:
@@ -4904,9 +5011,10 @@
         encounterChance: 0.45,   // 새 목적지를 고를 때 '만나러 가기'를 고르는 확률
         seekChance: 0.75,        // 로밍 목적지를 고를 때 '상대 근처로' 고르는 확률(쿨다운이 끝났을 때)
         playMs: KISS_PLAY_MS,    // v69: 체류 시간표 합 5,000ms — 한 번 끝까지(약 5초) 보여 주는 시간
-        sheetInMs: 140,          // 키스 그림이 나타나는 시간(개별 캐릭터는 이때 이미 감춤)
-        sheetOutMs: 200,         // 끝나기 직전 키스 그림이 사라지는 시간
-        growMs: 300,             // v62: 전환 순간에는 로밍과 같은 키로 시작해 이 시간 동안 ×1.12 로 자라듯 커집니다
+        // v70: 키스 그림의 등장·퇴장은 알파 램프만 140ms(진입은 0.72 → 1). 크기는 이 때도 고정입니다.
+        //  알파 0 에서 시작하면 한두 프레임 '빈 바닥'이 번쩍이므로 0.72 에서 시작합니다.
+        sheetInMs: 140,          // 키스 그림이 나타나는 시간(개별 캐릭터는 이때 이미 감춤) — 크기 변화 없음
+        sheetOutMs: 140,         // 끝나기 직전 키스 그림이 사라지는 시간 — 크기 변화 없음
         popK: 0                 // v59: 시작할 때의 확대(pop)를 없앴습니다 — 크기 변화 0
       };
       const kissScene = {
@@ -7163,14 +7271,14 @@
       //   · 개별 캐릭터와 키스 그림을 **동시에** 그리지 않습니다(얼굴 4개 겹침 0).
       //     두 사람이 모이는 순간 개별 캐릭터는 즉시 감추고 키스 그림만 단독으로 그리며,
       //     끝나면 키스 그림을 감춘 뒤 개별 캐릭터를 다시 그립니다.
-      //   · 시작할 때 1.06 → 1.0 으로 살짝 다가오고, 작은 하트가 피어올라 전환을 부드럽게 잇습니다.
-      // 키스 그림의 알파(나타날 때·사라질 때만 부드럽게).
+      //   · 크기는 첫 프레임부터 마지막 프레임까지 고정(v70) — 작은 하트가 피어올라 전환을 부드럽게 잇습니다.
+      // 키스 그림의 알파 — v70: 진입·종료는 **즉시 컷**이고, 알파만 140ms 동안 0.72 → 1
+      //  (끝날 때 1 → 0)로 올리고 내려 '빈 바닥이 번쩍이는' 것만 막습니다. 크기는 이 시간에도 고정입니다.
       function getKissSheetAlpha() {
         if (kissScene.phase !== "play") return 0;
         const now = performance.now();
         const elapsed = Math.max(0, now - kissScene.playStart);
         const remain = Math.max(0, kissScene.playUntil - now);
-        // 시작할 때 알파를 0 에서 올리면 한두 프레임 '빈 바닥'이 보이므로 0.72 에서 시작합니다.
         const alphaIn = 0.72 + 0.28 * Math.min(1, elapsed / KISS.sheetInMs);
         const alphaOut = Math.min(1, remain / KISS.sheetOutMs);
         return Math.max(0, Math.min(alphaIn, alphaOut));
@@ -7219,14 +7327,18 @@
         });
       }
 
-      // v62: 키스 그림의 현재 배율(1 = cellToCharK 그대로 · 전환 경계에서는 배율/gain 만큼 작게 시작)
-      function kissPairScale(elapsed, remain) {
-        const ease = Math.max(0, Math.min(1, elapsed / KISS.growMs, remain / KISS.sheetOutMs));
-        return ((1 + (KISS_SIZE_GAIN - 1) * ease) / KISS_SIZE_GAIN) *
-               (1 + KISS.popK * Math.max(0, 1 - elapsed / 320));
+      // 🧍 v70: 키스 그림의 배율 — **연출 내내 1 (고정)**.
+      //  v62 는 전환 300ms 동안 1/1.12 → 1 로 자라고 끝나기 전 200ms 동안 다시 1/1.12 로 줄었습니다.
+      //  그 ±12.6% 가 "캐릭터 크기 변화"의 정체였으므로 v70 에서는 배율을 아예 시간에 따라 바꾸지 않습니다.
+      //  (첫 프레임·절정·마지막 프레임 모두 cellToCharK × KISS_SIZE_GAIN 하나로 그립니다.)
+      function kissPairScale() {
+        return 1;
       }
 
-      // 키스 그림 한 장 그리기. 그렸으면 true.
+      // 🧍 v70: 진입·종료는 **즉시 컷**입니다(로밍 캐릭터를 키스 그림과 겹쳐 크로스페이드하면
+      //  두 그림의 자리가 화면에서 30~40px 어긋나고 키도 달라 얼굴이 4개로 겹쳐 보입니다 —
+      //  검증 캡처 `kiss_size/desktop-in-transition-strip.png` 참고).
+      //  키스 그림 한 장 그리기. 그렸으면 true.
       function drawKissPair(tick) {
         if (!kissSheetReady()) return false;
         const now = performance.now();
@@ -7249,12 +7361,9 @@
 
         const pos = iso(kissScene.midGx, kissScene.midGy, 0);
         const drawH = getCharacterDrawH();
-        // v62: cellToCharK 에는 배율(KISS_SIZE_GAIN)이 이미 들어 있으므로,
-        //   전환 경계(첫 프레임)에서는 ×1.0(로밍과 같은 키)로 시작해 growMs 동안 배율까지
-        //   '한 걸음 앞으로' 커지듯 자랍니다. 끝날 때는 남은 sheetOutMs 동안 다시 로밍 키로 줄어
-        //   사라지므로, 키스가 끝나고 개별 캐릭터가 나타날 때도 크기가 튀지 않습니다.
-        const remain = Math.max(0, kissScene.playUntil - now);
-        const pop = kissPairScale(elapsed, remain);
+        // 🧍 v70: 배율은 연출 내내 고정입니다(시간에 따라 변하지 않음).
+        //   cellToCharK 안에 KISS_SIZE_GAIN(1.12)이 이미 들어 있으므로 그대로 곱하기만 합니다.
+        const pop = kissPairScale();
         const cellH = drawH * KISS.cellToCharK * pop;
         const cellW = cellH * (KISS.cellW / KISS.cellH);
         const frame = kissFrameAt(elapsed);
@@ -7581,8 +7690,9 @@
         const sortedActors = actors.slice().sort(function (a, b) {
           return (a.gx + a.gy) - (b.gx + b.gy);
         });
-        // 교차 반투명 없음 — 키스 중에는 개별 캐릭터를 그리지 않고 키스 그림만 단독으로,
-        // 키스가 끝나면 키스 그림을 감추고 개별 캐릭터만 그립니다(얼굴 4개 겹침 0).
+        // v70: 키스 중에는 개별 캐릭터를 그리지 않고 키스 그림만 단독으로 그립니다(얼굴 4개 겹침 0).
+        //  로밍 캐릭터와 크로스페이드하는 방법은 검증 결과 잔상이 뚜렷해(로밍 자리와 키스 그림 자리가
+        //  화면에서 30~40px 어긋나고 키도 달라 얼굴이 4개로 겹쳐 보임) 쓰지 않았습니다 — 즉시 컷.
         let drewChars = false;
         let drewKiss = false;
         if (kissScene.phase === "play") {
