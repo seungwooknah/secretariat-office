@@ -7468,10 +7468,47 @@
         return "오늘은 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + WEEKDAY_KO[d.getDay()] + "이에요";
       }
 
-      // 검증용(읽기 전용) 핸들: 시계 좌표와 날짜 문구를 배포 페이지에서도 그대로 확인합니다.
+      // 💕 벽시계 클릭 티키타카 — 4everbae가 "오늘은 M월 D일 X요일이에요"라고 하면
+      //    uspecial이 그 요일에 맞춰 다정하게 받아칩니다(승욱님 선택: ♥️ 4everbae와 티키타카).
+      //  · 요일별 멘트 2개 + 요일에 상관없는 공용 맞장구 5개를 '요일 → 공용 → 요일 …' 순서로
+      //    돌려 가며 골라, 같은 날 여러 번 눌러도 매번 똑같은 한 줄만 나오지 않습니다.
+      //  · 하트는 캔버스 말풍선에서 빨갛게 그려지는 ❤️(U+2764 U+FE0F, VS16 포함)만 씁니다 —
+      //    VS16이 빠지면 검정 하트로 떨어집니다(아래 탕비실 대사 주석과 같은 이유).
+      const CLOCK_REPLY_WEEKDAY = [
+        ["일요일도 함께라서 좋아❤️", "휴일엔 푹 쉬면서 충전하자❤️"],                            // 0 일
+        ["월요일도 당신과 함께면 든든해❤️", "새 한 주 시작! 오늘도 우리 둘이 파이팅❤️"],         // 1 월
+        ["화요일도 척척 해내자, 내가 옆에 있잖아❤️", "오늘 하루도 당신 편이야❤️"],               // 2 화
+        ["벌써 수요일! 이번 주도 반이나 왔네❤️", "수요일 오후엔 잠깐 숨 돌리면서 가자❤️"],        // 3 수
+        ["목요일이야, 주말이 슬슬 보인다❤️", "오늘도 당신이랑 같이 일해서 좋아❤️"],              // 4 목
+        ["드디어 금요일! 오늘 끝나고 맛있는 거 먹자❤️", "금요일까지 진짜 고생 많았어❤️"],          // 5 금
+        ["주말에도 함께니까 더 좋네❤️", "토요일엔 느긋하게 둘이 쉬어가자❤️"]                     // 6 토
+      ];
+      const CLOCK_REPLY_SHARED = [
+        "오늘도 당신이랑 같이라서 좋아❤️",
+        "하루하루가 당신 덕분에 반짝여❤️",
+        "옆에 있어 줘서 늘 고마워❤️",
+        "당신이랑 보내는 하루가 제일 좋아❤️",
+        "무슨 요일이든 우리 둘이면 괜찮아❤️"
+      ];
+      let clockReplyCount = 0;
+
+      // seq(0,1,2…)에 따라 요일 멘트와 공용 맞장구를 번갈아 돌려줍니다.
+      //   seq를 넘기지 않으면 시계를 누른 횟수(clockReplyCount)를 씁니다 — 검증에서 고정값을 쓸 수 있게 열어 둡니다.
+      function formatClockReplyText(d, seq) {
+        const day = d && typeof d.getDay === "function" ? d.getDay() : new Date().getDay();
+        const i = typeof seq === "number" && isFinite(seq) ? Math.abs(Math.floor(seq)) : clockReplyCount;
+        const pool = CLOCK_REPLY_WEEKDAY[day] || CLOCK_REPLY_SHARED;
+        if (i % 2 === 0) return pool[Math.floor(i / 2) % pool.length];
+        return CLOCK_REPLY_SHARED[Math.floor(i / 2) % CLOCK_REPLY_SHARED.length];
+      }
+
+      // 검증용(읽기 전용) 핸들: 시계 좌표와 날짜·티키타카 문구를 배포 페이지에서도 그대로 확인합니다.
       window.__officeNav.WALL_CLOCK = WALL_CLOCK;
       window.__officeNav.getWallClockPoint = getWallClockPoint;
       window.__officeNav.formatTodayDateText = formatTodayDateText;
+      window.__officeNav.formatClockReplyText = formatClockReplyText;
+      window.__officeNav.CLOCK_REPLY_WEEKDAY = CLOCK_REPLY_WEEKDAY;
+      window.__officeNav.CLOCK_REPLY_SHARED = CLOCK_REPLY_SHARED;
 
       function formatClockText(d) {
         const hh = d.getHours();
@@ -8041,16 +8078,17 @@
         const clickX = e.clientX - rect.left;
         const clickY = e.clientY - rect.top;
 
-        // 2-1. 벽시계 클릭 시 현재 시각 안내 + 캐릭터 인사
+        // 2-1. 벽시계 클릭 시 uspecial이 4everbae의 날짜 인사에 다정하게 받아칩니다(티키타카).
+        //      현재 시각은 위쪽 🕒 툴팁(clockTipEl)이 그대로 보여 줍니다.
         if (isOverWallClock(clickX, clickY)) {
           noteClick("clock");
           const now = new Date();
           showClockTip(4500);
-          const line = "🕒 지금 " + formatClockText(now) + " · 분침까지 정확!";
           if (actors[0]) {
-            actors[0].bubble = line;
+            actors[0].bubble = formatClockReplyText(now, clockReplyCount);
             actors[0].bubbleUntil = performance.now() + 4000;
           }
+          clockReplyCount += 1;
           // 2-2. 4everbae는 같은 클릭에 오늘 날짜·요일을 알려 줍니다.
           if (actors[1]) {
             actors[1].bubble = formatTodayDateText(now);
