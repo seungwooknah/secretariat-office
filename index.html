@@ -840,8 +840,8 @@
       gap: 11px;
     }
 
-    /* 🛋️ 소파 쿠션 속 비밀 영상 — 화면에 버튼·테두리·힌트를 두지 않는 숨은 이스터에그 */
-    .secret-cushion-overlay {
+    /* 🛋️ 소파 쿠션 · 💻 책상 노트북 속 비밀 영상 — 화면에 버튼·테두리·힌트를 두지 않는 숨은 이스터에그(두 곳이 같은 모달을 씁니다) */
+    .secret-video-overlay {
       position: fixed;
       inset: 0;
       z-index: 70;
@@ -857,12 +857,12 @@
       touch-action: manipulation;
     }
 
-    .secret-cushion-overlay.open {
+    .secret-video-overlay.open {
       display: flex;
       opacity: 1;
     }
 
-    .secret-cushion-frame {
+    .secret-video-frame {
       position: relative;
       width: min(94vw, 980px);
       max-height: calc(100vh - 36px);
@@ -871,7 +871,7 @@
       justify-content: center;
     }
 
-    .secret-cushion-video {
+    .secret-video-player {
       display: block;
       width: 100%;
       max-height: calc(100vh - 36px);
@@ -881,7 +881,7 @@
       outline: none;
     }
 
-    .secret-cushion-close {
+    .secret-video-close {
       position: absolute;
       top: -16px;
       right: -8px;
@@ -901,13 +901,13 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
 
-    .secret-cushion-close:active { transform: scale(0.95); }
+    .secret-video-close:active { transform: scale(0.95); }
 
     @media (max-width: 640px) {
-      .secret-cushion-overlay { padding: 10px; }
-      .secret-cushion-frame { width: 100%; max-height: calc(100vh - 20px); }
-      .secret-cushion-video { max-height: calc(100vh - 20px); border-radius: 14px; }
-      .secret-cushion-close { top: 8px; right: 8px; width: 38px; height: 38px; }
+      .secret-video-overlay { padding: 10px; }
+      .secret-video-frame { width: 100%; max-height: calc(100vh - 20px); }
+      .secret-video-player { max-height: calc(100vh - 20px); border-radius: 14px; }
+      .secret-video-close { top: 8px; right: 8px; width: 38px; height: 38px; }
     }
 
     .toast {
@@ -1470,10 +1470,10 @@
   </div>
 
   <!-- 🛋️ 소파 쿠션 속 비밀 영상 — 평소에는 보이지 않고, 쿠션을 누르면 조용히 열립니다 -->
-  <div class="secret-cushion-overlay" id="secretCushionOverlay" role="dialog" aria-modal="true" aria-label="비밀 영상" aria-hidden="true">
-    <div class="secret-cushion-frame">
+  <div class="secret-video-overlay" id="secretCushionOverlay" role="dialog" aria-modal="true" aria-label="비밀 영상" aria-hidden="true">
+    <div class="secret-video-frame">
       <video
-        class="secret-cushion-video"
+        class="secret-video-player"
         id="secretCushionVideo"
         src="./secret-cushion.mp4?v=20261210d"
         playsinline
@@ -1481,7 +1481,23 @@
         preload="metadata"
         controls
       ></video>
-      <button type="button" class="secret-cushion-close" id="btnCloseSecretCushion" aria-label="영상 닫기">✕</button>
+      <button type="button" class="secret-video-close" id="btnCloseSecretCushion" aria-label="영상 닫기">✕</button>
+    </div>
+  </div>
+
+  <!-- 💻 책상 위 노트북 속 비밀 영상 — 노트북을 누르면 조용히 열립니다(쿠션과 같은 모달을 씁니다) -->
+  <div class="secret-video-overlay" id="secretLaptopOverlay" role="dialog" aria-modal="true" aria-label="비밀 영상" aria-hidden="true">
+    <div class="secret-video-frame">
+      <video
+        class="secret-video-player"
+        id="secretLaptopVideo"
+        data-src="./secret-laptop.mp4?v=20261211a"
+        playsinline
+        webkit-playsinline
+        preload="none"
+        controls
+      ></video>
+      <button type="button" class="secret-video-close" id="btnCloseSecretLaptop" aria-label="영상 닫기">✕</button>
     </div>
   </div>
 
@@ -7926,13 +7942,17 @@
       window.__officeNav.getBromptonRect = getBromptonRect;
       window.__officeNav.isOverBrompton = isOverBrompton;
 
-      // === 🛋️ 소파 위 쿠션 속 비밀 영상 (숨은 이스터에그) ===
-      //  · 소파 오른쪽 시트의 흰 쿠션(배경 이미지 픽셀 다각형)을 누르면 비밀 영상이 열립니다.
+      // === 🛋️ 소파 쿠션 · 💻 책상 노트북 속 비밀 영상 (숨은 이스터에그) ===
+      //  · 소파 오른쪽 시트의 흰 쿠션과 회의실 책상 위 노트북(배경 이미지 픽셀 다각형)을 누르면 비밀 영상이 열립니다.
       //  · '약간 비밀처럼' — 버튼·아이콘·강조 테두리도 없고, 커서도 바꾸지 않습니다(호버 힌트 없음).
-      //  · 다각형은 diorama-bg.png 1312×1199 기준 실측 좌표입니다(쿠션 + 그 아래 시트 끝까지).
+      //  · 다각형은 diorama-bg.png 1312×1199 기준 실측 좌표입니다(쿠션 + 그 아래 시트 끝까지 / 노트북 화면 + 받침).
       const SECRET_CUSHION_POLY = [
         [501, 700], [509, 665], [561, 663], [571, 701],
         [574, 747], [556, 765], [511, 763], [498, 731]
+      ];
+      const SECRET_LAPTOP_POLY = [
+        [700, 339], [693, 326], [700, 303], [747, 282],
+        [746, 321], [703, 340]
       ];
 
       function pointInPoly(x, y, P) {
@@ -7963,16 +7983,15 @@
       }
 
       // 터치 기기(손가락)에서만 판정을 7 CSS px 만큼 넓혀 잡습니다.
-      //  · 휴대폰 390px에서는 쿠션이 20px 남짓이라 손가락으로 정확히 누르기 어렵습니다.
+      //  · 휴대폰 390px에서는 쿠션·노트북이 20px 남짓이라 손가락으로 정확히 누르기 어렵습니다.
       //  · 데스크톱 판정은 배경 이미지 픽셈 그대로 유지합니다(마우스는 정확하니까).
       const COARSE_POINTER = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 
-      function isOverSofaCushion(px, py) {
+      function isOverPoly(px, py, P) {
         const r = getDioramaRect();
         if (!r || !r.dw || !r.dh) return false;
         const x = ((px - r.dx) / r.dw) * DIORAMA.w;
         const y = ((py - r.dy) / r.dh) * DIORAMA.h;
-        const P = SECRET_CUSHION_POLY;
         if (pointInPoly(x, y, P)) return true;
         if (!COARSE_POINTER) return false;
         const padX = (7 * DIORAMA.w) / r.dw;
@@ -7980,83 +7999,122 @@
         return distanceToPoly(x, y, P, padX, padY) <= 1;
       }
 
-      const secretCushionOverlay = document.getElementById("secretCushionOverlay");
-      const secretCushionVideo = document.getElementById("secretCushionVideo");
-      const secretCushionCloseBtn = document.getElementById("btnCloseSecretCushion");
-      let secretCushionOpen = false;
-      let secretCushionPrevOverflow = "";
+      function isOverSofaCushion(px, py) { return isOverPoly(px, py, SECRET_CUSHION_POLY); }
+      function isOverSecretLaptop(px, py) { return isOverPoly(px, py, SECRET_LAPTOP_POLY); }
 
-      // 열기: 사용자 탭 안에서 곷바로 play() 를 호출해 iOS Safari에서도 소리와 함께 재생됩니다.
-      function openSecretCushion() {
-        if (!secretCushionOverlay || !secretCushionVideo) return;
-        secretCushionOpen = true;
-        secretCushionPrevOverflow = document.body.style.overflow || "";
-        document.body.style.overflow = "hidden";
-        secretCushionOverlay.classList.add("open");
-        secretCushionOverlay.setAttribute("aria-hidden", "false");
-        try {
-          secretCushionVideo.currentTime = 0;
-        } catch (e) {}
-        try {
-          const played = secretCushionVideo.play();
-          if (played && typeof played.catch === "function") played.catch(function () {});
-        } catch (e) {}
+      // 두 비밀 영상은 같은 모달 구조·동작을 씁니다(열기·닫기·ESC·바깥 클릭·종료 시 복귀).
+      //  · 한 번에 하나만 열리고, 닫힐 때 body 스크롤을 원래대로 돌려놓습니다.
+      const SECRET_MODALS = {};
+      let secretVideoPrevOverflow = "";
+
+      function anySecretVideoOpen() {
+        return Object.keys(SECRET_MODALS).some(function (k) { return SECRET_MODALS[k].open; });
       }
 
-      function closeSecretCushion() {
-        if (!secretCushionOpen) return;
-        secretCushionOpen = false;
-        secretCushionOverlay.classList.remove("open");
-        secretCushionOverlay.setAttribute("aria-hidden", "true");
-        try {
-          secretCushionVideo.pause();
-        } catch (e) {}
-        document.body.style.overflow = secretCushionPrevOverflow || "";
+      function createSecretVideoModal(key, overlayId, videoId, closeId) {
+        const overlay = document.getElementById(overlayId);
+        const video = document.getElementById(videoId);
+        const closeBtn = document.getElementById(closeId);
+        const modal = { key: key, overlay: overlay, video: video, closeBtn: closeBtn, open: false };
+        SECRET_MODALS[key] = modal;
+
+        // 열기: 사용자 탭 안에서 곧바로 play() 를 호출해 iOS Safari에서도 소리와 함께 재생됩니다.
+        modal.openFn = function () {
+          if (!overlay || !video) return;
+          if (!anySecretVideoOpen()) secretVideoPrevOverflow = document.body.style.overflow || "";
+          modal.open = true;
+          document.body.style.overflow = "hidden";
+          overlay.classList.add("open");
+          overlay.setAttribute("aria-hidden", "false");
+          // 처음 열 때만 영상 파일을 받습니다 — 페이지 로드 때 큰 영상(수 MB)을 미리 받지 않게 합니다.
+          //  · 파일 주소는 data-src 에 두고, 첫 탭에서 src 로 옮기면서 load() 합니다.
+          const lazySrc = video.getAttribute("data-src");
+          if (lazySrc && !video.getAttribute("src")) {
+            video.setAttribute("src", lazySrc);
+            try {
+              video.load();
+            } catch (e) {}
+          }
+          try {
+            video.currentTime = 0;
+          } catch (e) {}
+          try {
+            const played = video.play();
+            if (played && typeof played.catch === "function") played.catch(function () {});
+          } catch (e) {}
+        };
+
+        modal.closeFn = function () {
+          if (!modal.open) return;
+          modal.open = false;
+          overlay.classList.remove("open");
+          overlay.setAttribute("aria-hidden", "true");
+          try {
+            video.pause();
+          } catch (e) {}
+          if (!anySecretVideoOpen()) document.body.style.overflow = secretVideoPrevOverflow || "";
+        };
+
+        // 영상이 끝나면 바로 비서실 화면으로 돌아옵니다.
+        if (video) {
+          video.addEventListener("ended", modal.closeFn);
+          video.addEventListener("error", function () {
+            modal.closeFn();
+            showToast("영상을 불러오지 못했어요");
+          });
+        }
+        if (closeBtn) {
+          closeBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            modal.closeFn();
+          });
+        }
+        if (overlay) {
+          // 영상 밖(어두운 배경)을 누르면 닫습니다.
+          overlay.addEventListener("click", function (e) {
+            if (e.target === overlay) modal.closeFn();
+          });
+        }
+        return modal;
       }
 
-      // 영상이 끝나면 바로 바서실 화면으로 돌아옵니다.
-      if (secretCushionVideo) {
-        secretCushionVideo.addEventListener("ended", closeSecretCushion);
-        secretCushionVideo.addEventListener("error", function () {
-          closeSecretCushion();
-          showToast("영상을 불러오지 못했어요");
-        });
-      }
-      if (secretCushionCloseBtn) {
-        secretCushionCloseBtn.addEventListener("click", function (e) {
-          e.stopPropagation();
-          closeSecretCushion();
-        });
-      }
-      if (secretCushionOverlay) {
-        // 영상 밖(어두운 배경)을 누르면 닫습니다.
-        secretCushionOverlay.addEventListener("click", function (e) {
-          if (e.target === secretCushionOverlay) closeSecretCushion();
-        });
-      }
+      const cushionModal = createSecretVideoModal("cushion", "secretCushionOverlay", "secretCushionVideo", "btnCloseSecretCushion");
+      const laptopModal = createSecretVideoModal("laptop", "secretLaptopOverlay", "secretLaptopVideo", "btnCloseSecretLaptop");
+
+      function openSecretCushion() { cushionModal.openFn(); }
+      function closeSecretCushion() { cushionModal.closeFn(); }
+      function openSecretLaptop() { laptopModal.openFn(); }
+      function closeSecretLaptop() { laptopModal.closeFn(); }
+
       document.addEventListener("keydown", function (e) {
-        if (!secretCushionOpen) return;
+        if (!anySecretVideoOpen()) return;
         if (e.key === "Escape" || e.key === "Esc") {
           e.preventDefault();
-          closeSecretCushion();
+          Object.keys(SECRET_MODALS).forEach(function (k) { SECRET_MODALS[k].closeFn(); });
         }
       });
 
-      // 검증용(읽기 전용) 핸들: 쿠션 클릭 판정·상태를 배포 페이지에서 확인합니다.
-      window.__officeNav.SECRET_CUSHION_POLY = SECRET_CUSHION_POLY;
-      window.__officeNav.isOverSofaCushion = isOverSofaCushion;
-      window.__officeNav.getSecretCushionState = function () {
+      function getSecretVideoState(modal) {
+        const v = modal.video;
         return {
-          open: secretCushionOpen,
-          overlayOpen: !!(secretCushionOverlay && secretCushionOverlay.classList.contains("open")),
-          src: secretCushionVideo ? secretCushionVideo.currentSrc || secretCushionVideo.src : "",
-          paused: secretCushionVideo ? secretCushionVideo.paused : true,
-          currentTime: secretCushionVideo ? secretCushionVideo.currentTime : 0,
-          duration: secretCushionVideo ? secretCushionVideo.duration : 0,
-          readyState: secretCushionVideo ? secretCushionVideo.readyState : 0,
-          ended: secretCushionVideo ? secretCushionVideo.ended : false
+          open: modal.open,
+          overlayOpen: !!(modal.overlay && modal.overlay.classList.contains("open")),
+          src: v ? v.currentSrc || v.src : "",
+          paused: v ? v.paused : true,
+          currentTime: v ? v.currentTime : 0,
+          duration: v ? v.duration : 0,
+          readyState: v ? v.readyState : 0,
+          ended: v ? v.ended : false
         };
-      };
+      }
+
+      // 검증용(읽기 전용) 핸들: 쿠션·노트북 클릭 판정과 상태를 배포 페이지에서 확인합니다.
+      window.__officeNav.SECRET_CUSHION_POLY = SECRET_CUSHION_POLY;
+      window.__officeNav.SECRET_LAPTOP_POLY = SECRET_LAPTOP_POLY;
+      window.__officeNav.isOverSofaCushion = isOverSofaCushion;
+      window.__officeNav.isOverSecretLaptop = isOverSecretLaptop;
+      window.__officeNav.getSecretCushionState = function () { return getSecretVideoState(cushionModal); };
+      window.__officeNav.getSecretLaptopState = function () { return getSecretVideoState(laptopModal); };
 
       // 클릭이 어느 분기로 처리됐는지(시계·브롬톤·캐릭터·바닥)를 남기는 검증용 기록.
       function noteClick(kind) {
@@ -8137,6 +8195,14 @@
         if (isOverSofaCushion(clickX, clickY)) {
           noteClick("cushion");
           openSecretCushion();
+          return;
+        }
+
+        // 2-5. 💻 책상 위 노트북 — 쿠션과 같은 방식의 숨은 이스터에그(제주 초원 영상).
+        //      노트북을 누르면 조용히 영상이 열립니다(아래 바닥 이동 판정으로 흐르지 않게 바로 return).
+        if (isOverSecretLaptop(clickX, clickY)) {
+          noteClick("laptop");
+          openSecretLaptop();
           return;
         }
 
