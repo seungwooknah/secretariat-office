@@ -1492,7 +1492,7 @@
       <video
         class="secret-video-player"
         id="secretLaptopVideo"
-        data-src="./secret-laptop.mp4?v=20261213b"
+        data-src="./secret-laptop.mp4?v=20261213c"
         playsinline
         webkit-playsinline
         preload="none"
@@ -7985,6 +7985,10 @@
       //     (downloads/jeju-3d-start.png, 남자 머리 10% 축소)으로 Part 1(전신 종아리→인물 중심) 10초 + Part 2(입맞춤) 10초 +
       //     Part 3(키스 후 여운) 2.4초를 겹침 0프레임 하드 컷으로 이어(downloads/jeju-3d-kiss-20s.mp4, 22.45초·538프레임·1280×720·
       //     H.264 yuv420p/AAC·faststart) 교체하고 캐시 버스터를 ?v=20261213b 로 올렸습니다.
+      //  · v89 (12-13): "아직도 남자 캐릭터 머리가 조금 커. 한 5% 정도만 더 줄여줘" → 첫 장면 남자 머리만 현재 0.90에서
+      //     5% 더 축소(scale 0.855, 목 밑동 피벗 국소 기하 변형·비워진 자리 인페인팅, 여자·의상·배경 픽셀 보존)한
+      //     downloads/jeju-3d-start-5pct.png로 Part 1/Part 2/Part 3를 다시 생성해(downloads/jeju-3d-v2-kiss-20s.mp4,
+      //     22.45초·538프레임·1280×720·H.264 High yuv420p/AAC·faststart) 교체하고 캐시 버스터를 ?v=20261213c 로 올렸습니다.
       const SECRET_CUSHION_POLY = [
         [501, 700], [509, 665], [561, 663], [571, 701],
         [574, 747], [556, 765], [511, 763], [498, 731]
