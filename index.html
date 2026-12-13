@@ -1492,7 +1492,7 @@
       <video
         class="secret-video-player"
         id="secretLaptopVideo"
-        data-src="./secret-laptop.mp4?v=20261213a"
+        data-src="./secret-laptop.mp4?v=20261213b"
         playsinline
         webkit-playsinline
         preload="none"
@@ -7980,6 +7980,11 @@
       //  · v87 (12-13): "키스 마치고 바로 영상이 끝나는 것보다 서로 사랑스럽게 바라보는 장면이 마지막에 잠깐 1~2초 추가되면 좋겠어" →
       //     기존 마지막 프레임(Part 2 239번째)에서 이어지는 5초 클립을 생성해 자연스러운 2.0초(프레임 1~48)만 겹침 0프레임 하드 컷으로 붙여
       //     (downloads/jeju-meadow-skirt-calves-v2-kiss-20s.mp4, 21.79초·523프레임·1280×720·H.264 yuv420p/AAC·faststart) 교체하고 캐시 버스터를 ?v=20261213a 로 올렸습니다.
+      //  · v88 (12-13): "제주 영상을 소파 영상 캐릭터 화풍과 얼굴로 전 구간 통일" + "남자 캐릭터 머리 크기를 조금만 작게(10%)" →
+      //     배경·의상·구도·내용은 그대로 두고 두 캐릭터의 얼굴·화풍만 소파 쿠션 영상(3D 애니메이션)으로 바꾼 첫 장면
+      //     (downloads/jeju-3d-start.png, 남자 머리 10% 축소)으로 Part 1(전신 종아리→인물 중심) 10초 + Part 2(입맞춤) 10초 +
+      //     Part 3(키스 후 여운) 2.4초를 겹침 0프레임 하드 컷으로 이어(downloads/jeju-3d-kiss-20s.mp4, 22.45초·538프레임·1280×720·
+      //     H.264 yuv420p/AAC·faststart) 교체하고 캐시 버스터를 ?v=20261213b 로 올렸습니다.
       const SECRET_CUSHION_POLY = [
         [501, 700], [509, 665], [561, 663], [571, 701],
         [574, 747], [556, 765], [511, 763], [498, 731]
