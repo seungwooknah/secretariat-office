@@ -1469,13 +1469,17 @@
     </div>
   </div>
 
-  <!-- 🛋️ 소파 쿠션 속 비밀 영상 — 평소에는 보이지 않고, 쿠션을 누르면 조용히 열립니다 -->
+  <!-- 🛋️ 소파 쿠션 속 비밀 영상 — 평소에는 보이지 않고, 쿠션을 누르면 조용히 열립니다
+       · v91 (12-13): "머리를 맞대는 장면 대신 사랑하는 눈빛으로 은은하게 바라보고, 마지막에는 여자가 남자 가슴에 가볍게 손을 올리는 모습으로" →
+         이마를 맞대던 구간을 지우고 눈빛만 마주하는 Part 1(10초) + 입맞춤 5초 + 가슴에 손 5초를 겹침 0프레임 하드 컷으로 이어
+         downloads/cushion-3d-v2-20s.mp4(20.0초·480프레임·1280×720·H.264 yuv420p/AAC·faststart, 소파 원본 음악 + 끝 0.8초 페이드아웃)로 교체하고
+         캐시 버스터를 ?v=20261213e 로 올렸습니다(직전 v90 b6934fb는 ?v=20261213d). -->
   <div class="secret-video-overlay" id="secretCushionOverlay" role="dialog" aria-modal="true" aria-label="비밀 영상" aria-hidden="true">
     <div class="secret-video-frame">
       <video
         class="secret-video-player"
         id="secretCushionVideo"
-        src="./secret-cushion.mp4?v=20261213d"
+        src="./secret-cushion.mp4?v=20261213e"
         playsinline
         webkit-playsinline
         preload="metadata"
