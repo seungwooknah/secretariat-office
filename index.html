@@ -1496,7 +1496,7 @@
       <video
         class="secret-video-player"
         id="secretLaptopVideo"
-        data-src="./secret-laptop.mp4?v=20261213c"
+        data-src="./secret-laptop.mp4?v=20261214b"
         playsinline
         webkit-playsinline
         preload="none"
@@ -1510,13 +1510,17 @@
        v92 (12-14): 승욱님 요청 "좋아. 이 영상은 탕비실에 커피잔을 클릭하면 재생되게 해줘" →
          수월봉 노을에서 두 사람이 커피잔을 들고 마주 보다 입을 맞추는 20초 영상(downloads/suwolbong-sunset-kiss-20s.mp4,
          20.00초·480프레임·1280×720·24fps·H.264 yuv420p/AAC·faststart, 6.5MB)을 secret-coffee.mp4 로 넣고
-         캐시 버스터 ?v=20261214a 로 연결했습니다(처음 누를 때만 내려받는 지연 로드, preload="none"). -->
+         캐시 버스터 ?v=20261214a 로 연결했습니다(처음 누를 때만 내려받는 지연 로드, preload="none").
+       v94 (12-14): "중간 키스 장면에 남자가 여자 얼굴을 만지는데 노트북 영상과 중복" · "수월봉 장면에서 여자가 남자 가슴에 손 안 얹어도 돼" →
+         승인본 Part 1(0~10초 커피)은 그대로 살리고 Part 2를 "손은 무릎 위에 둔 채 얼굴을 만지지 않는 입맞춤 6초" +
+         "손을 맞잡지 않고 마주 보며 미소 짓는 여운 4초"로 새로 만들어(downloads/suwolbong-sunset-kiss-v2-ending.mp4,
+         20.00초·480프레임·1280×720·H.264 High yuv420p/AAC·faststart) 교체하고 캐시 버스터를 ?v=20261214b 로 올렸습니다. -->
   <div class="secret-video-overlay" id="secretCoffeeOverlay" role="dialog" aria-modal="true" aria-label="비밀 영상" aria-hidden="true">
     <div class="secret-video-frame">
       <video
         class="secret-video-player"
         id="secretCoffeeVideo"
-        data-src="./secret-coffee.mp4?v=20261214a"
+        data-src="./secret-coffee.mp4?v=20261214b"
         playsinline
         webkit-playsinline
         preload="none"
@@ -8019,6 +8023,10 @@
       //     5% 더 축소(scale 0.855, 목 밑동 피벗 국소 기하 변형·비워진 자리 인페인팅, 여자·의상·배경 픽셀 보존)한
       //     downloads/jeju-3d-start-5pct.png로 Part 1/Part 2/Part 3를 다시 생성해(downloads/jeju-3d-v2-kiss-20s.mp4,
       //     22.45초·538프레임·1280×720·H.264 High yuv420p/AAC·faststart) 교체하고 캐시 버스터를 ?v=20261213c 로 올렸습니다.
+      //  · v94 (12-14): "네가 만든 3가지 동영상 모두 마지막에 서로가 사랑하는 눈빛을 공유하며 여자가 남자 가슴에 손을 얻으면서 마무리" →
+      //     키스 뒤 여운의 마지막 프레임에서 이어지는 4.0초 엔딩 클립(사랑하는 눈빛 → 여자가 남자 가슴에 손)을 겹침 0프레임 하드 컷으로 붙여
+      //     (downloads/jeju-3d-v3-ending-20s.mp4, 26.42초·634프레임·1280×720·H.264 High yuv420p/AAC·faststart) 교체하고 캐시 버스터를 ?v=20261214b 로 올렸습니다.
+      //     배경음악(tmp/meadow/score.mp3)은 26.42초로 자연스럽게 이어 붙이고 마지막 2.7초에서 페이드아웃합니다.
       const SECRET_CUSHION_POLY = [
         [501, 700], [509, 665], [561, 663], [571, 701],
         [574, 747], [556, 765], [511, 763], [498, 731]
@@ -8030,6 +8038,10 @@
       //  · v92 (12-14): "이 영상은 탕비실에 커피잔을 클릭하면 재생되게 해줘" →
       //     탕비실 커피바 상판의 머그 두 개(뒤 왼쪽 잔 + 앞 오른쪽 잔)를 감싼 다각형입니다(손잡이 포함, 실측 좌표).
       //     기존 클릭 영역(벽시계·브롬톤·쿠션·노트북)과 탕비실 15분 타이머 배너와는 겹치지 않습니다.
+      //  · v94 (12-14): "네가 만든 3가지 동영상 모두 마지막에 서로가 사랑하는 눈빛…" + "수월봉 영상은 중간 키스 장면에서 남자가 여자 얼굴을 만지는데 노트북과 중복" + "여자가 남자 가슴에 손 안 얹어도 돼"
+      //     → Part 1(0~10초 커피)은 승인본 그대로, Part 2만 얼굴을 만지지 않는 입맞춤(6초) + 마주 보며 미소 짓는 여운(4초)으로 새로 만들어
+      //     (downloads/suwolbong-sunset-kiss-v2-ending.mp4, 20.00초·480프레임·1280×720·H.264 High yuv420p/AAC·faststart) 교체하고 캐시 버스터를 ?v=20261214b 로 올렸습니다.
+      //     배경음악(downloads/suwolbong-sunset-love.mp3)은 기존과 같은 음량(-1.95dB)·페이드로 20초에 맞춰 이어 붙였습니다.
       const SECRET_COFFEE_POLY = [
         [1043, 375], [1048, 371], [1054, 371], [1060, 376], [1062, 382],
         [1066, 385], [1074, 384], [1080, 388], [1084, 394], [1087, 399],
