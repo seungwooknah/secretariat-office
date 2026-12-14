@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: 2026-12-10 v69 — 💋 키스 시퀀스 재생 시간을 10.23초 → 약 5초로: 네 액트 리듬 비율은 그대로 두고 프레임별 체류 시간표를 반으로(마주 보기 0.90s → 다가가기 1.00s → 입맞춤 절정 2.00s → 수줍은 미소 1.10s = 5.00s), 하트는 입술이 닿는 프레임 11(1.62s)부터, 호흡 흔들림 주기도 2.2초로 비례 조정 -->
+<!-- build: 2026-12-14 v95 — 🖼️ 디오라마 여백 축소·확대: 사방(상·하·좌·우와 네 모서리)의 빈 베이지 여백을 잘라내 방이 카드에 꽉 차게(창 1250×1154 = 이미지 26,12~1276,1166 / 여백 2% 안팎), 무대 비율 1.0832:1·카드 안쪽 여백 2px, 좌표계는 getDioramaRect() 단일 경로 유지 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -108,7 +108,9 @@
       background: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 20px;
-      padding: 4px;
+      /* 2026-12-14 (v95): 승욱님 "디오라마 사방 여백이 넓어 방이 작아 보인다" →
+         카드 안쪽 여백을 4px → 2px로 줄여 방이 카드 테두리까지 차도록 했습니다. */
+      padding: 2px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
@@ -120,13 +122,17 @@
       position: relative;
       width: 100%;
       max-width: 100%;
-      aspect-ratio: 1 / 1;
-      max-height: 760px;
+      /* 2026-12-14 (v95): 사방 빈 베이지 여백을 잘라내고 방이 카드를 꽉 채우도록
+         ① 무대 비율을 잘라낸 창(1250×1154)과 같게 두고(정사각형 → 1.0832:1),
+         ② 세로 상한을 760px → 900px로 올려 넓은 화면에서도 위아래 여백이 생기지 않게 했습니다.
+         방·핀 좌표는 모두 getDioramaRect() 하나로 계산되므로 배율이 바뀌어도 함께 정합합니다. */
+      aspect-ratio: 1250 / 1154;
+      max-height: 900px;
       margin: 0 auto;
       border-radius: 18px;
       overflow: hidden;
-      /* 3D 우드 디오라마 이미지의 크림색 배경과 이어지도록 같은 계열의 그라데이션 */
-      background: radial-gradient(circle at 50% 38%, #fdfaf4 0%, #f9f2e6 52%, #f2e7d5 100%);
+      /* 잘라낸 창의 가장자리는 디오라마 이미지의 크림색(#ebddd3)이므로 같은 색으로 이어 붙입니다 */
+      background: #ebddd3;
       border: 1px solid #e8dcc9;
       box-shadow: 0 8px 22px rgba(96, 62, 26, 0.10) inset;
       user-select: none;
@@ -2252,7 +2258,9 @@
           desc: "원목 회의 테이블과 파스텔 하늘색 의자, 꽃병이 놓인 중앙 브리핑 공간입니다.",
           url: "https://www.notion.so/",
           linkLabel: "Notion 열기 ↗",
-          pinPos: { nx: 0.13338, ny: 0.55463 },
+          // 2026-12-14 (v95): 디오라마를 확대하면서 배지가 무대 왼쪽 끝에 너무 붙어(320px에서 2px)
+          //   이미지 x 175 → 185(1.1% 오른쪽)로만 살짝 옮겼습니다. 가구·다른 배지와는 그대로 겹치지 않습니다.
+          pinPos: { nx: 0.141006, ny: 0.55463 },
           spots: {
             uspecial: { gx: -6.452, gy: -0.763 },
             "4everbae": { gx: -3.833, gy: -2.953 }
@@ -4010,6 +4018,16 @@
         tw: 0.044207, // 가로 1칸(gx) 이동량 (이미지 폭 대비)
         th: 0.011676  // 세로 1칸(gy) 이동량 (이미지 높이 대비)
       };
+      // 2026-12-14 (v95): 승욱님이 캡처(IMG_9102)에 상·하·좌·우와 네 모서리의 빈 베이지 여백을
+      //   표시하며 "디오라마 여백 축소·확대"를 요청 → 배경 PNG(diorama-bg.png)를 다시 자르지 않고
+      //   이미지 안에서 '보이는 창'만 좁혀 그 창을 무대에 꽉 채웁니다(창 밖은 캔버스가 잘라 냄).
+      //   · 실측: 방의 내용(벽 꼭대기·바닥 둥근 테두리·좌우 베이스 끝)은 이미지 (54,37)~(1256,1144).
+      //   · 창은 그 바깥으로 좌 2.2%·상 2.2%·하 1.9%·우 1.6%만 남겨, 320~1440px 어디서나 여백이 2% 안팎입니다.
+      //   · 좌표계는 전부 getDioramaRect() 하나를 거치므로(핀·시계·유리창·브롬톤·비밀 클릭 다각형·
+      //     캐릭터 스프라이트·히트 테스트) 배율·이동이 바뀌어도 이미지 픽셀 좌표는 그대로 정합합니다.
+      //   · 무대 CSS(aspect-ratio)가 이 창의 비율과 같아서 사방에 빈 여백이 생기지 않습니다.
+      const DIORAMA_VIEW = { x: 26, y: 12, w: 1250, h: 1154 };
+
       const dioramaBg = { img: new Image(), loaded: false };
       dioramaBg.img.onload = function () { dioramaBg.loaded = true; };
       dioramaBg.img.src = DIORAMA.src;
@@ -4475,6 +4493,19 @@
       // 검증용(읽기 전용) 내비게이션 핸들 — 배포 페이지에서 경로를 전수 확인할 때 씁니다.
       window.__officeNav = {
         DIORAMA: DIORAMA,
+        // v95: 무대에 보이는 이미지 창(잘라낸 범위)과 이미지↔화면 좌표 변환 — 회귀 테스트가
+        //      배율 계산을 다시 구현하지 않고 앱과 같은 값을 쓰도록 내보냅니다.
+        DIORAMA_VIEW: DIORAMA_VIEW,
+        getDioramaRect: function () { return getDioramaRect(); },
+        imageToCanvas: function (px, py) {
+          const r = getDioramaRect();
+          return { x: r.dx + (px / DIORAMA.w) * r.dw, y: r.dy + (py / DIORAMA.h) * r.dh };
+        },
+        imageToPage: function (px, py) {
+          const b = canvas.getBoundingClientRect();
+          const p = window.__officeNav.imageToCanvas(px, py);
+          return { x: b.left + p.x, y: b.top + p.y };
+        },
         OBSTACLE_BOXES: OBSTACLE_BOXES,
         FLOOR_POLY: FLOOR_POLY,
         ROAM_POINTS: ROAM_POINTS,
@@ -6252,12 +6283,13 @@
       }
 
       function getDioramaRect() {
-        const scale = Math.min(canvasW / DIORAMA.w, canvasH / DIORAMA.h);
+        const view = DIORAMA_VIEW;
+        const scale = Math.min(canvasW / view.w, canvasH / view.h);
         const dw = DIORAMA.w * scale;
         const dh = DIORAMA.h * scale;
         return {
-          dx: (canvasW - dw) * 0.5,
-          dy: (canvasH - dh) * 0.5,
+          dx: (canvasW - view.w * scale) * 0.5 - view.x * scale,
+          dy: (canvasH - view.h * scale) * 0.5 - view.y * scale,
           dw: dw,
           dh: dh
         };
