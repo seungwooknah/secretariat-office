@@ -1506,6 +1506,26 @@
     </div>
   </div>
 
+  <!-- ☕ 탕비실 커피바의 커피잔 속 비밀 영상 — 커피잔을 누르면 조용히 열립니다(쿠션·노트북과 같은 모달을 씁니다).
+       v92 (12-14): 승욱님 요청 "좋아. 이 영상은 탕비실에 커피잔을 클릭하면 재생되게 해줘" →
+         수월봉 노을에서 두 사람이 커피잔을 들고 마주 보다 입을 맞추는 20초 영상(downloads/suwolbong-sunset-kiss-20s.mp4,
+         20.00초·480프레임·1280×720·24fps·H.264 yuv420p/AAC·faststart, 6.5MB)을 secret-coffee.mp4 로 넣고
+         캐시 버스터 ?v=20261214a 로 연결했습니다(처음 누를 때만 내려받는 지연 로드, preload="none"). -->
+  <div class="secret-video-overlay" id="secretCoffeeOverlay" role="dialog" aria-modal="true" aria-label="비밀 영상" aria-hidden="true">
+    <div class="secret-video-frame">
+      <video
+        class="secret-video-player"
+        id="secretCoffeeVideo"
+        data-src="./secret-coffee.mp4?v=20261214a"
+        playsinline
+        webkit-playsinline
+        preload="none"
+        controls
+      ></video>
+      <button type="button" class="secret-video-close" id="btnCloseSecretCoffee" aria-label="영상 닫기">✕</button>
+    </div>
+  </div>
+
   <!-- 연동 설정: Apps Script 웹앱(자동 동기화) 우선, Google OAuth Client ID는 선택(대체) -->
   <div class="modal-backdrop" id="oauthModal" role="dialog" aria-modal="true" aria-label="연동 설정">
     <div class="modal-card">
@@ -7961,7 +7981,7 @@
       window.__officeNav.isOverBrompton = isOverBrompton;
 
       // === 🛋️ 소파 쿠션 · 💻 책상 노트북 속 비밀 영상 (숨은 이스터에그) ===
-      //  · 소파 오른쪽 시트의 흰 쿠션과 회의실 책상 위 노트북(배경 이미지 픽셀 다각형)을 누르면 비밀 영상이 열립니다.
+      //  · 소파 오른쪽 시트의 흰 쿠션 · 회의실 책상 위 노트북 · 탕비실 커피바의 커피잔(배경 이미지 픽셀 다각형)을 누르면 비밀 영상이 열립니다.
       //  · '약간 비밀처럼' — 버튼·아이콘·강조 테두리도 없고, 커서도 바꾸지 않습니다(호버 힌트 없음).
       //  · 다각형은 diorama-bg.png 1312×1199 기준 실측 좌표입니다(쿠션 + 그 아래 시트 끝까지 / 노트북 화면 + 받침).
       //  · v82 (12-12): "노트북 클릭하면 나오는 제주배경 동영상 남녀 캐릭터를 소파 클릭하면 나오는 남녀 캐릭터와 동일하게"
@@ -8000,6 +8020,16 @@
       const SECRET_LAPTOP_POLY = [
         [700, 339], [693, 326], [700, 303], [747, 282],
         [746, 321], [703, 340]
+      ];
+      //  · v92 (12-14): "이 영상은 탕비실에 커피잔을 클릭하면 재생되게 해줘" →
+      //     탕비실 커피바 상판의 머그 두 개(뒤 왼쪽 잔 + 앞 오른쪽 잔)를 감싼 다각형입니다(손잡이 포함, 실측 좌표).
+      //     기존 클릭 영역(벽시계·브롬톤·쿠션·노트북)과 탕비실 15분 타이머 배너와는 겹치지 않습니다.
+      const SECRET_COFFEE_POLY = [
+        [1043, 375], [1048, 371], [1054, 371], [1060, 376], [1062, 382],
+        [1066, 385], [1074, 384], [1080, 388], [1084, 394], [1087, 399],
+        [1087, 406], [1081, 410], [1075, 412], [1064, 411], [1062, 400],
+        [1059, 401], [1047, 400], [1044, 394], [1039, 390], [1037, 384],
+        [1041, 379]
       ];
 
       function pointInPoly(x, y, P) {
@@ -8048,8 +8078,9 @@
 
       function isOverSofaCushion(px, py) { return isOverPoly(px, py, SECRET_CUSHION_POLY); }
       function isOverSecretLaptop(px, py) { return isOverPoly(px, py, SECRET_LAPTOP_POLY); }
+      function isOverSecretCoffee(px, py) { return isOverPoly(px, py, SECRET_COFFEE_POLY); }
 
-      // 두 비밀 영상은 같은 모달 구조·동작을 씁니다(열기·닫기·ESC·바깥 클릭·종료 시 복귀).
+      // 세 비밀 영상(쿠션·노트북·커피잔)은 같은 모달 구조·동작을 씁니다(열기·닫기·ESC·바깥 클릭·종료 시 복귀).
       //  · 한 번에 하나만 열리고, 닫힐 때 body 스크롤을 원래대로 돌려놓습니다.
       const SECRET_MODALS = {};
       let secretVideoPrevOverflow = "";
@@ -8127,11 +8158,14 @@
 
       const cushionModal = createSecretVideoModal("cushion", "secretCushionOverlay", "secretCushionVideo", "btnCloseSecretCushion");
       const laptopModal = createSecretVideoModal("laptop", "secretLaptopOverlay", "secretLaptopVideo", "btnCloseSecretLaptop");
+      const coffeeModal = createSecretVideoModal("coffee", "secretCoffeeOverlay", "secretCoffeeVideo", "btnCloseSecretCoffee");
 
       function openSecretCushion() { cushionModal.openFn(); }
       function closeSecretCushion() { cushionModal.closeFn(); }
       function openSecretLaptop() { laptopModal.openFn(); }
       function closeSecretLaptop() { laptopModal.closeFn(); }
+      function openSecretCoffee() { coffeeModal.openFn(); }
+      function closeSecretCoffee() { coffeeModal.closeFn(); }
 
       document.addEventListener("keydown", function (e) {
         if (!anySecretVideoOpen()) return;
@@ -8155,13 +8189,16 @@
         };
       }
 
-      // 검증용(읽기 전용) 핸들: 쿠션·노트북 클릭 판정과 상태를 배포 페이지에서 확인합니다.
+      // 검증용(읽기 전용) 핸들: 쿠션·노트북·커피잔 클릭 판정과 상태를 배포 페이지에서 확인합니다.
       window.__officeNav.SECRET_CUSHION_POLY = SECRET_CUSHION_POLY;
       window.__officeNav.SECRET_LAPTOP_POLY = SECRET_LAPTOP_POLY;
+      window.__officeNav.SECRET_COFFEE_POLY = SECRET_COFFEE_POLY;
       window.__officeNav.isOverSofaCushion = isOverSofaCushion;
       window.__officeNav.isOverSecretLaptop = isOverSecretLaptop;
+      window.__officeNav.isOverSecretCoffee = isOverSecretCoffee;
       window.__officeNav.getSecretCushionState = function () { return getSecretVideoState(cushionModal); };
       window.__officeNav.getSecretLaptopState = function () { return getSecretVideoState(laptopModal); };
+      window.__officeNav.getSecretCoffeeState = function () { return getSecretVideoState(coffeeModal); };
 
       // 클릭이 어느 분기로 처리됐는지(시계·브롬톤·캐릭터·바닥)를 남기는 검증용 기록.
       function noteClick(kind) {
@@ -8250,6 +8287,14 @@
         if (isOverSecretLaptop(clickX, clickY)) {
           noteClick("laptop");
           openSecretLaptop();
+          return;
+        }
+
+        // 2-6. ☕ 탕비실 커피바의 커피잔 — 쿠션·노트북과 같은 방식의 숨은 이스터에그(수월봉 노을 영상).
+        //      커피잔을 누르면 조용히 영상이 열립니다(아래 바닥 이동 판정으로 흐르지 않게 바로 return).
+        if (isOverSecretCoffee(clickX, clickY)) {
+          noteClick("coffee");
+          openSecretCoffee();
           return;
         }
 
