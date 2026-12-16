@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: 2026-12-14 v95 — 🖼️ 디오라마 여백 축소·확대: 사방(상·하·좌·우와 네 모서리)의 빈 베이지 여백을 잘라내 방이 카드에 꽉 차게(창 1250×1154 = 이미지 26,12~1276,1166 / 여백 2% 안팎), 무대 비율 1.0832:1·카드 안쪽 여백 2px, 좌표계는 getDioramaRect() 단일 경로 유지 -->
+<!-- build: 2026-12-17 v96 — 🚲 브롬톤 파스텔 톤 다운·축소: 빨간 프레임을 주변 가구(스카이블루 파스텔 의자·빈백)와 어울리는 파우더 스카이블루로 낮추고 차콜을 따뜻한 회색으로 살짝 올림, 높이 90→75px(-16.7% · 78×75)로 줄여 접지선 유지, 장애물·클릭 박스 [1116,529,1194,604] -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261209c" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261217a" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
@@ -4010,7 +4010,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261209c",
+        src: "./diorama-bg.png?v=20261217a",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
@@ -4027,6 +4027,13 @@
       //     캐릭터 스프라이트·히트 테스트) 배율·이동이 바뀌어도 이미지 픽셀 좌표는 그대로 정합합니다.
       //   · 무대 CSS(aspect-ratio)가 이 창의 비율과 같아서 사방에 빈 여백이 생기지 않습니다.
       const DIORAMA_VIEW = { x: 26, y: 12, w: 1250, h: 1154 };
+      // 2026-12-17 (v96): 승욱님 "내 비서실에 있는 브롬톤 색깔이 너무 튀어. 조금만 톤을 낮춰줘.
+      //   주위 배경처럼 파스텔톤을 적용해도 좋아. 사이즈도 좀 줄여줘"
+      //   → 빨간 프레임을 파우더 스카이블루(채도 0.66→0.24, 주변 스카이블루 의자·빈백과 같은 계열)로,
+      //     차콜 바퀴는 따뜻한 회색 쪽으로 살짝 올려(명도 +18) 클레이 질감·윤곽선은 그대로.
+      //   → 높이 90px→75px(16.7% 축소, 스프라이트 78×75), 접지선 y=604·중심 x=1155.5 유지.
+      //   → 옛 브롬톤이 덮던 바닥은 원판(v20/base-molding) 톤 맞춤 복원 후 새 브롬톤 합성.
+      //   → diorama-bg.png 팔레트: 영역 밖 색은 그대로, 브롬톤 자리에서만 쓰던 8칸에 새 파스텔 색 배정.
 
       const dioramaBg = { img: new Image(), loaded: false };
       dioramaBg.img.onload = function () { dioramaBg.loaded = true; };
@@ -4183,7 +4190,7 @@
         { name: "coffee-table",        box: [520, 764, 648, 874] }, // 타원 티 테이블
         { name: "beanbag-pink",        box: [434, 852, 542, 955] }, // 연한 파스텔 핑크 빈백
         { name: "beanbag-sky",         box: [632, 812, 732, 922] }, // 연한 하늘색 빈백
-        { name: "brompton",            box: [1109, 514, 1202, 604] }  // 오른쪽 벽 base 에 딱 붙여 세운 접이식 브롬톤(새 심플 실루엣 기반 3D 클레이 미니어처, 93×90px) — 탕비실↔Gmail 통로는 왼쪽으로 비켜 엶
+        { name: "brompton",            box: [1116, 529, 1194, 604] }  // 오른쪽 벽 base 에 딱 붙여 세운 접이식 브롬톤(3D 클레이 미니어처 · 파스텔 파우더 스카이블루, 78×75px) — 탕비실↔Gmail 통로는 왼쪽으로 비켜 엶
       ];
       // 폴리곤 장애물의 경계 상자(빠른 제외 판정용)를 미리 계산해 둡니다.
       OBSTACLE_BOXES.forEach(function (o) {
