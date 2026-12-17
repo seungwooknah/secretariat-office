@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: 2026-12-17 v105 — ☕ 탕비실 배지를 방 안쪽으로: 배지 중심 이미지 (1120, 205) → (1005, 219)(nx .766006 / ny .182652), 왼쪽 115px·아래 14px. 오른쪽 위 벽의 바깥 여백(베이지)에 떠 보이던 라벨을 벽 안쪽(선반 화분 위 벽면)으로 당김. 휴대폰 390px 배지 사각형 (908~1102, 186~252)로 오른쪽 끝이 벽 오른쪽 모서리(≈1186) 안쪽, 커피잔 이스터에그 판정(둘레 7 CSS px 여유)까지 28.7 CSS px(320px 20.2 / 데스크톱 93)로 간섭 없음. 이미지·다른 구역은 그대로, 배경 ?v=20261217i 그대로 / v103 — 🎨 시안 C(피치·버터·세이지·연보라·로즈 파스텔) 최종 다듬기·배포: Keep 책꽂이(서류 뭉치·파일박스·바인더)와 Gmail 우편수발함(칸 속 봉투·서류 뭉치·캐비닛 위 흰 서류 3묶음)을 시안 C 배색으로. 초안의 번짐 제거 — ① 우편함 칸 마스크를 종이 색분류(저채도·저황색·고명도)와 실측 칸 격자(기울기 0.63)로 다시 잡아 칸 안 목재·선반 턱에 색이 번지지 않고 봉투·서류에만 들어가게 보정, ② 캐비닛 상판 앞쪽·트레이 왼쪽에 번진 파스텔 제거(원목 원색), ③ 골판지 상자·트레이는 손대지 않음(원색 유지), 흰 서류 뭉치는 엄격한 흰 종이 마스크로만 물들임. 책꽂이·우편수발함 두 구역 밖 픽셀은 v102 와 0px 차이(브롬톤·장미·화분 그대로), 유리창 알파(0) 보존을 위해 RGBA 무손실 PNG(1312×1199)로 저장. 배경 ?v=20261217h / v102 — 🪴 소파 오른쪽·하늘색 빈백 뒤 중앙 마루에 홀로 서 있던 크림 꽃 화분을 소파 오른팔걸이 옆(러그 오른쪽 가장자리)으로 당김: 중심 x 721→650·접지 y 788→772(−71px·−16px), 크기·색은 그대로. 옛 자리(잎+화분+접지 그림자, 681~763×653~813)는 넓게 뚫어 조화함수(라플라시안) 채움+미세 그레인으로 빈 마루 복원(러그 가장자리·마루 결 보존), 화분은 잎=plate 차이·몸통=실루엣 폴리곤으로 뜯어(1px 침식 매트·테두리 색 번짐 제거) 접지 그림자를 새로 그려 안착. 장애물 상자 plant-rug [688,681,753,795]→[617,665,682,779], 화분이 옴에 따라 회의실 4everbae 대기 지점(px 609,706)·로밍5(px 670,768)를 옆 마루로 재배치. 수정 영역(585,615)-(782,820) 밖 픽셀·팔레트 인덱스(투명 255 포함)는 그대로, 배경 ?v=20261217g / v101 — 🌹 왼쪽 상단(Keep 책장 앞) 빨간 장미 화분의 꽃다발을 아담하게 다듬음: 꽃다발을 v22 AI 클레이 자산에서 다시 뽑아 높이 86→64px(−26%)·폭 93→71px(−24%)로 25~30% 줄이고 (면적 −45%), 채도 배율 0.78→0.54·감마 0.92·게인 1.02로 붉은색을 한 단계 눅여 주변 파스텔 톤과 맞춤. 화분 크기·자리(중심 x188.5, 접지 y445)는 그대로. 덤불이 가리던 벽은 조화함수(라플라시안) 채움+미세 그레인, 화분 왼쪽 선반 옆면은 위쪽 세로 결을 거울 반복해 복원, 화분 어귀(림 안쪽·흙)는 v22 pre17 원판을 톤 맞춰 되돌리고 흙을 새로 그려 옛 잎 잔상 제거. 장미 영역(136,344)-(244,458) 밖 픽셀·팔레트 인덱스(투명 255 포함)는 그대로, 배경 ?v=20261217f -->
+<!-- build: 2026-12-17 v106 — 🔖 네 모서리 HUD 4종 정식 반영: ↖️ 실시간 날씨+마감 레이더 최우선 D-Day(☀️ 5°C · D-6 DRC), ↗️ 안 읽은 메일·남은 할일(탕비실 휴식 중엔 ☕ MM:SS 휴식), ↙️ 오늘 걸음수(👟 6,092 보), ↘️ 낮/밤 무드등 토글+동기화 상태(🌙 밤 · 🟢 Live). 낮밤은 기기 로컬 08:00~19:59 낮 / 20:00~07:59 밤으로 자동 전환(15초마다 경계 확인)하며 수동 탭 전환은 localStorage { mode, setAt, nextBoundary } 로 새로고침에도 유지, 다음 08:00/20:00 경계에서 자동 모드로 복귀. 반투명 유리 칩은 무대 모서리 2.2%(아래 2.6%)에 붙고 배지(z5)·말풍선(z7) 사이 z6 — 320/390/402/430/1440px 에서 구역 배지·가구·이스터에그와 겹침 0. 배경 diorama-bg.png·좌표·다른 기능은 그대로 / v105 — ☕ 탕비실 배지를 방 안쪽으로: 배지 중심 이미지 (1120, 205) → (1005, 219)(nx .766006 / ny .182652), 왼쪽 115px·아래 14px. 오른쪽 위 벽의 바깥 여백(베이지)에 떠 보이던 라벨을 벽 안쪽(선반 화분 위 벽면)으로 당김. 휴대폰 390px 배지 사각형 (908~1102, 186~252)로 오른쪽 끝이 벽 오른쪽 모서리(≈1186) 안쪽, 커피잔 이스터에그 판정(둘레 7 CSS px 여유)까지 28.7 CSS px(320px 20.2 / 데스크톱 93)로 간섭 없음. 이미지·다른 구역은 그대로, 배경 ?v=20261217i 그대로 / v103 — 🎨 시안 C(피치·버터·세이지·연보라·로즈 파스텔) 최종 다듬기·배포: Keep 책꽂이(서류 뭉치·파일박스·바인더)와 Gmail 우편수발함(칸 속 봉투·서류 뭉치·캐비닛 위 흰 서류 3묶음)을 시안 C 배색으로. 초안의 번짐 제거 — ① 우편함 칸 마스크를 종이 색분류(저채도·저황색·고명도)와 실측 칸 격자(기울기 0.63)로 다시 잡아 칸 안 목재·선반 턱에 색이 번지지 않고 봉투·서류에만 들어가게 보정, ② 캐비닛 상판 앞쪽·트레이 왼쪽에 번진 파스텔 제거(원목 원색), ③ 골판지 상자·트레이는 손대지 않음(원색 유지), 흰 서류 뭉치는 엄격한 흰 종이 마스크로만 물들임. 책꽂이·우편수발함 두 구역 밖 픽셀은 v102 와 0px 차이(브롬톤·장미·화분 그대로), 유리창 알파(0) 보존을 위해 RGBA 무손실 PNG(1312×1199)로 저장. 배경 ?v=20261217h / v102 — 🪴 소파 오른쪽·하늘색 빈백 뒤 중앙 마루에 홀로 서 있던 크림 꽃 화분을 소파 오른팔걸이 옆(러그 오른쪽 가장자리)으로 당김: 중심 x 721→650·접지 y 788→772(−71px·−16px), 크기·색은 그대로. 옛 자리(잎+화분+접지 그림자, 681~763×653~813)는 넓게 뚫어 조화함수(라플라시안) 채움+미세 그레인으로 빈 마루 복원(러그 가장자리·마루 결 보존), 화분은 잎=plate 차이·몸통=실루엣 폴리곤으로 뜯어(1px 침식 매트·테두리 색 번짐 제거) 접지 그림자를 새로 그려 안착. 장애물 상자 plant-rug [688,681,753,795]→[617,665,682,779], 화분이 옴에 따라 회의실 4everbae 대기 지점(px 609,706)·로밍5(px 670,768)를 옆 마루로 재배치. 수정 영역(585,615)-(782,820) 밖 픽셀·팔레트 인덱스(투명 255 포함)는 그대로, 배경 ?v=20261217g / v101 — 🌹 왼쪽 상단(Keep 책장 앞) 빨간 장미 화분의 꽃다발을 아담하게 다듬음: 꽃다발을 v22 AI 클레이 자산에서 다시 뽑아 높이 86→64px(−26%)·폭 93→71px(−24%)로 25~30% 줄이고 (면적 −45%), 채도 배율 0.78→0.54·감마 0.92·게인 1.02로 붉은색을 한 단계 눅여 주변 파스텔 톤과 맞춤. 화분 크기·자리(중심 x188.5, 접지 y445)는 그대로. 덤불이 가리던 벽은 조화함수(라플라시안) 채움+미세 그레인, 화분 왼쪽 선반 옆면은 위쪽 세로 결을 거울 반복해 복원, 화분 어귀(림 안쪽·흙)는 v22 pre17 원판을 톤 맞춰 되돌리고 흙을 새로 그려 옛 잎 잔상 제거. 장미 영역(136,344)-(244,458) 밖 픽셀·팔레트 인덱스(투명 255 포함)는 그대로, 배경 ?v=20261217f -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -1381,6 +1381,114 @@
       gap: 6px;
     }
 
+    /* ===== v106: 네 모서리 HUD 미니 칩 4종 (반투명 유리) ===== */
+    /* 무대 위·구역 배지(z 5) 아래·말풍선(z 7) 사이에 놓입니다. */
+    .hud-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .hud-chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      max-width: 46%;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin: 0;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.2px;
+      color: #6b4520;
+      white-space: nowrap;
+      text-align: left;
+      overflow: hidden;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      user-select: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.60), rgba(255, 245, 230, 0.42));
+      -webkit-backdrop-filter: blur(8px) saturate(140%);
+      backdrop-filter: blur(8px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 3px 10px rgba(96, 62, 26, 0.16), 0 0 0 1px rgba(198, 162, 112, 0.14),
+                  0 1px 0 rgba(255, 255, 255, 0.8) inset;
+      pointer-events: auto;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+    }
+    .hud-chip:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 247, 234, 0.58)); }
+    .hud-chip:active { transform: scale(0.97); }
+    .hud-chip:focus-visible { outline: 2px solid #b4552f; outline-offset: 2px; }
+    .hud-chip .hud-ico { font-size: 12px; line-height: 1; }
+    .hud-chip .hud-sep { color: rgba(107, 69, 32, 0.38); margin: 0 1px; font-weight: 700; }
+    .hud-chip .hud-unit { font-size: 9.5px; color: rgba(107, 69, 32, 0.72); margin-left: 1px; }
+    .hud-chip .hud-dday { color: #b4552f; font-weight: 900; }
+    /* 마감 제목처럼 길 수 있는 값은 말줄임으로 잘라 칩 폭을 지킵니다. */
+    .hud-chip .hud-max { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hud-chip .hud-div { width: 1px; height: 9px; background: rgba(107, 69, 32, 0.22); margin: 0 2px; flex: 0 0 auto; }
+    .hud-chip .hud-live {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #3fae6d; margin: 0 1px 0 2px; flex: 0 0 auto;
+      box-shadow: 0 0 0 2px rgba(63, 174, 109, 0.18);
+    }
+    .hud-chip .hud-live.is-stale { background: #d79a2b; box-shadow: 0 0 0 2px rgba(215, 154, 43, 0.18); }
+    .hud-chip .hud-live.is-off { background: #bcab97; box-shadow: 0 0 0 2px rgba(150, 128, 105, 0.16); }
+    /* 네 모서리 자리 — 무대 크기에 비례해 붙습니다 */
+    .hud-tl { top: 2.2%; left: 2.2%; }
+    .hud-tr { top: 2.2%; right: 2.2%; }
+    .hud-bl { bottom: 2.6%; left: 2.2%; }
+    .hud-br { bottom: 2.6%; right: 2.2%; }
+
+    /* 우하단 🌙 무드등이 켜진 상태 */
+    .hud-chip.is-on {
+      background: linear-gradient(180deg, rgba(255, 246, 224, 0.86), rgba(255, 226, 176, 0.66));
+      border-color: rgba(255, 236, 199, 0.95);
+      box-shadow: 0 4px 16px rgba(214, 138, 45, 0.35), 0 0 0 1px rgba(255, 226, 176, 0.5),
+                  0 1px 0 rgba(255, 255, 255, 0.8) inset;
+    }
+
+    @media (max-width: 520px) {
+      .hud-chip { font-size: 9.5px; padding: 4px 7px; gap: 2px; letter-spacing: -0.3px; }
+      .hud-chip .hud-ico { font-size: 10px; }
+      .hud-chip .hud-unit { font-size: 8.5px; }
+    }
+
+    /* ===== v106: 밤 무드 (08:00~19:59 낮 / 20:00~07:59 밤) =====
+       배경 PNG는 그대로 두고 캔버스를 한 단계 어둡게 + 남색 multiply + 우하단 등불빛 screen 으로 만듭니다.
+       레이어는 낮에도 DOM에 있지만 opacity 0 이라 그리지 않습니다(전환은 0.65초 페이드). */
+    #officeCanvas { transition: filter 0.65s ease; }
+    .hud-night #officeCanvas { filter: brightness(0.70) saturate(0.92) contrast(1.03); }
+    .hud-dusk, .hud-lamp {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+    }
+    .hud-dusk {
+      background:
+        radial-gradient(52% 46% at 90% 98%, rgba(255, 176, 92, 0.34) 0%, rgba(255, 176, 92, 0.0) 74%),
+        linear-gradient(180deg, rgba(70, 86, 146, 0.46) 0%, rgba(84, 96, 150, 0.40) 55%, rgba(96, 88, 130, 0.34) 100%);
+      mix-blend-mode: multiply;
+    }
+    .hud-lamp {
+      background:
+        radial-gradient(34% 30% at 88% 92%, rgba(255, 202, 132, 0.66) 0%, rgba(255, 202, 132, 0.0) 70%),
+        radial-gradient(16% 15% at 99% 104%, rgba(255, 214, 152, 0.55) 0%, rgba(255, 214, 152, 0.0) 72%),
+        radial-gradient(16% 14% at 60% 23%, rgba(255, 212, 148, 0.40) 0%, rgba(255, 212, 148, 0.0) 72%),
+        radial-gradient(14% 12% at 80% 29%, rgba(255, 212, 148, 0.30) 0%, rgba(255, 212, 148, 0.0) 72%),
+        radial-gradient(28% 20% at 46% 13%, rgba(150, 182, 255, 0.22) 0%, rgba(150, 182, 255, 0.0) 76%),
+        radial-gradient(20% 16% at 34% 86%, rgba(255, 190, 120, 0.14) 0%, rgba(255, 190, 120, 0.0) 78%);
+      mix-blend-mode: screen;
+    }
+    .hud-night .hud-dusk, .hud-night .hud-lamp { opacity: 1; }
+
   </style>
 </head>
 <body>
@@ -1409,7 +1517,27 @@
             <div class="birthday-hint" id="birthdayHint">7월 13일, 오늘 하루도 행복하게 보내세요!</div>
           </div>
           <canvas id="officeCanvas"></canvas>
+          <!-- v106: 밤 무드 레이어 — 낮에는 opacity 0. 캔버스 위·구역 배지 아래(z 3). -->
+          <div class="hud-dusk"></div>
+          <div class="hud-lamp"></div>
           <div class="pin-layer" id="pinLayer"></div>
+          <!-- 🔖 v106: 네 모서리 HUD — 값은 hudRenderChips()가 실데이터로 직계 채웁니다.
+               ↖️ 날씨·마감(D-Day) / ↗️ 안 읽은 메일·남은 할일(휴식 중엔 ☕ 카운트다운) /
+               ↙️ 오늘 걸음수 / ↘️ 낮·밤 무드등 토글 + 동기화 상태 -->
+          <div class="hud-layer" id="hudLayer" aria-label="네 모서리 요약 위젯">
+            <button type="button" class="hud-chip hud-tl" id="hudWeather" data-hud="weather" aria-label="날씨와 마감">
+              <span class="hud-ico">🌤️</span><span>--°C</span>
+            </button>
+            <button type="button" class="hud-chip hud-tr" id="hudInbox" data-hud="inbox" aria-label="안 읽은 메일과 할 일">
+              <span class="hud-ico">✉️</span><span>–</span>
+            </button>
+            <button type="button" class="hud-chip hud-bl" id="hudSteps" data-hud="steps" aria-label="오늘 걸음수">
+              <span class="hud-ico">👟</span><span>--</span><span class="hud-unit">보</span>
+            </button>
+            <button type="button" class="hud-chip hud-br" id="hudMood" data-hud="mood" aria-label="낮 밤 무드등 전환" aria-pressed="false">
+              <span class="hud-ico">☀️</span><span>낮</span><span class="hud-div"></span><span class="hud-live is-off"></span><span>–</span>
+            </button>
+          </div>
           <canvas class="bubble-canvas" id="bubbleCanvas" aria-hidden="true"></canvas>
           <div class="clock-tip" id="clockTip" hidden></div>
         </div>
@@ -5725,6 +5853,8 @@
             banner.classList.remove("active", "done");
           }
         }
+        // v106: 휴식 중에는 우상단 칩을 ☕ MM:SS 휴식으로 초마다 갱신합니다.
+        hudRenderInboxChip();
         if ((appData.activeZone || "hq") === "pantry") {
           renderRightPanel();
         }
@@ -6254,6 +6384,8 @@
             : { label: city.label, temp: null, desc: city.isLocal ? "현지 날씨 확인 불가" : "조회 대기", icon: "🌤️" };
         });
         weatherState.loading = false;
+        // v106: 좌상단 날씨 칩도 같이 갱신합니다(회의실이 아닌 탭에서도).
+        hudRenderChips();
         if ((appData.activeZone || "hq") === "hq") {
           renderRightPanel();
         }
@@ -8519,6 +8651,332 @@
         }).length;
       }
 
+      // ============================================================
+      //  🔖 v106: 네 모서리 HUD — 날씩·마감 / 메일·할일 / 걸음수 / 낮밤 무드등
+      //   ↖️ 기기 현지 기온·아이콘 + 마감 레이더에서 가장 가까운 다가오는 마감 1건 → 탭: 회의실
+      //   ↗️ 안 읽은 메일 · 남은 할 일(연동 전에는 –), 탕비실 휴식 중에는 ☕ MM:SS 휴식 → 탭: Gmail(휴식 중엔 탕비실)
+      //   ↙️ 오늘 Google Health 걸음수 → 탭: 탕비실 건강 카드
+      //   ↘️ 낮/밤 무드등 토글 + 1분 자동 동기화 상태 → 탭: 즉시 낮↔밤
+      //   · 낮밤 기준은 기기 로컬 시각 08:00~19:59 낮 / 20:00~07:59 밤.
+      //     수동 전환은 { mode, setAt, nextBoundary } 로 localStorage에 남겨 새로고침에도 유지하고,
+      //     다음 08:00/20:00 경계가 지나면 자동 모드로 돌아갑니다(15초마다 확인).
+      // ============================================================
+      const HUD_MODE_KEY = "uspecial_4everbae_hud_mode_v1";
+      const HUD_DAY_FROM_HOUR = 8;      // 08:00 ~
+      const HUD_NIGHT_FROM_HOUR = 20;   // 20:00 ~
+      const HUD_MODE_CHECK_MS = 15 * 1000;
+      const HUD_SYNC_FRESH_MS = 5 * 60 * 1000;
+      let hudMode = "";            // 화면에 적용된 모드("day" | "night")
+      let hudManual = null;        // 수동 전환 기록 { mode, setAt, nextBoundary } — 없으면 시간대 자동
+      const hudChipCache = {};     // 칩 HTML 캐시 — 휴식 카운트다운 갱신 때 불필요한 DOM 쓰기를 줄임
+
+      function hudPad2(n) { return (n < 10 ? "0" : "") + n; }
+
+      function hudAutoModeAt(ms) {
+        const h = new Date(ms).getHours();
+        return (h >= HUD_DAY_FROM_HOUR && h < HUD_NIGHT_FROM_HOUR) ? "day" : "night";
+      }
+
+      // ms 이후 처음 오는 08:00 또는 20:00(기기 로컬 시각)
+      function hudNextBoundaryAt(ms) {
+        const base = new Date(ms);
+        const out = [HUD_DAY_FROM_HOUR, HUD_NIGHT_FROM_HOUR].map(function (hour) {
+          const today = new Date(base.getFullYear(), base.getMonth(), base.getDate(), hour, 0, 0, 0).getTime();
+          if (today > ms) return today;
+          return new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1, hour, 0, 0, 0).getTime();
+        });
+        return Math.min.apply(null, out);
+      }
+
+      function hudBoundaryLabel(ms) {
+        const d = new Date(ms);
+        return hudPad2(d.getHours()) + ":" + hudPad2(d.getMinutes());
+      }
+
+      function hudReadManual() {
+        try {
+          const raw = localStorage.getItem(HUD_MODE_KEY);
+          if (!raw) return null;
+          const rec = JSON.parse(raw);
+          if (!rec || (rec.mode !== "day" && rec.mode !== "night")) return null;
+          const nb = Number(rec.nextBoundary);
+          if (!isFinite(nb) || nb <= 0) return null;
+          return { mode: rec.mode, setAt: Number(rec.setAt) || 0, nextBoundary: nb };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function hudWriteManual(rec) {
+        try {
+          if (rec) localStorage.setItem(HUD_MODE_KEY, JSON.stringify(rec));
+          else localStorage.removeItem(HUD_MODE_KEY);
+        } catch (e) {}
+      }
+
+      // 지금 적용할 모드 — 수동 기록이 살아 있으면 그 값, 경계를 지났으면 기록을 놓아 줍니다.
+      function hudResolveMode(nowMs) {
+        const auto = hudAutoModeAt(nowMs);
+        if (hudManual && nowMs >= hudManual.nextBoundary) {
+          hudManual = null;
+          hudWriteManual(null);
+        }
+        return hudManual ? hudManual.mode : auto;
+      }
+
+      function hudApplyMode(mode, opts) {
+        const next = mode === "night" ? "night" : "day";
+        const changed = hudMode !== next;
+        hudMode = next;
+        const stageEl = document.getElementById("dioramaStage");
+        if (stageEl) stageEl.classList.toggle("hud-night", next === "night");
+        hudRenderMoodChip();
+        if (changed && opts && opts.announce) {
+          const until = hudBoundaryLabel(hudNextBoundaryAt(Date.now()));
+          showToast((next === "night" ? "🌙 밤 무드등을 켰어요" : "☀️ 낮으로 바꿨어요") +
+            " · " + until + "부터 시간대에 맞춰 자동 전환");
+        }
+        return changed;
+      }
+
+      function hudToggleMode(ev) {
+        if (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+        const nowMs = Date.now();
+        const next = hudMode === "night" ? "day" : "night";
+        hudManual = { mode: next, setAt: nowMs, nextBoundary: hudNextBoundaryAt(nowMs) };
+        hudWriteManual(hudManual);
+        hudApplyMode(next, { announce: true });
+      }
+
+      // 15초마다: 08:00/20:00 경계를 넘었는지 보고, 수동 기록이 만료되면 자동 모드로 돌아갑니다.
+      function hudTick() {
+        const changed = hudApplyMode(hudResolveMode(Date.now()));
+        if (!changed) hudRenderChips();
+      }
+
+      function hudSetChip(el, html, title, aria) {
+        if (!el) return;
+        if (hudChipCache[el.id] !== html) {
+          el.innerHTML = html;
+          hudChipCache[el.id] = html;
+        }
+        const t = title || "";
+        if (el.title !== t) el.title = t;
+        const a = aria || t;
+        if (a && el.getAttribute("aria-label") !== a) el.setAttribute("aria-label", a);
+      }
+
+      // 기기 시간대가 서울이 아니라 현지 날씨 칸(local)이 있으면 그 값을 먼저 씁니다.
+      function hudPickWeather() {
+        const order = ["local", "seoul", "jeju"];
+        for (let i = 0; i < order.length; i++) {
+          const w = weatherState[order[i]];
+          if (w && w.temp !== null && w.temp !== undefined) return w;
+        }
+        return null;
+      }
+
+      // 마감 레이더에서 가장 가까운 다가오는 마감 1건(이미 지난 마감은 건너뜜)
+      function hudNearestDeadline() {
+        const items = getDeadlineItems();
+        for (let i = 0; i < items.length; i++) {
+          const diff = (items[i].diff === undefined || items[i].diff === null)
+            ? dayDiffFromToday(items[i].date)
+            : items[i].diff;
+          if (diff !== null && diff >= 0) return { item: items[i], diff: diff };
+        }
+        return null;
+      }
+
+      // 칩에는 마감 제목 전체가 들어가지 않으므로 첫 낱말만 씁니다("D-6 DRC"·"D-Day KEITI" 모양).
+      //  전체 제목·날짜는 title·aria-label(Ͼ툴팀·스크린리더)에 그대로 남깁니다.
+      function hudShortLabel(title) {
+        let t = String(title || "").replace(/\s+/g, " ").trim();
+        t = t.replace(/^\d{1,2}:\d{2}\s*/, "");          // 앞머리 시각(예: "18:00 ")은 뻐고
+        const head = t.split(/[·,(\[]/)[0].trim() || t;
+        const first = head.split(" ")[0] || head;
+        return first.length <= 10 ? first : first.slice(0, 10) + "…";
+      }
+
+      function hudRenderWeatherChip() {
+        const el = document.getElementById("hudWeather");
+        if (!el) return;
+        const w = hudPickWeather();
+        const dl = hudNearestDeadline();
+        let html = '<span class="hud-ico">' + escapeHtml((w && w.icon) || "🌤️") + "</span>" +
+          '<span class="hud-temp">' + (w ? escapeHtml(String(Math.round(Number(w.temp)))) + "°C" : "--°C") + "</span>";
+        let title = w
+          ? (w.label || "현지") + " " + w.temp + "°C · " + (w.desc || "")
+          : "날씨 불러오는 중";
+        if (dl) {
+          html += '<span class="hud-sep">·</span>' +
+            '<span class="hud-dday">' + escapeHtml(ddayChipText(dl.diff)) + "</span>" +
+            '<span class="hud-max">' + escapeHtml(hudShortLabel(dl.item.title)) + "</span>";
+          title += " · " + ddayChipText(dl.diff) + " " + dl.item.title +
+            " (" + String(dl.item.date || "").slice(0, 10) + ")";
+        }
+        hudSetChip(el, html, title + " — 하면 회의실(마감 레이더)",
+          title + " · 회의실 마감 레이더로 이동");
+      }
+
+      function hudRestSeconds() {
+        if (!isBreakRunning()) return 0;
+        return Math.max(0, Math.ceil((breakEndAt - Date.now()) / 1000));
+      }
+
+      function hudTaskCount() {
+        if (!Array.isArray(appData.tasksItems)) return null;
+        return appData.tasksItems.filter(function (t) {
+          const s = String(t || "");
+          return s && s.indexOf("대기 중") === -1 && s.indexOf("없습니다") === -1;
+        }).length;
+      }
+
+      function hudRenderInboxChip() {
+        const el = document.getElementById("hudInbox");
+        if (!el) return;
+        let html, title;
+        if (isBreakRunning()) {
+          const mmss = formatSecondsMMSS(hudRestSeconds());
+          html = '<span class="hud-ico">☕</span><span class="hud-timer">' + mmss + '</span>' +
+            '<span class="hud-unit">휴식</span>';
+          title = "탕비실 휴식 " + mmss + " 남음 — 탭하면 탕비실";
+        } else {
+          const synced = !!appData.gmailSynced;
+          const unread = synced ? getGmailUnreadCount() : null;
+          const tasks = synced ? hudTaskCount() : null;
+          html = '<span class="hud-ico">✉️</span><span class="hud-num">' + (unread === null ? "–" : unread) + "</span>" +
+            '<span class="hud-sep">·</span>' +
+            '<span class="hud-ico">✓</span><span class="hud-num">' + (tasks === null ? "–" : tasks) + "</span>";
+          title = synced
+            ? "안 읽은 메일 " + unread + "건 · 남은 할 일 " + tasks + "건 — 탭하면 Gmail"
+            : "Google 연동 전 — 탭하면 Gmail";
+        }
+        hudSetChip(el, html, title, title + " (" + (isBreakRunning() ? "탕비실" : "Gmail") + ")");
+      }
+
+      function hudRenderStepsChip() {
+        const el = document.getElementById("hudSteps");
+        if (!el) return;
+        const rec = healthRecordForToday(appData.health);
+        const n = healthNum(rec && rec.steps);
+        const txt = (n === null) ? "--" : Math.round(n).toLocaleString("ko-KR");
+        const html = '<span class="hud-ico">👟</span><span class="hud-num">' + escapeHtml(txt) + "</span>" +
+          '<span class="hud-unit">보</span>';
+        const title = (n === null)
+          ? "오늘 걸음수 — Google Health 기록을 기다리는 중 · 탭하면 탕비실"
+          : "오늘 " + txt + "보 · 탭하면 탕비실 건강 카드";
+        hudSetChip(el, html, title, title);
+      }
+
+      // 우하단 동기화 상태 — 1분 자동 동기화가 도는 중이면 🟢 Live, 오래되면 🟠, 연동 전·재연결은 ⚪
+      function hudSyncInfo() {
+        const configured = !!((appData.gasUrl && appData.gasKey) || accessToken);
+        const reauth = needsReauth || String(appData.lastSyncText || "").indexOf("재연결") !== -1;
+        if (!configured) {
+          return { key: "off", label: "연결 전", title: "Google 연동 전 · ⚙️ 연동 설정에서 연결하면 켜집니다" };
+        }
+        if (reauth) {
+          return { key: "off", label: "재연결", title: "Google 인증 만료 · ⚙️ 연동 설정에서 다시 연결" };
+        }
+        if (lastGoogleSyncAt && (Date.now() - lastGoogleSyncAt) < HUD_SYNC_FRESH_MS) {
+          return { key: "live", label: "Live", title: "1분마다 자동 동기화 중 · 마지막 " + (appData.lastSyncText || "대기 중") };
+        }
+        return { key: "stale", label: "쉬는 중", title: "마지막 동기화 " + (appData.lastSyncText || "대기 중") + " · 화면이 보일 때 1분마다" };
+      }
+
+      function hudRenderMoodChip() {
+        const el = document.getElementById("hudMood");
+        if (!el) return;
+        const night = hudMode === "night";
+        const sync = hudSyncInfo();
+        el.classList.toggle("is-on", night);
+        if (el.getAttribute("aria-pressed") !== (night ? "true" : "false")) {
+          el.setAttribute("aria-pressed", night ? "true" : "false");
+        }
+        const html =
+          '<span class="hud-ico">' + (night ? "🌙" : "☀️") + "</span>" +
+          '<span class="hud-mode">' + (night ? "밤" : "낮") + "</span>" +
+          '<span class="hud-div"></span>' +
+          '<span class="hud-live is-' + sync.key + '"></span>' +
+          '<span class="hud-sync">' + escapeHtml(sync.label) + "</span>";
+        hudSetChip(el, html,
+          (night ? "밤 무드등 켜짐 · 눌러서 낮으로" : "낮 · 눌러서 밤 무드등 켜기") + " · 동기화 " + sync.label + " (" + sync.title + ")",
+          (night ? "밤 무드등 켜짐" : "낮") + " — 누르면 " + (night ? "낮으로" : "밤 무드등으로") + " 바뀝니다 · 동기화 " + sync.label);
+      }
+
+      function hudRenderChips() {
+        hudRenderWeatherChip();
+        hudRenderInboxChip();
+        hudRenderStepsChip();
+        hudRenderMoodChip();
+      }
+
+      function initHudWidgets() {
+        const weatherBtn = document.getElementById("hudWeather");
+        const inboxBtn = document.getElementById("hudInbox");
+        const stepsBtn = document.getElementById("hudSteps");
+        const moodBtn = document.getElementById("hudMood");
+        if (weatherBtn) {
+          weatherBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            selectZone("hq");
+          });
+        }
+        if (inboxBtn) {
+          inboxBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            selectZone(isBreakRunning() ? "pantry" : "gmail");
+          });
+        }
+        if (stepsBtn) {
+          stepsBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            selectZone("pantry");
+          });
+        }
+        if (moodBtn) moodBtn.addEventListener("click", hudToggleMode);
+        hudManual = hudReadManual();
+        hudApplyMode(hudResolveMode(Date.now()));
+        hudRenderChips();
+        setInterval(hudTick, HUD_MODE_CHECK_MS);
+        // 캘린더 탭을 닫았다 돌아오면(휴대폰 잠금 포함) 즉시 시각을 다시 봅니다.
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) hudTick();
+        });
+      }
+
+      // 검증용 핸들(읽기 전용 + 모드 전환·토글) — 회귀 테스트가 화면 좌표·상태를 그대로 읽습니다.
+      window.__officeHud = {
+        getMode: function () { return hudMode; },
+        getManual: function () { return hudManual ? Object.assign({}, hudManual) : null; },
+        autoModeAt: function (ms) { return hudAutoModeAt(ms); },
+        nextBoundaryAt: function (ms) { return hudNextBoundaryAt(ms); },
+        sync: function () { return hudSyncInfo(); },
+        toggle: function () { hudToggleMode(null); },
+        tick: function () { hudTick(); },
+        chips: function () {
+          const out = {};
+          document.querySelectorAll(".hud-chip").forEach(function (el) {
+            const r = el.getBoundingClientRect();
+            out[el.getAttribute("data-hud")] = {
+              id: el.id,
+              text: el.textContent,
+              title: el.title,
+              aria: el.getAttribute("aria-label"),
+              pressed: el.getAttribute("aria-pressed"),
+              cls: el.className,
+              html: el.innerHTML,
+              rect: { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }
+            };
+          });
+          return out;
+        }
+      };
+
       function renderRightPanel() {
         const zk = appData.activeZone || "hq";
         const z = ZONES[zk] || ZONES.hq;
@@ -8708,6 +9166,9 @@
           '</div>' +
           '<p class="card-desc">' + escapeHtml(z.desc) + '</p>' +
           summaryHtml;
+
+        // v106: 패널이 다시 그려질 때마다 네 모서리 칩도 현재 데이터로 맞춥니다.
+        hudRenderChips();
 
         if (zk === "hq") {
           const ddayForm = document.getElementById("ddayAddForm");
@@ -9542,6 +10003,9 @@
           try {
             localStorage.removeItem(STORAGE_KEY);
           } catch (e) {}
+          // v106: 수동 낮/밤 선택도 같이 지우고 지금 시각의 자동 모드로 돌립니다.
+          hudManual = null;
+          hudWriteManual(null);
           accessToken = "";
           tokenClient = null;
           needsReauth = false;
@@ -9551,6 +10015,7 @@
           appData.gasKey = "";
           appData.clientId = "";
           selectZone("hq", true);
+          hudApplyMode(hudResolveMode(Date.now()));
           showToast("🧹 로컬 저장소와 인증 정보가 깨끗하게 초기화되었습니다.");
         });
       }
@@ -9827,6 +10292,7 @@
         initialized = true;
         buildPins();
         resizeCanvas();
+        initHudWidgets();
         selectZone(appData.activeZone || "hq", true);
         fetchWeather();
         const startA = findNearestWalkable(-0.60, -0.30);
