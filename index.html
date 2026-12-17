@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: 2026-12-17 v106 — 🔖 네 모서리 HUD 4종 정식 반영: ↖️ 실시간 날씨+마감 레이더 최우선 D-Day(☀️ 5°C · D-6 DRC), ↗️ 안 읽은 메일·남은 할일(탕비실 휴식 중엔 ☕ MM:SS 휴식), ↙️ 오늘 걸음수(👟 6,092 보), ↘️ 낮/밤 무드등 토글+동기화 상태(🌙 밤 · 🟢 Live). 낮밤은 기기 로컬 08:00~19:59 낮 / 20:00~07:59 밤으로 자동 전환(15초마다 경계 확인)하며 수동 탭 전환은 localStorage { mode, setAt, nextBoundary } 로 새로고침에도 유지, 다음 08:00/20:00 경계에서 자동 모드로 복귀. 반투명 유리 칩은 무대 모서리 2.2%(아래 2.6%)에 붙고 배지(z5)·말풍선(z7) 사이 z6 — 320/390/402/430/1440px 에서 구역 배지·가구·이스터에그와 겹침 0. 배경 diorama-bg.png·좌표·다른 기능은 그대로 / v105 — ☕ 탕비실 배지를 방 안쪽으로: 배지 중심 이미지 (1120, 205) → (1005, 219)(nx .766006 / ny .182652), 왼쪽 115px·아래 14px. 오른쪽 위 벽의 바깥 여백(베이지)에 떠 보이던 라벨을 벽 안쪽(선반 화분 위 벽면)으로 당김. 휴대폰 390px 배지 사각형 (908~1102, 186~252)로 오른쪽 끝이 벽 오른쪽 모서리(≈1186) 안쪽, 커피잔 이스터에그 판정(둘레 7 CSS px 여유)까지 28.7 CSS px(320px 20.2 / 데스크톱 93)로 간섭 없음. 이미지·다른 구역은 그대로, 배경 ?v=20261217i 그대로 / v103 — 🎨 시안 C(피치·버터·세이지·연보라·로즈 파스텔) 최종 다듬기·배포: Keep 책꽂이(서류 뭉치·파일박스·바인더)와 Gmail 우편수발함(칸 속 봉투·서류 뭉치·캐비닛 위 흰 서류 3묶음)을 시안 C 배색으로. 초안의 번짐 제거 — ① 우편함 칸 마스크를 종이 색분류(저채도·저황색·고명도)와 실측 칸 격자(기울기 0.63)로 다시 잡아 칸 안 목재·선반 턱에 색이 번지지 않고 봉투·서류에만 들어가게 보정, ② 캐비닛 상판 앞쪽·트레이 왼쪽에 번진 파스텔 제거(원목 원색), ③ 골판지 상자·트레이는 손대지 않음(원색 유지), 흰 서류 뭉치는 엄격한 흰 종이 마스크로만 물들임. 책꽂이·우편수발함 두 구역 밖 픽셀은 v102 와 0px 차이(브롬톤·장미·화분 그대로), 유리창 알파(0) 보존을 위해 RGBA 무손실 PNG(1312×1199)로 저장. 배경 ?v=20261217h / v102 — 🪴 소파 오른쪽·하늘색 빈백 뒤 중앙 마루에 홀로 서 있던 크림 꽃 화분을 소파 오른팔걸이 옆(러그 오른쪽 가장자리)으로 당김: 중심 x 721→650·접지 y 788→772(−71px·−16px), 크기·색은 그대로. 옛 자리(잎+화분+접지 그림자, 681~763×653~813)는 넓게 뚫어 조화함수(라플라시안) 채움+미세 그레인으로 빈 마루 복원(러그 가장자리·마루 결 보존), 화분은 잎=plate 차이·몸통=실루엣 폴리곤으로 뜯어(1px 침식 매트·테두리 색 번짐 제거) 접지 그림자를 새로 그려 안착. 장애물 상자 plant-rug [688,681,753,795]→[617,665,682,779], 화분이 옴에 따라 회의실 4everbae 대기 지점(px 609,706)·로밍5(px 670,768)를 옆 마루로 재배치. 수정 영역(585,615)-(782,820) 밖 픽셀·팔레트 인덱스(투명 255 포함)는 그대로, 배경 ?v=20261217g / v101 — 🌹 왼쪽 상단(Keep 책장 앞) 빨간 장미 화분의 꽃다발을 아담하게 다듬음: 꽃다발을 v22 AI 클레이 자산에서 다시 뽑아 높이 86→64px(−26%)·폭 93→71px(−24%)로 25~30% 줄이고 (면적 −45%), 채도 배율 0.78→0.54·감마 0.92·게인 1.02로 붉은색을 한 단계 눅여 주변 파스텔 톤과 맞춤. 화분 크기·자리(중심 x188.5, 접지 y445)는 그대로. 덤불이 가리던 벽은 조화함수(라플라시안) 채움+미세 그레인, 화분 왼쪽 선반 옆면은 위쪽 세로 결을 거울 반복해 복원, 화분 어귀(림 안쪽·흙)는 v22 pre17 원판을 톤 맞춰 되돌리고 흙을 새로 그려 옛 잎 잔상 제거. 장미 영역(136,344)-(244,458) 밖 픽셀·팔레트 인덱스(투명 255 포함)는 그대로, 배경 ?v=20261217f -->
+<!-- build: 2026-12-17 v107 — 🌤️ 상단 위젯 개편: ↖️ 좌상단은 서울·제주 두 줄 날씨(오늘 현재 기온 + 내일 아이콘과 최저/최고, Open-Meteo daily=weather_code,temperature_2m_max,temperature_2m_min 실데이터)로, ↗️ 우상단은 1줄 📅 오늘 일정 · ✉️ 안 읽은 메일 · ✓ 남은 할일 + 2줄 ⏳ 최우선 D-Day로 바꿈. 각 숫자는 그 구역(일정/Gmail/할일)으로 바로 가는 작은 버튼이고 D-Day 줄은 회의실(마감 레이더), 좌상단 날씨는 탭하면 회의실. 탕비실 휴식 타이머는 v106과 똑같이 ☕ MM:SS 휴식 카운트다운 한 줄로 전환되고 탭하면 탕비실(끄면 2줄 복귀). ↙️ 걸음수·↘️ 낮밤 무드등은 그대로. 320/390/402/430/1440px에서 구역 배지·가구와 겹침 0 / v106 — 🔖 네 모서리 HUD 4종 정식 반영: ↖️ 실시간 날씨+마감 레이더 최우선 D-Day(☀️ 5°C · D-6 DRC), ↗️ 안 읽은 메일·남은 할일(탕비실 휴식 중엔 ☕ MM:SS 휴식), ↙️ 오늘 걸음수(👟 6,092 보), ↘️ 낮/밤 무드등 토글+동기화 상태(🌙 밤 · 🟢 Live). 낮밤은 기기 로컬 08:00~19:59 낮 / 20:00~07:59 밤으로 자동 전환(15초마다 경계 확인)하며 수동 탭 전환은 localStorage { mode, setAt, nextBoundary } 로 새로고침에도 유지, 다음 08:00/20:00 경계에서 자동 모드로 복귀. 반투명 유리 칩은 무대 모서리 2.2%(아래 2.6%)에 붙고 배지(z5)·말풍선(z7) 사이 z6 — 320/390/402/430/1440px 에서 구역 배지·가구·이스터에그와 겹침 0. 배경 diorama-bg.png·좌표·다른 기능은 그대로 / v105 — ☕ 탕비실 배지를 방 안쪽으로: 배지 중심 이미지 (1120, 205) → (1005, 219)(nx .766006 / ny .182652), 왼쪽 115px·아래 14px. 오른쪽 위 벽의 바깥 여백(베이지)에 떠 보이던 라벨을 벽 안쪽(선반 화분 위 벽면)으로 당김. 휴대폰 390px 배지 사각형 (908~1102, 186~252)로 오른쪽 끝이 벽 오른쪽 모서리(≈1186) 안쪽, 커피잔 이스터에그 판정(둘레 7 CSS px 여유)까지 28.7 CSS px(320px 20.2 / 데스크톱 93)로 간섭 없음. 이미지·다른 구역은 그대로, 배경 ?v=20261217i 그대로 / v103 — 🎨 시안 C(피치·버터·세이지·연보라·로즈 파스텔) 최종 다듬기·배포: Keep 책꽂이(서류 뭉치·파일박스·바인더)와 Gmail 우편수발함(칸 속 봉투·서류 뭉치·캐비닛 위 흰 서류 3묶음)을 시안 C 배색으로. 초안의 번짐 제거 — ① 우편함 칸 마스크를 종이 색분류(저채도·저황색·고명도)와 실측 칸 격자(기울기 0.63)로 다시 잡아 칸 안 목재·선반 턱에 색이 번지지 않고 봉투·서류에만 들어가게 보정, ② 캐비닛 상판 앞쪽·트레이 왼쪽에 번진 파스텔 제거(원목 원색), ③ 골판지 상자·트레이는 손대지 않음(원색 유지), 흰 서류 뭉치는 엄격한 흰 종이 마스크로만 물들임. 책꽂이·우편수발함 두 구역 밖 픽셀은 v102 와 0px 차이(브롬톤·장미·화분 그대로), 유리창 알파(0) 보존을 위해 RGBA 무손실 PNG(1312×1199)로 저장. 배경 ?v=20261217h / v102 — 🪴 소파 오른쪽·하늘색 빈백 뒤 중앙 마루에 홀로 서 있던 크림 꽃 화분을 소파 오른팔걸이 옆(러그 오른쪽 가장자리)으로 당김: 중심 x 721→650·접지 y 788→772(−71px·−16px), 크기·색은 그대로. 옛 자리(잎+화분+접지 그림자, 681~763×653~813)는 넓게 뚫어 조화함수(라플라시안) 채움+미세 그레인으로 빈 마루 복원(러그 가장자리·마루 결 보존), 화분은 잎=plate 차이·몸통=실루엣 폴리곤으로 뜯어(1px 침식 매트·테두리 색 번짐 제거) 접지 그림자를 새로 그려 안착. 장애물 상자 plant-rug [688,681,753,795]→[617,665,682,779], 화분이 옴에 따라 회의실 4everbae 대기 지점(px 609,706)·로밍5(px 670,768)를 옆 마루로 재배치. 수정 영역(585,615)-(782,820) 밖 픽셀·팔레트 인덱스(투명 255 포함)는 그대로, 배경 ?v=20261217g / v101 — 🌹 왼쪽 상단(Keep 책장 앞) 빨간 장미 화분의 꽃다발을 아담하게 다듬음: 꽃다발을 v22 AI 클레이 자산에서 다시 뽑아 높이 86→64px(−26%)·폭 93→71px(−24%)로 25~30% 줄이고 (면적 −45%), 채도 배율 0.78→0.54·감마 0.92·게인 1.02로 붉은색을 한 단계 눅여 주변 파스텔 톤과 맞춤. 화분 크기·자리(중심 x188.5, 접지 y445)는 그대로. 덤불이 가리던 벽은 조화함수(라플라시안) 채움+미세 그레인, 화분 왼쪽 선반 옆면은 위쪽 세로 결을 거울 반복해 복원, 화분 어귀(림 안쪽·흙)는 v22 pre17 원판을 톤 맞춰 되돌리고 흙을 새로 그려 옛 잎 잔상 제거. 장미 영역(136,344)-(244,458) 밖 픽셀·팔레트 인덱스(투명 255 포함)는 그대로, 배경 ?v=20261217f -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -1438,6 +1438,71 @@
     }
     .hud-chip .hud-live.is-stale { background: #d79a2b; box-shadow: 0 0 0 2px rgba(215, 154, 43, 0.18); }
     .hud-chip .hud-live.is-off { background: #bcab97; box-shadow: 0 0 0 2px rgba(150, 128, 105, 0.16); }
+
+    /* ===== v107: 상단 두 칩은 2줄 카드 — 좌: 서울·제주 오늘/내일 날씨, 우: 일정·메일·할일·D-Day ===== */
+    .hud-chip.hud-stack {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2.5px;
+      border-radius: 13px;
+      padding: 5px 9px;
+      line-height: 1;
+    }
+    .hud-chip .hud-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      max-width: 100%;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .hud-chip .hud-city { font-weight: 900; color: #8a5a2b; }
+    .hud-chip .hud-cur { font-size: 11.5px; font-weight: 900; }
+    .hud-chip .hud-tmr-lbl { font-size: 9px; font-weight: 800; color: rgba(107, 69, 32, 0.62); }
+    .hud-chip .hud-tmr { font-size: 10px; font-weight: 800; color: rgba(107, 69, 32, 0.92); }
+    .hud-chip .hud-dday-row .hud-ico { font-size: 10px; }
+    /* 칩 안에서 각 숫자는 그 구역으로 바로 가는 작은 버튼입니다.
+       보이는 글자는 그대로 두고 위아래로 손가락 띄폭을 넓힙니다(음수 margin 으로 자리는 그대로). */
+    .hud-chip .hud-go {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      margin: -3px -1px;
+      padding: 3px 3px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      letter-spacing: inherit;
+      line-height: 1;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .hud-chip .hud-go:hover { background: rgba(255, 255, 255, 0.62); }
+    .hud-chip .hud-go:active { background: rgba(255, 240, 220, 0.9); }
+    .hud-chip .hud-go:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    .hud-chip .hud-timer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      letter-spacing: inherit;
+      line-height: 1;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .hud-chip .hud-timer-btn:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; border-radius: 6px; }
+    /* 우상단은 여러 작은 버튼을 품은 카드라, 카드 전체가 줄어들지 않게 합니다. */
+    .hud-chip[role="group"]:active { transform: none; }
     /* 네 모서리 자리 — 무대 크기에 비례해 붙습니다 */
     .hud-tl { top: 2.2%; left: 2.2%; }
     .hud-tr { top: 2.2%; right: 2.2%; }
@@ -1456,6 +1521,21 @@
       .hud-chip { font-size: 9.5px; padding: 4px 7px; gap: 2px; letter-spacing: -0.3px; }
       .hud-chip .hud-ico { font-size: 10px; }
       .hud-chip .hud-unit { font-size: 8.5px; }
+      .hud-chip.hud-stack { gap: 2px; padding: 4px 7px; border-radius: 12px; }
+      .hud-chip .hud-row { gap: 2.5px; }
+      .hud-chip .hud-cur { font-size: 10.5px; }
+      .hud-chip .hud-tmr-lbl { font-size: 8px; }
+      .hud-chip .hud-tmr { font-size: 9px; }
+    }
+    /* 320px 폭 — 탕비실 배지(y≈42) 위로 2줄 카드가 확실히 들어가도록 한 단계 더 줄입니다. */
+    @media (max-width: 360px) {
+      .hud-chip { font-size: 9px; padding: 3px 6px; }
+      .hud-chip.hud-stack { gap: 1px; padding: 2px 5px; }
+      .hud-chip .hud-row { gap: 2px; }
+      .hud-chip .hud-ico { font-size: 9px; }
+      .hud-chip .hud-cur { font-size: 9.5px; }
+      .hud-chip .hud-tmr-lbl { font-size: 7.5px; }
+      .hud-chip .hud-tmr { font-size: 8.5px; }
     }
 
     /* ===== v106: 밤 무드 (08:00~19:59 낮 / 20:00~07:59 밤) =====
@@ -1521,16 +1601,18 @@
           <div class="hud-dusk"></div>
           <div class="hud-lamp"></div>
           <div class="pin-layer" id="pinLayer"></div>
-          <!-- 🔖 v106: 네 모서리 HUD — 값은 hudRenderChips()가 실데이터로 직계 채웁니다.
-               ↖️ 날씨·마감(D-Day) / ↗️ 안 읽은 메일·남은 할일(휴식 중엔 ☕ 카운트다운) /
+          <!-- 🔖 v107: 네 모서리 HUD — 값은 hudRenderChips()가 실데이터로 직계 채웁니다.
+               ↖️ 서울·제주 오늘/내일 날씨(2줄) / ↗️ 일정·메일·할일·D-Day(2줄, 휴식 중엔 ☕ 카운트다운) /
                ↙️ 오늘 걸음수 / ↘️ 낮·밤 무드등 토글 + 동기화 상태 -->
           <div class="hud-layer" id="hudLayer" aria-label="네 모서리 요약 위젯">
-            <button type="button" class="hud-chip hud-tl" id="hudWeather" data-hud="weather" aria-label="날씨와 마감">
-              <span class="hud-ico">🌤️</span><span>--°C</span>
+            <button type="button" class="hud-chip hud-stack hud-tl" id="hudWeather" data-hud="weather" aria-label="서울 제주 오늘 내일 날씨">
+              <span class="hud-row"><span class="hud-city">서울</span><span class="hud-ico">🌤️</span><span class="hud-cur">--°</span><span class="hud-sep">·</span><span class="hud-tmr-lbl">내일</span><span class="hud-ico">🌤️</span><span class="hud-tmr">–/–°</span></span>
+              <span class="hud-row"><span class="hud-city">제주</span><span class="hud-ico">🌤️</span><span class="hud-cur">--°</span><span class="hud-sep">·</span><span class="hud-tmr-lbl">내일</span><span class="hud-ico">🌤️</span><span class="hud-tmr">–/–°</span></span>
             </button>
-            <button type="button" class="hud-chip hud-tr" id="hudInbox" data-hud="inbox" aria-label="안 읽은 메일과 할 일">
-              <span class="hud-ico">✉️</span><span>–</span>
-            </button>
+            <div class="hud-chip hud-stack hud-tr" id="hudInbox" data-hud="inbox" role="group" aria-label="일정 메일 할일 D-Day">
+              <span class="hud-row"><button type="button" class="hud-go" data-hud-go="schedule" aria-label="일정"><span class="hud-ico">📅</span><span class="hud-num">–</span></button><span class="hud-sep">·</span><button type="button" class="hud-go" data-hud-go="gmail" aria-label="안 읽은 메일"><span class="hud-ico">✉️</span><span class="hud-num">–</span></button><span class="hud-sep">·</span><button type="button" class="hud-go" data-hud-go="tasks" aria-label="남은 할 일"><span class="hud-ico">✓</span><span class="hud-num">–</span></button></span>
+              <span class="hud-row hud-dday-row"><button type="button" class="hud-go" data-hud-go="hq" aria-label="마감 레이더"><span class="hud-ico">⏳</span><span class="hud-dday">–</span><span class="hud-max"></span></button></span>
+            </div>
             <button type="button" class="hud-chip hud-bl" id="hudSteps" data-hud="steps" aria-label="오늘 걸음수">
               <span class="hud-ico">👟</span><span>--</span><span class="hud-unit">보</span>
             </button>
@@ -6215,8 +6297,8 @@
 
       let weatherState = {
         loading: true,
-        seoul: { label: "서울", temp: null, desc: "날씨 불러오는 중...", icon: "🌤️" },
-        jeju: { label: "제주", temp: null, desc: "날씨 불러오는 중...", icon: "🌤️" }
+        seoul: { label: "서울", temp: null, desc: "날씨 불러오는 중...", icon: "🌤️", tomorrow: null },
+        jeju: { label: "제주", temp: null, desc: "날씨 불러오는 중...", icon: "🌤️", tomorrow: null }
       };
 
       // 현지(기기 시간대) 날씨 칸 상태 — null 이면 아직 확인 전.
@@ -6337,6 +6419,27 @@
         return { icon: "🌤️", desc: "쾌적함" };
       }
 
+      // daily 배열에서 “내일”(서울 기준 다음 날)의 아이콘·최저·최고를 뽑는다. daily 가 없으면 null.
+      function tomorrowFromDaily(daily) {
+        if (!daily || !Array.isArray(daily.time) || daily.time.length < 2) return null;
+        const idx = 1;
+        const codeRaw = Array.isArray(daily.weather_code) ? daily.weather_code[idx] : null;
+        const hiRaw = Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max[idx] : null;
+        const loRaw = Array.isArray(daily.temperature_2m_min) ? daily.temperature_2m_min[idx] : null;
+        const hi = Number(hiRaw);
+        const lo = Number(loRaw);
+        const code = Number(codeRaw);
+        if (!isFinite(hi) && !isFinite(lo) && !isFinite(code)) return null;
+        const mapped = mapWeatherCode(isFinite(code) ? code : -1);
+        return {
+          date: String(daily.time[idx] || ""),
+          icon: mapped.icon,
+          desc: mapped.desc,
+          max: isFinite(hi) ? Math.round(hi) : null,
+          min: isFinite(lo) ? Math.round(lo) : null
+        };
+      }
+
       async function fetchOneCityWeather(city) {
         if (city.latitude === null || city.longitude === null || city.latitude === undefined) {
           throw new Error(city.key + " weather coords missing");
@@ -6344,7 +6447,9 @@
         const url =
           "https://api.open-meteo.com/v1/forecast?latitude=" + city.latitude +
           "&longitude=" + city.longitude +
-          "&current=temperature_2m,weather_code&timezone=Asia%2FSeoul";
+          "&current=temperature_2m,weather_code" +
+          "&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3" +
+          "&timezone=Asia%2FSeoul";
         const res = await fetch(url);
         if (!res.ok) throw new Error(city.key + " weather fetch failed");
         const data = await res.json();
@@ -6354,7 +6459,8 @@
           label: city.label,
           temp: Math.round(Number(data.current.temperature_2m) * 10) / 10,
           desc: mapped.desc,
-          icon: mapped.icon
+          icon: mapped.icon,
+          tomorrow: tomorrowFromDaily(data.daily)
         };
       }
 
@@ -6381,7 +6487,7 @@
           const city = cities[idx];
           weatherState[city.key] = result.status === "fulfilled"
             ? result.value
-            : { label: city.label, temp: null, desc: city.isLocal ? "현지 날씨 확인 불가" : "조회 대기", icon: "🌤️" };
+            : { label: city.label, temp: null, desc: city.isLocal ? "현지 날씨 확인 불가" : "조회 대기", icon: "🌤️", tomorrow: null };
         });
         weatherState.loading = false;
         // v106: 좌상단 날씨 칩도 같이 갱신합니다(회의실이 아닌 탭에서도).
@@ -8770,13 +8876,31 @@
       }
 
       // 기기 시간대가 서울이 아니라 현지 날씨 칸(local)이 있으면 그 값을 먼저 씁니다.
-      function hudPickWeather() {
-        const order = ["local", "seoul", "jeju"];
-        for (let i = 0; i < order.length; i++) {
-          const w = weatherState[order[i]];
-          if (w && w.temp !== null && w.temp !== undefined) return w;
-        }
+      // v107 좌상단 칩은 서울·제주 두 도시만 고정으로 보여 줍니다(해외 현지 날씨는 회의실 카드에서).
+      function hudCityWeather(key) {
+        const w = weatherState[key];
+        if (w && w.temp !== null && w.temp !== undefined) return w;
         return null;
+      }
+
+      // 한 도시 = 한 줠: “서울 ☀️5° · 내일 🌤️2/8°”(내일은 최저/최고)
+      function hudWeatherRowHtml(key, label) {
+        const w = hudCityWeather(key);
+        const tmr = w && w.tomorrow ? w.tomorrow : null;
+        const curText = w ? Math.round(Number(w.temp)) + "°" : "--°";
+        let tmrText = "–/–°";
+        if (tmr && tmr.min !== null && tmr.max !== null) tmrText = tmr.min + "/" + tmr.max + "°";
+        else if (tmr && tmr.max !== null) tmrText = tmr.max + "°";
+        else if (tmr && tmr.min !== null) tmrText = tmr.min + "°";
+        return '<span class="hud-row">' +
+          '<span class="hud-city">' + escapeHtml(label) + "</span>" +
+          '<span class="hud-ico">' + escapeHtml((w && w.icon) || "🌤️") + "</span>" +
+          '<span class="hud-cur">' + escapeHtml(curText) + "</span>" +
+          '<span class="hud-sep">·</span>' +
+          '<span class="hud-tmr-lbl">내일</span>' +
+          '<span class="hud-ico">' + escapeHtml((tmr && tmr.icon) || "🌤️") + "</span>" +
+          '<span class="hud-tmr">' + escapeHtml(tmrText) + "</span>" +
+          "</span>";
       }
 
       // 마감 레이더에서 가장 가까운 다가오는 마감 1건(이미 지난 마감은 건너뜜)
@@ -8804,22 +8928,25 @@
       function hudRenderWeatherChip() {
         const el = document.getElementById("hudWeather");
         if (!el) return;
-        const w = hudPickWeather();
-        const dl = hudNearestDeadline();
-        let html = '<span class="hud-ico">' + escapeHtml((w && w.icon) || "🌤️") + "</span>" +
-          '<span class="hud-temp">' + (w ? escapeHtml(String(Math.round(Number(w.temp)))) + "°C" : "--°C") + "</span>";
-        let title = w
-          ? (w.label || "현지") + " " + w.temp + "°C · " + (w.desc || "")
-          : "날씨 불러오는 중";
-        if (dl) {
-          html += '<span class="hud-sep">·</span>' +
-            '<span class="hud-dday">' + escapeHtml(ddayChipText(dl.diff)) + "</span>" +
-            '<span class="hud-max">' + escapeHtml(hudShortLabel(dl.item.title)) + "</span>";
-          title += " · " + ddayChipText(dl.diff) + " " + dl.item.title +
-            " (" + String(dl.item.date || "").slice(0, 10) + ")";
-        }
-        hudSetChip(el, html, title + " — 탭하면 회의실(마감 레이더)",
-          title + " · 회의실 마감 레이더로 이동");
+        const html = hudWeatherRowHtml("seoul", "서울") + hudWeatherRowHtml("jeju", "제주");
+        const parts = [];
+        ["seoul", "jeju"].forEach(function (key) {
+          const name = (key === "seoul") ? "서울" : "제주";
+          const w = hudCityWeather(key);
+          if (!w) { parts.push(name + " 날씨 불러오는 중"); return; }
+          let s = name + " " + (w.icon || "") + " " + (w.desc || "") + " " + Math.round(Number(w.temp)) + "°C";
+          const tmr = w.tomorrow;
+          if (tmr) {
+            s += " · 내일 " + (tmr.icon || "") + " " + (tmr.desc || "");
+            if (tmr.min !== null) s += " 최저 " + tmr.min + "°";
+            if (tmr.max !== null) s += " 최고 " + tmr.max + "°";
+          } else {
+            s += " · 내일 날씨 대기 중";
+          }
+          parts.push(s);
+        });
+        hudSetChip(el, html, parts.join(" / ") + " — 탭하면 회의실 실시간 날씨",
+          parts.join(" · ") + " · 회의실 실시간 날씨로 이동");
       }
 
       function hudRestSeconds() {
@@ -8835,27 +8962,60 @@
         }).length;
       }
 
+      // 일정 탭이 쓰는 오늘 일정 목록(appData.calendarItems)에서 실제 일정만 셉니다.
+      function hudEventCount() {
+        if (!Array.isArray(appData.calendarItems)) return null;
+        return appData.calendarItems.filter(function (ev) {
+          const s = String(ev || "");
+          return s && s.indexOf("대기 중") === -1 && s.indexOf("없습니다") === -1;
+        }).length;
+      }
+
+      // v107 우상단: 1줄 일정·메일·할일(각 숫자는 해당 구역으로 바로 가는 버튼) + 2줄 최우선 D-Day.
+      //  탕비실 휴식 중에는 v106과 똑같이 “☕ MM:SS 휴식” 카운트다운 한 줄로 바뀌고 탭하면 탕비실입니다.
       function hudRenderInboxChip() {
         const el = document.getElementById("hudInbox");
         if (!el) return;
-        let html, title;
         if (isBreakRunning()) {
           const mmss = formatSecondsMMSS(hudRestSeconds());
-          html = '<span class="hud-ico">☕</span><span class="hud-timer">' + mmss + '</span>' +
-            '<span class="hud-unit">휴식</span>';
-          title = "탕비실 휴식 " + mmss + " 남음 — 탭하면 탕비실";
-        } else {
-          const synced = !!appData.gmailSynced;
-          const unread = synced ? getGmailUnreadCount() : null;
-          const tasks = synced ? hudTaskCount() : null;
-          html = '<span class="hud-ico">✉️</span><span class="hud-num">' + (unread === null ? "–" : unread) + "</span>" +
-            '<span class="hud-sep">·</span>' +
-            '<span class="hud-ico">✓</span><span class="hud-num">' + (tasks === null ? "–" : tasks) + "</span>";
-          title = synced
-            ? "안 읽은 메일 " + unread + "건 · 남은 할 일 " + tasks + "건 — 탭하면 Gmail"
-            : "Google 연동 전 — 탭하면 Gmail";
+          const html = '<span class="hud-row"><button type="button" class="hud-timer-btn" data-hud-go="pantry">' +
+            '<span class="hud-ico">☕</span><span class="hud-timer">' + mmss + "</span>" +
+            '<span class="hud-unit">휴식</span></button></span>';
+          hudSetChip(el, html, "탕비실 휴식 " + mmss + " 남음 — 탭하면 탕비실",
+            "탕비실 휴식 " + mmss + " 남음 — 탭하면 탕비실");
+          return;
         }
-        hudSetChip(el, html, title, title);
+        const synced = !!appData.gmailSynced;
+        const events = synced ? hudEventCount() : null;
+        const unread = synced ? getGmailUnreadCount() : null;
+        const tasks = synced ? hudTaskCount() : null;
+        const num = function (v) { return (v === null || v === undefined) ? "–" : String(v); };
+        const row1 = '<span class="hud-row">' +
+          '<button type="button" class="hud-go" data-hud-go="schedule" aria-label="일정">' +
+            '<span class="hud-ico">📅</span><span class="hud-num">' + num(events) + "</span></button>" +
+          '<span class="hud-sep">·</span>' +
+          '<button type="button" class="hud-go" data-hud-go="gmail" aria-label="안 읽은 메일">' +
+            '<span class="hud-ico">✉️</span><span class="hud-num">' + num(unread) + "</span></button>" +
+          '<span class="hud-sep">·</span>' +
+          '<button type="button" class="hud-go" data-hud-go="tasks" aria-label="남은 할 일">' +
+            '<span class="hud-ico">✓</span><span class="hud-num">' + num(tasks) + "</span></button>" +
+          "</span>";
+        const dl = hudNearestDeadline();
+        const ddayText = dl
+          ? "최우선 마감 " + ddayChipText(dl.diff) + " " + dl.item.title + " (" + String(dl.item.date || "").slice(0, 10) + ")"
+          : "다가오는 마감 없음";
+        const row2 = '<span class="hud-row hud-dday-row"><button type="button" class="hud-go" data-hud-go="hq" aria-label="마감 레이더">' +
+          '<span class="hud-ico">⏳</span>' +
+          (dl
+            ? '<span class="hud-dday">' + escapeHtml(ddayChipText(dl.diff)) + "</span>" +
+              '<span class="hud-max">' + escapeHtml(hudShortLabel(dl.item.title)) + "</span>"
+            : '<span class="hud-dday">–</span><span class="hud-max">마감 없음</span>') +
+          "</button></span>";
+        const title = synced
+          ? "오늘 일정 " + num(events) + "건 · 안 읽은 메일 " + num(unread) + "건 · 남은 할 일 " + num(tasks) + "건 · " + ddayText +
+            " — 숫자를 누르면 그 구역, 오른쪽 위 빈곳은 일정"
+          : "Google 연동 전(일정·메일·할일 –) · " + ddayText + " — 탭하면 일정";
+        hudSetChip(el, row1 + row2, title, title);
       }
 
       function hudRenderStepsChip() {
@@ -8929,7 +9089,12 @@
         if (inboxBtn) {
           inboxBtn.addEventListener("click", function (ev) {
             ev.stopPropagation();
-            selectZone(isBreakRunning() ? "pantry" : "gmail");
+            const go = (ev.target && ev.target.closest) ? ev.target.closest("[data-hud-go]") : null;
+            if (go) {
+              selectZone(go.getAttribute("data-hud-go"));
+              return;
+            }
+            selectZone(isBreakRunning() ? "pantry" : "schedule");
           });
         }
         if (stepsBtn) {
