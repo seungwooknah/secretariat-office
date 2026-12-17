@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: 2026-12-17 v96 — 🚲 브롬톤 파스텔 톤 다운·축소: 빨간 프레임을 주변 가구(스카이블루 파스텔 의자·빈백)와 어울리는 파우더 스카이블루로 낮추고 차콜을 따뜻한 회색으로 살짝 올림, 높이 90→75px(-16.7% · 78×75)로 줄여 접지선 유지, 장애물·클릭 박스 [1116,529,1194,604] -->
+<!-- build: 2026-12-17 v97 — 🚲 브롬톤 색 재조정: v96 의 스카이블루를 되돌리고 로켓레드(빨간색 계열) 색상은 유지한 채 채도만 0.66→0.40·명도 살짝 부드럽게 낮춘 차분한 파스텔 로켓레드로 교체. 크기 78×75px·배경 원판 복원·장애물·클릭 박스 [1116,529,1194,604] 는 v96 그대로 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261217a" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261217b" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
@@ -4010,7 +4010,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261217a",
+        src: "./diorama-bg.png?v=20261217b",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
@@ -4034,6 +4034,9 @@
       //   → 높이 90px→75px(16.7% 축소, 스프라이트 78×75), 접지선 y=604·중심 x=1155.5 유지.
       //   → 옛 브롬톤이 덮던 바닥은 원판(v20/base-molding) 톤 맞춤 복원 후 새 브롬톤 합성.
       //   → diorama-bg.png 팔레트: 영역 밖 색은 그대로, 브롬톤 자리에서만 쓰던 8칸에 새 파스텔 색 배정.
+      // 2026-12-17 (v97): 승욱님 "아냐. 빨간색은 유지해줘. 내 브롬톤이 로켓레드야"
+      //   → 프레임을 원래 로켓레드 Hue(HSV H≈2~4) 그대로 두고 채도만 0.66→0.40(0.62배)·명도 살짝 부드럽게(0.98배+2).
+      //     차콜 바퀴·안장, 75px 크기(78×75), 배경 원판 복원, 장애물·클릭 박스 [1116,529,1194,604] 는 v96 그대로.
 
       const dioramaBg = { img: new Image(), loaded: false };
       dioramaBg.img.onload = function () { dioramaBg.loaded = true; };
@@ -4190,7 +4193,7 @@
         { name: "coffee-table",        box: [520, 764, 648, 874] }, // 타원 티 테이블
         { name: "beanbag-pink",        box: [434, 852, 542, 955] }, // 연한 파스텔 핑크 빈백
         { name: "beanbag-sky",         box: [632, 812, 732, 922] }, // 연한 하늘색 빈백
-        { name: "brompton",            box: [1116, 529, 1194, 604] }  // 오른쪽 벽 base 에 딱 붙여 세운 접이식 브롬톤(3D 클레이 미니어처 · 파스텔 파우더 스카이블루, 78×75px) — 탕비실↔Gmail 통로는 왼쪽으로 비켜 엶
+        { name: "brompton",            box: [1116, 529, 1194, 604] }  // 오른쪽 벽 base 에 딱 붙여 세운 접이식 브롬톤(3D 클레이 미니어처 · 파스텔 로켓레드, 78×75px) — 탕비실↔Gmail 통로는 왼쪽으로 비켜 엶
       ];
       // 폴리곤 장애물의 경계 상자(빠른 제외 판정용)를 미리 계산해 둡니다.
       OBSTACLE_BOXES.forEach(function (o) {
