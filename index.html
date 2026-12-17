@@ -8962,7 +8962,8 @@
         }).length;
       }
 
-      // 일정 탭이 쓰는 오늘 일정 목록(appData.calendarItems)에서 실제 일정만 셉니다.
+      // 일정 탭이 쓰는 일정 목록(appData.calendarItems)에서 실제 일정만 셉니다.
+      //  Apps Script는 지금부터 14일간(최대 15건)을 돌려주므로 '다가오는 일정'으로 부릅니다.
       function hudEventCount() {
         if (!Array.isArray(appData.calendarItems)) return null;
         return appData.calendarItems.filter(function (ev) {
@@ -9012,7 +9013,7 @@
             : '<span class="hud-dday">–</span><span class="hud-max">마감 없음</span>') +
           "</button></span>";
         const title = synced
-          ? "오늘 일정 " + num(events) + "건 · 안 읽은 메일 " + num(unread) + "건 · 남은 할 일 " + num(tasks) + "건 · " + ddayText +
+          ? "다가오는 일정 " + num(events) + "건 · 안 읽은 메일 " + num(unread) + "건 · 남은 할 일 " + num(tasks) + "건 · " + ddayText +
             " — 숫자를 누르면 그 구역, 오른쪽 위 빈곳은 일정"
           : "Google 연동 전(일정·메일·할일 –) · " + ddayText + " — 탭하면 일정";
         hudSetChip(el, row1 + row2, title, title);
