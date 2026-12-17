@@ -8818,7 +8818,7 @@
           title += " · " + ddayChipText(dl.diff) + " " + dl.item.title +
             " (" + String(dl.item.date || "").slice(0, 10) + ")";
         }
-        hudSetChip(el, html, title + " — 하면 회의실(마감 레이더)",
+        hudSetChip(el, html, title + " — 탭하면 회의실(마감 레이더)",
           title + " · 회의실 마감 레이더로 이동");
       }
 
@@ -8855,7 +8855,7 @@
             ? "안 읽은 메일 " + unread + "건 · 남은 할 일 " + tasks + "건 — 탭하면 Gmail"
             : "Google 연동 전 — 탭하면 Gmail";
         }
-        hudSetChip(el, html, title, title + " (" + (isBreakRunning() ? "탕비실" : "Gmail") + ")");
+        hudSetChip(el, html, title, title);
       }
 
       function hudRenderStepsChip() {
