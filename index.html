@@ -3,7 +3,7 @@
 <!-- v116 (2026-12-18) — 중앙 마루 카펫 반영: 시안 B(더스티 블루) + 로즈 레드(#B26A65) POLARIS 직조 인레이, 중심 694→716(+22px 오른쪽, 우편수발함·카운터·우편함 러그·화분과 비겹침), 배경 diorama-bg.png ?v=20261218c -->
 <!-- v117 (2026-12-18) — 카펫 글자 교체: POLARIS → 2줄 'uspecial' / '& 4everbae' (로즈 레드 #B26A65·직조 질감 유지·중앙 정렬) + 카펫을 +u(책상 방 입구 쪽)로 연장(왼쪽 끝·짧은 변 폭 유지, P −84→+130, 새 정중앙에 글자, 우편수발함·서류와 여유), v115 원본 위에 재합성(짧은 카펫 잔재 0), 배경 diorama-bg.png ?v=20261218e -->
 <!-- v118 (2026-12-18) — 카펫 글꼴을 부드러운 흘림체(Dancing Script Bold, 로즈 레드 #B26A65·직조 질감 유지, 2줄 'uspecial' / '& 4everbae')로 교체 + 카펫 길이를 양끝 6px 씩 소폭 연장(P −84→−90, +130→+136, 길이 214→226 ground px, 중심 유지, 우편 분류함과 10px·회의실 러그·화분·울타리와 비겹침), v115 원본 위에 재합성(v117 잔재 0), 배경 diorama-bg.png ?v=20261218f -->
-<!-- v122 (2026-12-18) — uspecial → polaris 전면 교체: 문서 제목 <title>·manifest 이름('polaris와 4everbae의 합동 비서실'), 캔버스 캐릭터 이름표(actor.name='polaris'), 카펫 이스터에그 말풍선('나도 사랑해, polaris❤️'), Keep 기본 메모('polaris와 4everbae의 합동 비서실 가동 중.'), 중앙 마루 카펫 글자(1행 uspecial → polaris, 2행 & 4everbae 그대로, v118 파이프라인·Dancing Script Bold·#B26A65·길이 226·중심 736.02,536.67 동일, v115 원본 위 재합성·유리창 알파 보존·bbox 밖 0px), 배경 diorama-bg.png ?v=20261218g. 이메일 주소(uspecial@gmail.com)·localStorage 키·스프라이트 파일명·내부 actor id 는 기존 데이터·참조 보존을 위해 그대로 -->
+<!-- v122 (2026-12-18) — uspecial → polaris 전면 교체: 문서 제목 <title>·manifest 이름('polaris와 4everbae의 합동 비서실'), 캔버스 캐릭터 이름표(actor.name='polaris'), 카펫 이스터에그 말풍선('나도 사랑해, polaris❤️'), Keep 기본 메모('polaris와 4everbae의 합동 비서실 가동 중.'), 중앙 마루 카펫 글자(1행 uspecial → polaris, 2행 & 4everbae 그대로, v118 파이프라인·Dancing Script Bold·#B26A65·길이 226·중심 736.02,536.67 동일, v115 원본 위 재합성·유리창 알파 보존·bbox 밖 0px), 배경 diorama-bg.png ?v=20261218g. 카펫 클릭 빨간 하트를 은은하게: 개수 16→10, 크기 약 28% 축소(base drawH*0.115 → 0.115*0.72, 하한 7→5), 근접 하트도 같은 비율(0.075*0.72, 하한 6→4.5) 축소. 이메일 주소(uspecial@gmail.com)·localStorage 키·스플라이트 파일명·내부 actor id 는 기존 데이터·참조 보존을 위해 그대로 -->
 <!-- v121 (2026-12-18) — 카펫 이스터에그 말풍선 텍스트의 하트를 빨간색으로: CARPET_LOVE_SETS 8세트 문구 끝 ♥(U+2665, 검정 글리프) → ❤️(U+2764 U+FE0F, VS16 포함 컬러 이모지 하트). 캔버스 fillText가 컬러 이모지로 그려 실제 모바일·데스크톱 모두 선명한 빨간 하트로 표시. 문구·순환·타이밍·하트 파티클·배경 그대로 -->
 <!-- v120 (2026-12-18) — 카펫 이스터에그 다듬기: ① 커플 말풍선 세트 0 문구를 '오늘도 많이 사랑해♥'로 교체(호칭 문구 제거) ② 카펫 클릭·근접 반응 하트 색을 로즈/골드에서 빨간색 계열(#e03131·#f03e3e·#e63946·#d92d20·#ff4d4f·#c92a2a)로 교체. 세트 순환·타이밍·카펫 배경 그대로 -->
 <!-- v119 (2026-12-18) — 세 가지 반영: ① 회의실 마감 레이더에서 이미 지난 마감(D+N)은 기본 목록에서 빼서 리스트 아래 '지난 마감 N건 보기 ▾' 접이식 토글(기본 접힘)로 이동, 기본에는 D-Day·D-N만 마감 임박순 ② 밤 모드(hud-night) 간접 조명 — 탕비실 커피바 쪽·소파 앞 테이블/쿠션 쪽에 살구색 radialGradient 광원(낮에는 opacity 0, screen 블렌딩) ③ 중앙 카펫(uspecial & 4everbae, v118 카펫 그대로 길이 226·폭 108·중심 736.02,536.67·모서리 R15 아이소메트릭 폴리곤) 숨은 이스터에그 — 탭하면 로즈/골드 하트+두 캐릭터 커플 말풍선 순환, 카펫 위에서 가까워지면 쿨다운 있는 작은 하트. 배경 diorama-bg.png ?v=20261218f 그대로 -->
@@ -9470,11 +9470,12 @@
         return h;
       }
 
-      // 카펫 클릭: 카펫 바닥 좌표 안의 무작위 지점에서 하트 16개가 잠시 잠쳐 피어오릅니다.
+      // 카펫 클릭: 카펫 바닥 좌표 안의 무작위 지점에서 하트 10개가 잠시 잠쳐 피어오릅니다.
+      //  · v122: 승욱님 "카펫 클릭하면 나오는 빨간 하트를 조금만 줄여줘" → 개수 16→10, 크기 약 28% 축소(베이스 0.115→0.0828, 하한 7→5).
       function spawnCarpetLoveBurst(now) {
         const drawH = getCharacterDrawH();
-        const base = Math.max(7, drawH * 0.115);
-        for (let i = 0; i < 16; i++) {
+        const base = Math.max(5, drawH * 0.115 * 0.72);
+        for (let i = 0; i < 10; i++) {
           const u = CARPET.uMin + 10 + Math.random() * (CARPET.uMax - CARPET.uMin - 20);
           const v = CARPET.vMin + 9 + Math.random() * (CARPET.vMax - CARPET.vMin - 18);
           const ip = carpetPointFromUV(u, v);
@@ -9500,7 +9501,7 @@
           spawnLoveHeart(
             pa.x + (pb.x - pa.x) * t + side * drawH * (0.05 + Math.random() * 0.14),
             Math.min(pa.y, pb.y) - drawH * (0.72 + Math.random() * 0.3),
-            { size: Math.max(6, drawH * 0.075) * (0.8 + Math.random() * 0.4),
+            { size: Math.max(4.5, drawH * 0.075 * 0.72) * (0.8 + Math.random() * 0.4),   // v122: 근접 하트도 같은 비율(0.72)로 축소
               life: 1050 + Math.random() * 350, rise: 34, spread: 14, alpha: 0.72,
               delay: i * 55 + Math.random() * 60 },
             now
