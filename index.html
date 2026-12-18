@@ -3,6 +3,7 @@
 <!-- v116 (2026-12-18) — 중앙 마루 카펫 반영: 시안 B(더스티 블루) + 로즈 레드(#B26A65) POLARIS 직조 인레이, 중심 694→716(+22px 오른쪽, 우편수발함·카운터·우편함 러그·화분과 비겹침), 배경 diorama-bg.png ?v=20261218c -->
 <!-- v117 (2026-12-18) — 카펫 글자 교체: POLARIS → 2줄 'uspecial' / '& 4everbae' (로즈 레드 #B26A65·직조 질감 유지·중앙 정렬) + 카펫을 +u(책상 방 입구 쪽)로 연장(왼쪽 끝·짧은 변 폭 유지, P −84→+130, 새 정중앙에 글자, 우편수발함·서류와 여유), v115 원본 위에 재합성(짧은 카펫 잔재 0), 배경 diorama-bg.png ?v=20261218e -->
 <!-- v118 (2026-12-18) — 카펫 글꼴을 부드러운 흘림체(Dancing Script Bold, 로즈 레드 #B26A65·직조 질감 유지, 2줄 'uspecial' / '& 4everbae')로 교체 + 카펫 길이를 양끝 6px 씩 소폭 연장(P −84→−90, +130→+136, 길이 214→226 ground px, 중심 유지, 우편 분류함과 10px·회의실 러그·화분·울타리와 비겹침), v115 원본 위에 재합성(v117 잔재 0), 배경 diorama-bg.png ?v=20261218f -->
+<!-- v122 (2026-12-18) — uspecial → polaris 전면 교체: 문서 제목 <title>·manifest 이름('polaris와 4everbae의 합동 비서실'), 캔버스 캐릭터 이름표(actor.name='polaris'), 카펫 이스터에그 말풍선('나도 사랑해, polaris❤️'), Keep 기본 메모('polaris와 4everbae의 합동 비서실 가동 중.'), 중앙 마루 카펫 글자(1행 uspecial → polaris, 2행 & 4everbae 그대로, v118 파이프라인·Dancing Script Bold·#B26A65·길이 226·중심 736.02,536.67 동일, v115 원본 위 재합성·유리창 알파 보존·bbox 밖 0px), 배경 diorama-bg.png ?v=20261218g. 이메일 주소(uspecial@gmail.com)·localStorage 키·스프라이트 파일명·내부 actor id 는 기존 데이터·참조 보존을 위해 그대로 -->
 <!-- v121 (2026-12-18) — 카펫 이스터에그 말풍선 텍스트의 하트를 빨간색으로: CARPET_LOVE_SETS 8세트 문구 끝 ♥(U+2665, 검정 글리프) → ❤️(U+2764 U+FE0F, VS16 포함 컬러 이모지 하트). 캔버스 fillText가 컬러 이모지로 그려 실제 모바일·데스크톱 모두 선명한 빨간 하트로 표시. 문구·순환·타이밍·하트 파티클·배경 그대로 -->
 <!-- v120 (2026-12-18) — 카펫 이스터에그 다듬기: ① 커플 말풍선 세트 0 문구를 '오늘도 많이 사랑해♥'로 교체(호칭 문구 제거) ② 카펫 클릭·근접 반응 하트 색을 로즈/골드에서 빨간색 계열(#e03131·#f03e3e·#e63946·#d92d20·#ff4d4f·#c92a2a)로 교체. 세트 순환·타이밍·카펫 배경 그대로 -->
 <!-- v119 (2026-12-18) — 세 가지 반영: ① 회의실 마감 레이더에서 이미 지난 마감(D+N)은 기본 목록에서 빼서 리스트 아래 '지난 마감 N건 보기 ▾' 접이식 토글(기본 접힘)로 이동, 기본에는 D-Day·D-N만 마감 임박순 ② 밤 모드(hud-night) 간접 조명 — 탕비실 커피바 쪽·소파 앞 테이블/쿠션 쪽에 살구색 radialGradient 광원(낮에는 opacity 0, screen 블렌딩) ③ 중앙 카펫(uspecial & 4everbae, v118 카펫 그대로 길이 226·폭 108·중심 736.02,536.67·모서리 R15 아이소메트릭 폴리곤) 숨은 이스터에그 — 탭하면 로즈/골드 하트+두 캐릭터 커플 말풍선 순환, 카펫 위에서 가까워지면 쿨다운 있는 작은 하트. 배경 diorama-bg.png ?v=20261218f 그대로 -->
@@ -16,15 +17,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="합동 비서실" />
+  <meta name="apple-mobile-web-app-title" content="polaris와 4everbae의 합동 비서실" />
   <meta name="theme-color" content="#7c4a21" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261218f" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261218g" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
-  <title>uspecial &amp; 4everbae 합동 비서실</title>
+  <title>polaris와 4everbae의 합동 비서실</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -2668,7 +2669,7 @@
         zones: {
           hq: {
             todos: [{ id: "t1", text: "오전 합동 브리핑 및 핵심 현안 점검", done: false }],
-            memo: "uspecial & 4everbae 합동 비서실 가동 중."
+            memo: "polaris와 4everbae의 합동 비서실 가동 중."
           },
           gmail: {
             todos: [{ id: "t2", text: "중요 수신 메일 분류 및 회신 초안 작성", done: false }],
@@ -4385,7 +4386,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261218f",
+        src: "./diorama-bg.png?v=20261218g",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
@@ -5722,7 +5723,7 @@
       const actors = [
         {
           id: "uspecial",
-          name: "uspecial",
+          name: "polaris",
           gx: -0.60,
           gy: -0.30,
           waypoints: [],
@@ -8694,7 +8695,7 @@
       }
 
       // 💕 벽시계 클릭 티키타카 — 4everbae가 "오늘은 M월 D일 X요일이에요"라고 하면
-      //    uspecial이 그 요일에 맞춰 다정하게 받아칩니다(승욱님 선택: ♥️ 4everbae와 티키타카).
+      //    polaris이 그 요일에 맞춰 다정하게 받아칩니다(승욱님 선택: ♥️ 4everbae와 티키타카).
       //  · 요일별 멘트 2개 + 요일에 상관없는 공용 맞장구 5개를 '요일 → 공용 → 요일 …' 순서로
       //    돌려 가며 골라, 같은 날 여러 번 눌러도 매번 똑같은 한 줄만 나오지 않습니다.
       //  · 하트는 캔버스 말풍선에서 빨갛게 그려지는 ❤️(U+2764 U+FE0F, VS16 포함)만 씁니다 —
@@ -9354,7 +9355,7 @@
       window.__officeNav.getSecretLaptopState = function () { return getSecretVideoState(laptopModal); };
       window.__officeNav.getSecretCoffeeState = function () { return getSecretVideoState(coffeeModal); };
 
-      // === 💕 v119: 중앙 카펫('uspecial & 4everbae') 숨은 이스터에그 ===
+      // === 💕 v119: 중앙 카펫('polaris & 4everbae') 숨은 이스터에그 ===
       //  · v118 카펫(=렌더러 work/v118-carpet/render_carpet_v118.py)의 바닥 좌표 그대로:
       //    긴 변 u축 -29.5°, 짧은 변 v축 +39.5°, 중심 (736.02, 536.67) image px.
       //    렌더러의 P∈[-90,136]은 이전 기준점(716,548)에서 잰 값이고 새 중심(P=23)에서는 길이 방향 ±113,
@@ -9434,7 +9435,7 @@
         { uspecial: "우리 몇 년째 사귀는 거야?", "4everbae": "4everbae, 영원히❤️" },
         { uspecial: "고생 많았어, 안아줄게❤️", "4everbae": "응, 너한테만 안길래❤️" },
         { uspecial: "오늘도 네 덕분이야❤️", "4everbae": "나도 네 덕분이야❤️" },
-        { uspecial: "사랑해, 4everbae❤️", "4everbae": "나도 사랑해, uspecial❤️" }
+        { uspecial: "사랑해, 4everbae❤️", "4everbae": "나도 사랑해, polaris❤️" }
       ];
       const CARPET_LOVE_BUBBLE_MS = 3600;
       const CARPET_LOVE = {
@@ -9614,7 +9615,7 @@
         const clickX = e.clientX - rect.left;
         const clickY = e.clientY - rect.top;
 
-        // 2-1. 벽시계 클릭 시 uspecial이 4everbae의 날짜 인사에 다정하게 받아칩니다(티키타카).
+        // 2-1. 벽시계 클릭 시 polaris이 4everbae의 날짜 인사에 다정하게 받아칩니다(티키타카).
         //      현재 시각은 위쪽 🕒 툴팁(clockTipEl)이 그대로 보여 줍니다.
         if (isOverWallClock(clickX, clickY)) {
           noteClick("clock");
@@ -9702,7 +9703,7 @@
           }
         }
 
-        // 2-7. 💕 중앙 카펫('uspecial & 4everbae') — 숨은 이스터에그.
+        // 2-7. 💕 중앙 카펫('polaris & 4everbae') — 숨은 이스터에그.
         //      카펫 위(시계·브롬톤·비밀 영상·캐릭터가 아닌)를 누르면 빨간 하트가 피어오르고
         //      두 캐릭터가 달달한 커플 말풍선을 띄웁니다. 바닥 이동 분기로 흐르지 않게 바로 return.
         if (isOverCarpet(clickX, clickY)) {
