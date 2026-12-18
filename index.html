@@ -4379,57 +4379,506 @@
         };
       }
 
-      // 겨울 창밖에만 보이는 아주 작고 느린 눈송이
-      const windowSnow = [];
-      for (let i = 0; i < 24; i++) {
-        windowSnow.push({
-          nx: Math.random(), ny: Math.random(),
-          r: 0.55 + Math.random() * 1.1,
-          vy: 0.010 + Math.random() * 0.016,
-          sway: 0.6 + Math.random() * 1.6,
-          phase: Math.random() * Math.PI * 2
-        });
-      }
-      let snowLastT = 0;
+      // === v111: 창밖 계절 · 실시간 날씨 · 낮/밤(달·별빛) 통합 연출 ===
+      //  · 계절(기존 4계절 이미지) 위에 서울 Open-Meteo weather_code 로 고른 날씨 레이어
+      //    (맑음/흐림/비/눈/뇌우)와 비서실 낮/밤 모드(hudMode)를 함께 그립니다.
+      //  · 기상청 수준의 분류 대신 WMO 코드를 5개 장면(clear/cloudy/rain/snow/thunder)으로 묶습니다:
+      //    0·1·2 맑음/구름조금 · 3·45·48 흐림/안개 · 51~67·80~82 비 · 71~77·85·86 눈 · 95~99 뇌우.
+      //  · 모든 날씨·달·별·빗줄기·눈송이 레이어는 WINDOW_GLASS_POLYS(유리창 안쪽)로 클리핑해
+      //    방 안이나 창틀 밖으로 새지 않습니다. 계절 베이스 그림도 유리창 클리핑 안에서 톤을 바꿉니다.
+      //  · 검증·미리보기용 URL 쿼리: ?weather=clear|cloudy|rain|snow|thunder (기본은 서울 실시간 weather_code).
+      //    낮/밤은 HUD 낮/밤 모드(hudMode, 08:00~19:59 낮 · 20:00~07:59 밤 · 우하단 토글)와
+      //    ?time=day|night 오버라이드를 그대로 공유합니다.
+      const WINDOW_WEATHER_CLASSES = ["clear", "cloudy", "rain", "snow", "thunder"];
 
-      function drawWindowSnow(winRect) {
-        const now = performance.now();
-        const dt = snowLastT ? Math.min(64, now - snowLastT) : 16;
-        snowLastT = now;
-        ctx.save();
-        ctx.beginPath();
+      function getWindowWeatherOverride() {
+        try {
+          const q = (new URLSearchParams(location.search).get("weather") || "").trim().toLowerCase();
+          return WINDOW_WEATHER_CLASSES.indexOf(q) >= 0 ? q : null;
+        } catch (e) {
+          return null;
+        }
+      }
+      const WINDOW_WEATHER_OVERRIDE = getWindowWeatherOverride();
+
+      function weatherCodeToWindowClass(code) {
+        const c = Number(code);
+        if (!isFinite(c)) return "clear";
+        if (c === 0 || c === 1 || c === 2) return "clear";
+        if (c === 3 || c === 45 || c === 48) return "cloudy";
+        if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return "rain";
+        if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "snow";
+        if (c >= 95) return "thunder";
+        return "clear";
+      }
+
+      // 지금 창밖에 그릴 날씨 — 우선순위: ?weather= 오버라이드 → 서울 실시간 weather_code → 맑음 기본값
+      function currentWindowWeather() {
+        if (WINDOW_WEATHER_OVERRIDE) return { cls: WINDOW_WEATHER_OVERRIDE, code: null, source: "override" };
+        const seoul = weatherState && weatherState.seoul;
+        const code = seoul && typeof seoul.code === "number" && isFinite(seoul.code) ? seoul.code : null;
+        if (code === null) return { cls: "clear", code: null, source: "default" };
+        return { cls: weatherCodeToWindowClass(code), code: code, source: "live" };
+      }
+
+      // 유리창 클리핑 경로 — WINDOW_GLASS_POLYS(디오라마 이미지 px)를 캔버스 좌표로 옮깁니다.
+      function windowGlassPath(c, winRect) {
+        c.beginPath();
         WINDOW_GLASS_POLYS.forEach(function (poly) {
           poly.forEach(function (p, i) {
             const sx = winRect.x + ((p[0] - WINDOW_CANVAS.x) / WINDOW_CANVAS.w) * winRect.w;
             const sy = winRect.y + ((p[1] - WINDOW_CANVAS.y) / WINDOW_CANVAS.h) * winRect.h;
-            if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+            if (i === 0) c.moveTo(sx, sy); else c.lineTo(sx, sy);
           });
-          ctx.closePath();
+          c.closePath();
         });
-        ctx.clip();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
-        windowSnow.forEach(function (f) {
-          f.ny += f.vy * (dt / 1000);
-          if (f.ny > 1.04) { f.ny -= 1.08; f.nx = Math.random(); }
-          const px = winRect.x + f.nx * winRect.w + Math.sin(now / 1400 + f.phase) * f.sway;
-          const py = winRect.y + f.ny * winRect.h;
+      }
+
+      function windowToCanvas(winRect, px, py) {
+        return {
+          x: winRect.x + ((px - WINDOW_CANVAS.x) / WINDOW_CANVAS.w) * winRect.w,
+          y: winRect.y + ((py - WINDOW_CANVAS.y) / WINDOW_CANVAS.h) * winRect.h
+        };
+      }
+
+      function windowPointInGlass(px, py) {
+        for (let g = 0; g < WINDOW_GLASS_POLYS.length; g++) {
+          const poly = WINDOW_GLASS_POLYS[g];
+          let inside = false;
+          for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            const xi = poly[i][0], yi = poly[i][1];
+            const xj = poly[j][0], yj = poly[j][1];
+            if ((yi > py) !== (yj > py)) {
+              const xin = xi + ((py - yi) * (xj - xi)) / (yj - yi);
+              if (px < xin) inside = !inside;
+            }
+          }
+          if (inside) return true;
+        }
+        return false;
+      }
+
+      function randomWindowGlassPoint(minY) {
+        const y0 = Math.max(WINDOW_CANVAS.y, typeof minY === "number" ? minY : WINDOW_CANVAS.y);
+        for (let t = 0; t < 60; t++) {
+          const x = WINDOW_CANVAS.x + Math.random() * WINDOW_CANVAS.w;
+          const y = y0 + Math.random() * (WINDOW_CANVAS.y + WINDOW_CANVAS.h - y0);
+          if (windowPointInGlass(x, y)) return { x: x, y: y };
+        }
+        return { x: 590, y: 170 };
+      }
+
+      // 달 — 오른쪽 창 위쪽 유리(실측 판 (800~856, 138~202) 안쪽)에 초승달로 띄웁니다.
+      const WINDOW_MOON = { x: 827, y: 160, r: 11.5 };
+
+      // 반짝이는 별 — 유리창 안쪽에만 46개
+      const WINDOW_STARS = [];
+      (function buildWindowStars() {
+        let guard = 0;
+        while (WINDOW_STARS.length < 46 && guard < 4000) {
+          guard++;
+          const x = WINDOW_CANVAS.x + Math.random() * WINDOW_CANVAS.w;
+          const y = WINDOW_CANVAS.y + Math.random() * WINDOW_CANVAS.h * 0.86;
+          if (!windowPointInGlass(x, y)) continue;
+          const tint = Math.random();
+          WINDOW_STARS.push({
+            x: x, y: y,
+            r: 0.7 + Math.random() * 1.25,
+            alpha: 0.55 + Math.random() * 0.45,
+            phase: Math.random() * Math.PI * 2,
+            twSpeed: 1.3 + Math.random() * 3.4,
+            color: tint < 0.22 ? "255,244,206" : (tint < 0.6 ? "220,234,255" : "255,255,255")
+          });
+        }
+      })();
+
+      // 눈송이 — 최대 76개(눈 오는 날 풍성하게, 겨울 맑은/흐린 날엔 앞쪽 8개만 아주 잔잔히)
+      const WINDOW_SNOW = [];
+      (function buildWindowSnow() {
+        for (let i = 0; i < 76; i++) {
+          const pt = randomWindowGlassPoint();
+          WINDOW_SNOW.push({
+            x: pt.x, y: pt.y,
+            r: 0.55 + Math.random() * 1.5,
+            vy: 12 + Math.random() * 26,
+            sway: 3 + Math.random() * 8,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.5 + Math.random() * 0.42
+          });
+        }
+      })();
+
+      // 빗줄기 — 비스듬히 떨어지는 반투명 줄기 72개
+      const WINDOW_RAIN = [];
+      (function buildWindowRain() {
+        for (let i = 0; i < 72; i++) {
+          const pt = randomWindowGlassPoint();
+          WINDOW_RAIN.push({
+            x: pt.x, y: pt.y,
+            len: 8 + Math.random() * 12,
+            vy: 105 + Math.random() * 95,
+            w: 0.65 + Math.random() * 0.75,
+            alpha: 0.22 + Math.random() * 0.26
+          });
+        }
+      })();
+
+      // 유리창에 맺힌 물방울 — 비 올 때 아래쪽 유리에 정적으로 반짝입니다
+      const WINDOW_DROPS = [];
+      (function buildWindowDrops() {
+        for (let i = 0; i < 22; i++) {
+          const pt = randomWindowGlassPoint(176);
+          WINDOW_DROPS.push({
+            x: pt.x, y: pt.y,
+            r: 0.9 + Math.random() * 1.5,
+            alpha: 0.34 + Math.random() * 0.24
+          });
+        }
+      })();
+
+      // 구름 조각 — 창밖 좌우를 천천히 흘러갑니다(이미지 px/초)
+      const WINDOW_CLOUDS = [
+        { x: 498, y: 122, s: 0.85, v: 3.0 },
+        { x: 588, y: 152, s: 1.05, v: 4.2 },
+        { x: 676, y: 112, s: 0.9, v: 2.5 },
+        { x: 768, y: 150, s: 1.15, v: 3.4 },
+        { x: 842, y: 124, s: 0.8, v: 2.1 }
+      ];
+      const WINDOW_CLOUD_SPAN = 430;
+      const WINDOW_CLOUD_X0 = 470;
+
+      function windowCloudXAt(cl, tSec) {
+        let dx = ((cl.x - WINDOW_CLOUD_X0) + tSec * cl.v) % WINDOW_CLOUD_SPAN;
+        if (dx < 0) dx += WINDOW_CLOUD_SPAN;
+        return WINDOW_CLOUD_X0 + dx;
+      }
+
+      let windowSceneLastT = 0;
+
+      function windowBaseFilter(weather, night, season) {
+        if (night) {
+          if (weather === "clear") return "brightness(0.70) saturate(0.64) contrast(1.04)";
+          if (weather === "cloudy") return "brightness(0.48) saturate(0.46) contrast(1.02)";
+          if (weather === "snow") return "brightness(0.56) saturate(0.44) contrast(1.0)";
+          if (weather === "rain") return "brightness(0.42) saturate(0.42) contrast(1.02)";
+          return "brightness(0.36) saturate(0.38) contrast(1.02)";
+        }
+        if (weather === "clear") {
+          return season === "winter"
+            ? "brightness(1.07) saturate(1.0) contrast(1.04)"
+            : "brightness(1.05) saturate(1.08) contrast(1.02)";
+        }
+        if (weather === "cloudy") return "brightness(0.84) saturate(0.46) contrast(0.94)";
+        if (weather === "snow") return "brightness(0.96) saturate(0.50) contrast(0.96)";
+        if (weather === "rain") return "brightness(0.64) saturate(0.45) contrast(1.0)";
+        return "brightness(0.52) saturate(0.40) contrast(1.02)";
+      }
+
+      function drawWindowSoftEllipse(c, px, py, rx, ry, color0, color1) {
+        if (rx <= 0.3 || ry <= 0.3) return;
+        c.save();
+        c.translate(px, py);
+        c.scale(rx, ry);
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+        g.addColorStop(0, color0);
+        g.addColorStop(0.58, color0);
+        g.addColorStop(1, color1);
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(0, 0, 1, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      function drawWindowCloud(c, winRect, cxImg, cyImg, scale, rgb, alpha, k) {
+        const puffs = [
+          [0, 0, 32, 12], [22, -4, 23, 10], [-24, 1, 21, 9], [9, 5, 25, 8], [-9, -4, 17, 7]
+        ];
+        puffs.forEach(function (pf) {
+          const pt = windowToCanvas(winRect, cxImg + pf[0] * scale, cyImg + pf[1] * scale);
+          const col0 = "rgba(" + rgb + "," + alpha.toFixed(3) + ")";
+          const col1 = "rgba(" + rgb + ",0)";
+          drawWindowSoftEllipse(c, pt.x, pt.y, pf[2] * scale * k, pf[3] * scale * k, col0, col1);
+        });
+      }
+
+      function drawWindowCloudLayer(winRect, weather, night, tSec, k) {
+        let active = [];
+        let rgb = "255,255,255";
+        let alpha = 0.6;
+        let scale = 1;
+        if (!night && weather === "clear") {
+          active = [0, 2, 4]; rgb = "255,255,255"; alpha = 0.60; scale = 0.72;
+        } else if (!night && weather === "cloudy") {
+          active = [0, 1, 2, 3, 4]; rgb = "228,233,240"; alpha = 0.60; scale = 1.35;
+        } else if (!night && weather === "rain") {
+          active = [0, 1, 2, 3, 4]; rgb = "86,98,118"; alpha = 0.58; scale = 1.45;
+        } else if (!night && weather === "snow") {
+          active = [0, 1, 2, 3, 4]; rgb = "238,243,250"; alpha = 0.52; scale = 1.15;
+        } else if (!night && weather === "thunder") {
+          active = [0, 1, 2, 3, 4]; rgb = "58,68,92"; alpha = 0.66; scale = 1.5;
+        } else if (night && weather === "clear") {
+          active = [1, 3]; rgb = "96,108,156"; alpha = 0.15; scale = 1.05;
+        } else if (night && weather === "cloudy") {
+          active = [0, 1, 2, 3, 4]; rgb = "84,96,140"; alpha = 0.52; scale = 1.45;
+        } else if (night && weather === "snow") {
+          active = [0, 1, 2, 3, 4]; rgb = "104,116,158"; alpha = 0.45; scale = 1.2;
+        } else if (night && weather === "rain") {
+          active = [0, 1, 2, 3, 4]; rgb = "44,54,92"; alpha = 0.60; scale = 1.5;
+        } else if (night && weather === "thunder") {
+          active = [0, 1, 2, 3, 4]; rgb = "34,42,78"; alpha = 0.68; scale = 1.5;
+        }
+        active.forEach(function (idx) {
+          const cl = WINDOW_CLOUDS[idx];
+          const cx = windowCloudXAt(cl, tSec);
+          drawWindowCloud(ctx, winRect, cx, cl.y, scale * cl.s, rgb, alpha, k);
+          // 흐림·비·뇌우는 한 겹 더 겹쳐 두터운 구름 느낌
+          if (weather === "cloudy" || weather === "rain" || weather === "thunder") {
+            const cx2 = windowCloudXAt(cl, tSec + 60);
+            drawWindowCloud(ctx, winRect, cx2, cl.y + 14, scale * cl.s * 0.8, rgb, alpha * 0.6, k);
+          }
+        });
+      }
+
+      function windowLightningIntensity(tSec) {
+        const tt = tSec % 5.6;
+        if (tt < 0.10) return 1 - tt / 0.10;
+        if (tt >= 0.16 && tt < 0.26) return 0.72 * (1 - (tt - 0.16) / 0.10);
+        if (tt >= 0.36 && tt < 0.50) return 0.45 * (1 - (tt - 0.36) / 0.14);
+        return 0;
+      }
+
+      function drawWindowNightSky(winRect, weather) {
+        const sky = ctx.createLinearGradient(0, winRect.y, 0, winRect.y + winRect.h);
+        if (weather === "clear") {
+          sky.addColorStop(0, "rgba(9, 20, 58, 0.80)");
+          sky.addColorStop(0.42, "rgba(24, 32, 84, 0.52)");
+          sky.addColorStop(1, "rgba(48, 44, 100, 0.10)");
+        } else {
+          sky.addColorStop(0, "rgba(8, 15, 42, 0.88)");
+          sky.addColorStop(0.5, "rgba(20, 26, 64, 0.74)");
+          sky.addColorStop(1, "rgba(38, 38, 84, 0.56)");
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+      }
+
+      function drawWindowStarsAndMoon(winRect, weather, tSec, k) {
+        const starVis = weather === "clear" ? 1.0 : weather === "cloudy" ? 0.26 : weather === "snow" ? 0.16 : weather === "rain" ? 0.10 : 0.07;
+        const moonVis = weather === "clear" ? 1.0 : weather === "cloudy" ? 0.55 : weather === "snow" ? 0.40 : weather === "rain" ? 0.28 : 0.16;
+
+        // 별빛 — 반짝임(twinkle) 애니메이션
+        WINDOW_STARS.forEach(function (st) {
+          const tw = 0.55 + 0.45 * Math.sin(tSec * st.twSpeed + st.phase);
+          const a = st.alpha * starVis * tw;
+          if (a <= 0.02) return;
+          const p = windowToCanvas(winRect, st.x, st.y);
+          const r = Math.max(0.6, st.r * k);
+          if (st.r > 1.35 && starVis > 0.5) {
+            ctx.fillStyle = "rgba(190, 210, 255, " + (a * 0.16).toFixed(3) + ")";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 2.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = "rgba(" + st.color + "," + a.toFixed(3) + ")";
           ctx.beginPath();
-          ctx.arc(px, py, f.r, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
           ctx.fill();
         });
+
+        // 달 후광
+        const mp = windowToCanvas(winRect, WINDOW_MOON.x, WINDOW_MOON.y);
+        const halo = ctx.createRadialGradient(mp.x, mp.y, 0, mp.x, mp.y, 56 * k);
+        halo.addColorStop(0, "rgba(255, 241, 186, " + (0.62 * moonVis).toFixed(3) + ")");
+        halo.addColorStop(0.32, "rgba(198, 212, 255, " + (0.24 * moonVis).toFixed(3) + ")");
+        halo.addColorStop(1, "rgba(180, 200, 255, 0)");
+        ctx.fillStyle = halo;
+        ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+
+        // 초승달 (바깥 원 − 비켜난 안쪽 원, evenodd)
+        const mr = Math.max(6, WINDOW_MOON.r * k);
+        ctx.save();
+        ctx.globalAlpha = moonVis;
+        ctx.beginPath();
+        ctx.arc(mp.x, mp.y, mr, 0, Math.PI * 2, false);
+        ctx.arc(mp.x + mr * 0.44, mp.y - mr * 0.20, mr * 0.88, 0, Math.PI * 2, true);
+        const mg = ctx.createRadialGradient(mp.x - mr * 0.25, mp.y + mr * 0.18, 0, mp.x, mp.y, mr * 1.15);
+        mg.addColorStop(0, "#fffdf2");
+        mg.addColorStop(1, "#ffe9a4");
+        ctx.fillStyle = mg;
+        ctx.fill("evenodd");
         ctx.restore();
       }
 
-      // 창문 통합 캔버스 자리에 현재 계절 풍경을 먼저 그리고, 그 위에 디오라마를 덮습니다.
+      function drawWindowRain(winRect, weather, night, tSec, k, dt) {
+        const heavy = weather === "thunder";
+        const count = heavy ? 72 : 64;
+        const rgb = night ? "188,210,242" : "206,224,248";
+        for (let i = 0; i < count; i++) {
+          const r = WINDOW_RAIN[i];
+          r.y += r.vy * dt;
+          r.x -= r.vy * 0.24 * dt;
+          if (r.y > WINDOW_CANVAS.y + WINDOW_CANVAS.h + 10 || r.x < WINDOW_CANVAS.x - 40) {
+            r.x = WINDOW_CANVAS.x + Math.random() * WINDOW_CANVAS.w + 20;
+            r.y = WINDOW_CANVAS.y - Math.random() * 24;
+            r.len = 8 + Math.random() * 12;
+            r.vy = 105 + Math.random() * 95;
+            r.alpha = 0.22 + Math.random() * 0.26;
+          }
+          const a = windowToCanvas(winRect, r.x, r.y);
+          const b = windowToCanvas(winRect, r.x - r.len * 0.24, r.y + r.len);
+          ctx.strokeStyle = "rgba(" + rgb + "," + Math.min(0.6, r.alpha * (heavy ? 1.1 : 1)).toFixed(3) + ")";
+          ctx.lineWidth = Math.max(0.65, r.w * k);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+        // 유리창 아래쪽 결로(뿌옇게 김이 서린 그라데이션)
+        const cg = ctx.createLinearGradient(0, winRect.y + winRect.h * 0.60, 0, winRect.y + winRect.h);
+        cg.addColorStop(0, "rgba(214, 230, 248, 0)");
+        cg.addColorStop(1, "rgba(214, 230, 248, " + (night ? 0.18 : 0.24) + ")");
+        ctx.fillStyle = cg;
+        ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+        // 유리창에 맺힌 물방울
+        WINDOW_DROPS.forEach(function (d) {
+          const p = windowToCanvas(winRect, d.x, d.y);
+          const rr = Math.max(0.85, d.r * k);
+          ctx.strokeStyle = "rgba(210, 228, 250, 0.16)";
+          ctx.lineWidth = Math.max(0.5, rr * 0.32);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - rr * 1.1);
+          ctx.lineTo(p.x, p.y - rr * 3.4);
+          ctx.stroke();
+          ctx.fillStyle = "rgba(214, 230, 250, " + d.alpha.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, rr * 0.82, rr * 1.28, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.62)";
+          ctx.beginPath();
+          ctx.arc(p.x - rr * 0.26, p.y - rr * 0.4, Math.max(0.32, rr * 0.28), 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // 뇌우(95+) — 가끔 은은한 번개 플래시
+        if (weather === "thunder") {
+          const li = windowLightningIntensity(tSec);
+          if (li > 0.01) {
+            ctx.fillStyle = "rgba(220, 232, 255, " + (0.58 * li).toFixed(3) + ")";
+            ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+          }
+        }
+      }
+
+      function windowSnowCount(weather, season) {
+        if (weather === "snow") return season === "winter" ? 76 : 56;
+        if (season === "winter" && (weather === "clear" || weather === "cloudy")) return 8;
+        return 0;
+      }
+
+      function drawWindowSnowLayer(winRect, weather, season, night, tSec, k, dt) {
+        const count = windowSnowCount(weather, season);
+        if (count <= 0) return;
+        const heavy = weather === "snow";
+        const winterLight = !heavy; // 겨울 맑은/흐린 날의 아주 잔잔한 눈발
+        const rgb = night ? "232,240,255" : "255,255,255";
+        for (let i = 0; i < count; i++) {
+          const f = WINDOW_SNOW[i];
+          f.y += f.vy * (winterLight ? 0.35 : 1.0) * dt;
+          if (f.y > WINDOW_CANVAS.y + WINDOW_CANVAS.h + 6) {
+            const pt = randomWindowGlassPoint();
+            f.x = pt.x;
+            f.y = WINDOW_CANVAS.y - Math.random() * 16;
+          }
+          const px = f.x + Math.sin(tSec * 0.9 + f.phase) * (winterLight ? f.sway * 0.5 : f.sway);
+          const p = windowToCanvas(winRect, px, f.y);
+          const rad = Math.max(0.7, f.r * (winterLight ? 0.62 : 1.0) * k);
+          const alpha = f.alpha * (winterLight ? 0.52 : (heavy ? 0.95 : 0.75));
+          ctx.fillStyle = "rgba(" + rgb + "," + Math.min(1, alpha).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 창문 통합 캔버스 자리에 현재 계절 풍경 + 날씨 + 낮/밤을 그린 뒤, 그 위에 디오라마를 덮습니다.
       function drawWindowSeason() {
         const season = currentSeason();
         const entry = seasonImages[season];
         const winRect = getWindowCanvasRect();
+        const night = hudMode === "night";
+        const wInfo = currentWindowWeather();
+        const weather = wInfo.cls;
+        const now = performance.now();
+        const tSec = now / 1000;
+        const dt = Math.min(0.064, windowSceneLastT ? (now - windowSceneLastT) / 1000 : 0.016);
+        windowSceneLastT = now;
+        const k = winRect.w / WINDOW_CANVAS.w;
+
+        // 1) 계절 베이스 풍경 — 낮/밤·날씨에 맞춘 톤 보정(필터 + 색조 레이어)
         if (entry && entry.loaded && entry.img.naturalWidth > 0) {
+          ctx.save();
+          ctx.filter = windowBaseFilter(weather, night, season);
           ctx.drawImage(entry.img, winRect.x, winRect.y, winRect.w, winRect.h);
+          ctx.restore();
         }
-        if (season === "winter") drawWindowSnow(winRect);
-        return season;
+
+        // 2) 유리창 안쪽 클리핑 — 아래 모든 레이어는 이 클립 안에서만 그립니다
+        ctx.save();
+        windowGlassPath(ctx, winRect);
+        ctx.clip();
+
+        if (night) {
+          drawWindowNightSky(winRect, weather);
+          drawWindowStarsAndMoon(winRect, weather, tSec, k);
+        } else if (weather === "clear") {
+          // 맑은 낮 — 창 위쪽 은은한 햇살 글로우
+          const sun = windowToCanvas(winRect, 824, 148);
+          const sg = ctx.createRadialGradient(sun.x, sun.y, 0, sun.x, sun.y, 96 * k);
+          const warm = season === "winter" ? 0.52 : 0.60;
+          sg.addColorStop(0, "rgba(255, 247, 214, " + warm + ")");
+          sg.addColorStop(0.35, "rgba(255, 240, 190, " + (warm * 0.48).toFixed(3) + ")");
+          sg.addColorStop(1, "rgba(255, 240, 190, 0)");
+          ctx.fillStyle = sg;
+          ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+          ctx.fillStyle = "rgba(255, 244, 214, 0.08)";
+          ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+        } else if (weather === "cloudy") {
+          ctx.fillStyle = "rgba(198, 206, 218, 0.34)";
+          ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+        } else if (weather === "rain") {
+          ctx.fillStyle = "rgba(56, 70, 94, 0.34)";
+          ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+        } else if (weather === "thunder") {
+          ctx.fillStyle = "rgba(40, 52, 78, 0.42)";
+          ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+        } else if (weather === "snow") {
+          ctx.fillStyle = "rgba(226, 234, 244, 0.28)";
+          ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+        }
+
+        // 3) 구름 / 안개 — 천천히 이동
+        drawWindowCloudLayer(winRect, weather, night, tSec, k);
+
+        // 흐림·눈·뇌우의 아래쪽 옅은 안개 띠
+        if (weather === "cloudy" || weather === "snow" || weather === "thunder") {
+          const fg = ctx.createLinearGradient(0, winRect.y + winRect.h * 0.42, 0, winRect.y + winRect.h);
+          fg.addColorStop(0, "rgba(222, 228, 238, 0)");
+          fg.addColorStop(1, night ? "rgba(70, 80, 116, 0.30)" : "rgba(224, 230, 238, 0.40)");
+          ctx.fillStyle = fg;
+          ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+        }
+
+        // 4) 비 / 눈
+        if (weather === "rain" || weather === "thunder") {
+          drawWindowRain(winRect, weather, night, tSec, k, dt);
+        }
+        if (weather === "snow" || season === "winter") {
+          drawWindowSnowLayer(winRect, weather, season, night, tSec, k, dt);
+        }
+
+        ctx.restore();
+
+        return { season: season, night: night, weather: weather };
       }
 
       // === 실제 가구 장애물 & A* 그리드 길찾기 ===
@@ -6371,8 +6820,8 @@
 
       let weatherState = {
         loading: true,
-        seoul: { label: "서울", temp: null, desc: "날씨 불러오는 중...", icon: "🌤️", tomorrow: null },
-        jeju: { label: "제주", temp: null, desc: "날씨 불러오는 중...", icon: "🌤️", tomorrow: null }
+        seoul: { label: "서울", temp: null, code: null, desc: "날씨 불러오는 중...", icon: "🌤️", tomorrow: null },
+        jeju: { label: "제주", temp: null, code: null, desc: "날씨 불러오는 중...", icon: "🌤️", tomorrow: null }
       };
 
       // 현지(기기 시간대) 날씨 칸 상태 — null 이면 아직 확인 전.
@@ -6528,10 +6977,14 @@
         if (!res.ok) throw new Error(city.key + " weather fetch failed");
         const data = await res.json();
         if (!data || !data.current) throw new Error(city.key + " weather payload missing");
-        const mapped = mapWeatherCode(Number(data.current.weather_code));
+        const codeRaw = Number(data.current.weather_code);
+        const code = isFinite(codeRaw) ? codeRaw : null;
+        const mapped = mapWeatherCode(code === null ? -1 : code);
         return {
           label: city.label,
           temp: Math.round(Number(data.current.temperature_2m) * 10) / 10,
+          // v111: 창밖 날씨 연출도 이 서울 weather_code 를 그대로 공유합니다.
+          code: code,
           desc: mapped.desc,
           icon: mapped.icon,
           tomorrow: tomorrowFromDaily(data.daily)
@@ -6561,7 +7014,7 @@
           const city = cities[idx];
           weatherState[city.key] = result.status === "fulfilled"
             ? result.value
-            : { label: city.label, temp: null, desc: city.isLocal ? "현지 날씨 확인 불가" : "조회 대기", icon: "🌤️", tomorrow: null };
+            : { label: city.label, temp: null, code: null, desc: city.isLocal ? "현지 날씨 확인 불가" : "조회 대기", icon: "🌤️", tomorrow: null };
         });
         weatherState.loading = false;
         // v106: 좌상단 날씨 칩도 같이 갱신합니다(회의실이 아닌 탭에서도).
@@ -8861,6 +9314,13 @@
       const HUD_SYNC_FRESH_MS = 5 * 60 * 1000;
       let hudMode = "";            // 화면에 적용된 모드("day" | "night")
       let hudManual = null;        // 수동 전환 기록 { mode, setAt, nextBoundary } — 없으면 시간대 자동
+      // v111: 검증·미리보기용 ?time=day|night 오버라이드 — 창밖 달·별빛 연출까지 함께 바꿉니다.
+      //   우하단 낮/밤 토글을 누르면 오버라이드는 풀리고 그 선택을 따릅니다.
+      const HUD_TIME_OVERRIDE_PARAM = (function () {
+        const q = (readUrlParam("time") || "").trim().toLowerCase();
+        return (q === "day" || q === "night") ? q : null;
+      })();
+      let hudTimeOverride = HUD_TIME_OVERRIDE_PARAM;
       const hudChipCache = {};     // 칩 HTML 캐시 — 휴식 카운트다운 갱신 때 불필요한 DOM 쓰기를 줄임
 
       function hudPad2(n) { return (n < 10 ? "0" : "") + n; }
@@ -8909,6 +9369,7 @@
 
       // 지금 적용할 모드 — 수동 기록이 살아 있으면 그 값, 경계를 지났으면 기록을 놓아 줍니다.
       function hudResolveMode(nowMs) {
+        if (hudTimeOverride) return hudTimeOverride;
         const auto = hudAutoModeAt(nowMs);
         if (hudManual && nowMs >= hudManual.nextBoundary) {
           hudManual = null;
@@ -8938,6 +9399,7 @@
           ev.stopPropagation();
         }
         const nowMs = Date.now();
+        hudTimeOverride = null; // ?time= 오버라이드가 있어도 토글 누르면 즉시 그 선택으로 전환
         const next = hudMode === "night" ? "day" : "night";
         hudManual = { mode: next, setAt: nowMs, nextBoundary: hudNextBoundaryAt(nowMs) };
         hudWriteManual(hudManual);
@@ -9227,6 +9689,39 @@
             };
           });
           return out;
+        }
+      };
+
+      // 검증용 핸들(v111) — 창밖 계절·날씨·낮/밤 연출이 지금 무엇을 그리는지 읽습니다.
+      window.__officeWindow = {
+        getState: function () {
+          const w = currentWindowWeather();
+          const rect = getWindowCanvasRect();
+          return {
+            season: currentSeason(),
+            mode: hudMode,
+            isNight: hudMode === "night",
+            weather: w.cls,
+            weatherCode: w.code,
+            weatherSource: w.source,
+            weatherOverride: WINDOW_WEATHER_OVERRIDE,
+            timeOverride: hudTimeOverride,
+            moon: { x: WINDOW_MOON.x, y: WINDOW_MOON.y, r: WINDOW_MOON.r },
+            moonCanvas: windowToCanvas(rect, WINDOW_MOON.x, WINDOW_MOON.y),
+            starCount: WINDOW_STARS.length,
+            snowCount: windowSnowCount(w.cls, currentSeason()),
+            rect: rect
+          };
+        },
+        classes: WINDOW_WEATHER_CLASSES,
+        classify: weatherCodeToWindowClass,
+        glassPolys: WINDOW_GLASS_POLYS,
+        canvasToImage: function (x, y) {
+          const rect = getWindowCanvasRect();
+          return {
+            px: WINDOW_CANVAS.x + ((x - rect.x) / rect.w) * WINDOW_CANVAS.w,
+            py: WINDOW_CANVAS.y + ((y - rect.y) / rect.h) * WINDOW_CANVAS.h
+          };
         }
       };
 
