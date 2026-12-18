@@ -3,6 +3,7 @@
 <!-- v116 (2026-12-18) — 중앙 마루 카펫 반영: 시안 B(더스티 블루) + 로즈 레드(#B26A65) POLARIS 직조 인레이, 중심 694→716(+22px 오른쪽, 우편수발함·카운터·우편함 러그·화분과 비겹침), 배경 diorama-bg.png ?v=20261218c -->
 <!-- v117 (2026-12-18) — 카펫 글자 교체: POLARIS → 2줄 'uspecial' / '& 4everbae' (로즈 레드 #B26A65·직조 질감 유지·중앙 정렬) + 카펫을 +u(책상 방 입구 쪽)로 연장(왼쪽 끝·짧은 변 폭 유지, P −84→+130, 새 정중앙에 글자, 우편수발함·서류와 여유), v115 원본 위에 재합성(짧은 카펫 잔재 0), 배경 diorama-bg.png ?v=20261218e -->
 <!-- v118 (2026-12-18) — 카펫 글꼴을 부드러운 흘림체(Dancing Script Bold, 로즈 레드 #B26A65·직조 질감 유지, 2줄 'uspecial' / '& 4everbae')로 교체 + 카펫 길이를 양끝 6px 씩 소폭 연장(P −84→−90, +130→+136, 길이 214→226 ground px, 중심 유지, 우편 분류함과 10px·회의실 러그·화분·울타리와 비겹침), v115 원본 위에 재합성(v117 잔재 0), 배경 diorama-bg.png ?v=20261218f -->
+<!-- v119 (2026-12-18) — 세 가지 반영: ① 회의실 마감 레이더에서 이미 지난 마감(D+N)은 기본 목록에서 빼서 리스트 아래 '지난 마감 N건 보기 ▾' 접이식 토글(기본 접힘)로 이동, 기본에는 D-Day·D-N만 마감 임박순 ② 밤 모드(hud-night) 간접 조명 — 탕비실 커피바 쪽·소파 앞 테이블/쿠션 쪽에 살구색 radialGradient 광원(낮에는 opacity 0, screen 블렌딩) ③ 중앙 카펫(uspecial & 4everbae, v118 카펫 그대로 길이 226·폭 108·중심 736.02,536.67·모서리 R15 아이소메트릭 폴리곤) 숨은 이스터에그 — 탭하면 로즈/골드 하트+두 캐릭터 커플 말풍선 순환, 카펫 위에서 가까워지면 쿨다운 있는 작은 하트. 배경 diorama-bg.png ?v=20261218f 그대로 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -1166,6 +1167,36 @@
       line-height: 1.4;
     }
 
+    /* ===== v119: 지난 마감(D+N) 접기 — 기본 목록 아래 접이식 토글(기본 접힘) ===== */
+    .radar-past-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      margin-top: 1px;
+      padding: 5px 8px;
+      border: 1px dashed #e3d2b6;
+      border-radius: 10px;
+      background: #fbf4e6;
+      color: #8a6a45;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: -0.1px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .radar-past-toggle:hover { background: #f7ecd8; }
+    .radar-past-toggle:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    .radar-past-toggle .radar-past-caret { font-size: 10px; line-height: 1; }
+    .radar-past-list { margin-top: 4px; }
+    .radar-past-list[hidden] { display: none; }
+    .radar-past-list .radar-item { background: #faf4e9; border-color: #ecdfc9; }
+    .radar-past-list .radar-title { font-weight: 700; color: #6b5a48; }
+    .radar-past-list .radar-meta { color: #9a8873; }
+
     .radar-form {
       display: flex;
       gap: 5px;
@@ -1574,6 +1605,22 @@
     }
     .hud-night .hud-dusk, .hud-night .hud-lamp { opacity: 1; }
 
+    /* ===== v119: 밤 모드 간접 조명 — 탕비실 커피바 쪽 · 소파 앞 테이블/쿠션 쪽 =====
+       radialGradient(createRadialGradient)로 그린 은은한 노란/살구색 불빛 두 곳.
+       낮에는 opacity 0 이라 보이지 않고, 밤(hud-night)에만 screen 블렌딩으로 켜집니다. */
+    .hud-indirect {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+      mix-blend-mode: screen;
+    }
+    .hud-night .hud-indirect { opacity: 1; }
+
   </style>
 </head>
 <body>
@@ -1605,6 +1652,8 @@
           <!-- v106: 밤 무드 레이어 — 낮에는 opacity 0. 캔버스 위·구역 배지 아래(z 3). -->
           <div class="hud-dusk"></div>
           <div class="hud-lamp"></div>
+          <!-- v119: 밤 모드 간접 조명 캔버스 — 탕비실 커피바 쪽·소파 앞 테이블/쿠션 쪽(낮에는 opacity 0) -->
+          <canvas class="hud-indirect" id="hudIndirectCanvas" aria-hidden="true"></canvas>
           <div class="pin-layer" id="pinLayer"></div>
           <!-- 🔖 v107: 네 모서리 HUD — 값은 hudRenderChips()가 실데이터로 직계 채웁니다.
                ↖️ 서울·제주 오늘/내일 날씨(2줄) / ↗️ 일정·메일·할일·D-Day(2줄, 휴식 중엔 ☕ 카운트다운) /
@@ -3614,6 +3663,8 @@
 
       // ---- ⏳ 마감 레이더 ----------------------------------------
       let deadlineFormOpen = false;
+      // v119: 지난 마감(D+N, diffDays < 0) 접이식 목록 — 기본은 접힘. 렌더가 다시 그려져도 상태를 유지합니다.
+      let radarPastOpen = false;
 
       function getManualDeadlines() {
         return Array.isArray(appData.deadlines) ? appData.deadlines.filter(function (d) {
@@ -3670,7 +3721,19 @@
 
       function buildDeadlineRadarHtml() {
         const items = getDeadlineItems();
-        const rows = items.map(function (item) {
+        // v119: 기본 목록에는 오늘(D-Day)과 앞으로 남은 마감(D-N)만 마감 임박순(날짜 오름차순)으로 두고,
+        //       이미 지난 마감(D+N, diffDays < 0)은 리스트 아래 접이식 토글(기본 접힘)로 내려 보관합니다.
+        const upcoming = items.filter(function (item) { return item.diff !== null && item.diff >= 0; });
+        const past = items.filter(function (item) { return item.diff !== null && item.diff < 0; });
+        upcoming.sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+          return a.title < b.title ? -1 : (a.title > b.title ? 1 : 0);
+        });
+        past.sort(function (a, b) {          // 지난 마감은 최근에 지난 것부터
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return a.title < b.title ? -1 : (a.title > b.title ? 1 : 0);
+        });
+        const rowHtml = function (item) {
           const diff = item.diff;
           const srcLabel = item.source === "manual" ? "직접 추가" : (item.source === "seed" ? "기본 등록" : "캘린더");
           return (
@@ -3687,18 +3750,33 @@
               '</div>' +
             '</div>'
           );
-        }).join("");
+        };
+        const upcomingRows = upcoming.map(rowHtml).join("");
+        const pastRows = past.map(rowHtml).join("");
+        const emptyUpcoming = upcoming.length === 0
+          ? (past.length > 0
+              ? '<div class="radar-empty">⏳ 다가오는 마감이 없어요. <strong>+ 마감</strong>으로 새 마감을 추가해 보세요.</div>'
+              : '<div class="radar-empty">⏳ 다가오는 마감이 없어요. <strong>+ 마감</strong>으로 직접 추가하거나, 캘린더 제목에 ‘마감·제출·신청·회신’이 들어간 일정을 넣어 두면 자동으로 모입니다.</div>')
+          : "";
         const todayIsoStr = getTodayLocalISO();
+        const countTitle = "다가오는 마감 " + upcoming.length + "건" + (past.length ? " · 지난 마감 " + past.length + "건" : "");
         return (
           '<div class="radar-board" id="deadlineBoard">' +
             '<div class="radar-head">' +
               '<span>⏳ 마감 레이더</span>' +
-              '<span class="radar-count">' + items.length + '건</span>' +
+              '<span class="radar-count" title="' + escapeHtml(countTitle) + '">' + upcoming.length + '건</span>' +
               '<button type="button" class="pill-btn" id="btnToggleDeadlineForm" aria-expanded="' + (deadlineFormOpen ? "true" : "false") + '">+ 마감</button>' +
             '</div>' +
-            '<div class="radar-list">' +
-              (rows || '<div class="radar-empty">⏳ 다가오는 마감이 없어요. <strong>+ 마감</strong>으로 직접 추가하거나, 캘린더 제목에 ‘마감·제출·신청·회신’이 들어간 일정을 넣어 두면 자동으로 모입니다.</div>') +
+            '<div class="radar-list radar-upcoming-list" id="radarUpcomingList">' +
+              (upcomingRows || emptyUpcoming) +
             '</div>' +
+            (past.length
+              ? '<button type="button" class="radar-past-toggle" id="btnTogglePastDeadlines" aria-expanded="' + (radarPastOpen ? "true" : "false") + '" aria-controls="radarPastList" data-past-count="' + past.length + '">' +
+                  '<span class="radar-past-label">지난 마감 ' + past.length + '건 ' + (radarPastOpen ? '접기' : '보기') + '</span>' +
+                  '<span class="radar-past-caret" aria-hidden="true">' + (radarPastOpen ? '▴' : '▾') + '</span>' +
+                '</button>' +
+                '<div class="radar-list radar-past-list" id="radarPastList"' + (radarPastOpen ? '' : ' hidden') + '>' + pastRows + '</div>'
+              : '') +
             '<form class="radar-form" id="deadlineAddForm"' + (deadlineFormOpen ? "" : " hidden") + '>' +
               '<input type="date" class="text-input" id="deadlineDateInput" value="' + todayIsoStr + '" style="flex:0 0 126px;" aria-label="마감 날짜" />' +
               '<input type="text" class="text-input" id="deadlineTitleInput" placeholder="마감 일정 (예: 초안 제출)" style="flex:1 1 140px;" autocomplete="off" aria-label="마감 제목" />' +
@@ -4178,6 +4256,21 @@
             deadlineFormOpen = false;
             renderRightPanel();
             showToast("⏳ 마감을 추가했어요");
+          });
+        }
+        // v119: '지난 마감 N건 보기 ▾' — 목록을 다시 그리지 않고 펼침/접힘만 바로 바꿉니다(기본 접힘).
+        const btnPast = document.getElementById("btnTogglePastDeadlines");
+        if (btnPast) {
+          btnPast.addEventListener("click", function () {
+            radarPastOpen = !radarPastOpen;
+            const list = document.getElementById("radarPastList");
+            if (list) list.hidden = !radarPastOpen;
+            btnPast.setAttribute("aria-expanded", radarPastOpen ? "true" : "false");
+            const n = btnPast.getAttribute("data-past-count") || "";
+            const label = btnPast.querySelector(".radar-past-label");
+            if (label) label.textContent = "지난 마감 " + n + "건 " + (radarPastOpen ? "접기" : "보기");
+            const caret = btnPast.querySelector(".radar-past-caret");
+            if (caret) caret.textContent = radarPastOpen ? "▴" : "▾";
           });
         }
         document.querySelectorAll("[data-del-deadline]").forEach(function (btn) {
@@ -6175,6 +6268,8 @@
         kissScene.playStart = 0;
         // 각자 캐릭터로 돌아가는 순간에도 작은 하트 몇 개가 남아 부드럽게 잇습니다.
         for (let i = 0; i < 4; i++) spawnKissHeart(now + i * 20);
+        // v119: 키스 직후엔 두 사람이 카펫 위에 가깝게 서 있으므로, 근접 카펫 하트가 바로 재발동하지 않게 잠시 잠금니다.
+        CARPET_LOVE.nearUntil = Math.max(CARPET_LOVE.nearUntil, now + 8000);
         kissScene.readyAt = now + KISS.cooldownMinMs + Math.random() * (KISS.cooldownMaxMs - KISS.cooldownMinMs);
         actors.forEach(function (actor) {
           actor.waypoints = [];
@@ -6194,6 +6289,8 @@
         kissScene.playStart = 0;
         kissScene.hearts = [];
         kissScene.readyAt = now + 4000;
+        // v119: 중단 직후에도 카펫 근접 하트가 바로 끼어들지 않게 잠시 잠금니다.
+        CARPET_LOVE.nearUntil = Math.max(CARPET_LOVE.nearUntil, now + 4000);
         actors.forEach(function (actor) {
           actor.waypoints = [];
           actor.heldSince = 0;
@@ -6209,6 +6306,88 @@
       const ctx = canvas.getContext("2d");
       const bubbleCanvas = document.getElementById("bubbleCanvas");
       const bubbleCtx = bubbleCanvas.getContext("2d");
+
+      // === v119: 밤 모드 간접 조명 캔버스 =========================================
+      //  · hudMode === 'night' 일 때만(.hud-night .hud-indirect { opacity: 1 }) 켜지는 screen 블렌딩 레이어.
+      //  · 탕비실 커피바 쪽과 소파 앞 테이블/쿠션 쪽에 createRadialGradient 로 은은한 노란/살구색 불빛을 그립니다.
+      //  · 좌표는 두 개의 기존 광원(책상 스탠드·우하단 등불)과 같은 이미지 px 기준이고,
+      //    getDioramaRect() 로 무대(캔버스 CSS px) 좌표로 옮깁니다.
+      //  · 낮 모드에서는 opacity 0 이라 보이지 않으며(그려 두어도 화면에는 안 나옴), 창밖 달·별빛 원이랑
+      //    겹치지 않게 커피바 후광은 유리창 오른쪽 끝(x 880)보다 오른쪽에서 시작합니다.
+      const hudIndirectCanvas = document.getElementById("hudIndirectCanvas");
+      const hudIndirectCtx = hudIndirectCanvas ? hudIndirectCanvas.getContext("2d") : null;
+      const HUD_INDIRECT_LIGHTS = [
+        // ① 탕비실 커피바 쪽 — 넓은 살구색 후광 + 머그·커피머신 자리의 작은 핵
+        { name: "coffee-bar", cx: 1002, cy: 424, rx: 190, ry: 164, rgb: "255, 197, 122",
+          stops: [[0, 0.29], [0.42, 0.15], [0.76, 0.05], [1, 0]] },
+        { name: "coffee-bar-core", cx: 1042, cy: 404, rx: 86, ry: 72, rgb: "255, 224, 164",
+          stops: [[0, 0.19], [0.5, 0.075], [1, 0]] },
+        // ② 소파 앞 테이블/쿠션 쪽 — 넓은 살구빛 + 쿠션·티 테이블 자리의 작은 핵
+        { name: "sofa-table", cx: 524, cy: 772, rx: 196, ry: 174, rgb: "255, 191, 114",
+          stops: [[0, 0.26], [0.42, 0.135], [0.76, 0.045], [1, 0]] },
+        { name: "sofa-table-core", cx: 556, cy: 750, rx: 92, ry: 78, rgb: "255, 221, 158",
+          stops: [[0, 0.18], [0.5, 0.07], [1, 0]] }
+      ];
+
+      function drawHudIndirectLights() {
+        if (!hudIndirectCanvas || !hudIndirectCtx) return;
+        const w = canvasW, h = canvasH;
+        const rect = getDioramaRect();
+        if (!w || !h || !rect.dw || !rect.dh) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        hudIndirectCanvas.width = Math.round(w * dpr);
+        hudIndirectCanvas.height = Math.round(h * dpr);
+        const g = hudIndirectCtx;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, w, h);
+        const sx = rect.dw / DIORAMA.w, sy = rect.dh / DIORAMA.h;
+        HUD_INDIRECT_LIGHTS.forEach(function (L) {
+          const x = rect.dx + L.cx * sx;
+          const y = rect.dy + L.cy * sy;
+          const rx = L.rx * sx, ry = L.ry * sy;
+          const r = Math.max(rx, ry);
+          g.save();
+          g.translate(x, y);
+          g.scale(rx / r, ry / r);     // 타원형 후광
+          const grad = g.createRadialGradient(0, 0, 0, 0, 0, r);
+          L.stops.forEach(function (st) {
+            grad.addColorStop(st[0], "rgba(" + L.rgb + ", " + st[1] + ")");
+          });
+          g.fillStyle = grad;
+          g.beginPath();
+          g.arc(0, 0, r, 0, Math.PI * 2);
+          g.fill();
+          g.restore();
+        });
+      }
+
+      // 검증용(읽기 전용) 핸들: 간접등 캔버스 상태·광원 목록·화면 중심 좌표
+      window.__officeNav.HUD_INDIRECT_LIGHTS = HUD_INDIRECT_LIGHTS;
+      window.__officeNav.getHudIndirectState = function () {
+        const el = hudIndirectCanvas;
+        const cs = el ? getComputedStyle(el) : null;
+        const rect = getDioramaRect();
+        const sx = rect.dw / DIORAMA.w, sy = rect.dh / DIORAMA.h;
+        const centers = {};
+        HUD_INDIRECT_LIGHTS.forEach(function (L) {
+          if (L.name.indexOf("core") >= 0) return;
+          centers[L.name] = { x: rect.dx + L.cx * sx, y: rect.dy + L.cy * sy, r: Math.max(L.rx * sx, L.ry * sy) };
+        });
+        return {
+          exists: !!el,
+          width: el ? el.width : 0,
+          height: el ? el.height : 0,
+          opacity: cs ? cs.opacity : null,
+          blend: cs ? (cs.mixBlendMode || cs.webkitMixBlendMode) : null,
+          night: document.getElementById("dioramaStage").classList.contains("hud-night"),
+          mode: hudMode,
+          lights: HUD_INDIRECT_LIGHTS.map(function (L) {
+            return { name: L.name, cx: L.cx, cy: L.cy, rx: L.rx, ry: L.ry, rgb: L.rgb };
+          }),
+          centers: centers
+        };
+      };
+
       const pinLayer = document.getElementById("pinLayer");
       const toastEl = document.getElementById("toast");
 
@@ -8357,12 +8536,12 @@
         });
       }
 
-      function drawHeartMark(x, y, s, rot, alpha) {
+      function drawHeartMark(x, y, s, rot, alpha, color) {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(rot);
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = "#f4779b";
+        ctx.fillStyle = color || "#f4779b";
         ctx.beginPath();
         ctx.moveTo(0, s * 0.35);
         ctx.bezierCurveTo(-s, -s * 0.45, -s * 0.45, -s * 1.05, 0, -s * 0.45);
@@ -8799,6 +8978,7 @@
         }
         if (drewChars && drewKiss) kissScene.overlapFrames += 1;
         drawKissHearts(performance.now());   // 키스 그림과 무관한 작은 하트(전환을 부드럽게)
+        drawLoveHearts(performance.now());   // v119: 카펫 클릭·근접 반응의 로즈/골드 하트
 
         drawSpeechBubbles();
       }
@@ -8856,6 +9036,7 @@
           bubbleCanvas.height = Math.round(canvasH * dpr);
           bubbleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
+        drawHudIndirectLights();   // v119: 밤 모드 간접 조명(커피바·소파 테이블/쿠션) — 무대 크기에 맞춰 다시 그림
         layoutPins();
       }
 
@@ -9171,6 +9352,217 @@
       window.__officeNav.getSecretLaptopState = function () { return getSecretVideoState(laptopModal); };
       window.__officeNav.getSecretCoffeeState = function () { return getSecretVideoState(coffeeModal); };
 
+      // === 💕 v119: 중앙 카펫('uspecial & 4everbae') 숨은 이스터에그 ===
+      //  · v118 카펫(=렌더러 work/v118-carpet/render_carpet_v118.py)의 바닥 좌표 그대로:
+      //    긴 변 u축 -29.5°, 짧은 변 v축 +39.5°, 중심 (736.02, 536.67) image px.
+      //    렌더러의 P∈[-90,136]은 이전 기준점(716,548)에서 잰 값이고 새 중심(P=23)에서는 길이 방향 ±113,
+      //    짧은 변 ±54, 모서리 둥글기 R=15 로 대칭입니다 → 그 둥근 사각형 외곽을 24꼭짓점 아이소메트릭
+      //    폴리곤으로 만들어 그 폴리곤 안인지로 정확히 판정합니다(배경 실측: 중심에서 u −112..112, v −53..53).
+      //  · 카펫 위를 누르면(시계·브롬톤·소파 쿠션·노트북·커피잔·캐릭터 클릭이 아닐 때) 카펫에서
+      //    로즈/골드 하트가 부드럽게 피어오르고, 두 캐릭터 머리 위로 달달한 커플 말풍선이 순환해 뜹니다.
+      //  · cursor:pointer 같은 힌트는 두지 않습니다(숨은 이스터에그).
+      //  · 카펫 위에서 두 캐릭터가 가까워지면(쿨다운) 작은 하트만 살짝 떠오릅니다 — 키스 연출(성과물1)과 별개.
+      const CARPET = (function () {
+        const deg = Math.PI / 180;
+        const ux = Math.cos(-29.5 * deg), uy = Math.sin(-29.5 * deg);
+        const vx = Math.cos(39.5 * deg), vy = Math.sin(39.5 * deg);
+        const cx = 736.02, cy = 536.67;
+        const hw = 113, hh = 54, r = 15;       // v118: 길이 226(=136-(-90))·폭 108·모서리 15 ground px
+        const corner = function (u, v) { return [cx + ux * u + vx * v, cy + uy * u + vy * v]; };
+        const poly = [];
+        // 둥근 모서리 네 곳을 따라가는 24꼭짓점(꼭짓점 사이 직선은 카펫 변 그대로)
+        [[hw - r, hh - r, 0], [-(hw - r), hh - r, 90], [-(hw - r), -(hh - r), 180], [hw - r, -(hh - r), 270]]
+          .forEach(function (a) {
+            for (let k = 0; k <= 6; k++) {
+              const ang = (a[2] + 90 * k / 6) * deg;
+              poly.push(corner(a[0] + r * Math.cos(ang), a[1] + r * Math.sin(ang)));
+            }
+          });
+        return {
+          center: { x: cx, y: cy },
+          ux: ux, uy: uy, vx: vx, vy: vy,
+          uMin: -hw, uMax: hw, vMin: -hh, vMax: hh,
+          hw: hw, hh: hh, cornerR: r,
+          rendererP: [-90, 136],   // 렌더러 P_LEFT·P_MAX (중심 P=23 기준 ±113 과 동일)
+          det: ux * vy - uy * vx,
+          poly: poly
+        };
+      })();
+
+      function carpetPointFromUV(u, v) {
+        return [CARPET.center.x + CARPET.ux * u + CARPET.vx * v, CARPET.center.y + CARPET.uy * u + CARPET.vy * v];
+      }
+      function carpetImageToUV(ix, iy) {
+        const dx = ix - CARPET.center.x, dy = iy - CARPET.center.y;
+        return {
+          u: (dx * CARPET.vy - dy * CARPET.vx) / CARPET.det,
+          v: (CARPET.ux * dy - CARPET.uy * dx) / CARPET.det
+        };
+      }
+      function isPointOnCarpetImage(ix, iy) {
+        return pointInPoly(ix, iy, CARPET.poly);
+      }
+      // 화면(캔버스 CSS px) → 이미지 px → 카펫 폴리곤 안인지(다른 이스터에그와 같은 변환, 터치 여유 없이 정확히)
+      function isOverCarpet(px, py) {
+        const r = getDioramaRect();
+        if (!r || !r.dw || !r.dh) return false;
+        const ix = ((px - r.dx) / r.dw) * DIORAMA.w;
+        const iy = ((py - r.dy) / r.dh) * DIORAMA.h;
+        return isPointOnCarpetImage(ix, iy);
+      }
+      function isGridPointOnCarpet(gx, gy) {
+        const p = navGridToPx(gx, gy);
+        return isPointOnCarpetImage(p[0], p[1]);
+      }
+      // 카펫 위의 화면 좌표(이미지 px) → 캐시 CSS px
+      function carpetImageToCanvas(ix, iy) {
+        const r = getDioramaRect();
+        return { x: r.dx + (ix / DIORAMA.w) * r.dw, y: r.dy + (iy / DIORAMA.h) * r.dh };
+      }
+
+      // 달달한 커플 티키타카 — 카펫을 누를 때마다 다음 세트로 순환합니다.
+      //  · 모바일에서도 말풍선 두 줄 안에 들어가도록 짧게 유지합니다.
+      const CARPET_LOVE_SETS = [
+        { uspecial: "여보, 오늘도 사랑해♥", "4everbae": "당연하죠, 내가 더♥" },
+        { uspecial: "내가 더 사랑한다니까?", "4everbae": "아니, 내가 더♥" },
+        { uspecial: "이 카펫 위가 제일 좋아♥", "4everbae": "네 옆이면 어디든 좋아♥" },
+        { uspecial: "손 꼭 잡고 다닐 거야?", "4everbae": "평생 놓을 생각 없어♥" },
+        { uspecial: "우리 몇 년째 사귀는 거야?", "4everbae": "4everbae, 영원히♥" },
+        { uspecial: "고생 많았어, 안아줄게♥", "4everbae": "응, 너한테만 안길래♥" },
+        { uspecial: "오늘도 네 덕분이야♥", "4everbae": "나도 네 덕분이야♥" },
+        { uspecial: "사랑해, 4everbae♥", "4everbae": "나도 사랑해, uspecial♥" }
+      ];
+      const CARPET_LOVE_BUBBLE_MS = 3600;
+      const CARPET_LOVE = {
+        colors: ["#e98da4", "#f2a7b8", "#f7c3cf", "#e9b96e", "#f3cf8a", "#d97790"],
+        clickCount: 0,
+        nearCount: 0,
+        spawned: 0,
+        lastSet: -1,
+        lastText: null,
+        nearUntil: 0,
+        nearCooldownMs: 12000,
+        nearPx: 210,          // 이미지 px — 두 캐릭터가 둘 다 카펫 위에서 이 안으로 마주치면
+        clickLockUntil: 0     // 연속 탭으로 파티클이 폭주하지 않게 아주 짧은 잠금(380ms)
+      };
+      const loveHearts = [];
+
+      function spawnLoveHeart(x, y, opts, now) {
+        const h = {
+          x: x, y: y,
+          vx: (Math.random() - 0.5) * (opts.spread || 22),
+          vy: -(opts.rise || 52) - Math.random() * 34,
+          sway: 4 + Math.random() * 6,
+          size: opts.size * (0.78 + Math.random() * 0.44),
+          life: (opts.life || 1200) + Math.random() * 420,
+          born: now + (opts.delay || 0),
+          phase: Math.random() * Math.PI * 2,
+          alpha: opts.alpha,
+          color: CARPET_LOVE.colors[Math.floor(Math.random() * CARPET_LOVE.colors.length)]
+        };
+        loveHearts.push(h);
+        CARPET_LOVE.spawned += 1;
+        return h;
+      }
+
+      // 카펫 클릭: 카펫 바닥 좌표 안의 무작위 지점에서 하트 16개가 잠시 잠쳐 피어오릅니다.
+      function spawnCarpetLoveBurst(now) {
+        const drawH = getCharacterDrawH();
+        const base = Math.max(7, drawH * 0.115);
+        for (let i = 0; i < 16; i++) {
+          const u = CARPET.uMin + 10 + Math.random() * (CARPET.uMax - CARPET.uMin - 20);
+          const v = CARPET.vMin + 9 + Math.random() * (CARPET.vMax - CARPET.vMin - 18);
+          const ip = carpetPointFromUV(u, v);
+          const cp = carpetImageToCanvas(ip[0], ip[1]);
+          spawnLoveHeart(cp.x, cp.y - 4, {
+            size: base * (0.75 + Math.random() * 0.55),
+            life: 1150 + Math.random() * 450,
+            rise: 52, spread: 22, alpha: 0.78,
+            delay: Math.random() * 420
+          }, now);
+        }
+      }
+
+      // 카펫 위 근접 반응: 두 사람 사이·머리 위로 작은 하트 6개만 살짝.
+      function spawnNearLoveHearts(now) {
+        const drawH = getCharacterDrawH();
+        const a = actors[0], b = actors[1];
+        if (!a || !b) return;
+        const pa = iso(a.gx, a.gy, 0), pb = iso(b.gx, b.gy, 0);
+        for (let i = 0; i < 6; i++) {
+          const t = 0.28 + Math.random() * 0.44;
+          const side = Math.random() < 0.5 ? -1 : 1;
+          spawnLoveHeart(
+            pa.x + (pb.x - pa.x) * t + side * drawH * (0.05 + Math.random() * 0.14),
+            Math.min(pa.y, pb.y) - drawH * (0.72 + Math.random() * 0.3),
+            { size: Math.max(6, drawH * 0.075) * (0.8 + Math.random() * 0.4),
+              life: 1050 + Math.random() * 350, rise: 34, spread: 14, alpha: 0.72,
+              delay: i * 55 + Math.random() * 60 },
+            now
+          );
+        }
+      }
+
+      function triggerCarpetLove() {
+        const now = performance.now();
+        CARPET_LOVE.clickCount += 1;
+        if (now < CARPET_LOVE.clickLockUntil) return CARPET_LOVE.lastText;
+        CARPET_LOVE.clickLockUntil = now + 380;
+        spawnCarpetLoveBurst(now);
+        const idx = (CARPET_LOVE.lastSet + 1) % CARPET_LOVE_SETS.length;   // 순환
+        CARPET_LOVE.lastSet = idx;
+        const set = CARPET_LOVE_SETS[idx];
+        CARPET_LOVE.lastText = set;
+        const until = now + CARPET_LOVE_BUBBLE_MS;
+        if (actors[0]) { actors[0].bubble = set.uspecial; actors[0].bubbleUntil = until; }
+        if (actors[1]) { actors[1].bubble = set["4everbae"]; actors[1].bubbleUntil = until; }
+        return set;
+      }
+
+      // 로즈/골드 하트 그리기 — 키스 하트(drawKissHearts)와 같은 모양, 색·타입은 별도 배열.
+      function drawLoveHearts(now) {
+        if (!loveHearts.length) return;
+        for (let i = loveHearts.length - 1; i >= 0; i--) {
+          if (now - loveHearts[i].born >= loveHearts[i].life) loveHearts.splice(i, 1);
+        }
+        loveHearts.forEach(function (h) {
+          const age = now - h.born;
+          if (age < 0) return;
+          const t = Math.min(1, age / h.life);
+          const a = Math.sin(Math.PI * t) * h.alpha;
+          if (a <= 0.01) return;
+          const x = h.x + h.vx * (age / 1000) + Math.sin(h.phase + t * 4.2) * h.sway;
+          const y = h.y + h.vy * (age / 1000);
+          drawHeartMark(x, y, h.size, Math.sin(h.phase + t * 3) * 0.26, a, h.color);
+        });
+      }
+
+      // 검증용(읽기 전용) 핸들: 카펫 폴리곤·판정·하트·말풍선 상태
+      window.__officeNav.CARPET = CARPET;
+      window.__officeNav.CARPET_POLY = CARPET.poly;
+      window.__officeNav.CARPET_LOVE_SETS = CARPET_LOVE_SETS;
+      window.__officeNav.isOverCarpet = isOverCarpet;
+      window.__officeNav.isPointOnCarpetImage = isPointOnCarpetImage;
+      window.__officeNav.carpetImageToUV = carpetImageToUV;
+      window.__officeNav.getCarpetLove = function () {
+        const now = performance.now();
+        return {
+          clickCount: CARPET_LOVE.clickCount,
+          nearCount: CARPET_LOVE.nearCount,
+          spawned: CARPET_LOVE.spawned,
+          hearts: loveHearts.filter(function (h) { return now >= h.born && now < h.born + h.life; }).length,
+          pending: loveHearts.length,
+          lastSet: CARPET_LOVE.lastSet,
+          lastText: CARPET_LOVE.lastText
+            ? { uspecial: CARPET_LOVE.lastText.uspecial, "4everbae": CARPET_LOVE.lastText["4everbae"] }
+            : null,
+          nearCooldownRemainMs: Math.max(0, Math.round(CARPET_LOVE.nearUntil - now)),
+          nearCooldownMs: CARPET_LOVE.nearCooldownMs,
+          nearPx: CARPET_LOVE.nearPx,
+          colors: CARPET_LOVE.colors.slice()
+        };
+      };
+
       // 클릭이 어느 분기로 처리됐는지(시계·브롬톤·캐릭터·바닥)를 남기는 검증용 기록.
       function noteClick(kind) {
         window.__officeNav.lastClick = { kind: kind, at: performance.now() };
@@ -9304,6 +9696,15 @@
             noteClick("actor");
             return;
           }
+        }
+
+        // 2-7. 💕 중앙 카펫('uspecial & 4everbae') — 숨은 이스터에그.
+        //      카펫 위(시계·브롬톤·비밀 영상·캐릭터가 아닌)를 누르면 로즈/골드 하트가 피어오르고
+        //      두 캐릭터가 달달한 커플 말풍선을 띄웁니다. 바닥 이동 분기로 흐르지 않게 바로 return.
+        if (isOverCarpet(clickX, clickY)) {
+          noteClick("carpet");
+          triggerCarpetLove();
+          return;
         }
 
         const pt = screenToIso(clickX, clickY);
@@ -11186,6 +11587,19 @@
           if (kissScene.phase === "idle" && actors.length === 2 && kissReady(safeNow)) {
             if (navScreenDist(actors[0].gx, actors[0].gy, actors[1].gx, actors[1].gy) < KISS.triggerPx) {
               startKissApproach(safeNow);
+            }
+          }
+
+          // 💕 v119: 카펫 위에서 두 캐릭터가 가까워지면 작은 하트만 살짝 떠오릅니다.
+          //  · 키스 연출(approach/play) 중에는 끼어들지 않고, 쿨다운으로 반복을 줄입니다.
+          //  · 키스가 끝난 직후에는 nearUntil 을 미리 잠가(±함수에서 설정) 바로 재발동하지 않습니다.
+          if (kissScene.phase === "idle" && actors.length === 2 && safeNow >= CARPET_LOVE.nearUntil) {
+            if (isGridPointOnCarpet(actors[0].gx, actors[0].gy) &&
+                isGridPointOnCarpet(actors[1].gx, actors[1].gy) &&
+                navScreenDist(actors[0].gx, actors[0].gy, actors[1].gx, actors[1].gy) < CARPET_LOVE.nearPx) {
+              spawnNearLoveHearts(safeNow);
+              CARPET_LOVE.nearCount += 1;
+              CARPET_LOVE.nearUntil = safeNow + CARPET_LOVE.nearCooldownMs;
             }
           }
 
