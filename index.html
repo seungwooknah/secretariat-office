@@ -5637,11 +5637,58 @@
       const HOLD_MAX_MS = 650;
       const STUCK_MS = 900;
       const WATCHDOG_MS = 2500;
+      // 🚶 v112: 이동 중 진동·깜빡임 방지 기준값
+      //  · MOVE_MARGIN: 이동·되돌리기(snap)·분리 밀어내기가 모두 쓰는 공통 여백(px).
+      //    A* 경로(NAV_MARGIN=12)와 같은 기준에서 0.5px 만 여유를 둡니다 — 경계에서
+      //    "한 발 들어갔다 되돌아오는" 마진 불일치(0.55/0.6 vs 12)를 없앴습니다.
+      //  · FACING_EPS/COOLDOWN: 좌우 반전은 화면 가로 이동이 이만큼 뚜렷할 때만, 한 번 바꾸면 280ms 유지.
+      //  · WALK_GRACE_MS: 목적지가 남은 채 한두 프레임 멈칫해도 걷기 시트를 이어 가는 유예.
+      //  · WALK_IDLE_MIN_MS: idle 로 내려가면 최소 이만큼은 서 있다가 다시 걷기(시트 깜빡임 방지).
+      //  · HOLD_MIN_MS/HOLD_RELEASE_MARGIN: 상대 양보에는 최소 유지 시간과 해제 여유를 둡니다.
+      const MOVE_MARGIN = NAV_MARGIN - 0.5;
+      const FACING_EPS = 0.0015;
+      const FACING_COOLDOWN_MS = 280;
+      const WALK_GRACE_MS = 220;
+      const WALK_IDLE_MIN_MS = 230;
+      const HOLD_MIN_MS = 280;
+      const HOLD_RELEASE_MARGIN = 10;
+      const PUSH_MAX_PER_FRAME = 2.0;   // 분리 밀어내기 최대 속도(px/프레임, 두 사람 합) — 순간이동 방지
+      const PARTNER_SKIP_FROM_START_PX = 45; // 새 목적지 고를 때 출발 직후 이 안의 경로 샘플은 상대 거리 검사에서 건너뜀
 
       function actorWalkablePx(actor, margin) {
-        const m = typeof margin === "number" ? margin : NAV_MARGIN * 0.6;
+        const m = typeof margin === "number" ? margin : MOVE_MARGIN;
         const p = navGridToPx(actor.gx, actor.gy);
         return !navPxBlocked(p[0], p[1], m);
+      }
+
+      // 🚶 v112: 이번 프레임 걸음 후보 — 웨이포인트 경계에 닿아도 남은 보폭으로 다음 웨이포인트를
+      //   같은 프레임에 이어 걷습니다(도착 때 3px 스냅 + 1프레임 idle 로 튀던 것 제거).
+      function planWalkStep(actor, maxStep) {
+        let cx = actor.gx, cy = actor.gy;
+        let budget = maxStep;
+        let nextX = cx, nextY = cy;
+        let consume = 0, spent = 0, guard = 0;
+        const wps = actor.waypoints;
+        while (guard++ < 6 && consume < wps.length) {
+          const wp = wps[consume];
+          if (!wp || typeof wp.gx !== "number" || typeof wp.gy !== "number") { consume++; continue; }
+          const dx = wp.gx - cx, dy = wp.gy - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= budget) {
+            nextX = wp.gx; nextY = wp.gy;
+            cx = wp.gx; cy = wp.gy;
+            spent += dist; budget -= dist;
+            consume++;
+            continue;
+          }
+          if (dist > 1e-9) {
+            nextX = cx + (dx / dist) * budget;
+            nextY = cy + (dy / dist) * budget;
+            spent += budget;
+          }
+          break;
+        }
+        return { nextX: nextX, nextY: nextY, consume: consume, spent: spent };
       }
 
       // 가구·바닥 밖으로 밀려 있으면 가장 가까운 통로로 되돌립니다.
@@ -5660,7 +5707,6 @@
         actor.waypoints = [];
         actor.heldSince = 0;
         actor.stillSince = 0;
-        actor.holdBypassUntil = 0;
         actor.lastMovedAt = now;
         const picked = pickAutonomousRoamTarget(actor, idx);
         actor.waypoints = (picked && picked.path && picked.path.length > 0) ? picked.path : [];
@@ -5669,10 +5715,15 @@
       }
 
       // 경로가 상대 캐릭터의 지금 자리 옆을 스쳐 지나가는지 확인합니다.
+      // 🚶 v112: 이미 상대 가까이(1.12·MIN_SEP 안)에 서 있는데 새 목적지를 고를 때는 출발점 주변
+      //   샘플이 늘 걸려서 모든 후보가 거절되고 '가장 먼 지점' 하나만 남았습니다. 이제 목적지 고르기에서만
+      //   출발 직후 PARTNER_SKIP_FROM_START_PX 안은 건너뛰고 그 뒤 경로가 상대 옆을 지나는지만 봅니다.
       function pathPassesPartner(actor, path, partner) {
         if (!partner || !path || path.length === 0) return false;
         let prevX = actor.gx;
         let prevY = actor.gy;
+        const startX = actor.gx;
+        const startY = actor.gy;
         for (let i = 0; i < path.length; i++) {
           const wp = path[i];
           const steps = Math.max(1, Math.round(Math.hypot(wp.gx - prevX, wp.gy - prevY) / 0.25));
@@ -5680,6 +5731,7 @@
             const t = s / steps;
             const x = prevX + (wp.gx - prevX) * t;
             const y = prevY + (wp.gy - prevY) * t;
+            if (navScreenDist(x, y, startX, startY) < PARTNER_SKIP_FROM_START_PX) continue;
             if (navScreenDist(x, y, partner.gx, partner.gy) < MIN_SEP_PX * 1.12) return true;
           }
           prevX = wp.gx;
@@ -6071,7 +6123,6 @@
           actor.waypoints = [];
           actor.heldSince = 0;
           actor.stillSince = 0;
-          actor.holdBypassUntil = now + 500;
           actor.lastMovedAt = now;
           actor.nextRoamAt = now + 120;
         });
@@ -10862,6 +10913,11 @@
             // 0) 가구·바닥 밖에 있으면 먼저 통로로 되돌립니다.
             snapActorToWalkable(actor);
 
+            // 🚶 v112: idle 로 내려간 직후 아주 짧게(WALK_IDLE_MIN_MS) 서서 다시 걷기 —
+            //   걷기↔정지 신호가 200ms 안에 오가며 시트가 파르르 깜빡이지 않게 합니다.
+            const idleResting = !actor.wasWalking && !!actor.idleSince && actor.waypoints.length > 0 &&
+              (safeNow - actor.idleSince < WALK_IDLE_MIN_MS);
+
             if (actor.waypoints.length > 0) {
               let target = actor.waypoints[0];
               if (!target || typeof target.gx !== "number" || typeof target.gy !== "number") {
@@ -10869,58 +10925,53 @@
                 actor.stillSince = 0;
                 return;
               }
-              let dx = target.gx - actor.gx;
-              let dy = target.gy - actor.gy;
-              let dist = Math.hypot(dx, dy);
-
-              if (dist < 0.06) {
-                actor.gx = target.gx;
-                actor.gy = target.gy;
-                actor.waypoints.shift();
-                actor.stillSince = 0;
-                actor.lastMovedAt = safeNow;
-                if (actor.waypoints.length === 0) {
-                  // 도착 — 1.2~2.2초 쉬었다가 반드시 다음 목적지로 출발합니다.
-                  actor.nextRoamAt = safeNow + REST_MIN_MS + Math.random() * (REST_MAX_MS - REST_MIN_MS);
-                }
-                return;
-              }
 
               const speed = 1.2;
-              const step = Math.min(dist, speed * dt);
-              let nextX = actor.gx + (dx / dist) * step;
-              let nextY = actor.gy + (dy / dist) * step;
+              // 🚶 v112: 웨이포인트 경계를 넘어도 같은 프레임의 남은 보폭으로 이어 걷습니다.
+              //   (전에는 dist<0.06 에서 3px 남짓 스냅하고 그 프레임을 idle 로 튀어 walkMs=0 부터
+              //    다시 시작했습니다 — 웨이포인트마다 보이던 떨림·깜빡임의 원인)
+              let plan = planWalkStep(actor, speed * dt);
+              let nextX = plan.nextX;
+              let nextY = plan.nextY;
+              let consume = plan.consume;
 
               // 상대 캐릭터와의 간격: 상대에게 한 발 더 가까워지는 걸음이고 이미
               // 가까울 때만 잠깐 서서 기다립니다(최대 650ms). 그 뒤에는 새 목적지로 돌아섭니다.
+              // 🚶 v112: 양보에는 히스테리시스 — 시작하면 최소 HOLD_MIN_MS 는 그대로 서 있고,
+              //   상대가 MIN_SEP_PX + HOLD_RELEASE_MARGIN 밖으로 멀어졌을 때만 풉니다.
+              //   그리고 우회(bypass) 뒤에도 양보 검사를 건너뛰지 않습니다 — 예전에 우회 직후 700ms
+              //   동안 양보를 꺼 두었더니, 새 경로가 상대 옆을 지날 때 걸음과 분리 밀어내기가
+              //   150px 경계에서 매 프레임 맞서 제자리 진동(실측 0.7초)을 만들었습니다.
               const partnerForMove = actors[1 - idx] || null;
               let holdForPartner = false;
-              if (partnerForMove && !kissBusy() && safeNow >= (actor.holdBypassUntil || 0)) {
+              if (partnerForMove && !kissBusy()) {
                 const dNow = navScreenDist(actor.gx, actor.gy, partnerForMove.gx, partnerForMove.gy);
                 const dNext = navScreenDist(nextX, nextY, partnerForMove.gx, partnerForMove.gy);
-                holdForPartner = dNext < MIN_SEP_PX && dNext < dNow - 0.2;
-                if (holdForPartner) {
-                  if (!actor.heldSince) actor.heldSince = safeNow;
-                  if (safeNow - actor.heldSince > HOLD_MAX_MS) {
-                    // 막다른 통로에서 서로 비키지 못하는 상태 — 새 목적지로 돌아섭니다.
-                    actor.heldSince = 0;
-                    holdForPartner = false;
-                    actor.holdBypassUntil = safeNow + 700;
-                    const bypass = pickAutonomousRoamTarget(actor, idx);
-                    actor.waypoints = (bypass && bypass.path && bypass.path.length > 0) ? bypass.path : [];
-                    target = actor.waypoints[0];
-                    if (target) {
-                      dx = target.gx - actor.gx;
-                      dy = target.gy - actor.gy;
-                      dist = Math.hypot(dx, dy);
-                      if (dist > 0.0001) {
-                        const step2 = Math.min(dist, speed * dt);
-                        nextX = actor.gx + (dx / dist) * step2;
-                        nextY = actor.gy + (dy / dist) * step2;
-                      }
-                    }
+                if (actor.heldSince) {
+                  holdForPartner = (safeNow - actor.heldSince < HOLD_MIN_MS) ||
+                    dNow < MIN_SEP_PX + HOLD_RELEASE_MARGIN;
+                } else if (dNext < MIN_SEP_PX && dNext < dNow - 0.2) {
+                  holdForPartner = true;
+                  actor.heldSince = safeNow;
+                }
+                if (holdForPartner && safeNow - actor.heldSince > HOLD_MAX_MS) {
+                  // 막다른 통로에서 서로 비키지 못하는 상태 — 새 목적지로 돌아섭니다.
+                  actor.heldSince = 0;
+                  holdForPartner = false;
+                  const bypass = pickAutonomousRoamTarget(actor, idx);
+                  actor.waypoints = (bypass && bypass.path && bypass.path.length > 0) ? bypass.path : [];
+                  plan = planWalkStep(actor, speed * dt);
+                  nextX = plan.nextX;
+                  nextY = plan.nextY;
+                  consume = plan.consume;
+                  // 🚶 v112: 새 경로의 첫 걸음도 상대에게 더 가까워지는 걸음이면(막다른 통로) 바로 다시 서서
+                  //   다음 우회를 기다립니다 — 한 발만 갔다가 멈추는 깜빡임을 만들지 않습니다.
+                  if (navScreenDist(nextX, nextY, partnerForMove.gx, partnerForMove.gy) < MIN_SEP_PX &&
+                      navScreenDist(nextX, nextY, partnerForMove.gx, partnerForMove.gy) < dNow - 0.2) {
+                    holdForPartner = true;
+                    actor.heldSince = safeNow;
                   }
-                } else {
+                } else if (!holdForPartner) {
                   actor.heldSince = 0;
                 }
               } else {
@@ -10929,33 +10980,75 @@
 
               const prevX = actor.gx;
               const prevY = actor.gy;
-              if (!holdForPartner) {
-                if (!isPointBlocked(nextX, nextY, NAV_MARGIN * 0.55)) {
+              let movedWp = 0;
+              if (!holdForPartner && !idleResting) {
+                if (!isPointBlocked(nextX, nextY, MOVE_MARGIN)) {
                   actor.gx = nextX;
                   actor.gy = nextY;
-                } else if (!isPointBlocked(nextX, actor.gy, NAV_MARGIN * 0.55)) {
-                  actor.gx = nextX;
-                } else if (!isPointBlocked(actor.gx, nextY, NAV_MARGIN * 0.55)) {
-                  actor.gy = nextY;
+                  movedWp = consume;
+                } else {
+                  // 경계에 걸리면 첫 웨이포인트 쪽으로 한 축씩만 미끄러집니다(이번 프레임엔 웨이포인트를 소비하지 않음).
+                  const tgt = actor.waypoints[0];
+                  if (tgt && typeof tgt.gx === "number" && typeof tgt.gy === "number") {
+                    const ddx = tgt.gx - actor.gx;
+                    const ddy = tgt.gy - actor.gy;
+                    const dd = Math.hypot(ddx, ddy);
+                    const st = Math.min(dd, speed * dt);
+                    if (dd > 1e-9) {
+                      const sx1 = actor.gx + (ddx / dd) * st;
+                      const sy1 = actor.gy + (ddy / dd) * st;
+                      if (dd <= speed * dt + 1e-9) {
+                        if (!isPointBlocked(tgt.gx, tgt.gy, MOVE_MARGIN)) {
+                          actor.gx = tgt.gx;
+                          actor.gy = tgt.gy;
+                          movedWp = 1;
+                        }
+                      } else if (!isPointBlocked(sx1, actor.gy, MOVE_MARGIN)) {
+                        actor.gx = sx1;
+                      } else if (!isPointBlocked(actor.gx, sy1, MOVE_MARGIN)) {
+                        actor.gy = sy1;
+                      }
+                    }
+                  }
+                }
+              }
+              if (movedWp > 0) {
+                actor.waypoints.splice(0, movedWp);
+                actor.stillSince = 0;
+                actor.lastMovedAt = safeNow;
+                if (actor.waypoints.length === 0) {
+                  // 도착 — 1.2~2.2초 쉬었다가 반드시 다음 목적지로 출발합니다.
+                  actor.nextRoamAt = safeNow + REST_MIN_MS + Math.random() * (REST_MAX_MS - REST_MIN_MS);
                 }
               }
 
               const movedNow = Math.hypot(actor.gx - prevX, actor.gy - prevY);
-              if (movedNow >= 0.0005) {
+              if (movedNow >= 0.0005 || movedWp > 0) {
                 actor.stillSince = 0;
                 actor.lastMovedAt = safeNow;
                 // 🚶 v110: 화면 가로 이동 = (gx-gy) 변화(iso: 화면 x = originX + (gx-gy)·tileW).
                 //   3/4 측면 시트는 '오른쪽을 보고 걷는' 그림이라, 화면 왼쪽(Δx<0)으로 가면 facingLeft=true(좌우 반전),
-                //   오른쪽(Δx>0)으로 가면 false 로 진행 방향을 향해 걷습니다. 위·아래로만 가면(가로 변화≈0)
-                //   직전 좌우를 유지(히스테리시스)해 수직 이동 때 좌우가 불필요하게 뒤집히지 않습니다.
+                //   오른쪽(Δx>0)으로 가면 false 로 진행 방향을 향해 걷습니다.
+                // 🚶 v112: 임계를 0.0004 → FACING_EPS 로 올리고, 한 번 바뀐 좌우는 FACING_COOLDOWN_MS 동안
+                //   유지해 경계 슬라이딩·미세한 방향 변화로 좌우가 파르르 떨리지 않게 합니다.
                 const screenDeltaX = (actor.gx - prevX) - (actor.gy - prevY);
-                if (Math.abs(screenDeltaX) > 0.0004) actor.facingLeft = screenDeltaX < 0;
-                // 🚶 v108: 걷기 시트 재생 시간 — 설 때는 멈추고, 다시 출발하면 0부터(늘 같은 발부터).
+                if (Math.abs(screenDeltaX) > FACING_EPS) {
+                  const wantLeft = screenDeltaX < 0;
+                  if (wantLeft !== actor.facingLeft &&
+                      (safeNow - (actor.facingChangedAt || 0)) >= FACING_COOLDOWN_MS) {
+                    actor.facingLeft = wantLeft;
+                    actor.facingChangedAt = safeNow;
+                  }
+                }
+                // 🚶 v108/v112: 걷기 시트 재생 시간 — 정말 새로 출발할 때만 0부터.
+                //   잠깐 멈칫(양보·경계)했다가 이어 걸을 때는 걷기 프레임을 끊지 않습니다.
                 if (!actor.wasWalking) actor.walkMs = 0;
                 actor.isWalking = true;
                 actor.walkMs = (actor.walkMs || 0) + dt * 1000;
                 actor.walkPhase += dt * 7.5;
-              } else if (!holdForPartner) {
+                actor.lastWalkAt = safeNow;
+                actor.idleSince = 0;
+              } else if (!holdForPartner && !idleResting) {
                 // 양보가 아닌데 한 발도 못 나갔습니다 — 900ms 지나면 새 길로 복귀합니다.
                 if (!actor.stillSince) actor.stillSince = safeNow;
                 if (safeNow - actor.stillSince > STUCK_MS) {
@@ -10978,6 +11071,21 @@
                 }
               }
             }
+
+            // 🚶 v112: 걷기 유예 — 목적지가 남아 있는데 이번 프레임 한두 번 멈칫했을 뿐이면
+            //   (양보 시작·경계) WALK_GRACE_MS 안에는 걷기 시트를 이어 갑니다. 유예가 끝나
+            //   idle 로 내려가면 idleSince 를 적어 두어, 다시 걸을 때 최소 WALK_IDLE_MIN_MS 를 지키게 합니다.
+            //   (유예는 걷던 상태가 이어질 때만 — 이미 idle 로 내려간 뒤에는 다시 켜지 않습니다)
+            if (!actor.isWalking && actor.wasWalking) {
+              const sinceWalk = safeNow - (actor.lastWalkAt || -1e9);
+              if (actor.waypoints.length > 0 && sinceWalk <= WALK_GRACE_MS) {
+                actor.isWalking = true;
+                actor.walkMs = (actor.walkMs || 0) + dt * 1000;
+                actor.walkPhase += dt * 7.5;
+              } else {
+                actor.idleSince = safeNow;
+              }
+            }
           });
 
           // 두 캐릭터가 서로 붙지 않도록 화면 픽셀 기준으로 밀어낸다.
@@ -10990,6 +11098,10 @@
             const sepD = Math.hypot(sx, sy);
             if (sepD > 0.0001 && sepD < MIN_SEP_PX) {
               const need = MIN_SEP_PX - sepD;
+              // 🚶 v112: 분리 밀어내기는 한 프레임에 두 사람 합쳐 PUSH_MAX_PER_FRAME(px) 씩만 —
+              //   키스로 가까워진 두 사람 중 한쪽이 가구에 막혀 있다가 풀리는 순간 다른 한쪽이
+              //   50px 넘게 튀어나가던 순간이동(실측 51px)을 없앱니다.
+              const pushAmt = Math.min(need, PUSH_MAX_PER_FRAME);
               const ux = sx / sepD;
               const uy = sy / sepD;
               const shift = function (actor, screenPx) {
@@ -10997,16 +11109,16 @@
                 const gy = (uy / TILE_H_PX - ux / TILE_W_PX) * 0.5 * screenPx;
                 const nx = actor.gx + gx;
                 const ny = actor.gy + gy;
-                if (isPointBlocked(nx, ny)) return 0;
+                if (isPointBlocked(nx, ny, MOVE_MARGIN)) return 0;
                 actor.gx = nx;
                 actor.gy = ny;
                 return screenPx;
               };
-              const moved0 = shift(a0, -need * 0.5);
-              const moved1 = shift(a1, need * 0.5);
-              let rest = need - (Math.abs(moved0) + Math.abs(moved1));
+              const moved0 = shift(a0, -pushAmt * 0.5);
+              const moved1 = shift(a1, pushAmt * 0.5);
+              let rest = pushAmt - (Math.abs(moved0) + Math.abs(moved1));
               if (rest > 0.5) {
-                let extra = shift(a0, -rest);
+                const extra = shift(a0, -rest);
                 rest -= Math.abs(extra);
                 if (rest > 0.5) shift(a1, rest);
               }
