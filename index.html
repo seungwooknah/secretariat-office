@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261217i" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261218a" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>uspecial &amp; 4everbae 합동 비서실</title>
@@ -4268,7 +4268,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261217i",
+        src: "./diorama-bg.png?v=20261218a",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
@@ -4329,12 +4329,22 @@
         autumn: "./window-autumn.png?v=20261205c",
         winter: "./window-winter.png?v=20261205c"
       };
-      // 창틀 안쪽 유리 2개를 모두 덮는 '창문 통합 캔버스' (디오라마 이미지 픽셀 좌표)
-      const WINDOW_CANVAS = { x: 518, y: 84, w: 348, h: 174 };
-      // 유리창 실제 영역(눈송이 클리핑용) — diorama-bg.png 창틀 안쪽 실측 좌표
+      // 창틀 안쪽 유리 8칸을 모두 덮는 '창문 통합 캔버스' (디오라마 이미지 픽셀 좌표, 2:1)
+      //  · v113: 유리 8칸 실제 경계(좌 527~670 × 99~264 / 우 726~861 × 105~275)를 빈틈없이
+      //    덮도록 [518,84,348,174] → [514,95,366,183] 으로 넓혔습니다(오른쪽 창 아래 모서리까지).
+      const WINDOW_CANVAS = { x: 514, y: 95, w: 366, h: 183 };
+      // 유리창 실제 영역(클리핑·별·눈·빗방울 배치용) — v113: diorama-bg.png 의 유리 8칸 알파 마스크를
+      //  실측한 사각(사다리꼴) 4변 그대로, 디오라마가 위에서 덮어주므로 경계보다 1px 바깥까지 여유를 둬
+      //  창틀 안쪽 경계가 부드러운 안티앨리어싱 알파로 떨어지게 합니다.
       const WINDOW_GLASS_POLYS = [
-        [[527, 141], [640, 102], [651, 110], [660, 214], [536, 254], [530, 240]],
-        [[737, 122], [848, 150], [856, 158], [850, 252], [738, 214], [735, 219]]
+        [[526.2, 157.3], [596.5, 128.3], [596.5, 174.7], [527.4, 199.6]],   // 왼쪽 창 · 왼위
+        [[603.0, 125.6], [671.5, 97.3], [670.8, 148.0], [603.0, 172.4]],    // 왼쪽 창 · 오른위
+        [[527.7, 209.4], [596.5, 184.6], [596.5, 236.7], [529.3, 265.4]],   // 왼쪽 창 · 왼아래
+        [[603.0, 182.3], [670.7, 157.9], [670.0, 205.4], [603.0, 233.9]],   // 왼쪽 창 · 오른아래
+        [[726.6, 103.9], [789.0, 132.9], [789.0, 176.1], [726.2, 142.5]],   // 오른쪽 창 · 왼위
+        [[794.5, 135.4], [857.7, 164.8], [859.4, 213.9], [794.5, 179.1]],   // 오른쪽 창 · 오른위
+        [[726.1, 150.3], [789.0, 182.5], [789.0, 236.7], [725.4, 202.2]],   // 오른쪽 창 · 왼아래
+        [[794.5, 185.3], [859.6, 218.7], [861.7, 276.2], [794.5, 239.7]]    // 오른쪽 창 · 오른아래
       ];
 
       function getSeason(date) {
@@ -4468,8 +4478,9 @@
         return { x: 590, y: 170 };
       }
 
-      // 달 — 오른쪽 창 위쪽 유리(실측 판 (800~856, 138~202) 안쪽)에 초승달로 띄웁니다.
-      const WINDOW_MOON = { x: 827, y: 160, r: 11.5 };
+      // 달 — 오른쪽 창 오른위 유리 한가운데(실측 판 (795.5~858.4, 137~212.2) 중심 826.5,173.3)에
+      //  초승달로 띄웁니다(v113: 창살·창틀에 걸치지 않도록 판 중심으로 옮기고 r 11.5 → 10.5).
+      const WINDOW_MOON = { x: 826.5, y: 173, r: 10.5 };
 
       // 반짝이는 별 — 유리창 안쪽에만 46개
       const WINDOW_STARS = [];
@@ -4554,6 +4565,8 @@
       }
 
       let windowSceneLastT = 0;
+      // v113: 초승달 조각을 오려낼 오프스크린 캔버스(달 지름이 바뀔 때만 크기 갱신)
+      let windowMoonCrescent = null;
 
       function windowBaseFilter(weather, night, season) {
         if (night) {
@@ -4686,27 +4699,49 @@
           ctx.fill();
         });
 
-        // 달 후광
+        // 달 — v113: 배경 원/테두리 없이 순수한 초승달 조각만 그리고, 주위에는 경계가 느껴지지
+        //  않도록 매우 부드러운 방사형 달빛 글로우만 은은하게 깝니다.
         const mp = windowToCanvas(winRect, WINDOW_MOON.x, WINDOW_MOON.y);
-        const halo = ctx.createRadialGradient(mp.x, mp.y, 0, mp.x, mp.y, 56 * k);
-        halo.addColorStop(0, "rgba(255, 241, 186, " + (0.62 * moonVis).toFixed(3) + ")");
-        halo.addColorStop(0.32, "rgba(198, 212, 255, " + (0.24 * moonVis).toFixed(3) + ")");
-        halo.addColorStop(1, "rgba(180, 200, 255, 0)");
+        const mr = Math.max(6, WINDOW_MOON.r * k);
+        const halo = ctx.createRadialGradient(mp.x, mp.y, mr * 0.15, mp.x, mp.y, 46 * k);
+        halo.addColorStop(0, "rgba(255, 243, 198, " + (0.42 * moonVis).toFixed(3) + ")");
+        halo.addColorStop(0.34, "rgba(255, 236, 178, " + (0.20 * moonVis).toFixed(3) + ")");
+        halo.addColorStop(0.68, "rgba(206, 220, 255, " + (0.08 * moonVis).toFixed(3) + ")");
+        halo.addColorStop(1, "rgba(190, 210, 255, 0)");
         ctx.fillStyle = halo;
         ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
 
-        // 초승달 (바깥 원 − 비켜난 안쪽 원, evenodd)
-        const mr = Math.max(6, WINDOW_MOON.r * k);
+        // 초승달 조각 — 오프스크린에 빛나는 원판을 채운 뒤 비켜난 원을 destination-out 으로
+        //  오려내, 뒤에 회색 원/경계선이 남지 않는 순수 초승달만 남깁니다.
+        const moonDpr = Math.min(2, window.devicePixelRatio || 1);
+        const moonPad = 2;
+        const moonSide = Math.ceil((mr + moonPad) * 2 * moonDpr);
+        if (!windowMoonCrescent) windowMoonCrescent = document.createElement("canvas");
+        if (windowMoonCrescent.width !== moonSide) {
+          windowMoonCrescent.width = moonSide;
+          windowMoonCrescent.height = moonSide;
+        }
+        const mctx = windowMoonCrescent.getContext("2d");
+        mctx.setTransform(1, 0, 0, 1, 0, 0);
+        mctx.clearRect(0, 0, moonSide, moonSide);
+        mctx.setTransform(moonDpr, 0, 0, moonDpr, 0, 0);
+        const mcx = mr + moonPad, mcy = mr + moonPad;
+        const mg = mctx.createRadialGradient(mcx - mr * 0.30, mcy + mr * 0.26, mr * 0.05, mcx, mcy, mr * 1.06);
+        mg.addColorStop(0, "#fffef6");
+        mg.addColorStop(0.55, "#fff6cf");
+        mg.addColorStop(1, "#ffe7a0");
+        mctx.fillStyle = mg;
+        mctx.beginPath();
+        mctx.arc(mcx, mcy, mr, 0, Math.PI * 2);
+        mctx.fill();
+        mctx.globalCompositeOperation = "destination-out";
+        mctx.beginPath();
+        mctx.arc(mcx + mr * 0.42, mcy - mr * 0.22, mr * 0.86, 0, Math.PI * 2);
+        mctx.fill();
+        mctx.globalCompositeOperation = "source-over";
         ctx.save();
         ctx.globalAlpha = moonVis;
-        ctx.beginPath();
-        ctx.arc(mp.x, mp.y, mr, 0, Math.PI * 2, false);
-        ctx.arc(mp.x + mr * 0.44, mp.y - mr * 0.20, mr * 0.88, 0, Math.PI * 2, true);
-        const mg = ctx.createRadialGradient(mp.x - mr * 0.25, mp.y + mr * 0.18, 0, mp.x, mp.y, mr * 1.15);
-        mg.addColorStop(0, "#fffdf2");
-        mg.addColorStop(1, "#ffe9a4");
-        ctx.fillStyle = mg;
-        ctx.fill("evenodd");
+        ctx.drawImage(windowMoonCrescent, mp.x - (mr + moonPad), mp.y - (mr + moonPad), (mr + moonPad) * 2, (mr + moonPad) * 2);
         ctx.restore();
       }
 
