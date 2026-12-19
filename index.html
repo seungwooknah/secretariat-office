@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v132 (2026-12-19) — 문구·배지 위치·미니 음악 버튼: ① 국기 이모지(리전 인디케이터)를 리눅스·일부 폰트에서 'KOR/ENG'로 깨져 보이던 것 → 모두 📍로 교체(실시간 날씨 칩 서울·제주·해외 현지, 출장 모드, 생활영어 국기→📖·일본어 국기→🗣️, flagFromCountryCode 도 📍), Keep 기본 샘플·메모의 잔여 '합동 비서실' 제거('비서실 …', '오전 브리핑 …'), Gemini 입력창 placeholder 를 '✨ Gemini에게 무엇이든 물어보세요'로 줄여 390px 잘림 제거 ② 구역 배지 안쪽 이동 — ZONES.hq.pinPos {0.141006,0.55463}→{0.19,0.575}(테이블 아래 왼쪽 마루), ZONES.keep.pinPos {0.12957,0.27523}→{0.156,0.27}(책장 왼쪽 벽면 안쪽) ③ 우하단 상태바 왼쪽 미니 🎵 버튼(#hudMusic, .hud-br-group) — LP플레이어와 같은 toggleLpMusic() 공유, 재생 중 🎶·따뜻한 포인트 컬러, 390/320px 컴팩트 -->
 <!-- build: 2026-12-17 v107 — 🌤️ 상단 위젯 개편: ↖️ 좌상단은 서울·제주 두 줄 날씨(오늘 현재 기온 + 내일 아이콘과 최저/최고, Open-Meteo daily=weather_code,temperature_2m_max,temperature_2m_min 실데이터)로, ↗️ 우상단은 1줄 📅 오늘 일정 · ✉️ 안 읽은 메일 · ✓ 남은 할일 + 2줄 ⏳ 최우선 D-Day로 바꿈. 각 숫자는 그 구역(일정/Gmail/할일)으로 바로 가는 작은 버튼이고 D-Day 줄은 회의실(마감 레이더), 좌상단 날씨는 탭하면 회의실. 탕비실 휴식 타이머는 v106과 똑같이 ☕ MM:SS 휴식 카운트다운 한 줄로 전환되고 탭하면 탕비실(끄면 2줄 복귀). ↙️ 걸음수·↘️ 낮밤 무드등은 그대로. 320/390/402/430/1440px에서 구역 배지·가구와 겹침 0 / v106 — 🔖 네 모서리 HUD 4종 정식 반영: ↖️ 실시간 날씨+마감 레이더 최우선 D-Day(☀️ 5°C · D-6 DRC), ↗️ 안 읽은 메일·남은 할일(탕비실 휴식 중엔 ☕ MM:SS 휴식), ↙️ 오늘 걸음수(👟 6,092 보), ↘️ 낮/밤 무드등 토글+동기화 상태(🌙 밤 · 🟢 Live). 낮밤은 기기 로컬 08:00~19:59 낮 / 20:00~07:59 밤으로 자동 전환(15초마다 경계 확인)하며 수동 탭 전환은 localStorage { mode, setAt, nextBoundary } 로 새로고침에도 유지, 다음 08:00/20:00 경계에서 자동 모드로 복귀. 반투명 유리 칩은 무대 모서리 2.2%(아래 2.6%)에 붙고 배지(z5)·말풍선(z7) 사이 z6 — 320/390/402/430/1440px 에서 구역 배지·가구·이스터에그와 겹침 0. 배경 diorama-bg.png·좌표·다른 기능은 그대로 / v105 — ☕ 탕비실 배지를 방 안쪽으로: 배지 중심 이미지 (1120, 205) → (1005, 219)(nx .766006 / ny .182652), 왼쪽 115px·아래 14px. 오른쪽 위 벽의 바깥 여백(베이지)에 떠 보이던 라벨을 벽 안쪽(선반 화분 위 벽면)으로 당김. 휴대폰 390px 배지 사각형 (908~1102, 186~252)로 오른쪽 끝이 벽 오른쪽 모서리(≈1186) 안쪽, 커피잔 이스터에그 판정(둘레 7 CSS px 여유)까지 28.7 CSS px(320px 20.2 / 데스크톱 93)로 간섭 없음. 이미지·다른 구역은 그대로, 배경 ?v=20261217i 그대로 / v103 — 🎨 시안 C(피치·버터·세이지·연보라·로즈 파스텔) 최종 다듬기·배포: Keep 책꽂이(서류 뭉치·파일박스·바인더)와 Gmail 우편수발함(칸 속 봉투·서류 뭉치·캐비닛 위 흰 서류 3묶음)을 시안 C 배색으로. 초안의 번짐 제거 — ① 우편함 칸 마스크를 종이 색분류(저채도·저황색·고명도)와 실측 칸 격자(기울기 0.63)로 다시 잡아 칸 안 목재·선반 턱에 색이 번지지 않고 봉투·서류에만 들어가게 보정, ② 캐비닛 상판 앞쪽·트레이 왼쪽에 번진 파스텔 제거(원목 원색), ③ 골판지 상자·트레이는 손대지 않음(원색 유지), 흰 서류 뭉치는 엄격한 흰 종이 마스크로만 물들임. 책꽂이·우편수발함 두 구역 밖 픽셀은 v102 와 0px 차이(브롬톤·장미·화분 그대로), 유리창 알파(0) 보존을 위해 RGBA 무손실 PNG(1312×1199)로 저장. 배경 ?v=20261217h / v102 — 🪴 소파 오른쪽·하늘색 빈백 뒤 중앙 마루에 홀로 서 있던 크림 꽃 화분을 소파 오른팔걸이 옆(러그 오른쪽 가장자리)으로 당김: 중심 x 721→650·접지 y 788→772(−71px·−16px), 크기·색은 그대로. 옛 자리(잎+화분+접지 그림자, 681~763×653~813)는 넓게 뚫어 조화함수(라플라시안) 채움+미세 그레인으로 빈 마루 복원(러그 가장자리·마루 결 보존), 화분은 잎=plate 차이·몸통=실루엣 폴리곤으로 뜯어(1px 침식 매트·테두리 색 번짐 제거) 접지 그림자를 새로 그려 안착. 장애물 상자 plant-rug [688,681,753,795]→[617,665,682,779], 화분이 옴에 따라 회의실 4everbae 대기 지점(px 609,706)·로밍5(px 670,768)를 옆 마루로 재배치. 수정 영역(585,615)-(782,820) 밖 픽셀·팔레트 인덱스(투명 255 포함)는 그대로, 배경 ?v=20261217g / v101 — 🌹 왼쪽 상단(Keep 책장 앞) 빨간 장미 화분의 꽃다발을 아담하게 다듬음: 꽃다발을 v22 AI 클레이 자산에서 다시 뽑아 높이 86→64px(−26%)·폭 93→71px(−24%)로 25~30% 줄이고 (면적 −45%), 채도 배율 0.78→0.54·감마 0.92·게인 1.02로 붉은색을 한 단계 눅여 주변 파스텔 톤과 맞춤. 화분 크기·자리(중심 x188.5, 접지 y445)는 그대로. 덤불이 가리던 벽은 조화함수(라플라시안) 채움+미세 그레인, 화분 왼쪽 선반 옆면은 위쪽 세로 결을 거울 반복해 복원, 화분 어귀(림 안쪽·흙)는 v22 pre17 원판을 톤 맞춰 되돌리고 흙을 새로 그려 옛 잎 잔상 제거. 장미 영역(136,344)-(244,458) 밖 픽셀·팔레트 인덱스(투명 255 포함)는 그대로, 배경 ?v=20261217f -->
 <!-- v116 (2026-12-18) — 중앙 마루 카펫 반영: 시안 B(더스티 블루) + 로즈 레드(#B26A65) POLARIS 직조 인레이, 중심 694→716(+22px 오른쪽, 우편수발함·카운터·우편함 러그·화분과 비겹침), 배경 diorama-bg.png ?v=20261218c -->
 <!-- v117 (2026-12-18) — 카펫 글자 교체: POLARIS → 2줄 'uspecial' / '& 4everbae' (로즈 레드 #B26A65·직조 질감 유지·중앙 정렬) + 카펫을 +u(책상 방 입구 쪽)로 연장(왼쪽 끝·짧은 변 폭 유지, P −84→+130, 새 정중앙에 글자, 우편수발함·서류와 여유), v115 원본 위에 재합성(짧은 카펫 잔재 0), 배경 diorama-bg.png ?v=20261218e -->
@@ -1569,6 +1570,56 @@
                   0 1px 0 rgba(255, 255, 255, 0.8) inset;
     }
 
+    /* ===== v132: 우하단 상태바(☀️ 낮 | ● 연결 전) 왼쪽 미니 🎵 배경 음악 토글 =====
+       · 무드등 칩과 같은 유리 알약 계열이지만 아주 작은 원형 버튼입니다(.hud-chip 아님 — HUD 4칩 계약 유지).
+       · LP플레이어 클릭과 같은 toggleLpMusic() 을 공유하고, 재생 중에는 따뜻한 포인트 컬러로 활성 표시합니다. */
+    .hud-br-group {
+      position: absolute;
+      bottom: 2.6%;
+      right: 2.2%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .hud-br-group > * { pointer-events: auto; }
+    .hud-br-group .hud-chip { position: relative; bottom: auto; right: auto; max-width: none; flex: 0 0 auto; }
+    .hud-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      margin: 0;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1;
+      color: #8a5a2b;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      user-select: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.60), rgba(255, 245, 230, 0.42));
+      -webkit-backdrop-filter: blur(8px) saturate(140%);
+      backdrop-filter: blur(8px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 3px 10px rgba(96, 62, 26, 0.16), 0 0 0 1px rgba(198, 162, 112, 0.14),
+                  0 1px 0 rgba(255, 255, 255, 0.8) inset;
+      transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease, color 0.18s ease;
+    }
+    .hud-mini:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 247, 234, 0.58)); }
+    .hud-mini:active { transform: scale(0.94); }
+    .hud-mini:focus-visible { outline: 2px solid #b4552f; outline-offset: 2px; }
+    .hud-mini.is-on {
+      color: #b4552f;
+      background: linear-gradient(180deg, rgba(255, 244, 220, 0.94), rgba(255, 214, 160, 0.80));
+      border-color: rgba(255, 228, 186, 0.98);
+      box-shadow: 0 4px 14px rgba(214, 138, 45, 0.42), 0 0 0 1px rgba(255, 214, 160, 0.60),
+                  0 1px 0 rgba(255, 255, 255, 0.8) inset;
+    }
+
     @media (max-width: 520px) {
       .hud-chip { font-size: 9.5px; padding: 4px 7px; gap: 2px; letter-spacing: -0.3px; }
       .hud-chip .hud-ico { font-size: 10px; }
@@ -1578,6 +1629,8 @@
       .hud-chip .hud-cur { font-size: 10.5px; }
       .hud-chip .hud-tmr-lbl { font-size: 8px; }
       .hud-chip .hud-tmr { font-size: 9px; }
+      .hud-br-group { gap: 4px; }
+      .hud-mini { width: 20px; height: 20px; font-size: 10.5px; }
     }
     /* 320px 폭 — 탕비실 배지(y≈42) 위로 2줄 카드가 확실히 들어가도록 한 단계 더 줄입니다. */
     @media (max-width: 360px) {
@@ -1588,6 +1641,7 @@
       .hud-chip .hud-cur { font-size: 9.5px; }
       .hud-chip .hud-tmr-lbl { font-size: 7.5px; }
       .hud-chip .hud-tmr { font-size: 8.5px; }
+      .hud-mini { width: 18px; height: 18px; font-size: 9.5px; }
     }
 
     /* ===== v106: 밤 무드 (08:00~19:59 낮 / 20:00~07:59 밤) =====
@@ -1652,7 +1706,7 @@
     </nav>
 
     <div class="main-grid">
-      <!-- 좌측 2.5D 아이소메트릭 합동 비서실 -->
+      <!-- 좌측 2.5D 아이소메트릭 비서실 -->
       <section class="diorama-card">
         <div class="diorama-stage" id="dioramaStage">
           <div class="break-banner" id="breakBanner">
@@ -1686,9 +1740,13 @@
             <button type="button" class="hud-chip hud-bl" id="hudSteps" data-hud="steps" aria-label="오늘 걸음수">
               <span class="hud-ico">👟</span><span>--</span><span class="hud-unit">보</span>
             </button>
-            <button type="button" class="hud-chip hud-br" id="hudMood" data-hud="mood" aria-label="낮 밤 무드등 전환" aria-pressed="false">
-              <span class="hud-ico">☀️</span><span>낮</span><span class="hud-div"></span><span class="hud-live is-off"></span><span>–</span>
-            </button>
+            <div class="hud-br-group" id="hudBrGroup">
+              <!-- v132: 미니 🎵 음악 토글 — LP플레이어 클릭과 같은 toggleLpMusic() 상태를 공유합니다. -->
+              <button type="button" class="hud-mini" id="hudMusic" aria-label="배경 음악 재생" aria-pressed="false" title="배경 음악 재생 — 누르면 LP플레이어가 켜집니다">🎵</button>
+              <button type="button" class="hud-chip" id="hudMood" data-hud="mood" aria-label="낮 밤 무드등 전환" aria-pressed="false">
+                <span class="hud-ico">☀️</span><span>낮</span><span class="hud-div"></span><span class="hud-live is-off"></span><span>–</span>
+              </button>
+            </div>
           </div>
           <canvas class="bubble-canvas" id="bubbleCanvas" aria-hidden="true"></canvas>
           <div class="clock-tip" id="clockTip" hidden></div>
@@ -1699,7 +1757,7 @@
             type="text"
             class="text-input"
             id="aiQuestionInput"
-            placeholder="✨ Gemini에게 무엇이든 물어보세요 (5줄 이내 핵심 요약)..."
+            placeholder="✨ Gemini에게 무엇이든 물어보세요"
             autocomplete="off"
             enterkeyhint="send"
             maxlength="500"
@@ -1737,10 +1795,10 @@
             </div>
           </div>
 
-          <div style="font-size:13.5px; font-weight:800; color:var(--wood); margin-top:2px;">🇺🇸 민병철 생활영어 <span id="englishPoolNote" class="study-note"></span></div>
+          <div style="font-size:13.5px; font-weight:800; color:var(--wood); margin-top:2px;">📖 민병철 생활영어 <span id="englishPoolNote" class="study-note"></span></div>
           <ul class="todo-list" id="englishList" style="max-height:none; overflow-y:visible;"></ul>
 
-          <div style="font-size:13.5px; font-weight:800; color:var(--wood); margin-top:4px;" id="japaneseSectionTitle">🇯🇵 매일 일본어</div>
+          <div style="font-size:13.5px; font-weight:800; color:var(--wood); margin-top:4px;" id="japaneseSectionTitle">🗣️ 매일 일본어</div>
           <ul class="todo-list" id="japaneseList" style="max-height:none; overflow-y:visible;"></ul>
 
           <div class="status-footer" style="flex-wrap:wrap; gap:6px;">
@@ -2546,9 +2604,13 @@
             '<path d="M99.9 46.9c0-7.3 5.9-13.2 13.2-13.2 7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H99.9V46.9zm-6.6 0c0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V13.8C66.9 6.5 72.8.6 80.1.6c7.3 0 13.2 5.9 13.2 13.2v33.1z" fill="#2EB67D"/>' +
             '<path d="M80.1 99.8c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V99.8h13.2zm0-6.6c-7.3 0-13.2-5.9-13.2-13.2 0-7.3 5.9-13.2 13.2-13.2h33.1c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H80.1z" fill="#ECB22E"/>' +
             '</svg>',
-          // 2026-12-14 (v95): 디오라마를 확대하면서 배지가 무대 왼쪽 끝에 너무 붙어(320px에서 2px)
-          //   이미지 x 175 → 185(1.1% 오른쪽)로만 살짝 옮겼습니다. 가구·다른 배지와는 그대로 겹치지 않습니다.
-          pinPos: { nx: 0.141006, ny: 0.55463 },
+          // 2026-12-19 (v132): 승욱님 — 배지가 왼쪽 바닥 외곽 테두리 밖에 걸쳐 있어 회의실 테이블·의자 왼쪽 아래
+          //   안쪽 마루로 들였습니다. pinPos {0.141006, 0.55463}(중심 이미지 185, 665) → {0.19, 0.575}(249, 689).
+          //   · 데스크톱 1440px: 배지 (201,674)-(298,705) — 회의실 테이블 상자(y≤652) 아래·왼쪽 의자 밑 여백,
+          //     노란 프리지아 화분(x 262~332, y 772~898) 위로 떨어져 겹침 0.
+          //   · 모바일 390px: 배지 (157,661)-(342,718) — 왼쪽 마루 테두리 안쪽(바깥 여백 없음), 의자·소파·화분과 겹침 0.
+          //   · HUD 칩(걸음수·무드등)과 겹침 0 (hud_widgets 320/390/402/430/1440 통과).
+          pinPos: { nx: 0.19, ny: 0.575 },
           spots: {
             uspecial: { gx: -6.452, gy: -0.763 },
             "4everbae": { gx: -6.016, gy: -4.913 }
@@ -2605,7 +2667,13 @@
           desc: "벽시계 아래 서류함과 꽃 화분이 어우러진 원목 책장 앞 메모 보관 공간입니다.",
           url: "https://keep.google.com/",
           linkLabel: "Google Keep 열기 ↗",
-          pinPos: { nx: 0.12957, ny: 0.27523 },
+          // 2026-12-19 (v132): 승욱님 — 배지가 왼쪽 벽 바깥 베이지 여백까지 걸쳐 있어 왼쪽 책장 바로 왼쪽 벽면 안쪽으로
+          //   들였습니다. pinPos {0.12957, 0.27523}(중심 이미지 170, 330) → {0.156, 0.27}(205, 324).
+          //   · 데스크톱 1440px: 배지 (162,308)-(248,339) — 바깥 베이지 여백 밖, 왼쪽 책장 왼쪽 모서리에 닿지 않는 벽면,
+          //     아래 로즈 화분(꽃 y≈385~) 위를 비웁니다.
+          //   · 모바일 390px: 배지 (124,295)-(285,352) — 왼쪽 벽 테두리 안쪽으로 들어옴(바깥 여백 없음), 책장 왼쪽 칸 위에
+          //     라벨처럼 얹히고 위 날씨 HUD·오른쪽 할일 배지와 겹침 0.
+          pinPos: { nx: 0.156, ny: 0.27 },
           spots: {
             uspecial: { gx: -11.372, gy: -3.7 },
             "4everbae": { gx: -13.484, gy: -6.326 }
@@ -2678,7 +2746,7 @@
           "Google Tasks 연동 대기 중 · 진행 중인 할 일 항목이 표시됩니다."
         ],
         keepItems: [
-          "합동 비서실 핵심 아이디어 및 브리핑 노트 정리",
+          "비서실 핵심 아이디어 및 브리핑 노트 정리",
           "생활영어 & 일본어 일일 학습 루틴 유지"
         ],
         // 💚 오늘의 건강(걸음수·운동·수면) — Apps Script `all` 응답의 health 로 채워진다.
@@ -2689,7 +2757,7 @@
         ],
         zones: {
           hq: {
-            todos: [{ id: "t1", text: "오전 합동 브리핑 및 핵심 현안 점검", done: false }],
+            todos: [{ id: "t1", text: "오전 브리핑 및 핵심 현안 점검", done: false }],
             memo: "polaris와 4everbae의 비서실 가동 중."
           },
           gmail: {
@@ -6960,161 +7028,162 @@
       // === 2. Open-Meteo 실시간 날씨 & D-Day 계산 ===
       // 서울·제주는 고정, 세 번째 칸은 기기(브라우저) 시간대를 따라 해외 출장지 현지 날씨를 자동 표시한다.
       const WEATHER_CITIES = [
-        { key: "seoul", label: "서울", flag: "🇰🇷", latitude: 37.5665, longitude: 126.9780 },
-        { key: "jeju", label: "제주", flag: "🇰🇷", latitude: 33.4996, longitude: 126.5312 }
+        { key: "seoul", label: "서울", flag: "📍", latitude: 37.5665, longitude: 126.9780 },
+        { key: "jeju", label: "제주", flag: "📍", latitude: 33.4996, longitude: 126.5312 }
       ];
 
-      // IANA 타임존 → [도시명, 국기, 위도, 경도]. 자주 가는 출장지(동남아·아프리카·중동·중남미)와 세계 주요 도시.
+      // IANA 타임존 → [도시명, 위치 핀, 위도, 경도]. 자주 가는 출장지(동남아·아프리카·중동·중남미)와 세계 주요 도시.
+      // v132: 국기 이모지(리전 인디케이터)는 일부 폰트에서 글자로 깨져 보여 모두 📍로 바꿨습니다.
       const TIMEZONE_PLACES_RAW = {
-        "Asia/Seoul": ["서울", "🇰🇷", 37.5665, 126.978],
-        "Asia/Tokyo": ["도쿄", "🇯🇵", 35.6762, 139.6503],
-        "Asia/Osaka": ["오사카", "🇯🇵", 34.6937, 135.5023],
-        "Asia/Fukuoka": ["후쿠오카", "🇯🇵", 33.5904, 130.4017],
-        "Asia/Sapporo": ["삿포로", "🇯🇵", 43.0618, 141.3545],
-        "Asia/Shanghai": ["상하이", "🇨🇳", 31.2304, 121.4737],
-        "Asia/Beijing": ["베이징", "🇨🇳", 39.9042, 116.4074],
-        "Asia/Hong_Kong": ["홍콩", "🇭🇰", 22.3193, 114.1694],
-        "Asia/Taipei": ["타이베이", "🇹🇼", 25.033, 121.5654],
-        "Asia/Macau": ["마카오", "🇲🇴", 22.1987, 113.5439],
-        "Asia/Ulaanbaatar": ["울란바토르", "🇲🇳", 47.8864, 106.9057],
-        "Asia/Singapore": ["싱가포르", "🇸🇬", 1.3521, 103.8198],
-        "Asia/Kuala_Lumpur": ["쿠알라룸푸르", "🇲🇾", 3.139, 101.6869],
-        "Asia/Bangkok": ["방콕", "🇹🇭", 13.7563, 100.5018],
-        "Asia/Ho_Chi_Minh": ["호치민", "🇻🇳", 10.8231, 106.6297],
-        "Asia/Hanoi": ["하노이", "🇻🇳", 21.0278, 105.8342],
-        "Asia/Phnom_Penh": ["프놈펜", "🇰🇭", 11.5564, 104.9282],
-        "Asia/Vientiane": ["비엔티안", "🇱🇦", 17.9757, 102.6331],
-        "Asia/Yangon": ["양곤", "🇲🇲", 16.8661, 96.1951],
-        "Asia/Manila": ["마닐라", "🇵🇭", 14.5995, 120.9842],
-        "Asia/Jakarta": ["자카르타", "🇮🇩", -6.2088, 106.8456],
-        "Asia/Makassar": ["마카사르", "🇮🇩", -5.1477, 119.4327],
-        "Asia/Dhaka": ["다카", "🇧🇩", 23.8103, 90.4125],
-        "Asia/Kathmandu": ["카트만두", "🇳🇵", 27.7172, 85.324],
-        "Asia/Colombo": ["콜롬보", "🇱🇰", 6.9271, 79.8612],
-        "Asia/Karachi": ["카라치", "🇵🇰", 24.8607, 67.0011],
-        "Asia/Kolkata": ["뉴델리", "🇮🇳", 28.6139, 77.209],
-        "Asia/Calcutta": ["뉴델리", "🇮🇳", 28.6139, 77.209],
-        "Asia/Dubai": ["두바이", "🇦🇪", 25.2048, 55.2708],
-        "Asia/Muscat": ["무스카트", "🇴🇲", 23.588, 58.3829],
-        "Asia/Riyadh": ["리야드", "🇸🇦", 24.7136, 46.6753],
-        "Asia/Qatar": ["도하", "🇶🇦", 25.2854, 51.531],
-        "Asia/Kuwait": ["쿠웨이트", "🇰🇼", 29.3759, 47.9774],
-        "Asia/Bahrain": ["마나마", "🇧🇭", 26.2285, 50.586],
-        "Asia/Tehran": ["테헤란", "🇮🇷", 35.6892, 51.389],
-        "Asia/Baghdad": ["바그다드", "🇮🇶", 33.3152, 44.3661],
-        "Asia/Beirut": ["베이루트", "🇱🇧", 33.8938, 35.5018],
-        "Asia/Amman": ["암만", "🇯🇴", 31.9454, 35.9284],
-        "Asia/Jerusalem": ["예루살렘", "🇮🇱", 31.7683, 35.2137],
-        "Asia/Damascus": ["다마스쿠스", "🇸🇾", 33.5138, 36.2765],
-        "Asia/Tbilisi": ["트빌리시", "🇬🇪", 41.7151, 44.8271],
-        "Asia/Baku": ["바쿠", "🇦🇿", 40.4093, 49.8671],
-        "Asia/Yerevan": ["예레반", "🇦🇲", 40.1792, 44.4991],
-        "Asia/Almaty": ["알마티", "🇰🇿", 43.222, 76.8512],
-        "Asia/Tashkent": ["타슈켄트", "🇺🇿", 41.2995, 69.2401],
-        "Asia/Bishkek": ["비슈케크", "🇰🇬", 42.8746, 74.5698],
-        "Asia/Dushanbe": ["두샨베", "🇹🇯", 38.5598, 68.787],
-        "Asia/Ashgabat": ["아슈하바트", "🇹🇲", 37.9601, 58.3261],
-        "Asia/Vladivostok": ["블라디보스토크", "🇷🇺", 43.1155, 131.8855],
-        "Asia/Yekaterinburg": ["예카테린부르크", "🇷🇺", 56.8389, 60.6057],
-        "Asia/Novosibirsk": ["노보시비르스크", "🇷🇺", 55.0084, 82.9357],
-        "Asia/Irkutsk": ["이르쿠츠크", "🇷🇺", 52.287, 104.305],
-        "Asia/Krasnoyarsk": ["크라스노야르스크", "🇷🇺", 56.0153, 92.8932],
-        "Asia/Yakutsk": ["야쿠츠크", "🇷🇺", 62.0355, 129.6755],
-        "Europe/Istanbul": ["이스탄불", "🇹🇷", 41.0082, 28.9784],
-        "Europe/London": ["런던", "🇬🇧", 51.5074, -0.1278],
-        "Europe/Paris": ["파리", "🇫🇷", 48.8566, 2.3522],
-        "Europe/Berlin": ["베를린", "🇩🇪", 52.52, 13.405],
-        "Europe/Frankfurt": ["프랑크푸르트", "🇩🇪", 50.1109, 8.6821],
-        "Europe/Rome": ["로마", "🇮🇹", 41.9028, 12.4964],
-        "Europe/Madrid": ["마드리드", "🇪🇸", 40.4168, -3.7038],
-        "Europe/Amsterdam": ["암스테르담", "🇳🇱", 52.3676, 4.9041],
-        "Europe/Brussels": ["브뤼셀", "🇧🇪", 50.8503, 4.3517],
-        "Europe/Zurich": ["취리히", "🇨🇭", 47.3769, 8.5417],
-        "Europe/Vienna": ["빈", "🇦🇹", 48.2082, 16.3738],
-        "Europe/Prague": ["프라하", "🇨🇿", 50.0755, 14.4378],
-        "Europe/Warsaw": ["바르샤바", "🇵🇱", 52.2297, 21.0122],
-        "Europe/Budapest": ["부다페스트", "🇭🇺", 47.4979, 19.0402],
-        "Europe/Stockholm": ["스톡홀름", "🇸🇪", 59.3293, 18.0686],
-        "Europe/Oslo": ["오슬로", "🇳🇴", 59.9139, 10.7522],
-        "Europe/Copenhagen": ["코펜하겐", "🇩🇰", 55.6761, 12.5683],
-        "Europe/Helsinki": ["헬싱키", "🇫🇮", 60.1699, 24.9384],
-        "Europe/Athens": ["아테네", "🇬🇷", 37.9838, 23.7275],
-        "Europe/Lisbon": ["리스본", "🇵🇹", 38.7223, -9.1393],
-        "Europe/Dublin": ["더블린", "🇮🇪", 53.3498, -6.2603],
-        "Europe/Moscow": ["모스크바", "🇷🇺", 55.7558, 37.6173],
-        "Europe/Kiev": ["키이우", "🇺🇦", 50.4501, 30.5234],
-        "Europe/Kyiv": ["키이우", "🇺🇦", 50.4501, 30.5234],
-        "Europe/Bucharest": ["부쿠레슈티", "🇷🇴", 44.4268, 26.1025],
-        "Europe/Sofia": ["소피아", "🇧🇬", 42.6977, 23.3219],
-        "Europe/Belgrade": ["베오그라드", "🇷🇸", 44.7866, 20.4489],
-        "Europe/Zagreb": ["자그레브", "🇭🇷", 45.815, 15.9819],
-        "Europe/Ljubljana": ["류블랴나", "🇸🇮", 46.0569, 14.5058],
-        "Europe/Bratislava": ["브라티슬라바", "🇸🇰", 48.1486, 17.1077],
-        "Europe/Riga": ["리가", "🇱🇻", 56.9496, 24.1052],
-        "Europe/Vilnius": ["빌뉴스", "🇱🇹", 54.6872, 25.2797],
-        "Europe/Tallinn": ["탈린", "🇪🇪", 59.437, 24.7536],
-        "Europe/Reykjavik": ["레이캬비크", "🇮🇸", 64.1466, -21.9426],
-        "Europe/Malta": ["발레타", "🇲🇹", 35.8989, 14.5146],
-        "America/New_York": ["뉴욕", "🇺🇸", 40.7128, -74.006],
-        "America/Chicago": ["시카고", "🇺🇸", 41.8781, -87.6298],
-        "America/Denver": ["덴버", "🇺🇸", 39.7392, -104.9903],
-        "America/Los_Angeles": ["로스앤젤레스", "🇺🇸", 34.0522, -118.2437],
-        "America/Vancouver": ["밴쿠버", "🇨🇦", 49.2827, -123.1207],
-        "America/Toronto": ["토론토", "🇨🇦", 43.6532, -79.3832],
-        "America/Mexico_City": ["멕시코시티", "🇲🇽", 19.4326, -99.1332],
-        "America/Panama": ["파나마시티", "🇵🇦", 8.9824, -79.5199],
-        "America/Bogota": ["보고타", "🇨🇴", 4.711, -74.0721],
-        "America/Lima": ["리마", "🇵🇪", -12.0464, -77.0428],
-        "America/Santiago": ["산티아고", "🇨🇱", -33.4489, -70.6693],
-        "America/Sao_Paulo": ["상파울루", "🇧🇷", -23.5505, -46.6333],
-        "America/Buenos_Aires": ["부에노스아이레스", "🇦🇷", -34.6037, -58.3816],
-        "America/La_Paz": ["라파스", "🇧🇴", -16.4897, -68.1193],
-        "America/Asuncion": ["아순시온", "🇵🇾", -25.2637, -57.5759],
-        "America/Montevideo": ["몬테비데오", "🇺🇾", -34.9011, -56.1645],
-        "America/Caracas": ["카라카스", "🇻🇪", 10.4806, -66.9036],
-        "America/Guatemala": ["과테말라시티", "🇬🇹", 14.6349, -90.5069],
-        "America/Havana": ["아바나", "🇨🇺", 23.1136, -82.3666],
-        "America/Santo_Domingo": ["산토도밍고", "🇩🇴", 18.4861, -69.9312],
-        "America/San_Juan": ["산후안", "🇵🇷", 18.4655, -66.1057],
-        "America/Anchorage": ["앵커리지", "🇺🇸", 61.2181, -149.9003],
-        "America/Guayaquil": ["과야킬", "🇪🇨", -2.1709, -79.9224],
-        "Pacific/Honolulu": ["호놀룰루", "🇺🇸", 21.3069, -157.8583],
-        "Australia/Sydney": ["시드니", "🇦🇺", -33.8688, 151.2093],
-        "Australia/Melbourne": ["멜버른", "🇦🇺", -37.8136, 144.9631],
-        "Australia/Brisbane": ["브리즈번", "🇦🇺", -27.4698, 153.0251],
-        "Australia/Perth": ["퍼스", "🇦🇺", -31.9505, 115.8605],
-        "Australia/Adelaide": ["애들레이드", "🇦🇺", -34.9285, 138.6007],
-        "Pacific/Auckland": ["오클랜드", "🇳🇿", -36.8485, 174.7633],
-        "Pacific/Fiji": ["수바", "🇫🇯", -18.1416, 178.4419],
-        "Pacific/Guam": ["괌", "🇬🇺", 13.4443, 144.7937],
-        "Pacific/Saipan": ["사이판", "🇲🇵", 15.1778, 145.7509],
-        "Pacific/Port_Moresby": ["포트모르즈비", "🇵🇬", -9.4438, 147.1803],
-        "Africa/Cairo": ["카이로", "🇪🇬", 30.0444, 31.2357],
-        "Africa/Johannesburg": ["요하네스버그", "🇿🇦", -26.2041, 28.0473],
-        "Africa/Nairobi": ["나이로비", "🇰🇪", -1.2921, 36.8219],
-        "Africa/Lagos": ["라고스", "🇳🇬", 6.5244, 3.3792],
-        "Africa/Accra": ["아크라", "🇬🇭", 5.6037, -0.187],
-        "Africa/Casablanca": ["카사블랑카", "🇲🇦", 33.5731, -7.5898],
-        "Africa/Tunis": ["튀니스", "🇹🇳", 36.8065, 10.1815],
-        "Africa/Algiers": ["알제", "🇩🇿", 36.7538, 3.0588],
-        "Africa/Kinshasa": ["킨샤사", "🇨🇩", -4.4419, 15.2663],
-        "Africa/Brazzaville": ["브라자빌", "🇨🇬", -4.2634, 15.2429],
-        "Africa/Kigali": ["키갈리", "🇷🇼", -1.9441, 30.0619],
-        "Africa/Addis_Ababa": ["아디스아바바", "🇪🇹", 9.03, 38.74],
-        "Africa/Dar_es_Salaam": ["다르에스살람", "🇹🇿", -6.7924, 39.2083],
-        "Africa/Kampala": ["캄팔라", "🇺🇬", 0.3476, 32.5825],
-        "Africa/Lusaka": ["루사카", "🇿🇲", -15.3875, 28.3228],
-        "Africa/Harare": ["하라레", "🇿🇼", -17.8252, 31.0335],
-        "Africa/Maputo": ["마푸투", "🇲🇿", -25.9692, 32.5732],
-        "Africa/Dakar": ["다카르", "🇸🇳", 14.7167, -17.4677],
-        "Africa/Abidjan": ["아비장", "🇨🇮", 5.36, -4.0083],
-        "Africa/Khartoum": ["하르툼", "🇸🇩", 15.5007, 32.5599],
-        "Africa/Libreville": ["리브르빌", "🇬🇦", 0.4162, 9.4673],
-        "Africa/Douala": ["두알라", "🇨🇲", 4.0511, 9.7679],
-        "Africa/Luanda": ["루안다", "🇦🇴", -8.839, 13.2894],
-        "Africa/Windhoek": ["빈트후크", "🇳🇦", -22.5609, 17.0658],
-        "Africa/Gaborone": ["가보로네", "🇧🇼", -24.6282, 25.9231],
-        "Africa/Mogadishu": ["모가디슈", "🇸🇴", 2.0469, 45.3182]
+        "Asia/Seoul": ["서울", "📍", 37.5665, 126.978],
+        "Asia/Tokyo": ["도쿄", "📍", 35.6762, 139.6503],
+        "Asia/Osaka": ["오사카", "📍", 34.6937, 135.5023],
+        "Asia/Fukuoka": ["후쿠오카", "📍", 33.5904, 130.4017],
+        "Asia/Sapporo": ["삿포로", "📍", 43.0618, 141.3545],
+        "Asia/Shanghai": ["상하이", "📍", 31.2304, 121.4737],
+        "Asia/Beijing": ["베이징", "📍", 39.9042, 116.4074],
+        "Asia/Hong_Kong": ["홍콩", "📍", 22.3193, 114.1694],
+        "Asia/Taipei": ["타이베이", "📍", 25.033, 121.5654],
+        "Asia/Macau": ["마카오", "📍", 22.1987, 113.5439],
+        "Asia/Ulaanbaatar": ["울란바토르", "📍", 47.8864, 106.9057],
+        "Asia/Singapore": ["싱가포르", "📍", 1.3521, 103.8198],
+        "Asia/Kuala_Lumpur": ["쿠알라룸푸르", "📍", 3.139, 101.6869],
+        "Asia/Bangkok": ["방콕", "📍", 13.7563, 100.5018],
+        "Asia/Ho_Chi_Minh": ["호치민", "📍", 10.8231, 106.6297],
+        "Asia/Hanoi": ["하노이", "📍", 21.0278, 105.8342],
+        "Asia/Phnom_Penh": ["프놈펜", "📍", 11.5564, 104.9282],
+        "Asia/Vientiane": ["비엔티안", "📍", 17.9757, 102.6331],
+        "Asia/Yangon": ["양곤", "📍", 16.8661, 96.1951],
+        "Asia/Manila": ["마닐라", "📍", 14.5995, 120.9842],
+        "Asia/Jakarta": ["자카르타", "📍", -6.2088, 106.8456],
+        "Asia/Makassar": ["마카사르", "📍", -5.1477, 119.4327],
+        "Asia/Dhaka": ["다카", "📍", 23.8103, 90.4125],
+        "Asia/Kathmandu": ["카트만두", "📍", 27.7172, 85.324],
+        "Asia/Colombo": ["콜롬보", "📍", 6.9271, 79.8612],
+        "Asia/Karachi": ["카라치", "📍", 24.8607, 67.0011],
+        "Asia/Kolkata": ["뉴델리", "📍", 28.6139, 77.209],
+        "Asia/Calcutta": ["뉴델리", "📍", 28.6139, 77.209],
+        "Asia/Dubai": ["두바이", "📍", 25.2048, 55.2708],
+        "Asia/Muscat": ["무스카트", "📍", 23.588, 58.3829],
+        "Asia/Riyadh": ["리야드", "📍", 24.7136, 46.6753],
+        "Asia/Qatar": ["도하", "📍", 25.2854, 51.531],
+        "Asia/Kuwait": ["쿠웨이트", "📍", 29.3759, 47.9774],
+        "Asia/Bahrain": ["마나마", "📍", 26.2285, 50.586],
+        "Asia/Tehran": ["테헤란", "📍", 35.6892, 51.389],
+        "Asia/Baghdad": ["바그다드", "📍", 33.3152, 44.3661],
+        "Asia/Beirut": ["베이루트", "📍", 33.8938, 35.5018],
+        "Asia/Amman": ["암만", "📍", 31.9454, 35.9284],
+        "Asia/Jerusalem": ["예루살렘", "📍", 31.7683, 35.2137],
+        "Asia/Damascus": ["다마스쿠스", "📍", 33.5138, 36.2765],
+        "Asia/Tbilisi": ["트빌리시", "📍", 41.7151, 44.8271],
+        "Asia/Baku": ["바쿠", "📍", 40.4093, 49.8671],
+        "Asia/Yerevan": ["예레반", "📍", 40.1792, 44.4991],
+        "Asia/Almaty": ["알마티", "📍", 43.222, 76.8512],
+        "Asia/Tashkent": ["타슈켄트", "📍", 41.2995, 69.2401],
+        "Asia/Bishkek": ["비슈케크", "📍", 42.8746, 74.5698],
+        "Asia/Dushanbe": ["두샨베", "📍", 38.5598, 68.787],
+        "Asia/Ashgabat": ["아슈하바트", "📍", 37.9601, 58.3261],
+        "Asia/Vladivostok": ["블라디보스토크", "📍", 43.1155, 131.8855],
+        "Asia/Yekaterinburg": ["예카테린부르크", "📍", 56.8389, 60.6057],
+        "Asia/Novosibirsk": ["노보시비르스크", "📍", 55.0084, 82.9357],
+        "Asia/Irkutsk": ["이르쿠츠크", "📍", 52.287, 104.305],
+        "Asia/Krasnoyarsk": ["크라스노야르스크", "📍", 56.0153, 92.8932],
+        "Asia/Yakutsk": ["야쿠츠크", "📍", 62.0355, 129.6755],
+        "Europe/Istanbul": ["이스탄불", "📍", 41.0082, 28.9784],
+        "Europe/London": ["런던", "📍", 51.5074, -0.1278],
+        "Europe/Paris": ["파리", "📍", 48.8566, 2.3522],
+        "Europe/Berlin": ["베를린", "📍", 52.52, 13.405],
+        "Europe/Frankfurt": ["프랑크푸르트", "📍", 50.1109, 8.6821],
+        "Europe/Rome": ["로마", "📍", 41.9028, 12.4964],
+        "Europe/Madrid": ["마드리드", "📍", 40.4168, -3.7038],
+        "Europe/Amsterdam": ["암스테르담", "📍", 52.3676, 4.9041],
+        "Europe/Brussels": ["브뤼셀", "📍", 50.8503, 4.3517],
+        "Europe/Zurich": ["취리히", "📍", 47.3769, 8.5417],
+        "Europe/Vienna": ["빈", "📍", 48.2082, 16.3738],
+        "Europe/Prague": ["프라하", "📍", 50.0755, 14.4378],
+        "Europe/Warsaw": ["바르샤바", "📍", 52.2297, 21.0122],
+        "Europe/Budapest": ["부다페스트", "📍", 47.4979, 19.0402],
+        "Europe/Stockholm": ["스톡홀름", "📍", 59.3293, 18.0686],
+        "Europe/Oslo": ["오슬로", "📍", 59.9139, 10.7522],
+        "Europe/Copenhagen": ["코펜하겐", "📍", 55.6761, 12.5683],
+        "Europe/Helsinki": ["헬싱키", "📍", 60.1699, 24.9384],
+        "Europe/Athens": ["아테네", "📍", 37.9838, 23.7275],
+        "Europe/Lisbon": ["리스본", "📍", 38.7223, -9.1393],
+        "Europe/Dublin": ["더블린", "📍", 53.3498, -6.2603],
+        "Europe/Moscow": ["모스크바", "📍", 55.7558, 37.6173],
+        "Europe/Kiev": ["키이우", "📍", 50.4501, 30.5234],
+        "Europe/Kyiv": ["키이우", "📍", 50.4501, 30.5234],
+        "Europe/Bucharest": ["부쿠레슈티", "📍", 44.4268, 26.1025],
+        "Europe/Sofia": ["소피아", "📍", 42.6977, 23.3219],
+        "Europe/Belgrade": ["베오그라드", "📍", 44.7866, 20.4489],
+        "Europe/Zagreb": ["자그레브", "📍", 45.815, 15.9819],
+        "Europe/Ljubljana": ["류블랴나", "📍", 46.0569, 14.5058],
+        "Europe/Bratislava": ["브라티슬라바", "📍", 48.1486, 17.1077],
+        "Europe/Riga": ["리가", "📍", 56.9496, 24.1052],
+        "Europe/Vilnius": ["빌뉴스", "📍", 54.6872, 25.2797],
+        "Europe/Tallinn": ["탈린", "📍", 59.437, 24.7536],
+        "Europe/Reykjavik": ["레이캬비크", "📍", 64.1466, -21.9426],
+        "Europe/Malta": ["발레타", "📍", 35.8989, 14.5146],
+        "America/New_York": ["뉴욕", "📍", 40.7128, -74.006],
+        "America/Chicago": ["시카고", "📍", 41.8781, -87.6298],
+        "America/Denver": ["덴버", "📍", 39.7392, -104.9903],
+        "America/Los_Angeles": ["로스앤젤레스", "📍", 34.0522, -118.2437],
+        "America/Vancouver": ["밴쿠버", "📍", 49.2827, -123.1207],
+        "America/Toronto": ["토론토", "📍", 43.6532, -79.3832],
+        "America/Mexico_City": ["멕시코시티", "📍", 19.4326, -99.1332],
+        "America/Panama": ["파나마시티", "📍", 8.9824, -79.5199],
+        "America/Bogota": ["보고타", "📍", 4.711, -74.0721],
+        "America/Lima": ["리마", "📍", -12.0464, -77.0428],
+        "America/Santiago": ["산티아고", "📍", -33.4489, -70.6693],
+        "America/Sao_Paulo": ["상파울루", "📍", -23.5505, -46.6333],
+        "America/Buenos_Aires": ["부에노스아이레스", "📍", -34.6037, -58.3816],
+        "America/La_Paz": ["라파스", "📍", -16.4897, -68.1193],
+        "America/Asuncion": ["아순시온", "📍", -25.2637, -57.5759],
+        "America/Montevideo": ["몬테비데오", "📍", -34.9011, -56.1645],
+        "America/Caracas": ["카라카스", "📍", 10.4806, -66.9036],
+        "America/Guatemala": ["과테말라시티", "📍", 14.6349, -90.5069],
+        "America/Havana": ["아바나", "📍", 23.1136, -82.3666],
+        "America/Santo_Domingo": ["산토도밍고", "📍", 18.4861, -69.9312],
+        "America/San_Juan": ["산후안", "📍", 18.4655, -66.1057],
+        "America/Anchorage": ["앵커리지", "📍", 61.2181, -149.9003],
+        "America/Guayaquil": ["과야킬", "📍", -2.1709, -79.9224],
+        "Pacific/Honolulu": ["호놀룰루", "📍", 21.3069, -157.8583],
+        "Australia/Sydney": ["시드니", "📍", -33.8688, 151.2093],
+        "Australia/Melbourne": ["멜버른", "📍", -37.8136, 144.9631],
+        "Australia/Brisbane": ["브리즈번", "📍", -27.4698, 153.0251],
+        "Australia/Perth": ["퍼스", "📍", -31.9505, 115.8605],
+        "Australia/Adelaide": ["애들레이드", "📍", -34.9285, 138.6007],
+        "Pacific/Auckland": ["오클랜드", "📍", -36.8485, 174.7633],
+        "Pacific/Fiji": ["수바", "📍", -18.1416, 178.4419],
+        "Pacific/Guam": ["괌", "📍", 13.4443, 144.7937],
+        "Pacific/Saipan": ["사이판", "📍", 15.1778, 145.7509],
+        "Pacific/Port_Moresby": ["포트모르즈비", "📍", -9.4438, 147.1803],
+        "Africa/Cairo": ["카이로", "📍", 30.0444, 31.2357],
+        "Africa/Johannesburg": ["요하네스버그", "📍", -26.2041, 28.0473],
+        "Africa/Nairobi": ["나이로비", "📍", -1.2921, 36.8219],
+        "Africa/Lagos": ["라고스", "📍", 6.5244, 3.3792],
+        "Africa/Accra": ["아크라", "📍", 5.6037, -0.187],
+        "Africa/Casablanca": ["카사블랑카", "📍", 33.5731, -7.5898],
+        "Africa/Tunis": ["튀니스", "📍", 36.8065, 10.1815],
+        "Africa/Algiers": ["알제", "📍", 36.7538, 3.0588],
+        "Africa/Kinshasa": ["킨샤사", "📍", -4.4419, 15.2663],
+        "Africa/Brazzaville": ["브라자빌", "📍", -4.2634, 15.2429],
+        "Africa/Kigali": ["키갈리", "📍", -1.9441, 30.0619],
+        "Africa/Addis_Ababa": ["아디스아바바", "📍", 9.03, 38.74],
+        "Africa/Dar_es_Salaam": ["다르에스살람", "📍", -6.7924, 39.2083],
+        "Africa/Kampala": ["캄팔라", "📍", 0.3476, 32.5825],
+        "Africa/Lusaka": ["루사카", "📍", -15.3875, 28.3228],
+        "Africa/Harare": ["하라레", "📍", -17.8252, 31.0335],
+        "Africa/Maputo": ["마푸투", "📍", -25.9692, 32.5732],
+        "Africa/Dakar": ["다카르", "📍", 14.7167, -17.4677],
+        "Africa/Abidjan": ["아비장", "📍", 5.36, -4.0083],
+        "Africa/Khartoum": ["하르툼", "📍", 15.5007, 32.5599],
+        "Africa/Libreville": ["리브르빌", "📍", 0.4162, 9.4673],
+        "Africa/Douala": ["두알라", "📍", 4.0511, 9.7679],
+        "Africa/Luanda": ["루안다", "📍", -8.839, 13.2894],
+        "Africa/Windhoek": ["빈트후크", "📍", -22.5609, 17.0658],
+        "Africa/Gaborone": ["가보로네", "📍", -24.6282, 25.9231],
+        "Africa/Mogadishu": ["모가디슈", "📍", 2.0469, 45.3182]
       };
 
       const TIMEZONE_PLACES = {};
@@ -7181,10 +7250,10 @@
         return tail.replace(/_/g, " ").replace(/\+/g, " ").trim();
       }
 
+      // v132: 국기 이모지(리전 인디케이터)는 리눅스·일부 안드로이드 폰트에서 'KOR'·'ENG' 같은 글자로 깨져 보여
+      //   위치 핀(📍)으로 통일했습니다. 나라 코드로 국기를 만들던 자리는 더 이상 글자를 만들지 않고 📍를 돌려줍니다.
       function flagFromCountryCode(code) {
-        const cc = String(code || "").toUpperCase();
-        if (!/^[A-Z]{2}$/.test(cc)) return "🌍";
-        return String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65, 0x1F1E6 + cc.charCodeAt(1) - 65);
+        return "📍";
       }
 
       function formatZoneClock(zone) {
@@ -9442,8 +9511,8 @@
             a.loop = true;
             a.volume = LP_MUSIC_VOLUME;
             a.setAttribute("playsinline", "");
-            a.addEventListener("play", function () { LP_MUSIC.playing = true; });
-            a.addEventListener("pause", function () { LP_MUSIC.playing = false; });
+            a.addEventListener("play", function () { LP_MUSIC.playing = true; hudRenderMusicChip(); });
+            a.addEventListener("pause", function () { LP_MUSIC.playing = false; hudRenderMusicChip(); });
             LP_MUSIC.audio = a;
           } catch (e) {
             LP_MUSIC.lastError = String(e);
@@ -9460,17 +9529,20 @@
         try {
           if (!a.paused) {
             a.pause();
+            hudRenderMusicChip();
             return false;
           }
           a.muted = false;
           a.volume = LP_MUSIC_VOLUME;
           const played = a.play();
           if (played && typeof played.catch === "function") {
-            played.catch(function (err) { LP_MUSIC.lastError = String(err); });
+            played.catch(function (err) { LP_MUSIC.lastError = String(err); hudRenderMusicChip(); });
           }
+          hudRenderMusicChip();
           return true;
         } catch (e) {
           LP_MUSIC.lastError = String(e);
+          hudRenderMusicChip();
           return false;
         }
       }
@@ -10412,11 +10484,34 @@
           (night ? "밤 무드등 켜짐" : "낮") + " — 누르면 " + (night ? "낮으로" : "밤 무드등으로") + " 바뀝니다 · 동기화 " + sync.label);
       }
 
+      // v132: 우하단 상태바 옆 미니 🎵 음악 토글 — LP_MUSIC.playing 하나만 보고 버튼 글자·색·aria를 맞춥니다.
+      //   캔버스 LP플레이어 클릭이든 이 버튼 클릭이든 같은 toggleLpMusic() 을 거치고,
+      //   오디오의 play/pause 이벤트도 이 함수를 부르므로 양쪽 상태가 항상 같습니다.
+      function hudMusicPlaying() {
+        const a = LP_MUSIC.audio;
+        return !!(LP_MUSIC.playing && a && !a.paused);
+      }
+      function hudRenderMusicChip() {
+        const el = document.getElementById("hudMusic");
+        if (!el) return;
+        const playing = hudMusicPlaying();
+        el.classList.toggle("is-on", playing);
+        const pressed = playing ? "true" : "false";
+        if (el.getAttribute("aria-pressed") !== pressed) el.setAttribute("aria-pressed", pressed);
+        const ico = playing ? "🎶" : "🎵";
+        if (el.textContent !== ico) el.textContent = ico;
+        const label = playing ? "배경 음악 일시정지" : "배경 음악 재생";
+        if (el.getAttribute("aria-label") !== label) el.setAttribute("aria-label", label);
+        const title = playing ? "배경 음악 재생 중 — 누르면 일시정지" : "배경 음악 재생 — 누르면 LP플레이어가 켜집니다";
+        if (el.title !== title) el.title = title;
+      }
+
       function hudRenderChips() {
         hudRenderWeatherChip();
         hudRenderInboxChip();
         hudRenderStepsChip();
         hudRenderMoodChip();
+        hudRenderMusicChip();
       }
 
       function initHudWidgets() {
@@ -10448,6 +10543,14 @@
           });
         }
         if (moodBtn) moodBtn.addEventListener("click", hudToggleMode);
+        const musicBtn = document.getElementById("hudMusic");
+        if (musicBtn) {
+          musicBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            toggleLpMusic();
+            hudRenderMusicChip();
+          });
+        }
         hudManual = hudReadManual();
         hudApplyMode(hudResolveMode(Date.now()));
         hudRenderChips();
@@ -10467,6 +10570,24 @@
         sync: function () { return hudSyncInfo(); },
         toggle: function () { hudToggleMode(null); },
         tick: function () { hudTick(); },
+        // v132: 미니 음악 버튼의 지금 모습·상태(읽기 전용 + 같은 토글 함수)
+        musicButton: function () {
+          const el = document.getElementById("hudMusic");
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return {
+            playing: hudMusicPlaying(),
+            text: el.textContent,
+            cls: el.className,
+            pressed: el.getAttribute("aria-pressed"),
+            aria: el.getAttribute("aria-label"),
+            title: el.title,
+            color: cs.color,
+            bg: cs.backgroundImage,
+            rect: { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }
+          };
+        },
         chips: function () {
           const out = {};
           document.querySelectorAll(".hud-chip").forEach(function (el) {
@@ -10858,7 +10979,7 @@
 
         const japaneseTitleEl = document.getElementById("japaneseSectionTitle");
         if (japaneseTitleEl) {
-          japaneseTitleEl.innerHTML = "🇯🇵 매일 일본어" +
+          japaneseTitleEl.innerHTML = "🗣️ 매일 일본어" +
             '<span class="study-note"> · ' + JAPANESE_WORDS.length + '단어 중 4단어 · 매일 자동 변경</span>';
         }
 
