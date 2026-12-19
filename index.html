@@ -393,6 +393,14 @@
     .pill-btn:hover { background: #f3e4c7; }
     .pill-btn:active { transform: scale(0.97); }
 
+    /* v125: 회의실 'Slack 열기 ↗' 버튼 앞의 슬랙 4색 로고 — 텍스트와 세로 가운데 정렬 */
+    .pill-btn-logo {
+      flex: 0 0 auto;
+      display: block;
+      width: 14px;
+      height: 14px;
+    }
+
     .briefing-box {
       background: #fbf5ea;
       border: 1px solid #e6d3b3;
@@ -2525,6 +2533,14 @@
           desc: "원목 회의 테이블과 파스텔 하늘색 의자, 꽃병이 놓인 중앙 브리핑 공간입니다.",
           url: "https://uspecial.slack.com/archives/C0CSN0XQUKZ",
           linkLabel: "Slack 열기 ↗",
+          // 2026-12-19 (v125): 승욱님 요청 — 버튼 문구 앞에 슬랙 공식 4색 해시태그 로고(인라인 SVG, 14×14, aria-hidden).
+          //   출처: Slack 2019 icon (Wikimedia Commons 'Slack icon 2019.svg', 원본 127×127) 색 #E01E5A #36C5F0 #2EB67D #ECB22E 그대로.
+          linkIconSvg: '<svg class="pill-btn-logo" width="14" height="14" viewBox="0 0 127 127" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+            '<path d="M27.2 80c0 7.3-5.9 13.2-13.2 13.2C6.7 93.2.8 87.3.8 80c0-7.3 5.9-13.2 13.2-13.2h13.2V80zm6.6 0c0-7.3 5.9-13.2 13.2-13.2 7.3 0 13.2 5.9 13.2 13.2v33c0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V80z" fill="#E01E5A"/>' +
+            '<path d="M47 27c-7.3 0-13.2-5.9-13.2-13.2C33.8 6.5 39.7.6 47 .6c7.3 0 13.2 5.9 13.2 13.2V27H47zm0 6.7c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H13.9C6.6 60.1.7 54.2.7 46.9c0-7.3 5.9-13.2 13.2-13.2H47z" fill="#36C5F0"/>' +
+            '<path d="M99.9 46.9c0-7.3 5.9-13.2 13.2-13.2 7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H99.9V46.9zm-6.6 0c0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V13.8C66.9 6.5 72.8.6 80.1.6c7.3 0 13.2 5.9 13.2 13.2v33.1z" fill="#2EB67D"/>' +
+            '<path d="M80.1 99.8c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V99.8h13.2zm0-6.6c-7.3 0-13.2-5.9-13.2-13.2 0-7.3 5.9-13.2 13.2-13.2h33.1c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H80.1z" fill="#ECB22E"/>' +
+            '</svg>',
           // 2026-12-14 (v95): 디오라마를 확대하면서 배지가 무대 왼쪽 끝에 너무 붙어(320px에서 2px)
           //   이미지 x 175 → 185(1.1% 오른쪽)로만 살짝 옮겼습니다. 가구·다른 배지와는 그대로 겹치지 않습니다.
           pinPos: { nx: 0.141006, ny: 0.55463 },
@@ -10425,7 +10441,7 @@
         infoCard.innerHTML =
           '<div class="card-header-row">' +
             '<h2 class="card-title">' + escapeHtml(z.title) + '</h2>' +
-            '<button type="button" class="pill-btn" id="btnOpenZoneExternal">' + escapeHtml(z.linkLabel) + '</button>' +
+            '<button type="button" class="pill-btn" id="btnOpenZoneExternal">' + (z.linkIconSvg || "") + escapeHtml(z.linkLabel) + '</button>' +
           '</div>' +
           '<p class="card-desc">' + escapeHtml(z.desc) + '</p>' +
           summaryHtml;
