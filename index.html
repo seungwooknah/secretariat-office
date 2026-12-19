@@ -8,6 +8,7 @@
 <!-- v120 (2026-12-18) — 카펫 이스터에그 다듬기: ① 커플 말풍선 세트 0 문구를 '오늘도 많이 사랑해♥'로 교체(호칭 문구 제거) ② 카펫 클릭·근접 반응 하트 색을 로즈/골드에서 빨간색 계열(#e03131·#f03e3e·#e63946·#d92d20·#ff4d4f·#c92a2a)로 교체. 세트 순환·타이밍·카펫 배경 그대로 -->
 <!-- v127 (2026-12-19) — 우측 하단 앞쪽 마루에 파스텔 수국 화분 + 턴테이블·우드 스피커 사이드 테이블(시안 2 기반, 그룹 200×182px = 시안2 175×159의 약 14% 확대): 올리브나무 → 연하늘·라벤더·크림빛 수국(밝은 세라믹 화분+자작나무 받침, 3D 클레이 미니어처), 턴테이블·스피커 테이블은 시안 2 원본 그대로 1.145배. 배경 diorama-bg.png 는 v122 원본 위에 소품+바닥 그림자만 합성(유리창 알파 100% 보존, 그 밖 픽셀 0px 변화), ?v=20261219a. OBSTACLE_BOXES 에 두 소품의 실루엣 윤곽 폴리곤(hydrangea-pot·turntable-table) 추가, 그 자리에 있던 로밍 지점 2개를 옆 마루로 이동 — 캐릭터 이동 제약 없음(validate_nav 통과) -->
 <!-- v128 (2026-12-19) — 우측 하단 앞쪽 마루 소품 비율 조정: 수국 화분 142×172 → 104×126(약 -27%, scale 0.2500→0.1830), 턴테이블·스피커 사이드 테이블 105×106 → 129×130(약 +22%, scale 0.3206→0.3920) — 테이블이 주역이 되고 수국 화분이 옆에 어울리는 비율. v126 클린 원본(049cfad^ = work/v127/diorama-bg-v126-backup.png) 위에 재합성(유리창 알파 100% 보존, 소품+그림자 영역 밖 0px 변화, 그림자는 FLOOR_POLY 안쪽으로만), 수국 (748,832)·테이블 (820,846) 배치로 그룹 201×144px. OBSTACLE_BOXES 의 hydrangea-pot·turntable-table 상자·폴리곤을 새 윤곽으로 교체, 4everbae 첫 출발지가 새 화분 자리(px 805,889)라 앞쪽 마루(px 800,1020)에서 출발하도록 seed 변경, ?v=20261219b -->
+<!-- v130 (2026-12-19) — 두 가지: ① 벽시계 확대 — 승욱님이 고른 데스크톱 v130 확대 시안 그대로 WALL_CLOCK nx 0.3605→0.354421·ny 0.170976→0.172644·faceR 0.019055→0.0255(+33.8%)·tickR 0.016197→0.021675(faceR×0.85), 프레임 바깥 지름 60→80.3px. 모바일 390px에서 Math.max(2.2/1.8/1.35/1.15/0.6px) 절대 픽셀 하한 때문에 눈금 점·시침·분침이 뭉툭해 보이던 문제 → 하한을 모두 faceR·r 비율(0.085·0.032·0.055·0.048·0.02배)로 바꿔 모바일·데스크톱 모두 같은 비율의 가늘고 단정한 선으로. ② 원목 사이드 테이블 LP플레이어·스피커(이미지 px 폴리곤) 클릭/터치 → lp-music-2-cozy-lofi.mp3(55초·192kbps·1.27MiB, loop, volume 0.55) 재생, 재클릭 시 일시정지, 호버 커서 pointer, 재생 중 은은한 음표(🎵·🎶) 파티클·따뜻한 잔광. 기존 클릭 영역과 겹침 0. ③ (steering) 승욱님 — 수국 화분·턴테이블 테이블(v129 75% 크기 그대로)을 오른쪽 앞 구석(수국 800,856·테이블 854,866)에서 왼쪽·앞쪽 넓은 둥근 마루(수국 700,890·테이블 754,900, 그룹 151×108)로 이동 재합성(shift −100,+34; v126 클린 원본 위, 유리창 알파 보존·그림자 FLOOR_POLY 안쪽 0px). 오른쪽 오목한 테두리~Gmail 카운터 아래 구석이 완전히 트여 두 캐릭터가 MIN_SEP 로 막혀 갇히던 문제 해결, OBSTACLE_BOXES·LP 클릭 다각형·음표 앵커·로밍15([5.856,4.787]→[6.855,2.717] px 900,935)·로밍14(px 1112,768→1122,756, A* 첫 구간이 바닥 모서리 1056,818을 0.3px 물던 것 복구)·4everbae 첫 목적지(5.86,4.23→7.7,3.1 px 927,952)를 새 자리에 맞춤, 배경 ?v=20261219d -->
 <!-- v129 (2026-12-19) — 우측 하단 앞쪽 마루 소품 둘 다 v128 대비 75%(×0.75): 수국 화분 104×126 → 78×95, 턴테이블·스피커 사이드 테이블 129×130 → 97×98, 그룹 201×144 → 151×108(75.1%×75.0%). v126 클린 원본(work/v127/diorama-bg-v126-backup.png) 위에 재합성(유리창 알파 100% 보존, 소품+그림자 영역 밖 0px 변화, 그림자는 FLOOR_POLY 안쪽 0px). 앞쪽 마루 테두리 쪽으로 붙여 수국 (800,856)·테이블 (854,866) 배치(위쪽 Gmail 카운터·왼쪽 빈백 통로 확보). OBSTACLE_BOXES 의 hydrangea-pot·turntable-table 은 실루엣이 아니라 실제 바닥 접지 footprint에 맞춘 폴리곤으로 교체(수국=화분 받침 타원, 테이블=세 다리 발끝 접지 볼록 껍질 — 둘 다 v128 실루엣 윤곽보다 작아 캐릭터가 더 가까이 자연스럽게 지나감), ?v=20261219c -->
 <!-- v119 (2026-12-18) — 세 가지 반영: ① 회의실 마감 레이더에서 이미 지난 마감(D+N)은 기본 목록에서 빼서 리스트 아래 '지난 마감 N건 보기 ▾' 접이식 토글(기본 접힘)로 이동, 기본에는 D-Day·D-N만 마감 임박순 ② 밤 모드(hud-night) 간접 조명 — 탕비실 커피바 쪽·소파 앞 테이블/쿠션 쪽에 살구색 radialGradient 광원(낮에는 opacity 0, screen 블렌딩) ③ 중앙 카펫(uspecial & 4everbae, v118 카펫 그대로 길이 226·폭 108·중심 736.02,536.67·모서리 R15 아이소메트릭 폴리곤) 숨은 이스터에그 — 탭하면 로즈/골드 하트+두 캐릭터 커플 말풍선 순환, 카펫 위에서 가까워지면 쿨다운 있는 작은 하트. 배경 diorama-bg.png ?v=20261218f 그대로 -->
 <html lang="ko">
@@ -25,7 +26,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261219c" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261219d" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>polaris와 4everbae의 비서실</title>
@@ -4405,7 +4406,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261219c",
+        src: "./diorama-bg.png?v=20261219d",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
@@ -5098,13 +5099,16 @@
         //  · poly 는 새 크기 실루엣의 볼록 윤곽(v127 과 같은 방식, approxPolyDP eps=5) 그대로.
         // v129: 두 소품 모두 v128 대비 75% — 수국 78×95 (800,856), 테이블 97×98 (854,866), 그룹 151×108px.
         //  · 앞쪽 마루 테두리 쪽으로 붙여 위쪽(Gmail 카운터)·왼쪽(블루 빈백) 이동 통로를 넓혔습니다.
+        // v130 (steering): 승욱님 — 두 소품을 더 왼쪽·앞쪽으로 넓게 둥글게 나온 마루로 이동(수국 700,890 · 테이블 754,900, shift −100,+34).
+        //  · v129 자리(테이블 860..943×934..964)는 오른쪽 오목한 바닥 경계(993,945→930,1006)와의 사이가 24px 폭으로 좁아, 두 캐릭터가 그 구석에 들어가 서로 MIN_SEP(150px)에 막혀 갇혔습니다.
+        //    지금은 테이블 오른쪽 843 → 바닥 경계 993(× y≈945) 사이가 100px 이상으로 활짝 트여 같은 자리에 갇힐 곳이 없습니다.
         //  · poly 는 실루엣(잎·꽃송이·상판)이 아니라 실제 바닥 접지 footprint 에 꼭 맞춥니다:
         //    hydrangea-pot = 화분 받침(소서) 타원 52×20px, turntable-table = 세 다리 발끝 접지 타원(3개)의 볼록 껍질 84×31px.
         //    (캐릭터 이동은 여기에 NAV_MARGIN 12px 여유를 더한 만큼만 비켜 갑니다 — v128 실루엣 윤곽보다 작아 통행이 더 자유롭습니다.)
-        { name: "hydrangea-pot",       box: [813, 930, 864, 950],
-          poly: [[864, 940], [864, 943], [860, 946], [843, 950], [824, 949], [816, 945], [813, 942], [814, 938], [817, 935], [834, 930], [854, 932], [862, 936]] },
-        { name: "turntable-table",     box: [860, 934, 943, 964],
-          poly: [[943, 960], [940, 964], [864, 963], [861, 961], [860, 959], [900, 935], [903, 934], [941, 956]] }
+        { name: "hydrangea-pot",       box: [713, 964, 764, 984],
+          poly: [[764, 974], [764, 977], [760, 980], [743, 984], [724, 983], [716, 979], [713, 976], [714, 972], [717, 969], [734, 964], [754, 966], [762, 970]] },
+        { name: "turntable-table",     box: [760, 968, 843, 998],
+          poly: [[843, 994], [840, 998], [764, 997], [761, 995], [760, 993], [800, 969], [803, 968], [841, 990]] }
       ];
       // 폴리곤 장애물의 경계 상자(빠른 제외 판정용)를 미리 계산해 둡니다.
       OBSTACLE_BOXES.forEach(function (o) {
@@ -5135,12 +5139,12 @@
       const ROAM_POINTS = [
         [9.987, 6.228], [-13.228, -3.987], [-11.788, -12.856], [5.504, 10.711], [-1.957, -9.543],
         [-0.817, -1.541], [9.602, 10.327], [-8.713, -6.644], [-1.861, 6.932], [-4.615, -7.029],   // v102: 화분이 소파 옆으로 옴에 따라 로밍5 (px 670,768) → (702,768) 화분 오른쪽 마루로
-        [2.766, -2.838], [6.464, 0.464], [-14.061, -12.44], [-7.208, 1.136], [2.718, -5.075],   // v127: 로밍10 (px 826,846) → (985,800) 수국 화분 자리 위쪽 마루로 이동
-        [5.856, 4.787], [-6.664, -6.837], [7.553, 10.519], [1.117, 7.669], [10.723, 9.206],
+        [2.766, -2.838], [6.464, 0.464], [-14.061, -12.44], [-7.208, 1.136], [2.375, -5.59],   // v127: 로밍10 (px 826,846) → (985,800) · v130: 로밍14 px 1112,768 → 1122,756(소품 이동 뒤 A* 첫 구간이 바닥 오른쪽 모서리 1056,818을 0.3px 물고 나가던 것 복구)
+        [6.855, 2.717], [-6.664, -6.837], [7.553, 10.519], [1.117, 7.669], [10.723, 9.206],   // v130: 수국·테이블을 왼쪽 앞 마루로 옮기며 로밍15 (px 722,950) → (900,935) 트인 오른쪽 앞 마루로 이동
         // 구석구석 통로: 회의실↔일정(소파) 사이 마루, Keep 책장↔할일 부스 사이,
         // 탕비실 커피바 앞, 소파 오른팔걸이 옆으로 옮긴 화분(v102) 앞 마루 (v99: 브롬톤 오른쪽 마루)
         [-6.245, -2.969], [-12.813, -10.831], [-11.305, -9.839],
-        [-3.096, -11.976], [-2.272, -9.514], [9.028, 6.615],   // v127: 로밍25 (px 770,830) → (800,1020) 수국 화분 앞쪽 마루로 이동
+        [-3.096, -11.976], [-2.272, -9.514], [9.028, 6.615],   // v127: 로밍25 (px 770,830) → (800,1020) 수국 화분 앞쪽 마루로 이동 (v130: 새 테이블 앞쪽 마루)
         // 탕비실 ↔ Gmail 사이 마루 (v99: 브롬톤이 수납장 오른쪽 면에 붙어 서서, 통로는 브롬톤 오른쪽과 캐비넷 앞)
         [-3.232, -12.197], [-2.588, -11.484], [-1.593, -10.765], [-0.923, -8.578],
         // Keep 책장 앞 ↔ 회의실 테이블 뒤 사선 마루 통로 (책장 걸레받이와 의자 등받이 사이)
@@ -8701,12 +8705,19 @@
       //  · 배경 이미지에 시계판(눈금만 있고 바늘 없음)이 그려져 있고,
       //    캔버스가 그 위에 현재 시각의 시침·분침을 매 프레임 그립니다.
       const WALL_CLOCK = {
-        nx: 0.360500, // 시계판 중심 x (이미지 폭 대비) — Keep 책꽂이 오른쪽 끝과 할일 창문 사이 빈 벽
-        ny: 0.170976, // 시계판 중심 y (이미지 높이 대비)
-        // 2026-12-04: 책꽂이·창문틀을 가리지 않는 최대 크기로 키웠습니다(프레임 바깥 지름 60px).
+        // 2026-12-19 (v130): 승욱님 선택 — 벽시계를 한눈에 읽기 쉽게 약 +34% 확대(데스크톱 v130 확대 시안).
+        //  · faceR 0.019055 → 0.0255(이미지 25.0px → 33.5px, +33.8%), 프레임 바깥 지름 60px → 80.3px.
+        //  · 자리를 조금 더 넓은 빈 벽 쪽으로 옮김: 중심 (473,205) → (465,207) (왼쪽 8px·아래 2px).
+        //    기존 자리(473,205)에서는 오른쪽 창틀 왼쪽 가장자리(≈510)까지 37px뿐이라 +30% 확대 시 창틀을 침범했습니다.
+        //  · 새 중심(465,207)에서 실측 여유(배경 픽셀 기준, 부드러운 그림자 포함):
+        //    오른쪽 창틀 44px · 왼쪽 위 몰딩 44.5px · 왼쪽 아래 책꽂이·행잉식물 44px · 아래 할일 배지 51px.
+        //    새 프레임 바깥 반지름 40.15px → 네 방향 모두 3.8px 이상 여유, 겹침 없음.
+        nx: 0.354421, // 시계판 중심 x (이미지 폭 대비, 이미지 465px) — Keep 책꽂이 오른쪽 끝과 할일 창문 사이 빈 벽
+        ny: 0.172644, // 시계판 중심 y (이미지 높이 대비, 이미지 207px)
+        // 2026-12-04: 책꽂이·창문틀을 가리지 않는 최대 크기(프레임 바깥 지름 60px)로 키웠고
         //  초침은 빼고 시침·분침만 남겼습니다.
-        faceR: 0.019055, // 시계판(크림색) 반지름 (이미지 폭 대비)
-        tickR: 0.016197, // 눈금이 놓인 반지름 (바늘 길이 기준)
+        faceR: 0.0255, // 시계판(크림색) 반지름 (이미지 폭 대비) — 2026-12-19 v130 확대
+        tickR: 0.021675, // 눈금이 놓인 반지름 (바늘 길이 기준, faceR의 0.85배)
         tiltDeg: -2,   // 시계판이 살짝 기울어 보이는 만큼 바늘도 같이 기울임
         squash: 0.98   // 원근 때문에 시계판이 살짝 눌려 보이는 비율
       };
@@ -8797,7 +8808,8 @@
           ctx.beginPath();
           ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
           ctx.lineTo(Math.cos(a) * outer, Math.sin(a) * outer);
-          ctx.lineWidth = Math.max(1.0, width);
+          // v130: 1px 절대 하한 → faceR 비율 하한(시계가 작아지는 모바일에서도 바늘 비율 유지)
+          ctx.lineWidth = Math.max(faceR * 0.02, width);
           ctx.strokeStyle = color;
           ctx.lineCap = "round";
           ctx.stroke();
@@ -8830,7 +8842,7 @@
         ctx.arc(0, 0, frameR, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "rgba(104, 68, 30, 0.55)";
-        ctx.lineWidth = Math.max(1.2, faceR * 0.045);
+        ctx.lineWidth = faceR * 0.049;   // v130: 1.2px 하한 → faceR 비율(데스크톱 24.5px×0.049≈1.20px)
         ctx.stroke();
         // 프레임 안쪽 그림자 (시계판이 한 겹 들어가 보이게)
         const inset = ctx.createRadialGradient(0, 0, faceR * 0.92, 0, 0, frameR);
@@ -8851,26 +8863,29 @@
         ctx.arc(0, 0, faceR, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "rgba(150, 106, 58, 0.45)";
-        ctx.lineWidth = Math.max(0.8, faceR * 0.028);
+        ctx.lineWidth = faceR * 0.032;   // v130: 0.8px 하한 → faceR 비율(데스크톱 ≈0.79px)
         ctx.stroke();
 
         // 4) 12눈금만 남긴다 (숫자 없음) — 12·3·6·9시 자리는 짧고 또렷한 점으로 강조
+        //    2026-12-19 (v130): 모바일 390px에서도 데스크톱 시안처럼 가늘고 단정하게 보이도록
+        //    ① 색을 살짝 진하게 ② 절대 픽셀 하한(1.8/1.15/1px)을 없애고 모두 faceR·r 비율로.
+        //    (예전 하한은 모바일에서 눈금 점을 시계판 대비 지나치게 크고 뭉툭하게 만들었습니다.)
         for (let t = 0; t < 12; t++) {
           const a = ((t * 30 - 90) * Math.PI) / 180;
           if (t % 3 === 0) {
-            // 정각 자리: 작고 단단한 점
-            ctx.fillStyle = "#5a3818";
+            // 정각 자리: 작고 단단한 점 (데스크톱 24.5px×0.055≈1.35px 하한, r×0.086≈1.79px)
+            ctx.fillStyle = "#52320f";
             ctx.beginPath();
             ctx.arc(Math.cos(a) * r * 0.895, Math.sin(a) * r * 0.895,
-                    Math.max(1.5, r * 0.080), 0, Math.PI * 2);
+                    Math.max(faceR * 0.055, r * 0.086), 0, Math.PI * 2);
             ctx.fill();
           } else {
-            // 나머지 시각: 가는 짧은 눈금
-            ctx.strokeStyle = "#9a6b39";
-            ctx.lineWidth = Math.max(1, r * 0.042);
+            // 나머지 시각: 가는 짧은 눈금 (데스크톱 24.5px×0.048≈1.18px, r×0.046≈0.96px)
+            ctx.strokeStyle = "#8a5c2c";
+            ctx.lineWidth = Math.max(faceR * 0.048, r * 0.046);
             ctx.lineCap = "round";
             ctx.beginPath();
-            ctx.moveTo(Math.cos(a) * r * 0.900, Math.sin(a) * r * 0.900);
+            ctx.moveTo(Math.cos(a) * r * 0.898, Math.sin(a) * r * 0.898);
             ctx.lineTo(Math.cos(a) * r * 0.985, Math.sin(a) * r * 0.985);
             ctx.stroke();
           }
@@ -8878,22 +8893,24 @@
 
         // 5) 시침·분침만 — 2026-12-04: 크림색 외곽선을 없애고 두 바늘을 가늘고 날렵하게.
         //    (초침은 그리지 않습니다.) 작은 시계판에서도 고대비가 나도록 짙은 차콜브라운으로 긋습니다.
+        //    2026-12-19 (v130): 절대 픽셀 하한(2.2·1.35px)을 faceR 비율 하한(0.085·0.032배)으로 바꿔
+        //    모바일에서도 데스크톱과 같은 굵기 비율의 가는 바늘로 그립니다(데스크톱 값은 그대로).
         ctx.shadowColor = "rgba(80, 50, 20, 0.30)";
-        ctx.shadowBlur = Math.max(1, r * 0.08);
+        ctx.shadowBlur = Math.max(faceR * 0.04, r * 0.08);
         ctx.shadowOffsetY = r * 0.025;
-        hand(hour * 30, -r * 0.08, r * 0.52, Math.max(1.9, r * 0.125), "#2c1a09");
-        hand(min * 6, -r * 0.10, r * 0.84, Math.max(1.0, r * 0.060), "#3d2812");
+        hand(hour * 30, -r * 0.08, r * 0.52, Math.max(faceR * 0.085, r * 0.128), "#281608");
+        hand(min * 6, -r * 0.10, r * 0.84, Math.max(faceR * 0.032, r * 0.066), "#2e1b0b");
 
         // 7) 중심 축
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
         ctx.fillStyle = "#5d3d20";
         ctx.beginPath();
-        ctx.arc(0, 0, Math.max(1.6, r * 0.082), 0, Math.PI * 2);
+        ctx.arc(0, 0, Math.max(faceR * 0.055, r * 0.086), 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#f6e6c8";
         ctx.beginPath();
-        ctx.arc(-r * 0.022, -r * 0.026, Math.max(0.6, r * 0.028), 0, Math.PI * 2);
+        ctx.arc(-r * 0.022, -r * 0.026, Math.max(faceR * 0.02, r * 0.028), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -9016,6 +9033,7 @@
         if (drewChars && drewKiss) kissScene.overlapFrames += 1;
         drawKissHearts(performance.now());   // 키스 그림과 무관한 작은 하트(전환을 부드럽게)
         drawLoveHearts(performance.now());   // v120: 카펫 클릭·근접 반응의 빨간 하트
+        drawLpMusicVisuals(performance.now());   // v130: LP플레이어 재생 중 떠오르는 음표·따뜻한 잔광
 
         drawSpeechBubbles();
       }
@@ -9389,6 +9407,223 @@
       window.__officeNav.getSecretLaptopState = function () { return getSecretVideoState(laptopModal); };
       window.__officeNav.getSecretCoffeeState = function () { return getSecretVideoState(coffeeModal); };
 
+      // === 🎶 v130: 원목 사이드 테이블의 LP플레이어·스피커 → 로파이 음악 2번 재생/정지 ===
+      //  · 배경 diorama-bg.png(1312×1199) 상판 위 턴테이블(레코드·톤암)과 우드 스피커를 감싼 다각형.
+      //    v130: 테이블이 왼쪽 앞 마루(754,900)로 이동해 다각형도 같은 shift(−100,+34)로 옮겼습니다(상판 754..850 × 900..997 안쪽).
+      //    터치 기기에서는 isOverPoly 가 둘레 7 CSS px 만큼 넓혀 손가락으로도 쉽게 누릅니다.
+      //  · 벽시계·브롬톤·소파 쿠션·노트북·커피잔·카펫·캐릭터 클릭과 겹치지 않습니다.
+      //  · 승욱님이 고른 음악: downloads/lp-music-2-cozy-lofi.mp3 (55초, 192kbps, 1.27MiB).
+      //    한 번 누르면 loop 로 반복 재생(volume 0.55), 다시 누르면 일시정지합니다.
+      const LP_MUSIC_SRC = "./lp-music-2-cozy-lofi.mp3?v=20261219d";
+      const LP_MUSIC_VOLUME = 0.55;
+      const LP_PLAYER_POLY = [
+        [761, 916], [772, 902], [815, 896], [846, 899],
+        [851, 921], [843, 935], [799, 940], [758, 930]
+      ];
+      // 재생 중 음표가 떠오르는 자리(이미지 px) — 레코드(왼쪽)·스피커(오른쪽) 위 (v130: −100,+34 이동)
+      const LP_NOTE_ANCHORS = [
+        { x: 784, y: 907 }, { x: 797, y: 908 }, { x: 830, y: 903 }
+      ];
+      const LP_MUSIC = {
+        audio: null,
+        playing: false,
+        notes: [],
+        spawnCount: 0,
+        nextNoteAt: 0,
+        lastError: ""
+      };
+
+      function getLpAudio() {
+        if (!LP_MUSIC.audio) {
+          try {
+            const a = new Audio(LP_MUSIC_SRC);
+            a.preload = "auto";
+            a.loop = true;
+            a.volume = LP_MUSIC_VOLUME;
+            a.setAttribute("playsinline", "");
+            a.addEventListener("play", function () { LP_MUSIC.playing = true; });
+            a.addEventListener("pause", function () { LP_MUSIC.playing = false; });
+            LP_MUSIC.audio = a;
+          } catch (e) {
+            LP_MUSIC.lastError = String(e);
+            LP_MUSIC.audio = null;
+          }
+        }
+        return LP_MUSIC.audio;
+      }
+
+      // 재생 중이면 일시정지, 멈춰 있으면 이어서 재생(사용자 탭 안에서 play() 를 불러 iOS에서도 소리 재생).
+      function toggleLpMusic() {
+        const a = getLpAudio();
+        if (!a) return false;
+        try {
+          if (!a.paused) {
+            a.pause();
+            return false;
+          }
+          a.muted = false;
+          a.volume = LP_MUSIC_VOLUME;
+          const played = a.play();
+          if (played && typeof played.catch === "function") {
+            played.catch(function (err) { LP_MUSIC.lastError = String(err); });
+          }
+          return true;
+        } catch (e) {
+          LP_MUSIC.lastError = String(e);
+          return false;
+        }
+      }
+
+      function isOverLpPlayer(px, py) {
+        return isOverPoly(px, py, LP_PLAYER_POLY);
+      }
+
+      // 🎵♫ 재생 중 LP 위로 은은하게 떠오르는 작은 음표(따뜻한 우드 톤, 과하지 않게)
+      function spawnLpNote(now) {
+        const r = getDioramaRect();
+        if (!r || !r.dw) return;
+        const k = r.dw / DIORAMA.w;
+        const anchor = LP_NOTE_ANCHORS[LP_MUSIC.spawnCount % LP_NOTE_ANCHORS.length];
+        const x = r.dx + ((anchor.x + (Math.random() - 0.5) * 10) / DIORAMA.w) * r.dw;
+        const y = r.dy + ((anchor.y - Math.random() * 4) / DIORAMA.h) * r.dh;
+        LP_MUSIC.notes.push({
+          x: x, y: y,
+          vy: -Math.max(17, 27 * k) * (0.88 + Math.random() * 0.3),   // px/s 위로
+          vx: (Math.random() - 0.5) * 5,
+          sway: 2.5 + Math.random() * 3.2,
+          size: Math.max(9, 17 * k) * (0.86 + Math.random() * 0.3),
+          life: 2100 + Math.random() * 800,
+          born: now,
+          phase: Math.random() * Math.PI * 2,
+          kind: LP_MUSIC.spawnCount % 2,   // 0: 한 음표(🎵), 1: 두 음표(🎶)
+          color: ["#a4682d", "#b97d3f", "#8f5a26", "#c08a4e"][LP_MUSIC.spawnCount % 4]
+        });
+        LP_MUSIC.spawnCount += 1;
+      }
+
+      // 작은 음표 글리프(머리 + 기둥 + 깃발) — 글꼴·이모지 의존 없이 따뜻한 색으로 직접 그립니다.
+      function drawLpNoteShape(x, y, s, rot, alpha, color, kind) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const head = function (hx, hy) {
+          ctx.beginPath();
+          ctx.ellipse(hx, hy, s * 0.34, s * 0.25, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        if (kind === 1) {
+          // 두 음표(🎶) — 기둥 두 개를 굵은 빔으로 연결
+          head(-s * 0.42, s * 0.30);
+          head(s * 0.42, s * 0.16);
+          ctx.lineWidth = Math.max(0.8, s * 0.12);
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.10, s * 0.26);
+          ctx.lineTo(-s * 0.10, -s * 1.05);
+          ctx.moveTo(s * 0.74, s * 0.12);
+          ctx.lineTo(s * 0.74, -s * 1.20);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.16, -s * 1.08);
+          ctx.lineTo(s * 0.80, -s * 1.25);
+          ctx.lineTo(s * 0.80, -s * 1.00);
+          ctx.lineTo(-s * 0.16, -s * 0.83);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // 한 음표(🎵) — 머리 오른쪽에서 올라가는 기둥과 깃발
+          head(0, 0);
+          ctx.lineWidth = Math.max(0.8, s * 0.12);
+          ctx.beginPath();
+          ctx.moveTo(s * 0.29, -s * 0.06);
+          ctx.lineTo(s * 0.29, -s * 1.26);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(s * 0.29, -s * 1.26);
+          ctx.quadraticCurveTo(s * 0.50, -s * 1.16, s * 0.72, -s * 0.84);
+          ctx.quadraticCurveTo(s * 0.54, -s * 1.00, s * 0.29, -s * 1.02);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawLpMusicVisuals(now) {
+        // 0) 수명이 다한 음표는 먼저 정리
+        for (let i = LP_MUSIC.notes.length - 1; i >= 0; i--) {
+          if (now - LP_MUSIC.notes[i].born >= LP_MUSIC.notes[i].life) LP_MUSIC.notes.splice(i, 1);
+        }
+        // 1) 재생 중이면 일정 간격으로 음표를 띄웁니다.
+        if (LP_MUSIC.playing) {
+          if (!LP_MUSIC.nextNoteAt) LP_MUSIC.nextNoteAt = now;
+          if (now >= LP_MUSIC.nextNoteAt && LP_MUSIC.notes.length < 10) {
+            spawnLpNote(now);
+            LP_MUSIC.nextNoteAt = now + 430 + Math.random() * 230;
+          }
+        } else {
+          LP_MUSIC.nextNoteAt = 0;
+        }
+        // 2) 살아 있는 음표를 그립니다.
+        LP_MUSIC.notes.forEach(function (n) {
+          const age = now - n.born;
+          if (age < 0) return;
+          const t = age / n.life;
+          const fadeIn = Math.min(1, t / 0.12);
+          const fadeOut = Math.min(1, (1 - t) / 0.42);
+          const alpha = 0.72 * Math.min(fadeIn, fadeOut);
+          if (alpha <= 0.01) return;
+          const x = n.x + n.vx * (age / 1000) + Math.sin(n.phase + t * 5.2) * n.sway;
+          const y = n.y + n.vy * (age / 1000);
+          drawLpNoteShape(x, y, n.size, Math.sin(n.phase + t * 4.4) * 0.24, alpha, n.color, n.kind);
+        });
+        // 3) 재생 중에는 레코드 둘레에 아주 옅은 따뜻한 잔광(숨 쉬듯 천천히)
+        if (LP_MUSIC.playing) {
+          const r = getDioramaRect();
+          const k = r.dw / DIORAMA.w;
+          const cx = r.dx + (790 / DIORAMA.w) * r.dw;
+          const cy = r.dy + (916 / DIORAMA.h) * r.dh;
+          const glowR = Math.max(14, 42 * k) * (1 + 0.05 * Math.sin(now / 480));
+          const ga = 0.13 + 0.05 * Math.sin(now / 420);
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+          g.addColorStop(0, "rgba(255, 224, 170, " + ga.toFixed(3) + ")");
+          g.addColorStop(1, "rgba(255, 224, 170, 0)");
+          ctx.save();
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 검증용(읽기 전용) 핸들: LP플레이어 판정·재생 상태·음표 파티클
+      window.__officeNav.LP_PLAYER_POLY = LP_PLAYER_POLY;
+      window.__officeNav.LP_MUSIC_SRC = LP_MUSIC_SRC;
+      window.__officeNav.LP_MUSIC_VOLUME = LP_MUSIC_VOLUME;
+      window.__officeNav.isOverLpPlayer = isOverLpPlayer;
+      window.__officeNav.getLpMusicState = function () {
+        const a = LP_MUSIC.audio;
+        const now = performance.now();
+        return {
+          playing: LP_MUSIC.playing,
+          exists: !!a,
+          paused: a ? a.paused : null,
+          loop: a ? a.loop : null,
+          volume: a ? a.volume : null,
+          currentTime: a ? a.currentTime : 0,
+          duration: a ? (isFinite(a.duration) ? a.duration : 0) : 0,
+          src: a ? (a.currentSrc || a.src) : "",
+          readyState: a ? a.readyState : 0,
+          notesAlive: LP_MUSIC.notes.filter(function (n) { return now >= n.born && now < n.born + n.life; }).length,
+          notesSpawned: LP_MUSIC.spawnCount,
+          lastError: LP_MUSIC.lastError
+        };
+      };
+
       // === 💕 v119: 중앙 카펫('polaris & 4everbae') 숨은 이스터에그 ===
       //  · v118 카펫(=렌더러 work/v118-carpet/render_carpet_v118.py)의 바닥 좌표 그대로:
       //    긴 변 u축 -29.5°, 짧은 변 v축 +39.5°, 중심 (736.02, 536.67) image px.
@@ -9626,7 +9861,7 @@
         const px = e.clientX - rect.left;
         const py = e.clientY - rect.top;
         const over = isOverWallClock(px, py);
-        canvas.style.cursor = (over || isOverBrompton(px, py)) ? "pointer" : "";
+        canvas.style.cursor = (over || isOverBrompton(px, py) || isOverLpPlayer(px, py)) ? "pointer" : "";
         if (over) {
           showClockTip(0);
         } else if (performance.now() > clockTipUntil) {
@@ -9698,6 +9933,15 @@
         if (isOverSecretCoffee(clickX, clickY)) {
           noteClick("coffee");
           openSecretCoffee();
+          return;
+        }
+
+        // 2-6b. 🎶 v130: 원목 사이드 테이블 위 LP플레이어·스피커 — 누를 때마다 로파이 음악 2번 재생/일시정지.
+        //      (커피잔과 같은 숨은 이스터에그 계열이지만, 호버하면 손가락 커서로 누를 수 있음을 알려 줍니다.
+        //       아래 캐릭터·바닥 이동 판정으로 흐르지 않게 바로 return)
+        if (isOverLpPlayer(clickX, clickY)) {
+          noteClick("lp");
+          toggleLpMusic();
           return;
         }
 
@@ -11680,6 +11924,7 @@
         fetchWeather();
         const startA = findNearestWalkable(-0.60, -0.30);
         // v128: 4everbae 출발지 (4.40, 1.90)=px(805,889) 가 수국 화분 자리(장애물 안)라서, 가까운 앞쪽 마루 px(800,1020)에서 출발합니다.
+        // v130: 수국·테이블이 왼쪽 앞 마루(700..850×890..997)로 오면서(800,1020)는 새 테이블 바로 앞이 되지만 foot print 밖의 걸을 수 있는 마루(장애물 윤곽까지 22px)입니다.
         const startB = findNearestWalkable(9.028, 6.615);
 
         // ⚡ 무클릭 자동 동기화: 연동 정보가 저장되어 있으면 페이지를 여는 즉시 한 번 받아온다.
@@ -11693,9 +11938,11 @@
         actors[1].gx = startB.gx;
         actors[1].gy = startB.gy;
         const firstPathA = computePath(actors[0].gx, actors[0].gy, -1.00, 0.49);
-        const firstPathB = computePath(actors[1].gx, actors[1].gy, 5.86, 4.23);
+        // v130: 첫 목적지 (5.86,4.23)=px(755,942)가 이동한 수국 화분(700..777×890..985) 뒤덮인 자리라서,
+        //       트인 오른쪽 앞 마루 px(927,952)=gx 7.7, gy 3.1 로 바꿉니다(출발지 800,1020 에서 약 2.4초에 도착 — 로딩 직후 걷기를 마치고 자연스럽게 쉬었다가 로밍으로 이어집니다).
+        const firstPathB = computePath(actors[1].gx, actors[1].gy, 7.7, 3.1);
         actors[0].waypoints = firstPathA.length > 0 ? firstPathA : [{ gx: -1.00, gy: 0.49 }];
-        actors[1].waypoints = firstPathB.length > 0 ? firstPathB : [{ gx: 5.86, gy: 4.23 }];
+        actors[1].waypoints = firstPathB.length > 0 ? firstPathB : [{ gx: 7.7, gy: 3.1 }];
         const nowInit = performance.now();
         // 첫 만남은 화면이 자리잡은 뒤(9초)부터 — 로딩 직후 두 캐릭터가 몰려다니는 동안은 쉽니다.
         kissScene.readyAt = nowInit + 9000;
