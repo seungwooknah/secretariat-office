@@ -1,4 +1,15 @@
 <!DOCTYPE html>
+<!-- v138 (2026-12-20) — 🧽 4곳 벽·바닥 얼룩 패치 완전 제거(사용자 IMG_9141 4곳 표시): 배경 diorama-bg.png 를 v137 기반으로 재빌드
+ ① 왼쪽 장미 화분·책장·왼쪽 곡선 몰딩 안쪽 벽: 책장 왼쪽 측면판(221~250, 288~477)이 제외 마스크 밖이라 벽 톤에 먹히던 것 보호 포함,
+    벽면은 큰 가우시안 정규화 컨볼루션(sigma=15) 균일 톤 + 원안 고주파(종이 결)만 더해 아치 안쪽 밝은 크림 구름 패치 제거.
+ ② 가운데 위 두 창문 위쪽·사이 벽면: WINL·WINR 창틀 스냅 폴리곤을 오브젝트 제외에서 빼고 벽과 같은 균일 톤으로 통일
+    (창틀 부조는 원안 명암 그대로, 유리창 알파 투명 22,696px·부분 1,897px 100% 보존). 창문 위·사이 밝은 띠/톤 단차 제거.
+ ③ 오른쪽 위 탕비실 선반·화분 2개·오른쪽 곡선 몰딩: Lab 잔차 블롭 마스크(pantry_v136)를 버리고 화분1·화분2·커피머신·머그2·우드박스는
+    GrabCut 정밀 실루엣(work/v138/gc_pantry.npz), 케틀은 실측 폴리곤(손잡이 구멍 제외), 선반판은 실측 BOARD 폴리곤만 제외 —
+    화분 주변·선반 아래~커피바 사이·오른쪽 몰딩 안쪽 벽면 밝은 크림 패치 제거.
+ ④ 아래 하늘색 빈백·수국·LP 테이블 주변 바닥: 빈백 제외 마스크를 실측 실루엣(우상단 밝은 패브릭 림 포함, 바닥으로 튀어나온 돌출부 제거)으로 교체,
+    수국·LP 테이블 합성의 빈백 뒤 가림 마스크도 같은 실루엣 사용. 마루 톤 균일 유지 + 접촉 그림자·기존 자리 복원 그대로.
+ RGBA 1312×1199, 유리창 알파 알파 변경 0px, 배치·좌표·기능 불변. 캐시버스터 ?v=20261220b → ?v=20261220c -->
 <!-- v137 (2026-12-20) — 🧹 전체 8배 확대 전수 검수·얼룩 제거·경계 보정 + 배지 3개 이동 + 수국·LP 테이블 이동:
  ① [원안에서 다시] 배경 diorama-bg.png 를 v132 원안(work/v133/diorama-bg-v132-original.png) 단일 출발점으로 전체 재빌드 —
     v133~v136 누적 패치를 얹지 않고 마루 톤(×0.885/0.872/0.842)·벽 톤(×0.925/0.905/0.885, 채도 −10%)만 적용.
@@ -47,7 +58,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261220b" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261220c" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>polaris와 4everbae의 비서실</title>
@@ -4511,7 +4522,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261220b",
+        src: "./diorama-bg.png?v=20261220c",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
