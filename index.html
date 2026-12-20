@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- v140 (2026-12-20) — 🧽 3곳 잔여 얼룩 정밀 제거(사용자 IMG_9144 표시 3곳, v139 기반):
+ ① 왼쪽 장미 화분 주변 — 아치 몰딩 안쪽 면(밝은 크림 띠)·베벨이 톤에서 빠져 벽과 대비되던 것을 벽 톤(채도 −10%·×0.925/0.905/0.885)으로 부드럽게 맞추고 바깥 파사드로 페더, 벽 폴리곤 경계 AA의 밝은 대각선 이음 제거, 벽 폴리곤–바닥 폴리곤 사이 톤 안 된 틈(화분 왼쪽·아래 바닥의 밝은 삼각 패치)을 마루 톤으로 채움.
+ ② 회의실 테이블 오른쪽·오른쪽 아래 의자 2개 — 흰/크림 얼룩덜룩 패치를 부드러운 하늘색 그라데이션(다른 의자 팔레트)으로 정리.
+ ③ 위쪽 코너 창문 위·사이 — 오른쪽 창문 위 천장 몰딩과 창틀 사이 톤 안 된 벽 띠와 그 아래 어두운 띠를 벽 톤으로 통일, 코너 기둥 위 경계 AA 정리. 유리창 알파 100% 보존(투명 23,224px·부분 1,931px, 알파 변경 0px), RGBA 1312×1199, 변경 12,462px(3곳 4개 성분). 캐시버스터 ?v=20261220d → ?v=20261220e -->
 <!-- v139 (2026-12-20) — 🧶 책상 파티션 제거 + 오트밀 우븐 카펫 반영(승욱님 시안 1 선택 `downloads/desk-carpet-draft-1.png` 기반):
  ① 배경 diorama-bg.png: 위 중앙 책상 둘레의 우드 살대 파티션(왼쪽 펜스·앞 모서리·오른쪽 펜스)을 모두 제거하고 책상 상판·노트북·램프·의자는 v138 그대로 보존.
     책상 앞 가장자리에 목재 apron·다리 4개를 새로 세우고, 방 축에 정렬한 **오트밀 우븐 카펫**(LC 485,349·TC 690,272·RC 905,373·BC 700,468, 직조 다이아몬드 라티스·7px 보더·스티치·접촉 그림자)을 책상·의자 아래에 깔았습니다.
@@ -68,7 +72,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261220d" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261220e" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>polaris와 4everbae의 비서실</title>
@@ -4533,7 +4537,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261220d",
+        src: "./diorama-bg.png?v=20261220e",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
