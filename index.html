@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!-- v148 (2026-12-21) — 🧶 상단 사무형 책상 밑 카펫 무늬 통일(승욱님 "사무형 책상 밑 카페트 무늬가 다른 곳 카페트와 달라. 통일시켜줘"):
+ ① 크고 도드라진 9px 격자 무늬를 걷어 내고, 다른 카펫(회의실 러그·소파 원형 러그·Gmail 러그)과 같은 잔잔하고 촘촘한 베이지·크림톤 우븐(톤온톤 엠보싱 헤링본) 무늬로 교체.
+    카펫 영역(평행사변형 LC 485,349·TC 690,272·BC 700,468) 안에서만 변경(19,170px, bbox (492,295)-(898,465)) — v147 사무형 책상(왼쪽 다리·가림판·오른쪽 서랍통)·접촉 그림자(AO)·왼쪽 화분·뒤쪽 의자·테두리·창틀·벽·구역 밖 0px, 유리창 알파(투명 23,224px·부분 1,931px) 100% 동일.
+ ② 카펫 크기·위치·둥근 모서리 테두리·바닥 그림자는 그대로, 그림자·접촉 AO는 직조 변조만 나누어 제거(de-weave) 후 새 우븐 변조를 곱해 보존.
+ ③ 코드·좌표·기능·OBSTACLE_BOXES·SECRET_LAPTOP_POLY는 v147 그대로. 캐시버스터 ?v=20261221e → ?v=20261221f -->
 <!-- v147 (2026-12-21) — 🪑 상단 책상 → 시안 1(앞뒤 방향 수정본, downloads/v147-desk-draft-b1.png) 반영(승욱님 선택):
  ① 왼쪽 원목 다리 프레임(2다리+상판 아래 레일) + 오른쪽 아래 원목 서랍통(방 가운데 쪽에는 깔끔한 뒷판·옆면만 보이고 서랍 손잡이는 의자 쪽) + 상판 밑 얇은 원목 가림판(modesty panel)인 사무용 책상.
     책상 구역만 변경(v146 597a6c8 대비 25,199px, bbox (599,230)-(839,444)) — 의자·노트북·스탠드·카펫·창틀·벽·구역 밖 0px, 유리창 알파(투명 23,224px·부분 1,931px) 100% 동일.
@@ -115,7 +120,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261221e" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261221f" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>polaris와 4everbae의 비서실</title>
@@ -4580,7 +4585,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261221e",
+        src: "./diorama-bg.png?v=20261221f",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
