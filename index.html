@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!-- v146 (2026-12-21) — 🌹 왼쪽 위(Keep 배지 아래) 장미 화분 선명도 보정(승욱님 "왼쪽 위 장미 화분을 후리지아나 수국 그리고 다른 화분들처럼 또렷하게 만들어줘"):
+ ① 장미 화분(130,382)-(254,506) 124x124 크롭을 4배 확대해 images 편집(같은 자리·같은 구도) → 꽃잎 한 장 한 장(더스티 핑크·코랄·딥레드), 잎맥·잎 실루엣, 흙과 흰 세라믹 화분 림·몸통 하이라이트를 또렷하게 다듬은 편집본을 1배로 되돌려
+    실루엣 마스크(잎·꽃잎·줄기·흙 색 마스크 + 화분 다각형, 1px 페더) 안에서만 원본에 합성. 장미 영역 (145,396)-(228,499) 5,221px만 변경, 그 밖(벽·마루·책꽂이·회의실·창문 등) 0px 변경.
+ ② 위치·크기·화분 형태·접지(장애물·좌표·기능·OBSTACLE_BOXES)는 v145 그대로, 유리창 알파(투명 23,224px·부분 1,931px) 100% 동일.
+ ③ 캐시버스터 ?v=20261221c → ?v=20261221d -->
 <!-- v145 (2026-12-21) — 📐 책꽂이 경계 명확화 + 6인용 회의실 탁자·의자 얼룩 정리(승욱님 IMG_9157 표시 2곳):
  ① 왼쪽 책꽂이 실루엣 — 위쪽에만 있던 왼쪽 모서리 어두운 선(y≈270~325)을 나머지 구간(상단 테두리 왼쪽 사선·왼쪽 세로 모서리·아래 왼쪽 모서리·바닥 맞닿는 앞면 아랫선·오른쪽 모서리)까지
     같은 두께로 이어 그려 책꽂이 윤곽(안쪽 0.75px 어두운 베벨 선 + 안쪽 면 하이라이트 + 바깥 1px 접촉 그림자)을 또렷하게 함. v144에서 정리한 아치 안쪽 벽·화분 뒤 벽면은 그대로.
@@ -105,7 +110,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261221c" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261221d" />
   <link rel="preload" as="image" href="./uspecial-sheet.png" />
   <link rel="preload" as="image" href="./4everbae-sheet.png" />
   <title>polaris와 4everbae의 비서실</title>
@@ -4570,7 +4575,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261221c",
+        src: "./diorama-bg.png?v=20261221d",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
