@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- v160 (2026-12-23) — 🕰️ 벽시계 원근 기울기 −22.3°(승욱님 v160 시안 확인 → "−22.3으로 해줘"):
+ ① 벽시계 전체(그림자·우드 프레임·크림 시계판·12눈금·시침·분침·중심축)를 왼쪽 벽 원근에 맞춰 −22.3° 사영 변환 ctx.transform(cosθ, sinθ, 0, 1, 0, 0) — 기존 rotate(tiltDeg −2°)+scale(1, 0.98) 두 줄 대체. 옆 창문(−22.5°)·책꽂이(−21.3°)·v159 장식 선반(−22.3°)과 평행.
+ ② 호버·클릭 히트박스 isOverWallClock()은 같은 변환의 역변환(u = dx / cosθ, v = dy − sinθ·u)으로 타원형 시계판 그대로 판정. placeClockTip()은 세로 반지름 1.0× 유지로 그대로.
+ ③ 배경 diorama-bg.png(MD5 757dd0e86aaa274f49394e889271a129)·캐시버스터 ?v=20261222g·보안/PWA 메타·v159 장식·16종 날짜 장식·깊이 정렬·모든 이스터에그 변경 없음(수정 1파일 index.html). 검증용: window.__officeNav.v160(angleDeg·cos·sin). -->
 <!-- v159 (2026-12-23) — 📐🎄 벽시계 밑 장식 위치 미세 조정 + 왼쪽 벽 원근 기울기 평행(승욱님 "장식을 조금만 아래로 내려줘. 지금 벽시계와 너무 붙었어" · "장식 방향을 옆에 창문과 책꽂이와 평행하게 하면 어떨까?"):
  ① 아래로 이동 — 못·걸이 장식·자작나무 미니 벽선반·소품 전체를 12px 아래로(UC.dy=12). 벽시계 프레임(밑 ~246)과 못(264.5) 사이 여백 4px → 16px. 기울기 적용 뒤에도 선반·받침이 바닥 밑선과 겹치지 않는 최대치(실측 최소 여유 3.4px, +14px면 1.1px로 붙어 12px로 확정).
  ② 벽 원근 기울기 — 왼쪽 뒤 벽 수평선 실측(창문 프레임 상단·창살 −22.5° · 책꽂이 선반 −21.3° · 방 기준축/벽 밑선 −20.4°)의 중간값 shearTan=−0.41(≈−22.3°)으로 장식 전체에 shearY 변환 x'=x, y'=y+dy+shearTan*(x−cx) 적용(변환 중심 cx=467). 자작나무 선반·가랜드 줄은 창문·책꽂이와 평행(렌더 실측 −22.4°), 못줄·리본·깃대·초 같은 수직 요소는 화면 수직 유지. 16종 전부 공통 적용(drawUnderClockDecor 한 곳에서 변환).
@@ -9161,9 +9165,11 @@
         //  초침은 빼고 시침·분침만 남겼습니다.
         faceR: 0.0255, // 시계판(크림색) 반지름 (이미지 폭 대비) — 2026-12-19 v130 확대
         tickR: 0.021675, // 눈금이 놓인 반지름 (바늘 길이 기준, faceR의 0.85배)
-        tiltDeg: -2,   // 시계판이 살짝 기울어 보이는 만큼 바늘도 같이 기울임
-        squash: 0.98   // 원근 때문에 시계판이 살짝 눌려 보이는 비율
+        // 2026-12-23 v160: 왼쪽 벽 원근에 맞춘 사영 기울기 — x′ = cosθ·u, y′ = sinθ·u + v
+        //   θ=−22.3° (옆 창문 −22.5° · 책꽂이 −21.3° · v159 장식 선반 −22.3°와 평행). 기존 rotate(−2°)+scale(0.98) 대체.
+        angleDeg: -22.3
       };
+      const WALL_CLOCK_TH = (WALL_CLOCK.angleDeg * Math.PI) / 180;
 
       function getWallClockPoint() {
         const rect = getDioramaRect();
@@ -9260,8 +9266,9 @@
 
         ctx.save();
         ctx.translate(p.x, p.y);
-        ctx.rotate((WALL_CLOCK.tiltDeg * Math.PI) / 180);
-        ctx.scale(1, WALL_CLOCK.squash);
+        // v160: 왼쪽 벽 원근 사영(θ=−22.3°) — 그림자·프레임·다이얼·눈금·바늘·중심축이 모두 이 save() 블록 안이라 자동 동기화
+        const th = WALL_CLOCK_TH;
+        ctx.transform(Math.cos(th), Math.sin(th), 0, 1, 0, 0);
 
         // 1) 벽에 드리우는 부드러운 그림자
         ctx.save();
@@ -9592,8 +9599,12 @@
       function isOverWallClock(px, py) {
         const p = getWallClockPoint();
         const dx = px - p.x;
-        const dy = (py - p.y) / (WALL_CLOCK.squash || 1);
-        return Math.hypot(dx, dy) <= p.faceR * 1.25;
+        const dy = py - p.y;
+        // v160: drawWallClock() 사영 변환의 역변환 — u = dx / cosθ, v = dy − sinθ·u
+        const th = WALL_CLOCK_TH;
+        const u = dx / Math.cos(th);
+        const v = dy - Math.sin(th) * u;
+        return Math.hypot(u, v) <= p.faceR * 1.25;
       }
 
       function placeClockTip() {
@@ -14238,7 +14249,12 @@
       }
       updateRecapEntryState();
 
-      // 검증용(읽기 전용) 핸들 — v155 상태 확인
+      // 검증용(읽기 전용) 핸들 — v160 벽시계 원근 각도
+      window.__officeNav.v160 = {
+        angleDeg: WALL_CLOCK.angleDeg,
+        cos: Math.cos(WALL_CLOCK_TH),
+        sin: Math.sin(WALL_CLOCK_TH)
+      };
       window.__officeNav.v159 = {
         dy: UC.dy,
         shearTan: UC.shearTan,
