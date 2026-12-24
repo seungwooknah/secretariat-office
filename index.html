@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!-- v165 (2026-12-24) — 🕰️🎄 벽시계·계절 장식 16종 3D 우드·클레이 미니어처 입체화(승욱님 IMG_9169 하늘색 원 → "벽시계와 계절 장식을 다른 물건들처럼 입체감있게 만들어줘") + 생일 티 테이블 미니 케이크 위치 보정(승욱님 v165 시안 확인 → "좋아. 올려줘. 미니 케이크는 탁자위에 잘 올려줘. 지금 모습은 너무 한쪽에 있어 떨어질 것 같아. 떨어지지 않게 위치를 잘 잡아줘"):
+ ① 벽시계 drawWallClock() — 벽면 실측(책꽂이 옆면 깊이 벡터 27.5,22.5 → 로컬 0.88:1)대로 뒤 실루엣을 왼쪽 위로 밀어 돌출 원통 우드 프레임 옆면(위 밝음·아래 그늘·하이라이트 띠)을 그리고, 둥근 바깥 베벨·턴드 우드 띠·리세스(안쪽 그림자 링 + 반사광)·매트 크림 세라믹 다이얼·도톰하게 솟은 12눈금(그림자+하이라이트)·시계판 위에 떠서 그림자를 드리는 시침·분침·황동 돔 캡·절제된 유리 반사광(오른쪽 위)·멀티레이어 벽 그림자(투사+접촉 AO)를 추가. 위치·크기·−22.3° 사영(ctx.transform)·히트박스(isOverWallClock)·초침 없음·클릭/호버·placeClockTip 그대로.
+ ② 공용 3D 헬퍼 UC3(uc3Blob·uc3WallShadow·uc3Drop·uc3Capsule·uc3ExtrudePath·uc3Ball·uc3ArcHi·uc3Cord) — 빛은 오른쪽 창문(윗면·오른쪽 밝음, 그림자는 왼쪽 아래). canvas shadowBlur 대신 그라데이션 그림자(변환 따라감).
+ ③ 자작나무 선반 ucShelf()·못 ucNail() — 윗면·앞면·왼쪽 끝면 3면 돌출 두께(뒤 모서리 왼쪽 위), 3D 받침 브래킷, 벽 투사 그림자, 못 머리 볼륨. 앞면 자작나무 톤 #d8b889 유지(기울기 실측 −21.4°).
+ ④ 장식 16종 전체 + 티 테이블 생일 케이크 + 탕비실 벚꽃 — 크리스마스(다층 솔잎 리스·바늘결·빨간 3D 활·빨간 열매·황금 구슬·전구·금종·호랑가시·3D 선물상자), 새해(돌출 메달리온·3D 금별), 설날(복주머니 두께·금띠·음각 福·가래떡), 추석(달 명패·토끼·구름·송편·감), 생일(깃발·풍선·배너·케이크), 할로윈(유령·박쥐·호박·사탕), 국경일(접시 받침·원통 깃대·깃발 그림자·화분), 발렌타인·화이트데이(클레이 하트 리스·초콜릿 상자·사탕·꽃), 어린이날(바람개비·화분·꽃), 봄(가지·벚꽃·화병), 여름(잎 가랜드·허브 화분·찻잔), 가을(단풍잎·도토리·감), 겨울(솔가지·흰 열매·눈사람·소나무).
+ ⑤ 날짜 규칙·한국천문연구원 음양력 표(2024~2050)·우선순위·polaris 7/13±1·4everbae 음 2/27±1·UC.dy=12·shearTan=−0.41·깊이 정렬·배경 diorama-bg.png(MD5 62b7c097c4237a19f0e325cd44ee85df)·캐시버스터 ?v=20261223d·보안/PWA 메타 변경 없음(수정 1파일 index.html).
+ ⑥ 생일 미니 케이크 위치 보정 — drawPropBirthdayCake() 호출 좌표 (600,831) → (586,823), 깊이 정렬 기준 seasonalCakeCanvasY() 831 → 823. 배경 실측: 소파 앞 원형 티 테이블 상판 타원 중심 (578.0,804.3) · 장반지름 62.6px(축 −15.1°) · 단반지름 33.9px, 앞 가장자리 y 832~842(오른쪽이 위로 기울어 x 620에서 820). 옛 위치는 접시 오른쪽 아래가 상판 밖으로 5.0px, 그림자가 7.1px 넘어가 떨어질 듯 보였음 → 왼쪽 위로 옮겨 접시 전체·접시 두께·그림자(19×5.2, 0.85 반경)가 상판 안쪽으로 들어옴(접시 최소 여유 8.2px · 접시 두께 7.6px · 그림자 5.9px), 꽃병(오른쪽 끝 x 576·아래 y 821)과 3px 이상, 책상 위 책 더미 앞자리와 자연스럽게 겹침. 크기·모양·그림자·불꽃은 그대로. -->
 <!-- v164 (2026-12-23) — 🚲 오른쪽 브롬톤·곡선 우드 림·바닥 정리(승욱님 IMG_9167 하늘색 원 → "표시한 부분 수정 부탁해"): 원 안은 v132 원안 이래 손대지 않은 영역(x 1083–1284 × y 436–805)이라 결함 대부분이 원안 그대로였음.
   ① 진단(8배 확대) — ⓐ 브롬톤: v100 합성이 78×75로 INTER_AREA 축소 + 넓은 알파(0.20–0.75)라 가장자리가 3~5px 뭉개지고 바닥·림과의 경계가 흐림. ⓑ 아래쪽 림 단차: 두 겹 림의 안쪽 단(능선 R2..R1, ~18px)이 x 1166–1178·y 740–752에서 45° 절단면으로 뚝 끊김(Gmail 배지 오른쪽 아래). ⓒ 오른쪽 곡선 림 안쪽 접촉선: y 600–690 구간 최소 L 188→207(바닥 199)으로 거의 사라짐. ⓓ 바닥: 림 안쪽 곡선을 따라 크림색 띠(1175–1245 × 560–720)가 나뭇결 없이(E 2.9 vs 기준 5.7) 밝고 차갑게(b* 142 vs 146) 남음.
   ② 보정(16,979px · 전부 1113–1252 × 459–772 안, 원 밖 0px) — ⓐ 바닥: 저그레인 덩어리+림 인접 20px 띠를 행별 기준선(깨끗한 마루 1118–1170)으로 명도 70%·색온도 95% 정리하고, 실마루 패치(1128–1172 × 590–688)의 하이패스 그레인을 행별 타일 이식(최종 E 5.66·b* 144.6 = 기준 5.81·145.6). ⓑ 단차: 안쪽 단의 세로 단면(x 1140–1154, R2 능선 좌표계)을 x 1172까지 그대로 잇고 1172→1212 코사인 감쇠로 자연 합류 — 절단면 제거. ⓒ 접촉선: 곡선 최소점을 따라 y 592–692 구간을 목표 L 180으로 부드럽게 보강(색 비율 유지). ⓓ 브롬톤: v29 gen-b 원본 스프라이트를 v100과 같은 recolour(s0.54) 그대로 3배 슈퍼샘플 Lanczos + 언샤프 + INTER_AREA로 재렌더, 알파 (a−0.25)/0.5 정규화, v100 클린 플레이트(bg-v99)로 재합성·알파 합집합 안에서만 교체(색·형태·위치·그림자 동일).
@@ -9259,6 +9266,144 @@
         return ampm + " " + h12 + ":" + (mm < 10 ? "0" + mm : mm) + ":" + (ss < 10 ? "0" + ss : ss);
       }
 
+      // ---- v165: 부드러운 3D 우드·클레이 미니어처 공용 헬퍼 -----------------------
+      //  · 방의 빛: 오른쪽 창문 → 윗면·오른쪽 밝음, 왼쪽·아래 그늘. 그림자는 왼쪽 아래로.
+      //  · 돌출(벽 법선 → 시청자) 방향: 왼쪽 벽 실측 — 책꽂이 옆면 깊이 벡터 (27.5,22.5) 이미지 px
+      //    → 로컬 (u,v) 비율 0.66:0.75. 앞면은 제자리, '뒤(벽면)' 실루엣을 왼쪽 위로 밀어 두께를 표현.
+      //  · 그림자는 canvas shadowBlur 대신 radial/linear 그라데이션(변환을 그대로 따라가 모바일에서도 안정).
+      const UC3 = { shadowRGB: "108, 76, 44", kx: 0.66, ky: 0.75 };
+
+      // 부드러운 타원 그림자(접촉·투사) — 중심 rgba a0 → 가장자리 0
+      function uc3Blob(g, x, y, rx, ry, a0, rgb, rot) {
+        const c = rgb || UC3.shadowRGB;
+        g.save();
+        g.translate(x, y);
+        if (rot) g.rotate(rot);
+        g.scale(1, ry / rx);
+        const gr = g.createRadialGradient(0, 0, rx * 0.30, 0, 0, rx);
+        gr.addColorStop(0, "rgba(" + c + "," + a0.toFixed(3) + ")");
+        gr.addColorStop(0.58, "rgba(" + c + "," + (a0 * 0.62).toFixed(3) + ")");
+        gr.addColorStop(0.82, "rgba(" + c + "," + (a0 * 0.24).toFixed(3) + ")");
+        gr.addColorStop(1, "rgba(" + c + ",0)");
+        g.fillStyle = gr;
+        g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+
+      // 벽에 드리우는 입체 그림자 — 넓은 투사 그림자(왼쪽 아래) + 물체 둘레 접촉 AO
+      function uc3WallShadow(g, cx, cy, rx, ry, k, rot) {
+        k = (typeof k === "number") ? k : 1;
+        uc3Blob(g, cx - rx * 0.14, cy + ry * 0.18, rx * 1.26, ry * 1.20, 0.27 * k, null, rot);
+        uc3Blob(g, cx - rx * 0.03, cy + ry * 0.04, rx * 1.03, ry * 1.01, 0.23 * k, null, rot);
+      }
+
+      // 작은 소품이 바닥·선반·벽에 내리누르는 접촉 그림자 (왼쪽 아래)
+      function uc3Drop(g, x, y, rx, ry, a, rgb) {
+        uc3Blob(g, x - rx * 0.16, y + ry * 0.26, rx, ry, (typeof a === "number" ? a : 0.34), rgb || null, 0);
+      }
+
+      // 돌출 실루엣(캡슐) — 반지름 r 원이 (cx,cy)에서 (cx-dx, cy-dy)로 이어지는 두께
+      function uc3Capsule(g, cx, cy, dx, dy, r, fill) {
+        const L = Math.sqrt(dx * dx + dy * dy);
+        g.save();
+        g.fillStyle = fill;
+        g.beginPath(); g.arc(cx - dx, cy - dy, r, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+        if (L > 0.001) {
+          g.translate(cx - dx / 2, cy - dy / 2);
+          g.rotate(Math.atan2(dy, dx));
+          g.fillRect(-L / 2 - 0.02, -r, L + 0.04, r * 2);
+        }
+        g.restore();
+      }
+
+      // 타원형 돌출 실루엣 — rx, ry 타원이 (cx,cy) ↔ (cx-dx, cy-dy)
+      function uc3CapsuleE(g, cx, cy, dx, dy, rx, ry, fill) {
+        const L = Math.sqrt(dx * dx + dy * dy);
+        g.save();
+        g.fillStyle = fill;
+        g.beginPath(); g.ellipse(cx - dx, cy - dy, rx, ry, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill();
+        if (L > 0.001) {
+          g.translate(cx - dx / 2, cy - dy / 2);
+          g.rotate(Math.atan2(dy, dx));
+          g.fillRect(-L / 2 - 0.02, -ry, L + 0.04, ry * 2);
+        }
+        g.restore();
+      }
+
+      // 도형 경로를 왼쪽 위로 여러 겹 밀어 옆면 두께를 만든다. drawPath(g)는 경로만 만들고 fill은 여기서.
+      function uc3ExtrudePath(g, drawPath, dx, dy, fill, layers) {
+        const n = layers || 3;
+        for (let i = n; i >= 1; i--) {
+          g.save();
+          g.translate(-dx * i / n, -dy * i / n);
+          g.fillStyle = fill;
+          drawPath(g);
+          g.fill();
+          g.restore();
+        }
+      }
+
+      // 통통한 공(클레이 열매·오너먼트·방울) — 오른쪽 위 하이라이트 · 아래 왼쪽 반사광 · 작은 스페큘러
+      function uc3Ball(g, x, y, r, cLight, cMid, cDark, spec, ry) {
+        const rr = (typeof ry === "number") ? ry : r;
+        g.save();
+        g.translate(x, y);
+        g.scale(1, rr / r);
+        const gr = g.createRadialGradient(r * 0.34, -r * 0.36, r * 0.06, 0, 0, r * 1.04);
+        gr.addColorStop(0, cLight);
+        gr.addColorStop(0.50, cMid);
+        gr.addColorStop(1, cDark);
+        g.fillStyle = gr;
+        g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(255, 248, 235, 0.22)";
+        g.lineWidth = r * 0.16;
+        g.lineCap = "round";
+        g.beginPath(); g.arc(0, 0, r * 0.78, Math.PI * 0.18, Math.PI * 0.62); g.stroke();
+        if (spec !== false) {
+          g.fillStyle = "rgba(255, 252, 244," + (typeof spec === "number" ? spec : 0.72) + ")";
+          g.beginPath(); g.ellipse(r * 0.34, -r * 0.38, r * 0.20, r * 0.15, -0.6, 0, Math.PI * 2); g.fill();
+        }
+        g.restore();
+      }
+
+      // 살짝 솟은 곡면 하이라이트 호
+      function uc3ArcHi(g, cx, cy, r, a0, a1, lw, color, alpha) {
+        g.save();
+        g.globalAlpha = (typeof alpha === "number") ? alpha : 1;
+        g.strokeStyle = color || "rgba(255, 248, 232, 1)";
+        g.lineWidth = lw;
+        g.lineCap = "round";
+        g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke();
+        g.restore();
+      }
+
+      // 끈에 입체감 — 어두운 밑선(그림자) 위로 밝은 꼬임선
+      function uc3Cord(g, x1, y1, x2, y2, sag, lw) {
+        const w = lw || 0.85;
+        g.save();
+        g.lineCap = "round";
+        g.strokeStyle = "rgba(110, 78, 46, 0.30)";
+        g.lineWidth = w * 1.35;
+        g.beginPath();
+        g.moveTo(x1 + w * 0.9, y1 + w * 1.1);
+        g.quadraticCurveTo((x1 + x2) / 2 + w * 0.9, (y1 + y2) / 2 + (sag || 0) * 2 + w * 1.1, x2 + w * 0.9, y2 + w * 1.1);
+        g.stroke();
+        g.strokeStyle = "rgba(168, 128, 84, 0.92)";
+        g.lineWidth = w;
+        g.beginPath();
+        g.moveTo(x1, y1);
+        g.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + (sag || 0) * 2, x2, y2);
+        g.stroke();
+        g.strokeStyle = "rgba(244, 222, 188, 0.55)";
+        g.lineWidth = w * 0.38;
+        g.beginPath();
+        g.moveTo(x1 - w * 0.2, y1 - w * 0.25);
+        g.quadraticCurveTo((x1 + x2) / 2 - w * 0.2, (y1 + y2) / 2 + (sag || 0) * 2 - w * 0.25, x2 - w * 0.2, y2 - w * 0.25);
+        g.stroke();
+        g.restore();
+      }
       function drawWallClock() {
         const p = getWallClockPoint();
         if (!(p.faceR > 0.5)) return;
@@ -9271,15 +9416,21 @@
         const r = p.tickR;          // 바늘 길이 기준
         const faceR = p.faceR;      // 크림색 시계판 반지름
         const frameR = faceR * 1.20; // 따뜻한 우드 프레임 바깥 반지름
+        // v165: 부드러운 3D 우드 미니어처 벽시계 — 벽에서 앞으로 돌출된 원통형 우드 프레임.
+        //  · 왼쪽 벽 실측(책꽂이 옆면 깊이 벡터 (27.5,22.5) → 로컬 비율 0.88:1)대로 뒤(벽면) 실루엣을
+        //    왼쪽 위로 (EX,EY)만큼 밀어 두께를 만들고, 앞면(시계판) 중심·반지름은 v160 그대로.
+        //  · 빛은 오른쪽 창문 → 윗·오른쪽 밝고 왼쪽·아래 그늘, 벽 그림자는 왼쪽 아래로.
+        //  · 좌표·−22.3° 사영(ctx.transform)·히트박스(isOverWallClock)·초침 없음·클릭/호버 기능 그대로.
+        const THICK = faceR * 0.155;          // 돌출 두께(로컬 px ≈ 5.2, 화면 ≈ 3.9px)
+        const EX = THICK * 0.88, EY = THICK;  // 벽면 실루엣 = 앞면 − (EX, EY)
 
-        const hand = function (angleDeg, inner, outer, width, color) {
+        const strokeHand = function (angleDeg, inner, outer, width, style, ox, oy) {
           const a = ((angleDeg - 90) * Math.PI) / 180;
           ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
-          ctx.lineTo(Math.cos(a) * outer, Math.sin(a) * outer);
-          // v130: 1px 절대 하한 → faceR 비율 하한(시계가 작아지는 모바일에서도 바늘 비율 유지)
-          ctx.lineWidth = Math.max(faceR * 0.02, width);
-          ctx.strokeStyle = color;
+          ctx.moveTo(Math.cos(a) * inner + (ox || 0), Math.sin(a) * inner + (oy || 0));
+          ctx.lineTo(Math.cos(a) * outer + (ox || 0), Math.sin(a) * outer + (oy || 0));
+          ctx.lineWidth = width;
+          ctx.strokeStyle = style;
           ctx.lineCap = "round";
           ctx.stroke();
         };
@@ -9290,98 +9441,173 @@
         const th = WALL_CLOCK_TH;
         ctx.transform(Math.cos(th), Math.sin(th), 0, 1, 0, 0);
 
-        // 1) 벽에 드리우는 부드러운 그림자
+        // 1) 벽면 그림자 — 멀티 레이어: 넓고 부드러운 투사 그림자(왼쪽 아래) + 바짝 붙는 접촉 AO
+        const bx = -EX, by = -EY;
+        uc3Blob(ctx, bx - faceR * 0.17, by + faceR * 0.24, frameR * 1.24, frameR * 1.22, 0.30, null, 0);
+        const aoR = frameR * 1.13;
+        const aoX = bx - faceR * 0.03, aoY = by + faceR * 0.05;
+        const ao = ctx.createRadialGradient(aoX, aoY, frameR * 0.86, aoX, aoY, aoR);
+        ao.addColorStop(0, "rgba(98, 64, 32, 0.46)");
+        ao.addColorStop(0.58, "rgba(98, 64, 32, 0.30)");
+        ao.addColorStop(1, "rgba(98, 64, 32, 0)");
+        ctx.fillStyle = ao;
+        ctx.beginPath(); ctx.arc(aoX, aoY, aoR, 0, Math.PI * 2); ctx.fill();
+
+        // 2) 돌출된 원통 옆면 — 뒤 원(벽면)에서 앞 원까지 이어진 실루엣. 위는 빛, 왼쪽·아래는 그늘.
+        const side = ctx.createLinearGradient(-frameR * 0.10, -frameR * 1.04, -frameR * 0.52, frameR * 0.98);
+        side.addColorStop(0, "#efcd9a");
+        side.addColorStop(0.32, "#d5a366");
+        side.addColorStop(0.68, "#ad7c46");
+        side.addColorStop(1, "#845a30");
+        ctx.fillStyle = side;
+        ctx.beginPath(); ctx.arc(-EX, -EY, frameR, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, frameR, 0, Math.PI * 2); ctx.fill();
+        const LEN = Math.sqrt(EX * EX + EY * EY), ANG = Math.atan2(EY, EX);
         ctx.save();
-        ctx.shadowColor = "rgba(92, 60, 30, 0.38)";
-        ctx.shadowBlur = faceR * 0.34;
-        ctx.shadowOffsetX = faceR * 0.10;
-        ctx.shadowOffsetY = faceR * 0.14;
-        ctx.fillStyle = "#b9894f";
-        ctx.beginPath();
-        ctx.arc(0, 0, frameR, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.translate(-EX / 2, -EY / 2);
+        ctx.rotate(ANG);
+        ctx.fillRect(-LEN / 2 - 0.05, -frameR + 0.02, LEN + 0.1, frameR * 2 - 0.04);
         ctx.restore();
+        // 벽에 닿는 뒤 원의 접촉선 + 옆면 위쪽 하이라이트 띠
+        ctx.strokeStyle = "rgba(96, 62, 30, 0.34)";
+        ctx.lineWidth = Math.max(frameR * 0.018, 0.45);
+        ctx.beginPath(); ctx.arc(-EX, -EY, frameR - frameR * 0.012, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 242, 212, 0.46)";
+        ctx.lineWidth = frameR * 0.036;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(-EX, -EY, frameR - frameR * 0.040, -Math.PI * 0.88, -Math.PI * 0.40); ctx.stroke();
 
-        // 2) 우드 프레임 — 바깥은 진하고 안쪽으로 밝아지는 나무 테두리, 가장자리 하이라이트
-        const frameGrad = ctx.createLinearGradient(-frameR * 0.7, -frameR * 0.8, frameR * 0.7, frameR * 0.8);
-        frameGrad.addColorStop(0, "#e0b57a");
-        frameGrad.addColorStop(0.45, "#c1934f");
-        frameGrad.addColorStop(1, "#9d6d33");
-        ctx.fillStyle = frameGrad;
-        ctx.beginPath();
-        ctx.arc(0, 0, frameR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(104, 68, 30, 0.55)";
-        ctx.lineWidth = faceR * 0.049;   // v130: 1.2px 하한 → faceR 비율(데스크톱 24.5px×0.049≈1.20px)
-        ctx.stroke();
-        // 프레임 안쪽 그림자 (시계판이 한 겹 들어가 보이게)
-        const inset = ctx.createRadialGradient(0, 0, faceR * 0.92, 0, 0, frameR);
-        inset.addColorStop(0, "rgba(92, 58, 24, 0.42)");
-        inset.addColorStop(1, "rgba(92, 58, 24, 0)");
-        ctx.fillStyle = inset;
-        ctx.beginPath();
-        ctx.arc(0, 0, frameR, 0, Math.PI * 2);
-        ctx.fill();
+        // 3) 앞면 우드 프레임 — 둥근 바깥 베벨 → 살짝 솟은 턴드 우드 띠 → 시계판이 들어간 리세스
+        const rimGrad = ctx.createLinearGradient(frameR * 0.72, -frameR * 0.78, -frameR * 0.66, frameR * 0.82);
+        rimGrad.addColorStop(0, "#e9c18a");
+        rimGrad.addColorStop(0.42, "#cb995a");
+        rimGrad.addColorStop(0.78, "#a9773f");
+        rimGrad.addColorStop(1, "#8a5e33");
+        ctx.fillStyle = rimGrad;
+        ctx.beginPath(); ctx.arc(0, 0, frameR, 0, Math.PI * 2); ctx.fill();
+        // 바깥 테두리 — 오른쪽 위는 밝은 엣지, 왼쪽 아래는 짙은 엣지
+        const outEdge = ctx.createLinearGradient(frameR * 0.6, -frameR * 0.7, -frameR * 0.6, frameR * 0.7);
+        outEdge.addColorStop(0, "rgba(255, 239, 208, 0.78)");
+        outEdge.addColorStop(0.5, "rgba(124, 84, 44, 0.40)");
+        outEdge.addColorStop(1, "rgba(68, 40, 14, 0.60)");
+        ctx.strokeStyle = outEdge;
+        ctx.lineWidth = Math.max(frameR * 0.042, 0.6);
+        ctx.beginPath(); ctx.arc(0, 0, frameR - ctx.lineWidth * 0.5, 0, Math.PI * 2); ctx.stroke();
+        // 프레임 가운데의 둥근 띠(턴드 우드) — 살짝 밝은 링으로 볼륨
+        const ringMid = faceR + (frameR - faceR) * 0.50;
+        ctx.strokeStyle = "rgba(255, 238, 204, 0.30)";
+        ctx.lineWidth = (frameR - faceR) * 0.30;
+        ctx.beginPath(); ctx.arc(0, 0, ringMid, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(116, 76, 36, 0.28)";
+        ctx.lineWidth = (frameR - faceR) * 0.15;
+        ctx.beginPath(); ctx.arc(0, 0, faceR + (frameR - faceR) * 0.13, 0, Math.PI * 2); ctx.stroke();
 
-        // 3) 크림색 시계판
-        const faceGrad = ctx.createRadialGradient(-faceR * 0.28, -faceR * 0.34, faceR * 0.08, 0, 0, faceR);
-        faceGrad.addColorStop(0, "#fffaf0");
-        faceGrad.addColorStop(0.62, "#f9efd9");
-        faceGrad.addColorStop(1, "#eeddbe");
+        // 4) 크림 세라믹 시계판 — 매트한 따뜻함, 오른쪽 위에서 은은하게 밝음
+        const faceGrad = ctx.createRadialGradient(faceR * 0.30, -faceR * 0.34, faceR * 0.06, 0, 0, faceR * 1.02);
+        faceGrad.addColorStop(0, "#fffdf7");
+        faceGrad.addColorStop(0.55, "#fbf2df");
+        faceGrad.addColorStop(0.88, "#f3e5c9");
+        faceGrad.addColorStop(1, "#ead8b6");
         ctx.fillStyle = faceGrad;
-        ctx.beginPath();
-        ctx.arc(0, 0, faceR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(150, 106, 58, 0.45)";
-        ctx.lineWidth = faceR * 0.032;   // v130: 0.8px 하한 → faceR 비율(데스크톱 ≈0.79px)
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, faceR, 0, Math.PI * 2); ctx.fill();
 
-        // 4) 12눈금만 남긴다 (숫자 없음) — 12·3·6·9시 자리는 짧고 또렷한 점으로 강조
-        //    2026-12-19 (v130): 모바일 390px에서도 데스크톱 시안처럼 가늘고 단정하게 보이도록
-        //    ① 색을 살짝 진하게 ② 절대 픽셀 하한(1.8/1.15/1px)을 없애고 모두 faceR·r 비율로.
-        //    (예전 하한은 모바일에서 눈금 점을 시계판 대비 지나치게 크고 뭉툭하게 만들었습니다.)
+        // 4b) 리세스(안쪽 그림자 링) — 시계판이 프레임 안으로 푹 들어간 느낌
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, 0, faceR, 0, Math.PI * 2); ctx.clip();
+        const recX = -faceR * 0.08, recY = faceR * 0.10;   // 빛 반대쪽(오른쪽 위) 안쪽 테두리에 그림자가 고임
+        const recess = ctx.createRadialGradient(recX, recY, faceR * 0.80, recX, recY, faceR * 1.09);
+        recess.addColorStop(0, "rgba(110, 74, 38, 0)");
+        recess.addColorStop(0.52, "rgba(110, 74, 38, 0.09)");
+        recess.addColorStop(0.80, "rgba(104, 68, 34, 0.30)");
+        recess.addColorStop(1, "rgba(92, 58, 26, 0.46)");
+        ctx.fillStyle = recess;
+        ctx.beginPath(); ctx.arc(0, 0, faceR * 1.12, 0, Math.PI * 2); ctx.fill();
+        // 반대쪽(왼쪽 아래) 안쪽 림에 걸리는 은은한 반사광
+        ctx.strokeStyle = "rgba(255, 251, 240, 0.40)";
+        ctx.lineWidth = faceR * 0.045;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(0, 0, faceR * 0.953, Math.PI * 0.56, Math.PI * 1.02); ctx.stroke();
+        ctx.restore();
+        // 림–시계판 경계 접촉선
+        ctx.strokeStyle = "rgba(118, 80, 44, 0.55)";
+        ctx.lineWidth = Math.max(faceR * 0.038, 0.55);
+        ctx.beginPath(); ctx.arc(0, 0, faceR, 0, Math.PI * 2); ctx.stroke();
+        // 프레임 안쪽 림 위쪽 베벨의 밝은 선
+        ctx.strokeStyle = "rgba(255, 242, 214, 0.40)";
+        ctx.lineWidth = Math.max(faceR * 0.03, 0.45);
+        ctx.beginPath(); ctx.arc(0, 0, faceR + Math.max(faceR * 0.045, 0.7), -Math.PI * 0.72, -Math.PI * 0.18); ctx.stroke();
+
+        // 5) 12눈금 — 살짝 도톰하게 솟은 느낌(왼쪽 아래 그림자 + 윗면 하이라이트), 12·3·6·9시 자리는 짧고 또렷한 점
         for (let t = 0; t < 12; t++) {
           const a = ((t * 30 - 90) * Math.PI) / 180;
+          const cs = Math.cos(a), sn = Math.sin(a);
           if (t % 3 === 0) {
-            // 정각 자리: 작고 단단한 점 (데스크톱 24.5px×0.055≈1.35px 하한, r×0.086≈1.79px)
+            const rr = Math.max(faceR * 0.055, r * 0.086);
+            const tx = cs * r * 0.895, ty = sn * r * 0.895;
+            ctx.fillStyle = "rgba(90, 60, 30, 0.26)";
+            ctx.beginPath(); ctx.arc(tx - rr * 0.42, ty + rr * 0.46, rr * 1.02, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#52320f";
-            ctx.beginPath();
-            ctx.arc(Math.cos(a) * r * 0.895, Math.sin(a) * r * 0.895,
-                    Math.max(faceR * 0.055, r * 0.086), 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(tx, ty, rr, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "rgba(255, 236, 200, 0.40)";
+            ctx.beginPath(); ctx.arc(tx + rr * 0.30, ty - rr * 0.34, rr * 0.40, 0, Math.PI * 2); ctx.fill();
           } else {
-            // 나머지 시각: 가는 짧은 눈금 (데스크톱 24.5px×0.048≈1.18px, r×0.046≈0.96px)
-            ctx.strokeStyle = "#8a5c2c";
-            ctx.lineWidth = Math.max(faceR * 0.048, r * 0.046);
+            const lw = Math.max(faceR * 0.048, r * 0.046);
+            const x0 = cs * r * 0.898, y0 = sn * r * 0.898, x1 = cs * r * 0.985, y1 = sn * r * 0.985;
             ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(a) * r * 0.898, Math.sin(a) * r * 0.898);
-            ctx.lineTo(Math.cos(a) * r * 0.985, Math.sin(a) * r * 0.985);
-            ctx.stroke();
+            ctx.strokeStyle = "rgba(90, 60, 30, 0.24)";
+            ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.moveTo(x0 - lw * 0.42, y0 + lw * 0.46); ctx.lineTo(x1 - lw * 0.42, y1 + lw * 0.46); ctx.stroke();
+            ctx.strokeStyle = "#8a5c2c";
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+            ctx.strokeStyle = "rgba(255, 236, 200, 0.32)";
+            ctx.lineWidth = lw * 0.40;
+            ctx.beginPath(); ctx.moveTo(x0 + lw * 0.30, y0 - lw * 0.34); ctx.lineTo(x1 + lw * 0.30, y1 - lw * 0.34); ctx.stroke();
           }
         }
 
-        // 5) 시침·분침만 — 2026-12-04: 크림색 외곽선을 없애고 두 바늘을 가늘고 날렵하게.
-        //    (초침은 그리지 않습니다.) 작은 시계판에서도 고대비가 나도록 짙은 차콜브라운으로 긋습니다.
-        //    2026-12-19 (v130): 절대 픽셀 하한(2.2·1.35px)을 faceR 비율 하한(0.085·0.032배)으로 바꿔
-        //    모바일에서도 데스크톱과 같은 굵기 비율의 가는 바늘로 그립니다(데스크톱 값은 그대로).
-        ctx.shadowColor = "rgba(80, 50, 20, 0.30)";
-        ctx.shadowBlur = Math.max(faceR * 0.04, r * 0.08);
-        ctx.shadowOffsetY = r * 0.025;
-        hand(hour * 30, -r * 0.08, r * 0.52, Math.max(faceR * 0.085, r * 0.128), "#281608");
-        hand(min * 6, -r * 0.10, r * 0.84, Math.max(faceR * 0.032, r * 0.066), "#2e1b0b");
+        // 6) 시침·분침 — 시계판 위에 살짝 떠서 왼쪽 아래로 은은한 그림자를 드립니다. (초침 없음)
+        //    길이·굵기 비율은 v130/v160 그대로, 고대비 차콜브라운 유지.
+        const hw = Math.max(faceR * 0.085, r * 0.128);
+        const mw = Math.max(faceR * 0.032, r * 0.066);
+        strokeHand(hour * 30, -r * 0.08, r * 0.52, hw * 1.04, "rgba(86, 56, 26, 0.20)", -r * 0.040, r * 0.046);
+        strokeHand(min * 6, -r * 0.10, r * 0.84, mw * 1.04, "rgba(86, 56, 26, 0.18)", -r * 0.040, r * 0.046);
+        strokeHand(hour * 30, -r * 0.08, r * 0.52, hw, "#281608", 0, 0);
+        strokeHand(min * 6, -r * 0.10, r * 0.84, mw, "#2e1b0b", 0, 0);
+        // 윗면 하이라이트 (가느다란 밝은 선)
+        strokeHand(hour * 30, -r * 0.04, r * 0.48, hw * 0.34, "rgba(255, 236, 205, 0.22)", r * 0.022, -r * 0.026);
+        strokeHand(min * 6, -r * 0.06, r * 0.80, mw * 0.44, "rgba(255, 236, 205, 0.20)", r * 0.020, -r * 0.024);
 
-        // 7) 중심 축
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
-        ctx.fillStyle = "#5d3d20";
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.max(faceR * 0.055, r * 0.086), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#f6e6c8";
-        ctx.beginPath();
-        ctx.arc(-r * 0.022, -r * 0.026, Math.max(faceR * 0.02, r * 0.028), 0, Math.PI * 2);
-        ctx.fill();
+        // 7) 유리 덮개 반사광 — 아주 절제된 두 줄기 (오른쪽 위 가장자리)
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, 0, faceR * 0.97, 0, Math.PI * 2); ctx.clip();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = faceR * 0.11;
+        ctx.beginPath(); ctx.arc(0, 0, faceR * 0.80, -Math.PI * 0.44, -Math.PI * 0.08); ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
+        ctx.lineWidth = faceR * 0.055;
+        ctx.beginPath(); ctx.arc(0, 0, faceR * 0.64, -Math.PI * 0.40, -Math.PI * 0.20); ctx.stroke();
+        ctx.restore();
+
+        // 8) 중심 황동 돔 캡 — 바늘 위로 볼록하게 솟은 황동 캡 (미세 하이라이트)
+        const capR = Math.max(faceR * 0.062, r * 0.10);
+        uc3Blob(ctx, -capR * 0.40, capR * 0.46, capR * 2.1, capR * 2.1, 0.38, "70, 42, 16", 0);
+        const capG = ctx.createRadialGradient(capR * 0.34, -capR * 0.38, capR * 0.12, 0, 0, capR * 1.02);
+        capG.addColorStop(0, "#fbe9bd");
+        capG.addColorStop(0.34, "#e5bf79");
+        capG.addColorStop(0.72, "#bd8d4a");
+        capG.addColorStop(1, "#8a6030");
+        ctx.fillStyle = capG;
+        ctx.beginPath(); ctx.arc(0, 0, capR, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(92, 62, 28, 0.55)";
+        ctx.lineWidth = Math.max(capR * 0.14, 0.35);
+        ctx.beginPath(); ctx.arc(0, 0, capR, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "rgba(255, 252, 238, 0.85)";
+        ctx.beginPath(); ctx.arc(capR * 0.30, -capR * 0.34, capR * 0.30, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255, 240, 210, 0.35)";
+        ctx.lineWidth = capR * 0.14;
+        ctx.beginPath(); ctx.arc(0, 0, capR * 0.72, Math.PI * 0.2, Math.PI * 0.75); ctx.stroke();
+
         ctx.restore();
       }
 
@@ -12478,47 +12704,95 @@
       }
 
       // 못 + 벽에 박힌 작은 나무 못(장식 걸이)
+      // 못 + 벽에 박힌 작은 나무 못(장식 걸이) — v165: 둥근 나무 못 머리의 돌출 두께·하이라이트·그림자
+      // 못 + 벽에 박힌 작은 나무 못(장식 걸이) — v165: 둥근 나무 못 머리의 돌출 두께·하이라이트·그림자
+      // 못 + 벽에 박힌 작은 나무 못(장식 걸이) — v165: 둥근 나무 못 머리의 돌출 두께·하이라이트·그림자
       function ucNail(g) {
         g.save();
-        g.fillStyle = "rgba(110,76,44,0.22)";
-        g.beginPath(); g.ellipse(UC.nailX + 1.1, UC.nailY + 1.5, 2.2, 1.7, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#c79b62";
-        g.beginPath(); g.arc(UC.nailX, UC.nailY, 1.55, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#f3ddb4";
-        g.beginPath(); g.arc(UC.nailX - 0.45, UC.nailY - 0.5, 0.55, 0, Math.PI * 2); g.fill();
+        uc3Blob(g, UC.nailX - 1.2, UC.nailY + 2.0, 3.8, 3.2, 0.34, null, 0);
+        // 못 머리 뒤쪽 두께(왼쪽 위로)
+        uc3Capsule(g, UC.nailX, UC.nailY, 0.7, 0.75, 1.9, "#a97b47");
+        // 못 머리 — 오른쪽 위에서 빛을 받는 둥근 나무 단면
+        const ng = g.createRadialGradient(UC.nailX + 0.55, UC.nailY - 0.65, 0.15, UC.nailX, UC.nailY, 2.1);
+        ng.addColorStop(0, "#f4dfb8");
+        ng.addColorStop(0.55, "#cfa267");
+        ng.addColorStop(1, "#986b3c");
+        g.fillStyle = ng;
+        g.beginPath(); g.arc(UC.nailX, UC.nailY, 1.8, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(255, 248, 230, 0.82)";
+        g.beginPath(); g.arc(UC.nailX + 0.5, UC.nailY - 0.58, 0.5, 0, Math.PI * 2); g.fill();
         g.restore();
       }
 
       // 작은 벽선반 (자작나무 톤 — 방의 원목 가구와 맞춤). 소품은 윗면 y≈326 위에 올라섭니다.
+      // 작은 벽선반 (자작나무 3D — 윗면·앞면·왼쪽 끝면이 구분되는 돌출 두께 + 받침 브래킷 + 벽 그림자)
+      //  · 소품은 윗면(앞 모서리 y=327.5 → 뒤 모서리 y-DY) 위에 올라섭니다. 앞면 자작나무 톤 #d8b889 유지.
+      // 작은 벽선반 (자작나무 3D — 윗면·앞면·왼쪽 끝면이 구분되는 돌출 두께 + 받침 브래킷 + 벽 그림자)
+      //  · 소품은 윗면(앞 모서리 y=327.5 → 뒤 모서리 y-DY) 위에 올라섭니다. 앞면 자작나무 톤 #d8b889 유지.
+      // 작은 벽선반 (자작나무 3D — 윗면·앞면·왼쪽 끝면이 구분되는 돌출 두께 + 받침 브래킷 + 벽 그림자)
+      //  · 소품은 윗면(앞 모서리 y=327.5 → 뒤 모서리 y-DY) 위에 올라섭니다. 앞면 자작나무 톤 #d8b889 유지.
       function ucShelf(g) {
         const x0 = UC.shX0, x1 = UC.shX1, y = UC.shY;
+        const DX = 3.4, DY = 3.0;      // 윗면 깊이 (뒤 모서리 = 왼쪽 위로)
+        const FX = 1.0, FY = 0.9;      // 앞면·브래킷의 돌출 두께(뒤 실루엣 = 왼쪽 위로)
         g.save();
-        // 벽에 드리우는 그림자
-        const sh = g.createLinearGradient(0, y + 2.2, 0, y + 11);
-        sh.addColorStop(0, "rgba(104,72,42,0.26)");
+        // 1) 벽 그림자 — 선반 아래 왼쪽 아래로 퍼지는 투사 그림자 + 앞면 밑 접촉선
+        const sh = g.createLinearGradient(0, y + 2.2, 0, y + 9.2);
+        sh.addColorStop(0, "rgba(104,72,42,0.32)");
+        sh.addColorStop(0.42, "rgba(104,72,42,0.15)");
         sh.addColorStop(1, "rgba(104,72,42,0)");
         g.fillStyle = sh;
-        g.fillRect(x0 - 1, y + 2.2, (x1 - x0) + 2, 9);
-        // 좌우 받침 브래킷
-        g.fillStyle = "#cfae82";
-        [x0 + 7, x1 - 7].forEach(function (bx) {
+        g.fillRect(x0 - 4.6, y + 2.2, (x1 - x0) + 5.4, 7.0);
+        // 2) 받침 브래킷 2개 — 3D 삼각 받침(오른쪽 모서리 하이라이트 + 왼쪽 그늘 + 벽 그림자)
+        [x0 + 8.5, x1 - 8.0].forEach(function (bx) {
+          uc3Blob(g, bx - 1.5, y + 6.3, 4.8, 4.2, 0.28, null, 0);
+          // 뒤 실루엣(왼쪽 그늘)
+          g.fillStyle = "#b18a5b";
           g.beginPath();
-          g.moveTo(bx - 3, y + 2.4); g.lineTo(bx + 3, y + 2.4); g.lineTo(bx, y + 7.4);
+          g.moveTo(bx - 3.0 - FX, y + 2.3 - FY); g.lineTo(bx + 3.0 - FX, y + 2.3 - FY); g.lineTo(bx - FX, y + 8.4 - FY);
           g.closePath(); g.fill();
+          // 앞면
+          const bg = g.createLinearGradient(bx, y + 2.3, bx, y + 8.4);
+          bg.addColorStop(0, "#f0dab9"); bg.addColorStop(1, "#dfc5a0");
+          g.fillStyle = bg;
+          g.beginPath();
+          g.moveTo(bx - 3.0, y + 2.3); g.lineTo(bx + 3.0, y + 2.3); g.lineTo(bx, y + 8.4);
+          g.closePath(); g.fill();
+          g.strokeStyle = "rgba(255, 244, 220, 0.50)"; g.lineWidth = 0.55; g.lineCap = "round";
+          g.beginPath(); g.moveTo(bx + 1.3, y + 2.7); g.lineTo(bx + 0.2, y + 7.4); g.stroke();
         });
-        // 윗면(살짝 위에서 보이는 나무 면)
-        g.fillStyle = "#f2e3c8";
+        // 3) 윗면 — 살짝 위에서 내려다보는 나무 면 (뒤 모서리는 왼쪽 위로)
+        const topG = g.createLinearGradient(x0 - DX, y - DY, x1, y);
+        topG.addColorStop(0, "#ece0c8");
+        topG.addColorStop(0.55, "#f8ecd6");
+        topG.addColorStop(1, "#f4e5cb");
+        g.fillStyle = topG;
         g.beginPath();
-        g.moveTo(x0, y); g.lineTo(x0 + 2.4, y - 2.4); g.lineTo(x1 - 0.4, y - 2.4); g.lineTo(x1, y);
+        g.moveTo(x0, y); g.lineTo(x0 - DX, y - DY); g.lineTo(x1 - DX, y - DY); g.lineTo(x1, y);
         g.closePath(); g.fill();
-        // 앞면
-        g.fillStyle = "#d8b889";
+        // 나무결 — 옅은 결 2줄
+        g.strokeStyle = "rgba(196, 162, 112, 0.30)"; g.lineWidth = 0.5; g.lineCap = "round";
+        g.beginPath(); g.moveTo(x0 + 11.5, y - 0.5); g.lineTo(x0 + 11.5 - DX, y - DY + 0.4); g.stroke();
+        g.beginPath(); g.moveTo(x0 + 33.0, y - 0.5); g.lineTo(x0 + 33.0 - DX, y - DY + 0.4); g.stroke();
+        // 4) 왼쪽 끝면 — 벽 쪽으로 이어지는 옆면(그늘)
+        g.fillStyle = "#c6a375";
+        g.beginPath();
+        g.moveTo(x0, y); g.lineTo(x0 - DX, y - DY); g.lineTo(x0 - DX, y - DY + 2.4); g.lineTo(x0, y + 2.5);
+        g.closePath(); g.fill();
+        // 5) 앞면 — 자작나무 톤(#d8b889 가운데) · 윗변 베벨 하이라이트 · 아랫변 그늘
+        const frontG = g.createLinearGradient(0, y, 0, y + 2.5);
+        frontG.addColorStop(0, "#dfc094");
+        frontG.addColorStop(0.5, "#d8b889");
+        frontG.addColorStop(1, "#d0af80");
+        g.fillStyle = frontG;
         g.fillRect(x0, y, x1 - x0, 2.5);
-        // 하이라이트·아래 음영
-        g.fillStyle = "rgba(255,250,236,0.7)";
-        g.fillRect(x0 + 0.8, y - 0.15, x1 - x0 - 1.6, 0.7);
-        g.fillStyle = "rgba(122,88,52,0.22)";
-        g.fillRect(x0, y + 2.1, x1 - x0, 0.5);
+        g.fillStyle = "rgba(255, 250, 236, 0.72)";
+        g.fillRect(x0 + 0.8, y - 0.05, x1 - x0 - 1.6, 0.65);
+        g.fillStyle = "rgba(122, 88, 52, 0.28)";
+        g.fillRect(x0, y + 2.15, x1 - x0, 0.5);
+        // 윗면–앞면 경계(앞 모서리) 밝은 선
+        g.strokeStyle = "rgba(255, 248, 228, 0.55)"; g.lineWidth = 0.45;
+        g.beginPath(); g.moveTo(x0, y + 0.08); g.lineTo(x1, y + 0.08); g.stroke();
         g.restore();
       }
 
@@ -12543,144 +12817,384 @@
 
       // ---- 장식 ① 크리스마스 (12/1~12/26) -------------------------------------
       //  v156 리스를 살짝 키우고(R 28→30.5) 빨간 리본·금종 2개·반짝 전구 4개를 더했습니다.
+      // ---- 장식 ① 크리스마스 (12/1~12/26) -------------------------------------
+      //  v165: 납작한 초록 링 → 여러 층으로 겹친 입체 솔잎 리스(깊은 틈 AO + 빛 받는 윗면),
+      //        볼륨 있는 3D 빨간 리본 활(매듭·주름진 고리·곡선 꼬리·리스 위 그림자),
+      //        통통한 빨간 열매·황금 오너먼트, 벽면 투사 그림자, 입체적인 못과 끈.
+      // ---- 장식 ① 크리스마스 (12/1~12/26) -------------------------------------
+      //  v165: 납작한 초록 링 → 여러 층으로 겹친 입체 솔잎 리스(깊은 틈 AO + 빛 받는 윗면),
+      //        볼륨 있는 3D 빨간 리본 활(매듭·주름진 고리·곡선 꼬리·리스 위 그림자),
+      //        통통한 빨간 열매·황금 오너먼트, 벽면 투사 그림자, 입체적인 못과 끈.
+      // ---- 장식 ① 크리스마스 (12/1~12/26) -------------------------------------
+      //  v165: 납작한 초록 링 → 여러 층으로 겹친 입체 솔잎 리스(깊은 틈 AO + 빛 받는 윗면),
+      //        볼륨 있는 3D 빨간 리본 활(매듭·주름진 고리·곡선 꼬리·리스 위 그림자),
+      //        통통한 빨간 열매·황금 오너먼트, 벽면 투사 그림자, 입체적인 못과 끈.
       function drawDecorChristmas(g, t) {
-        ucHangCord(g, UC.nailX, UC.nailY + 0.8, 467, 265.0, 0.3);
         const cx = 467, cy = 293.5, R = 30.5;
         const ringR = R * 0.64;
-        // 벽 그림자
-        const sh = g.createRadialGradient(cx + 2, cy + 3, R * 0.32, cx + 2, cy + 3, R * 1.42);
-        sh.addColorStop(0, "rgba(104,72,42,0.22)");
-        sh.addColorStop(0.62, "rgba(104,72,42,0.10)");
-        sh.addColorStop(1, "rgba(104,72,42,0)");
-        g.fillStyle = sh;
-        g.beginPath(); g.arc(cx + 2, cy + 3, R * 1.42, 0, Math.PI * 2); g.fill();
-        // 리스 뒤 어두운 밑 링
+        const T = 6.2, BX = T * 0.66, BY = T * 0.75;   // 돌출 두께: 벽면(뒤) 실루엣 = 앞면 − (BX,BY)
+        const bx = cx - BX, by = cy - BY;
+        // 1) 걸이 끈 (못 → 리스 뒤 윗면)
+        uc3Cord(g, UC.nailX, UC.nailY + 0.9, bx, by - ringR - R * 0.06, 0.22, 0.9);
+        // 2) 벽면 그림자 — 리스 모양 그대로의 링 그림자(왼쪽 아래) 2겹 + 구멍 안쪽 그늘
+        function ringShadow(ox, oy, sc, a) {
+          const Rs = R * 1.09 * sc;
+          const rg = g.createRadialGradient(bx + ox, by + oy, 0, bx + ox, by + oy, Rs);
+          rg.addColorStop(0, "rgba(108,76,44,0)");
+          rg.addColorStop(0.36, "rgba(108,76,44,0)");
+          rg.addColorStop(0.50, "rgba(108,76,44," + (a * 0.72).toFixed(3) + ")");
+          rg.addColorStop(0.66, "rgba(108,76,44," + a.toFixed(3) + ")");
+          rg.addColorStop(0.84, "rgba(108,76,44," + (a * 0.42).toFixed(3) + ")");
+          rg.addColorStop(0.96, "rgba(108,76,44,0)");
+          rg.addColorStop(1, "rgba(108,76,44,0)");
+          g.fillStyle = rg;
+          g.beginPath(); g.arc(bx + ox, by + oy, Rs, 0, Math.PI * 2); g.fill();
+        }
+        ringShadow(-R * 0.05, R * 0.16, 1.0, 0.27);
+        ringShadow(R * 0.02, R * 0.05, 0.96, 0.22);
+        uc3Blob(g, bx - R * 0.03, by + R * 0.10, R * 0.44, R * 0.42, 0.26, null, 0);
+
+        // 3) 리스 두께 — 뒤 실루엣을 왼쪽 위로 겹겹이 쌓아 솔잎 링의 옆면을 만든다
         g.save();
-        g.strokeStyle = "rgba(92,116,80,0.58)";
-        g.lineWidth = R * 0.30;
         g.lineCap = "round";
-        g.beginPath(); g.arc(cx, cy, ringR, 0, Math.PI * 2); g.stroke();
-        g.restore();
-        // 잎 다발 40개
-        const greens = ["#a9bf9a", "#98b189", "#b7c9a7", "#8fa981", "#a2b993"];
-        for (let i = 0; i < 40; i++) {
-          const a = (i / 40) * Math.PI * 2 + (propRand(i) - 0.5) * 0.10;
-          const rr = ringR + (propRand(i + 40) - 0.5) * R * 0.22;
-          ucLeaf(g, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, R * 0.215, R * 0.165, a + Math.PI / 2, greens[i % greens.length]);
+        for (let i = 4; i >= 0; i--) {
+          const k = i / 4;
+          g.strokeStyle = i === 4 ? "#47603f" : (i % 2 ? "#526d49" : "#5c7852");
+          g.lineWidth = R * 0.50;
+          g.beginPath(); g.arc(bx + BX * k, by + BY * k, ringR, 0, Math.PI * 2); g.stroke();
         }
-        // 위쪽 하이라이트 잎
+        // 옆면(뒤 실루엣) 테두리를 따라 솔잎 덩어리가 살짝 불거진 결
         for (let i = 0; i < 14; i++) {
-          const a = (i / 14) * Math.PI * 2 + 0.15;
-          const rr = (ringR - R * 0.05) * 0.94;
-          ucLeaf(g, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, R * 0.085, R * 0.065, a, "rgba(214,227,198,0.85)");
+          const a = Math.PI * 0.96 + (i / 13) * Math.PI * 0.62;
+          const rr = ringR + R * 0.17;
+          const lit = Math.max(0, -Math.sin(a + 0.25));            // 위쪽일수록 빛
+          g.fillStyle = "rgba(" + Math.round(120 + 96 * lit) + "," + Math.round(146 + 84 * lit) + "," + Math.round(112 + 80 * lit) + ",0.75)";
+          g.beginPath();
+          g.ellipse(bx + Math.cos(a) * rr, by + Math.sin(a) * rr, R * 0.10, R * 0.065, a + Math.PI / 2, 0, Math.PI * 2);
+          g.fill();
         }
-        // 파스텔 오너먼트
+        g.restore();
+
+        // 4) 입체 솔잎 덩어리 — 3개 층(깊은 뒤층 → 중간층 → 빛 받는 윗면)이 겹겹이
+        //    리스 전체에 걸친 하나의 빛 그라데이션(오른쪽 위 밝음 → 왼쪽 아래 어두움)으로 둥근 볼륨
+        const leafG = g.createLinearGradient(cx + R * 0.74, cy - R * 0.84, cx - R * 0.72, cy + R * 0.82);
+        leafG.addColorStop(0, "#d8e4c5");
+        leafG.addColorStop(0.40, "#b5cca4");
+        leafG.addColorStop(0.76, "#95b089");
+        leafG.addColorStop(1, "#7b9771");
+        const darkG = g.createLinearGradient(cx + R * 0.6, cy - R * 0.7, cx - R * 0.6, cy + R * 0.7);
+        darkG.addColorStop(0, "#98b28d");
+        darkG.addColorStop(1, "#617d5a");
+        // (a) 뒤층 — 어두운 가지 덩어리 (한 바퀴 30개, 살짝 안쪽·바깥으로 흩어짐)
+        for (let i = 0; i < 30; i++) {
+          const a = (i / 30) * Math.PI * 2 + (propRand(i) - 0.5) * 0.10;
+          const rr = ringR + (propRand(i + 140) - 0.5) * R * 0.20;
+          ucLeaf(g, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, R * 0.24, R * 0.19, a + Math.PI / 2, darkG);
+        }
+        // (b) 깊은 틈(AO) — 덩어리 사이 어두운 골
+        g.save();
+        g.strokeStyle = "rgba(48, 68, 46, 0.32)";
+        g.lineWidth = R * 0.08;
+        g.lineCap = "round";
+        for (let i = 0; i < 22; i++) {
+          const a = (i / 22) * Math.PI * 2 + 0.07 + (propRand(i + 300) - 0.5) * 0.12;
+          const r0 = ringR - R * 0.16, r1 = ringR + R * 0.12;
+          g.beginPath();
+          g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+          g.lineTo(cx + Math.cos(a + 0.16) * r1, cy + Math.sin(a + 0.16) * r1);
+          g.stroke();
+        }
+        g.restore();
+        // (c) 중간층 — 주 덩어리 34개 (빛 그라데이션으로 오른쪽 위는 밝게)
+        for (let i = 0; i < 34; i++) {
+          const a = (i / 34) * Math.PI * 2 + (propRand(i + 40) - 0.5) * 0.12;
+          const rr = ringR + (propRand(i + 80) - 0.5) * R * 0.16;
+          ucLeaf(g, cx + Math.cos(a) * rr + 0.3, cy + Math.sin(a) * rr + 0.3, R * 0.235, R * 0.175, a + Math.PI / 2, leafG);
+        }
+        // (d) 윗면 하이라이트 잎 — 빛 받는 오른쪽 위 반원에 작은 밝은 잎 16개
+        for (let i = 0; i < 16; i++) {
+          const a = -Math.PI * 0.82 + (i / 15) * Math.PI * 0.92 + 0.05;
+          const rr = ringR - R * 0.06;
+          const lx = cx + Math.cos(a) * rr, ly = cy + Math.sin(a) * rr;
+          g.save();
+          g.fillStyle = "rgba(232, 241, 216, 0.62)";
+          g.beginPath(); g.ellipse(lx, ly, R * 0.10, R * 0.062, a + Math.PI / 2, 0, Math.PI * 2); g.fill();
+          g.restore();
+        }
+        // (e) 왼쪽 아래 그늘 덩어리 — 8개 어두운 겹잎
+        g.save();
+        g.fillStyle = "rgba(78, 102, 72, 0.28)";
+        for (let i = 0; i < 8; i++) {
+          const a = Math.PI * 0.15 + (i / 8) * Math.PI * 0.62;
+          const rr = ringR + R * 0.10;
+          g.beginPath(); g.ellipse(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, R * 0.16, R * 0.10, a + 0.4, 0, Math.PI * 2); g.fill();
+        }
+        g.restore();
+        // (f) 안쪽 구멍 테두리 — 안쪽으로 말리는 잎(입체 링의 안쪽 면)
+        g.save();
+        g.strokeStyle = "rgba(60, 82, 56, 0.42)";
+        g.lineWidth = R * 0.075;
+        g.lineCap = "round";
+        g.beginPath(); g.arc(cx, cy, ringR - R * 0.20, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = "rgba(214, 226, 196, 0.30)";
+        g.lineWidth = R * 0.05;
+        g.beginPath(); g.arc(cx, cy, ringR - R * 0.165, -Math.PI * 0.60, Math.PI * 0.02); g.stroke();
+        g.restore();
+
+        // (g) 솔잎 바늘결 — 빛 받는 오른쪽 위는 밝은 바늘, 왼쪽 아래는 어두운 바늘
+        g.save();
+        g.lineCap = "round";
+        for (let i = 0; i < 72; i++) {
+          const a = (i / 72) * Math.PI * 2 + (propRand(i + 500) - 0.5) * 0.16;
+          const rr = ringR + (propRand(i + 560) - 0.5) * R * 0.36;
+          const px0 = cx + Math.cos(a) * rr, py0 = cy + Math.sin(a) * rr;
+          const ang = a + Math.PI / 2 + (propRand(i + 620) - 0.5) * 1.15;
+          const len = R * (0.10 + propRand(i + 680) * 0.085);
+          const litDot = Math.cos(a) * 0.707 - Math.sin(a) * 0.707;
+          g.strokeStyle = litDot > 0 ? "rgba(234, 243, 218, 0.55)" : "rgba(52, 74, 50, 0.42)";
+          g.lineWidth = Math.max(R * 0.022, 0.45);
+          g.beginPath();
+          g.moveTo(px0 - Math.cos(ang) * len * 0.5, py0 - Math.sin(ang) * len * 0.5);
+          g.lineTo(px0 + Math.cos(ang) * len * 0.5, py0 + Math.sin(ang) * len * 0.5);
+          g.stroke();
+        }
+        g.restore();
+
+        // 5) 오너먼트 — 통통한 빨간 열매 + 황금 구슬 + 파스텔 구슬 (작은 스페큘러, 잎 위 접촉 그림자)
         const orns = [
-          [-2.25, "#e08f8d"], [-1.55, "#f2d38f"], [-0.72, "#a9cfe0"], [0.15, "#e8a6a2"],
-          [0.95, "#f2d38f"], [1.72, "#e08f8d"], [2.5, "#cfe1c4"], [3.35, "#f2d38f"],
-          [4.15, "#a9cfe0"], [4.95, "#e08f8d"], [5.72, "#f2d38f"]
+          [-2.25, "red"], [-1.55, "gold"], [-0.72, "red"], [0.15, "gold"], [0.95, "red"],
+          [1.72, "pink"], [2.50, "gold"], [3.35, "red"], [4.15, "blue"], [4.95, "gold"], [5.72, "blue"]
         ];
+        const pal = {
+          red: ["#f2a69c", "#d9827a", "#a95a55"],
+          gold: ["#fbe9b4", "#e6bf70", "#b38640"],
+          blue: ["#cfe6f2", "#a4c8dc", "#7199b3"],
+          pink: ["#f6cdc7", "#e3a29d", "#b57671"]
+        };
         orns.forEach(function (o, idx) {
           const rr = ringR + (propRand(idx + 90) - 0.5) * R * 0.10;
           const x = cx + Math.cos(o[0]) * rr, y = cy + Math.sin(o[0]) * rr;
-          g.fillStyle = o[1];
-          g.beginPath(); g.arc(x, y, R * 0.115, 0, Math.PI * 2); g.fill();
-          g.fillStyle = "rgba(255,255,255,0.58)";
-          g.beginPath(); g.arc(x - R * 0.038, y - R * 0.045, R * 0.033, 0, Math.PI * 2); g.fill();
+          const br = R * (o[1] === "red" ? 0.125 : 0.115);
+          const c = pal[o[1]];
+          // 잎 위 접촉 그림자(왼쪽 아래)
+          uc3Blob(g, x - br * 0.42, y + br * 0.56, br * 1.7, br * 1.65, 0.34, "56, 72, 48", 0);
+          uc3Ball(g, x, y, br, c[0], c[1], c[2], 0.78);
         });
-        // 반짝 전구 4개 (따뜻한 노란 빛이 천천히 깜빡)
+        // 반짝 전구 4개 (따뜻한 노란 빛이 천천히 깜빡 + 작은 유리 구슬 스페큘러)
         const bulbs = [-1.20, 0.05, 1.25, 2.55];
         bulbs.forEach(function (a, i) {
           const rr = ringR + (i % 2 ? 1 : -1) * R * 0.05;
           const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
           const pulse = 0.62 + 0.38 * Math.sin(t * 2.0 + i * 1.7);
-          ucGlow(g, x, y, R * 0.46, "255,231,150", 0.62 * pulse);
-          g.fillStyle = "#fff4c8";
-          g.beginPath(); g.arc(x, y, R * 0.072, 0, Math.PI * 2); g.fill();
+          ucGlow(g, x, y, R * 0.46, "255,231,150", 0.60 * pulse);
+          uc3Ball(g, x, y, R * 0.078, "#fffbe8", "#ffe9a6", "#d9ad5a", 0.85);
         });
-        // 빨간 리본 활 + 꼬리 (위쪽)
+
+        // 6) 빨간 리본 활 — 볼륨 있는 3D (리스 위 그림자 → 곡선 꼬리 → 주름 고리 → 매듭 → 하이라이트)
+        const ax = cx + 0.4, ay = cy - ringR - R * 0.03;
+        // 리스 위에 드리우는 활 그림자
+        uc3Blob(g, ax - 2.6, ay + 6.4, R * 0.52, R * 0.30, 0.34, "66, 84, 58", 0.08);
+        uc3Blob(g, ax - 1.2, ay + 3.2, R * 0.30, R * 0.20, 0.30, "66, 84, 58", 0);
         g.save();
-        g.translate(cx, cy - ringR - R * 0.03);
-        g.fillStyle = "#d98680";
-        g.strokeStyle = "#bf6f6a";
-        g.lineWidth = 0.7;
-        [[-0.52, 0.9], [0.52, 0.9]].forEach(function (tl) {
-          g.save(); g.rotate(tl[0]);
-          g.beginPath();
-          g.moveTo(0, 0); g.lineTo(-R * 0.13, R * 0.62); g.lineTo(R * 0.10, R * 0.50);
-          g.closePath(); g.fill(); g.stroke();
-          g.restore();
-        });
+        g.translate(ax, ay);
+        // 꼬리 2가닥 — 곡선으로 살짝 휘고 안쪽에 접힘 그늘
+        const tailG = g.createLinearGradient(-R * 0.2, 0, R * 0.2, R * 0.66);
+        tailG.addColorStop(0, "#ee9a92");
+        tailG.addColorStop(0.55, "#d97c76");
+        tailG.addColorStop(1, "#b85f5a");
         [-1, 1].forEach(function (sgn) {
-          g.save(); g.rotate(sgn * 0.56);
+          g.save();
+          g.rotate(sgn * 0.50);
+          // 두께(왼쪽 위로 살짝)
+          g.fillStyle = "#a3524b";
           g.beginPath();
-          g.ellipse(sgn * R * 0.31, -R * 0.05, R * 0.31, R * 0.185, 0, 0, Math.PI * 2);
-          g.fillStyle = sgn < 0 ? "#e3a29c" : "#d98680";
-          g.fill(); g.stroke();
+          g.moveTo(-R * 0.02, -R * 0.03); g.quadraticCurveTo(-R * 0.16, R * 0.30, -R * 0.15, R * 0.64);
+          g.lineTo(R * 0.12, R * 0.50); g.quadraticCurveTo(R * 0.10, R * 0.22, R * 0.04, -R * 0.03);
+          g.closePath(); g.fill();
+          g.fillStyle = tailG;
+          g.beginPath();
+          g.moveTo(0, 0); g.quadraticCurveTo(-R * 0.13, R * 0.30, -R * 0.11, R * 0.60);
+          g.lineTo(R * 0.10, R * 0.46); g.quadraticCurveTo(R * 0.08, R * 0.20, R * 0.02, 0);
+          g.closePath(); g.fill();
+          // 꼬리 윗면 하이라이트 + 접힘 그늘
+          g.strokeStyle = "rgba(255, 224, 212, 0.42)"; g.lineWidth = 0.7; g.lineCap = "round";
+          g.beginPath(); g.moveTo(R * 0.0, R * 0.08); g.quadraticCurveTo(-R * 0.06, R * 0.30, -R * 0.04, R * 0.50); g.stroke();
+          g.strokeStyle = "rgba(150, 66, 60, 0.45)"; g.lineWidth = 0.6;
+          g.beginPath(); g.moveTo(-R * 0.02, R * 0.06); g.lineTo(-R * 0.02, R * 0.40); g.stroke();
           g.restore();
         });
-        g.fillStyle = "#c9746e";
-        g.beginPath(); g.arc(0, 0, R * 0.115, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "rgba(255,236,222,0.6)";
-        g.beginPath(); g.arc(-R * 0.03, -R * 0.035, R * 0.035, 0, Math.PI * 2); g.fill();
+        // 고리 2개 — 빛 그라데이션 + 안쪽 주름(접힘) + 바깥 테두리 하이라이트
+        [-1, 1].forEach(function (sgn) {
+          g.save();
+          g.rotate(sgn * 0.56);
+          // 고리 뒤쪽 그늘(두께)
+          g.fillStyle = "#b25f58";
+          g.beginPath();
+          g.ellipse(sgn * R * 0.31 - 1.3, -R * 0.05 + 1.0, R * 0.32, R * 0.19, 0, 0, Math.PI * 2); g.fill();
+          const lg = g.createRadialGradient(sgn * R * 0.30 + R * 0.10, -R * 0.13, R * 0.03, sgn * R * 0.31, -R * 0.05, R * 0.34);
+          lg.addColorStop(0, sgn < 0 ? "#f2a69d" : "#ea9991");
+          lg.addColorStop(0.55, sgn < 0 ? "#dd857e" : "#d37670");
+          lg.addColorStop(1, sgn < 0 ? "#b75f5a" : "#ad5852");
+          g.fillStyle = lg;
+          g.beginPath();
+          g.ellipse(sgn * R * 0.31, -R * 0.05, R * 0.31, R * 0.185, 0, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(150, 72, 66, 0.50)"; g.lineWidth = 0.6;
+          g.beginPath(); g.ellipse(sgn * R * 0.31, -R * 0.05, R * 0.31, R * 0.185, 0, 0, Math.PI * 2); g.stroke();
+          // 안쪽 주름(고리 가운데가 오목하게 접힘)
+          g.strokeStyle = "rgba(146, 64, 58, 0.42)"; g.lineWidth = 0.85; g.lineCap = "round";
+          g.beginPath(); g.ellipse(sgn * R * 0.30, -R * 0.045, R * 0.15, R * 0.065, 0, 0, Math.PI * 2); g.stroke();
+          // 윗면 하이라이트
+          g.strokeStyle = "rgba(255, 231, 220, 0.55)"; g.lineWidth = 0.85;
+          g.beginPath(); g.ellipse(sgn * R * 0.31, -R * 0.05, R * 0.25, R * 0.135, 0, -Math.PI * 0.86, -Math.PI * 0.25); g.stroke();
+          g.restore();
+        });
+        // 매듭 — 볼록한 사각 쿠션형 매듭
+        uc3Blob(g, -0.9, 1.9, R * 0.20, R * 0.19, 0.34, "96, 44, 40", 0);
+        const kG = g.createRadialGradient(R * 0.05, -R * 0.05, 0.3, 0, 0, R * 0.15);
+        kG.addColorStop(0, "#ec978f");
+        kG.addColorStop(0.55, "#c96e68");
+        kG.addColorStop(1, "#9f4e48");
+        g.fillStyle = kG;
+        drawRoundedRectPath(g, -R * 0.115, -R * 0.115, R * 0.23, R * 0.23, R * 0.07); g.fill();
+        g.strokeStyle = "rgba(140, 62, 56, 0.55)"; g.lineWidth = 0.55; g.stroke();
+        g.fillStyle = "rgba(255, 236, 226, 0.62)";
+        g.beginPath(); g.arc(R * 0.035, -R * 0.045, R * 0.036, 0, Math.PI * 2); g.fill();
         g.restore();
-        // 금종 2개 (리스 아래쪽)
+
+        // 7) 금종 2개 (리스 아래쪽) — 금빛 그라데이션·하이라이트·접촉 그림자
         [[455.5, 314.6, -0.34], [478.5, 314.6, 0.34]].forEach(function (b, i) {
+          uc3Blob(g, b[0] - 1.4, b[1] + 2.6, 5.6, 4.0, 0.30, "60, 76, 52", 0);
           g.save();
           g.translate(b[0], b[1]); g.rotate(b[2]);
-          g.fillStyle = "#e3bd6c";
+          // 뒤쪽 두께
+          g.fillStyle = "#a9833c";
+          g.beginPath();
+          g.moveTo(-3.4 - 0.8, 2.2 - 0.7); g.quadraticCurveTo(-3.6 - 0.8, -3.0 - 0.7, -0.8, -3.6 - 0.7);
+          g.quadraticCurveTo(3.6 - 0.8, -3.0 - 0.7, 3.4 - 0.8, 2.2 - 0.7); g.closePath(); g.fill();
+          const bG = g.createLinearGradient(-3.4, -3.6, 3.4, 2.4);
+          bG.addColorStop(0, "#fbe6ac");
+          bG.addColorStop(0.5, "#e6bd6c");
+          bG.addColorStop(1, "#b98b42");
+          g.fillStyle = bG;
           g.beginPath();
           g.moveTo(-3.4, 2.2); g.quadraticCurveTo(-3.6, -3.0, 0, -3.6); g.quadraticCurveTo(3.6, -3.0, 3.4, 2.2);
           g.closePath(); g.fill();
-          g.strokeStyle = "#c39a4a"; g.lineWidth = 0.6; g.stroke();
-          g.fillStyle = "#f7e3a8";
-          g.beginPath(); g.ellipse(-1.1, -0.6, 0.8, 1.9, -0.2, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(150, 110, 50, 0.55)"; g.lineWidth = 0.55; g.stroke();
+          g.fillStyle = "rgba(255, 249, 224, 0.72)";
+          g.beginPath(); g.ellipse(0.9, -1.0, 0.8, 1.8, 0.25, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "rgba(150, 112, 50, 0.35)";
+          g.beginPath(); g.ellipse(-1.3, 0.6, 0.6, 1.6, -0.15, 0, Math.PI * 2); g.fill();
           g.fillStyle = "#b9883c";
           g.beginPath(); g.arc(0, 2.6, 1.05, 0, Math.PI * 2); g.fill();
+          // 빨간 리본 끈
           g.fillStyle = "#d98680";
-          g.fillRect(-1.5, -4.4, 3.0, 1.1);
+          drawRoundedRectPath(g, -1.6, -4.6, 3.2, 1.3, 0.5); g.fill();
+          g.fillStyle = "rgba(255, 226, 214, 0.45)";
+          g.fillRect(-1.2, -4.45, 2.4, 0.4);
           g.restore();
         });
       }
       // 크리스마스 선반 소품 — 미니 선물상자 + 호랑가시 잎/빨간 열매
+      // 크리스마스 선반 소품 — 입체 호랑가시 잎/빨간 열매 + 3D 미니 선물상자(윗면·앞면·옆면)
+      // 크리스마스 선반 소품 — 입체 호랑가시 잎/빨간 열매 + 3D 미니 선물상자(윗면·앞면·옆면)
+      // 크리스마스 선반 소품 — 입체 호랑가시 잎/빨간 열매 + 3D 미니 선물상자(윗면·앞면·옆면)
       function drawDecorChristmasShelf(g) {
-        // 호랑가시 가지
+        // 호랑가시 가지 — 접촉 그림자 → 잎 → 열매
+        uc3Blob(g, 447.6, UC.shTopY - 1.2, 10.5, 2.6, 0.26, null, 0.04);
         [[447, 323.4, -0.5], [453.2, 324.4, 0.35], [450.2, 320.6, 0.1]].forEach(function (l, i) {
-          ucLeaf(g, l[0], l[1], 3.6, 1.7, l[2], i === 2 ? "#a9bf9a" : "#93ad86");
+          g.save();
+          g.fillStyle = i === 2 ? "#7f9a74" : "#6f8a66";
+          g.beginPath(); g.ellipse(l[0] - 0.5, l[1] - 0.55, 3.6, 1.7, l[2], 0, Math.PI * 2); g.fill();
+          const lg = g.createLinearGradient(l[0] + 3, l[1] - 2.5, l[0] - 3, l[1] + 2);
+          lg.addColorStop(0, "#c6d7b1");
+          lg.addColorStop(0.55, i === 2 ? "#a9bf9a" : "#93ad86");
+          lg.addColorStop(1, "#7b9670");
+          g.fillStyle = lg;
+          g.beginPath(); g.ellipse(l[0], l[1], 3.5, 1.65, l[2], 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(255, 246, 226, 0.5)"; g.lineWidth = 0.4;
+          g.beginPath(); g.moveTo(l[0] - 2.0 * Math.cos(l[2]), l[1] - 2.0 * Math.sin(l[2]));
+          g.lineTo(l[0] + 2.0 * Math.cos(l[2]), l[1] + 2.0 * Math.sin(l[2])); g.stroke();
+          g.restore();
         });
         [[449.6, 324.6], [454.4, 322.2]].forEach(function (b) {
-          g.fillStyle = "#dd8a84"; g.beginPath(); g.arc(b[0], b[1], 1.5, 0, Math.PI * 2); g.fill();
-          g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.arc(b[0] - 0.45, b[1] - 0.5, 0.5, 0, Math.PI * 2); g.fill();
+          uc3Blob(g, b[0] - 0.5, b[1] + 0.9, 2.3, 2.0, 0.34, "52, 66, 44", 0);
+          uc3Ball(g, b[0], b[1], 1.5, "#f6b3a6", "#dc8a82", "#b05e58", 0.8);
         });
-        // 미니 선물상자
+        // 3D 미니 선물상자 — 접촉 그림자 → 왼쪽 옆면 → 윗면 → 앞면 → 리본
         const bx = 482.5, bw = 11, bh = 8.4, by = UC.shTopY - bh;
-        g.fillStyle = "#fff6e6";
+        uc3Blob(g, bx + bw / 2 - 1.8, UC.shTopY + 0.2, bw * 0.86, 2.4, 0.34, null, 0);
+        const DX = 1.9, DY = 1.7;
+        // 왼쪽 옆면(그늘)
+        g.fillStyle = "#e2cfae";
+        g.beginPath();
+        g.moveTo(bx, by); g.lineTo(bx - DX, by - DY); g.lineTo(bx - DX, by + bh - DY); g.lineTo(bx, by + bh);
+        g.closePath(); g.fill();
+        // 윗면(빛)
+        const topG = g.createLinearGradient(bx - DX, by - DY, bx + bw, by);
+        topG.addColorStop(0, "#fffdf6"); topG.addColorStop(1, "#fdf3e0");
+        g.fillStyle = topG;
+        g.beginPath();
+        g.moveTo(bx, by); g.lineTo(bx - DX, by - DY); g.lineTo(bx + bw - DX, by - DY); g.lineTo(bx + bw, by);
+        g.closePath(); g.fill();
+        // 앞면
+        const fG = g.createLinearGradient(bx, by, bx + bw, by + bh);
+        fG.addColorStop(0, "#fffaf0"); fG.addColorStop(0.6, "#fdf3e2"); fG.addColorStop(1, "#f1e2c8");
+        g.fillStyle = fG;
         drawRoundedRectPath(g, bx, by, bw, bh, 1.4); g.fill();
-        g.strokeStyle = "#d9c19e"; g.lineWidth = 0.6; g.stroke();
+        g.strokeStyle = "rgba(196, 166, 122, 0.65)"; g.lineWidth = 0.55; g.stroke();
+        // 앞면 리본(세로·가로) + 윗면 리본
         g.fillStyle = "#dd8a84";
         g.fillRect(bx + bw / 2 - 1.0, by, 2.0, bh);
         g.fillRect(bx, by + 2.3, bw, 1.5);
-        // 리본 고리
-        g.strokeStyle = "#d98680"; g.lineWidth = 0.9;
-        g.beginPath(); g.ellipse(bx + bw / 2 - 1.9, by - 0.9, 1.8, 1.15, -0.4, 0, Math.PI * 2); g.stroke();
-        g.beginPath(); g.ellipse(bx + bw / 2 + 1.9, by - 0.9, 1.8, 1.15, 0.4, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = "rgba(232, 150, 142, 0.95)";
+        g.beginPath();
+        g.moveTo(bx + bw / 2 - 1.0, by); g.lineTo(bx + bw / 2 - 1.0 - DX, by - DY);
+        g.lineTo(bx + bw / 2 - DX, by - DY); g.lineTo(bx + bw / 2, by); g.closePath(); g.fill();
+        g.fillStyle = "rgba(255, 226, 214, 0.45)";
+        g.fillRect(bx + bw / 2 - 0.65, by + 0.2, 0.45, bh - 0.4);
+        // 리본 고리 2개 — 볼륨
+        [[-1.9, -0.4], [1.9, 0.4]].forEach(function (lp, i) {
+          g.save();
+          g.strokeStyle = i === 0 ? "#d98680" : "#c9746e"; g.lineWidth = 1.0;
+          g.beginPath(); g.ellipse(bx + bw / 2 + lp[0], by - 0.9, 1.8, 1.15, lp[1], 0, Math.PI * 2); g.stroke();
+          g.strokeStyle = "rgba(255, 232, 222, 0.5)"; g.lineWidth = 0.4;
+          g.beginPath(); g.ellipse(bx + bw / 2 + lp[0], by - 1.0, 1.5, 0.9, lp[1], -Math.PI * 0.9, -Math.PI * 0.2); g.stroke();
+          g.restore();
+        });
+        uc3Ball(g, bx + bw / 2, by - 0.5, 1.15, "#f4b3ab", "#d98680", "#b2615b", 0.7);
       }
 
       // ---- 장식 ② 새해(신정) (12/27~1/3) --------------------------------------
+      // ---- 장식 ② 새해(신정) (12/27~1/3) --------------------------------------
+      //  v165: 메달리온을 돌출된 원형 우드·클레이 명패로(옆면 두께·베벨·리세스) + 입체 해돋이 + 3D 리본 배너
       function drawDecorNewYear(g, t, info) {
         const cx = 467, cy = 286.5, r = 20.5;
-        ucHangCord(g, UC.nailX, UC.nailY + 0.8, cx, cy - r + 0.8, 0.2);
-        // 은은한 해돋이 빛무리
-        ucGlow(g, cx, cy + 3, r * 1.9, "255,214,150", 0.26);
-        // 메달리온 접시(크림 테두리)
-        g.fillStyle = "#fff8ea";
+        const T = 2.6, BX = T * 0.66, BY = T * 0.75;
+        uc3Cord(g, UC.nailX, UC.nailY + 0.9, cx - BX * 0.3, cy - r + 0.2, 0.2, 0.85);
+        // 벽 그림자 + 은은한 해돋이 빛무리
+        uc3WallShadow(g, cx - BX * 0.8, cy - BY * 0.8, r * 1.10, r * 1.10, 1.0);
+        ucGlow(g, cx, cy + 3, r * 1.95, "255,214,150", 0.26);
+        // 돌출 두께(뒤 실루엣 — 왼쪽 위) : 따뜻한 우드·클레이 옆면
+        const sideG = g.createLinearGradient(cx - r, cy - r, cx + r * 0.3, cy + r * 0.6);
+        sideG.addColorStop(0, "#ecd3a8");
+        sideG.addColorStop(0.5, "#cfae80");
+        sideG.addColorStop(1, "#a9885e");
+        uc3Capsule(g, cx, cy, BX, BY, r + 1.6, sideG);
+        uc3ArcHi(g, cx - BX, cy - BY, r + 1.2, -Math.PI * 0.86, -Math.PI * 0.40, 1.0, "rgba(255,246,224,1)", 0.55);
+        // 앞면 크림 테두리(도톰하게 솟은 림)
+        const rimG = g.createLinearGradient(cx + r * 0.7, cy - r * 0.8, cx - r * 0.7, cy + r * 0.8);
+        rimG.addColorStop(0, "#fffbf0");
+        rimG.addColorStop(0.55, "#f6e8cc");
+        rimG.addColorStop(1, "#e3cda6");
+        g.fillStyle = rimG;
         g.beginPath(); g.arc(cx, cy, r + 1.5, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = "#e2c48f"; g.lineWidth = 1.1;
-        g.beginPath(); g.arc(cx, cy, r + 0.9, 0, Math.PI * 2); g.stroke();
-        // 안쪽 해돋이 그림
+        g.strokeStyle = "rgba(190, 150, 96, 0.65)"; g.lineWidth = 0.8;
+        g.beginPath(); g.arc(cx, cy, r + 1.15, 0, Math.PI * 2); g.stroke();
+        uc3ArcHi(g, cx, cy, r + 0.85, -Math.PI * 0.70, -Math.PI * 0.14, 0.9, "rgba(255,253,244,1)", 0.75);
+        // 안쪽 해돋이 그림 — 살짝 들어간(리세스) 원형 풍경
         g.save();
         g.beginPath(); g.arc(cx, cy, r - 0.6, 0, Math.PI * 2); g.clip();
-        const sky = g.createLinearGradient(0, cy - r, 0, cy + r);
+        const sky = g.createLinearGradient(cx, cy - r, cx, cy + r);
         sky.addColorStop(0, "#fbe8c9");
         sky.addColorStop(0.55, "#f8d2bd");
         sky.addColorStop(1, "#f3bfa9");
@@ -12688,13 +13202,13 @@
         // 해
         const sunX = cx, sunY = cy + 5.2, sr = 8.6;
         ucGlow(g, sunX, sunY, sr * 2.1, "255,224,150", 0.7);
-        const sunG = g.createRadialGradient(sunX - 2, sunY - 2.5, 0.5, sunX, sunY, sr);
-        sunG.addColorStop(0, "#ffe9b0"); sunG.addColorStop(0.7, "#f6c76e"); sunG.addColorStop(1, "#edb759");
+        const sunG = g.createRadialGradient(sunX + 2.4, sunY - 2.6, 0.5, sunX, sunY, sr);
+        sunG.addColorStop(0, "#fff0bf"); sunG.addColorStop(0.65, "#f6c76e"); sunG.addColorStop(1, "#e9ae4e");
         g.fillStyle = sunG;
         g.beginPath(); g.arc(sunX, sunY, sr, 0, Math.PI * 2); g.fill();
         // 햇살(위쪽 반원)
         g.save();
-        g.strokeStyle = "rgba(246,199,110,0.75)"; g.lineWidth = 1.0; g.lineCap = "round";
+        g.strokeStyle = "rgba(246,199,110,0.78)"; g.lineWidth = 1.0; g.lineCap = "round";
         for (let i = 0; i < 7; i++) {
           const a = Math.PI + (i + 1) * (Math.PI / 8);
           g.beginPath();
@@ -12703,13 +13217,17 @@
           g.stroke();
         }
         g.restore();
-        // 앞쪽 언덕 두 겹
-        g.fillStyle = "#b7c9b8";
+        // 앞쪽 언덕 두 겹 (윗면 밝음 그라데이션)
+        const h1 = g.createLinearGradient(cx, cy + 2, cx, cy + r);
+        h1.addColorStop(0, "#c4d4c1"); h1.addColorStop(1, "#a9bfa9");
+        g.fillStyle = h1;
         g.beginPath(); g.moveTo(cx - r, cy + r); g.lineTo(cx - r, cy + 8.5);
         g.quadraticCurveTo(cx - 8, cy + 1.5, cx + 1, cy + 9.2);
         g.quadraticCurveTo(cx + 9, cy + 3.5, cx + r, cy + 9.6);
         g.lineTo(cx + r, cy + r); g.closePath(); g.fill();
-        g.fillStyle = "#9dbb9f";
+        const h2 = g.createLinearGradient(cx, cy + 8, cx, cy + r);
+        h2.addColorStop(0, "#adc6ad"); h2.addColorStop(1, "#8fae93");
+        g.fillStyle = h2;
         g.beginPath(); g.moveTo(cx - r, cy + r); g.lineTo(cx - r, cy + 12.6);
         g.quadraticCurveTo(cx - 6, cy + 7.2, cx + 3, cy + 12.8);
         g.quadraticCurveTo(cx + 10, cy + 9.8, cx + r, cy + 13.4);
@@ -12719,113 +13237,190 @@
         const tw2 = 0.55 + 0.45 * Math.sin(t * 2.4 + 2.1);
         ucSparkle(g, cx - 12, cy - 10.5, 2.5, "#fff6dc", 0.85 * tw1);
         ucSparkle(g, cx + 12.5, cy - 8.0, 2.0, "#fff6dc", 0.85 * tw2);
+        // 리세스 안쪽 그림자(오른쪽 위 테두리)
+        const rec = g.createRadialGradient(cx - r * 0.12, cy + r * 0.14, r * 0.78, cx - r * 0.12, cy + r * 0.14, r * 1.10);
+        rec.addColorStop(0, "rgba(120, 70, 30, 0)");
+        rec.addColorStop(0.6, "rgba(120, 70, 30, 0.10)");
+        rec.addColorStop(1, "rgba(96, 52, 20, 0.42)");
+        g.fillStyle = rec; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+        // 유리 돔 반사(절제)
+        g.strokeStyle = "rgba(255,255,255,0.20)"; g.lineWidth = r * 0.10; g.lineCap = "round";
+        g.beginPath(); g.arc(cx, cy, r * 0.74, -Math.PI * 0.42, -Math.PI * 0.10); g.stroke();
         g.restore();
+        // 리세스 경계 접촉선
+        g.strokeStyle = "rgba(160, 116, 66, 0.55)"; g.lineWidth = 0.75;
+        g.beginPath(); g.arc(cx, cy, r - 0.5, 0, Math.PI * 2); g.stroke();
         // 리본 배너 — 해가 바뀔 때 숫자 자동 (12월엔 다음 해, 1월엔 그 해)
         const hy = (info && info.month === 12) ? info.year + 1 : (info ? info.year : new Date().getFullYear());
         const bw = 44, bh = 11.5, bx = cx - bw / 2, by = cy + r + 2.6;
+        // 벽에 드리우는 배너 그림자
+        uc3Blob(g, cx - 1.2, by + bh * 0.62, bw * 0.62, bh * 0.62, 0.26, null, 0);
         g.save();
-        g.fillStyle = "#e9b7ad";
-        g.strokeStyle = "#d29e94"; g.lineWidth = 0.5;
-        [[-1, 0], [1, 0]].forEach(function (sd) {
+        // 양쪽 꼬리 — 살짝 뒤로 접힌 면(그늘) + 앞면
+        [[-1], [1]].forEach(function (sd) {
           const sgn = sd[0];
           const ex = sgn < 0 ? bx : bx + bw;
+          g.fillStyle = "#c8948a";
+          g.beginPath();
+          g.moveTo(ex - sgn * 0.5 - 0.9, by + 1.6 - 0.7); g.lineTo(ex + sgn * 6.4 - 0.9, by + 2.6 - 0.7);
+          g.lineTo(ex + sgn * 4.2 - 0.9, by + bh * 0.52 - 0.7); g.lineTo(ex + sgn * 6.8 - 0.9, by + bh + 0.8 - 0.7);
+          g.lineTo(ex - sgn * 0.5 - 0.9, by + bh - 1.2 - 0.7); g.closePath(); g.fill();
+          const tg = g.createLinearGradient(ex, by, ex + sgn * 6.8, by + bh);
+          tg.addColorStop(0, "#f0c4ba"); tg.addColorStop(1, "#dda69c");
+          g.fillStyle = tg;
           g.beginPath();
           g.moveTo(ex, by + 1.4); g.lineTo(ex + sgn * 6.4, by + 2.6);
           g.lineTo(ex + sgn * 4.2, by + bh * 0.52); g.lineTo(ex + sgn * 6.8, by + bh + 0.8);
           g.lineTo(ex, by + bh - 1.2); g.closePath();
-          g.fill(); g.stroke();
+          g.fill();
+          g.strokeStyle = "rgba(190, 130, 118, 0.55)"; g.lineWidth = 0.5; g.stroke();
         });
-        g.fillStyle = "#fff8ec";
+        // 앞판 — 도톰한 크림 리본(윗면 밝음·아래 그늘)
+        const pg2 = g.createLinearGradient(0, by, 0, by + bh);
+        pg2.addColorStop(0, "#fffdf6");
+        pg2.addColorStop(0.55, "#fbf2e2");
+        pg2.addColorStop(1, "#ecdcc0");
+        g.fillStyle = pg2;
         drawRoundedRectPath(g, bx, by, bw, bh, 2.6); g.fill();
         g.strokeStyle = "#e2c48f"; g.lineWidth = 0.8; g.stroke();
+        g.fillStyle = "rgba(255, 255, 250, 0.7)";
+        drawRoundedRectPath(g, bx + 2.0, by + 1.0, bw - 4.0, 1.2, 0.6); g.fill();
         ucTextFit(g, String(hy), cx, by + bh / 2 + 0.2, bw - 7, 8.8, "800", "#b06f52", "'Georgia', 'Times New Roman', serif");
         g.restore();
         // 메달 옆 반짝이
-        [ [cx - 23, cy - 8, 2.2, 0.0], [cx + 23.5, cy + 2, 1.8, 1.4], [cx - 20, cy + 15, 1.6, 2.6] ].forEach(function (s) {
+        [[cx - 23, cy - 8, 2.2, 0.0], [cx + 23.5, cy + 2, 1.8, 1.4], [cx - 20, cy + 15, 1.6, 2.6]].forEach(function (s) {
           ucSparkle(g, s[0], s[1], s[2], "#f2c46a", 0.55 + 0.4 * Math.sin(t * 2.2 + s[3]));
         });
       }
       // 신정 선반 소품 — 작은 금별
+      // 신정 선반 소품 — 볼륨 있는 작은 금별
       function drawDecorNewYearShelf(g) {
         const sx = 486, sy = UC.shTopY - 5.2;
-        g.save();
-        g.fillStyle = "rgba(104,72,42,0.16)";
-        g.beginPath(); g.ellipse(sx, UC.shTopY + 0.2, 5.4, 1.6, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#f2c46a"; g.strokeStyle = "#d9a54e"; g.lineWidth = 0.6;
-        g.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const a = -Math.PI / 2 + i * Math.PI / 5;
-          const rr = i % 2 === 0 ? 5.2 : 2.3;
-          const x = sx + Math.cos(a) * rr, y = sy + Math.sin(a) * rr;
-          if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        function starPath(gg) {
+          gg.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = -Math.PI / 2 + i * Math.PI / 5;
+            const rr = i % 2 === 0 ? 5.2 : 2.3;
+            const x = sx + Math.cos(a) * rr, y = sy + Math.sin(a) * rr;
+            if (i === 0) gg.moveTo(x, y); else gg.lineTo(x, y);
+          }
+          gg.closePath();
         }
-        g.closePath(); g.fill(); g.stroke();
-        g.fillStyle = "rgba(255,250,220,0.7)";
-        g.beginPath(); g.arc(sx - 1.2, sy - 1.3, 0.9, 0, Math.PI * 2); g.fill();
+        g.save();
+        uc3Blob(g, sx - 1.6, UC.shTopY + 0.3, 6.6, 2.2, 0.34, null, 0);
+        uc3ExtrudePath(g, starPath, 1.1, 1.15, "#b8893e", 3);
+        const sg = g.createLinearGradient(sx + 3.5, sy - 4, sx - 3.5, sy + 4);
+        sg.addColorStop(0, "#fbe7ae");
+        sg.addColorStop(0.5, "#eec371");
+        sg.addColorStop(1, "#c6974a");
+        g.fillStyle = sg;
+        starPath(g); g.fill();
+        g.strokeStyle = "rgba(160, 118, 54, 0.55)"; g.lineWidth = 0.55; g.stroke();
+        g.fillStyle = "rgba(255, 252, 232, 0.78)";
+        g.beginPath(); g.ellipse(sx + 0.9, sy - 1.0, 1.1, 0.7, -0.6, 0, Math.PI * 2); g.fill();
         g.restore();
       }
 
       // ---- 장식 ③ 설날 (음력 12/말일~1/2) ------------------------------------
       //  색동 리본 5색 다발 + 금실을 두른 복주머니(금빛 福) + 선반 위 떡 접시
+      // ---- 장식 ③ 설날 (음력 12/말일~1/2) ------------------------------------
+      //  v165: 색동 리본 다발(입체 끈·주름) + 복주머니(돌출 두께·볼륨·금실 띠·도톰한 福 문양) + 접시 위 떡
       function drawDecorSeollal(g, t) {
-        ucHangCord(g, UC.nailX, UC.nailY + 0.8, 467, 260.8, 0.15);
-        // 색동 리본 5가닥 (꼬리)
+        const cx = 467, cy = 291, topY = 274.5;
+        // 걸이 끈 → 색동 매듭
+        uc3Cord(g, UC.nailX, UC.nailY + 0.9, 467, 260.8, 0.15, 0.8);
+        // 색동 리본 5가닥 (꼬리) — 살짝 두께(뒤 흰 그늘) + 주름 하이라이트
         const cols = ["#7fa8cf", "#dd8a84", "#f2d38f", "#9dbb8f", "#e8a6b4"];
         cols.forEach(function (c, i) {
           const spread = (i - 2) * 0.25;
           g.save();
           g.translate(467, 261.2); g.rotate(spread);
+          // 뒤쪽 두께(그늘)
+          g.fillStyle = "rgba(110, 84, 60, 0.35)";
+          g.beginPath();
+          g.moveTo(-2.3 - 0.8, 0 - 0.7); g.lineTo(2.3 - 0.8, 0 - 0.7);
+          g.lineTo(2.9 - 0.8, 13.2 + (i % 2) * 2.4 - 0.7); g.lineTo(-2.9 - 0.8, 13.2 + (i % 2) * 2.4 - 0.7);
+          g.closePath(); g.fill();
+          const rg = g.createLinearGradient(-2.6, 0, 2.6, 0);
+          rg.addColorStop(0, c); rg.addColorStop(0.5, "rgba(255,255,255,0.0)"); rg.addColorStop(0.5, c); rg.addColorStop(1, c);
           g.fillStyle = c;
           g.beginPath();
           g.moveTo(-2.3, 0); g.lineTo(2.3, 0);
           g.lineTo(2.9, 13.2 + (i % 2) * 2.4); g.lineTo(0, 10.8 + (i % 2) * 2.4); g.lineTo(-2.9, 13.2 + (i % 2) * 2.4);
           g.closePath(); g.fill();
+          g.strokeStyle = "rgba(90, 66, 44, 0.25)"; g.lineWidth = 0.35; g.stroke();
+          // 윗면 하이라이트
+          g.strokeStyle = "rgba(255, 252, 242, 0.55)"; g.lineWidth = 0.55; g.lineCap = "round";
+          g.beginPath(); g.moveTo(1.0, 1.4); g.lineTo(1.2, 10.4 + (i % 2) * 2.2); g.stroke();
           g.restore();
         });
-        // 매듭
-        g.fillStyle = "#e9b7ad"; g.strokeStyle = "#d29b91"; g.lineWidth = 0.5;
-        g.beginPath(); g.arc(467, 261.2, 2.6, 0, Math.PI * 2); g.fill(); g.stroke();
+        // 매듭 (볼록한 원형 매듭)
+        uc3Blob(g, 466.2, 262.4, 3.6, 3.2, 0.32, null, 0);
+        uc3Ball(g, 467, 261.2, 2.7, "#f6cdc4", "#e0a198", "#b9776f", 0.75);
         // 복주머니 금실
-        ucHangCord(g, 467, 263.6, 467, 273.6, 0);
-        // 복주머니 몸통
-        const cx = 467, cy = 291, topY = 274.5;
-        g.save();
-        g.shadowColor = "rgba(104,72,42,0.22)";
-        g.shadowBlur = 4; g.shadowOffsetX = 1.3; g.shadowOffsetY = 2.2;
-        const pg = g.createRadialGradient(cx - 5, cy - 5, 1, cx, cy + 1, 18);
-        pg.addColorStop(0, "#e8a39c");
-        pg.addColorStop(0.55, "#d8817a");
-        pg.addColorStop(1, "#c66f69");
+        uc3Cord(g, 467, 263.6, 467, 273.8, 0, 0.75);
+        // 복주머니 — 돌출 두께(뒤 왼쪽 위 짙은 자루 옆면)
+        const T = 2.6, BX = T * 0.66, BY = T * 0.75;
+        uc3WallShadow(g, cx - BX * 0.8, cy - BY * 0.8, 15.2, 17.0, 1.0);
+        function pouchPath(gg, ox, oy) {
+          gg.beginPath();
+          gg.moveTo(cx - 5.4 + ox, topY + oy);
+          gg.bezierCurveTo(cx - 13.5 + ox, topY + 3.6 + oy, cx - 15.2 + ox, cy + 5.6 + oy, cx - 11.2 + ox, cy + 11.6 + oy);
+          gg.bezierCurveTo(cx - 7.6 + ox, cy + 17.4 + oy, cx + 7.6 + ox, cy + 17.4 + oy, cx + 11.2 + ox, cy + 11.6 + oy);
+          gg.bezierCurveTo(cx + 15.2 + ox, cy + 5.6 + oy, cx + 13.5 + ox, topY + 3.6 + oy, cx + 5.4 + ox, topY + oy);
+          gg.closePath();
+        }
+        const sideP = g.createLinearGradient(cx - 15, topY, cx + 8, cy + 16);
+        sideP.addColorStop(0, "#c9746d");
+        sideP.addColorStop(1, "#9c4f4a");
+        uc3ExtrudePath(g, function (gg) { pouchPath(gg, 0, 0); }, BX, BY, sideP, 4);
+        // 앞면 몸통
+        const pg = g.createRadialGradient(cx + 4.5, cy - 4.5, 1, cx - 1, cy + 1, 19);
+        pg.addColorStop(0, "#f0aaa2");
+        pg.addColorStop(0.5, "#d8817a");
+        pg.addColorStop(1, "#b95f5a");
         g.fillStyle = pg;
-        g.beginPath();
-        g.moveTo(cx - 5.4, topY);
-        g.bezierCurveTo(cx - 13.5, topY + 3.6, cx - 15.2, cy + 5.6, cx - 11.2, cy + 11.6);
-        g.bezierCurveTo(cx - 7.6, cy + 17.4, cx + 7.6, cy + 17.4, cx + 11.2, cy + 11.6);
-        g.bezierCurveTo(cx + 15.2, cy + 5.6, cx + 13.5, topY + 3.6, cx + 5.4, topY);
-        g.closePath(); g.fill();
-        g.restore();
+        pouchPath(g, 0, 0); g.fill();
+        g.strokeStyle = "rgba(150, 72, 66, 0.45)"; g.lineWidth = 0.6; g.stroke();
         // 주름(목) 접힘
-        g.strokeStyle = "rgba(150,72,66,0.55)"; g.lineWidth = 0.7;
+        g.strokeStyle = "rgba(150,72,66,0.55)"; g.lineWidth = 0.7; g.lineCap = "round";
         [-2.6, 0, 2.6].forEach(function (dx) {
           g.beginPath(); g.moveTo(cx + dx, topY + 0.9); g.lineTo(cx + dx * 0.7, topY + 4.6); g.stroke();
         });
-        // 금실 띠 + 매듭 고리
-        g.fillStyle = "#e9c878"; g.strokeStyle = "#c9a356"; g.lineWidth = 0.5;
-        drawRoundedRectPath(g, cx - 6.6, topY - 0.6, 13.2, 3.2, 1.4); g.fill(); g.stroke();
-        g.strokeStyle = "#d9b765"; g.lineWidth = 0.8;
+        // 윗면 하이라이트(오른쪽 어깨)
+        uc3ArcHi(g, cx, cy + 2, 12.4, -Math.PI * 0.42, -Math.PI * 0.08, 1.6, "rgba(255, 230, 220, 1)", 0.42);
+        // 금실 띠 + 매듭 고리 (도톰한 금띠)
+        const bandG = g.createLinearGradient(0, topY - 0.6, 0, topY + 2.6);
+        bandG.addColorStop(0, "#f8e2a2"); bandG.addColorStop(0.6, "#e9c878"); bandG.addColorStop(1, "#c9a356");
+        g.fillStyle = bandG;
+        drawRoundedRectPath(g, cx - 6.6, topY - 0.6, 13.2, 3.2, 1.4); g.fill();
+        g.strokeStyle = "rgba(160, 122, 56, 0.6)"; g.lineWidth = 0.5; g.stroke();
+        g.strokeStyle = "#d9b765"; g.lineWidth = 0.85;
         g.beginPath(); g.ellipse(cx - 4.6, topY + 3.6, 2.6, 1.8, -0.5, 0, Math.PI * 2); g.stroke();
         g.beginPath(); g.ellipse(cx + 4.6, topY + 3.6, 2.6, 1.8, 0.5, 0, Math.PI * 2); g.stroke();
-        // 금빛 福 원형 문양
-        g.fillStyle = "#f6e0a4"; g.strokeStyle = "#d9b765"; g.lineWidth = 0.7;
-        g.beginPath(); g.arc(cx, cy + 2.4, 8.2, 0, Math.PI * 2); g.fill(); g.stroke();
+        // 금빛 福 원형 문양 — 도톰하게 솟은 배지(그림자 + 볼록 그라데이션)
+        uc3Blob(g, cx - 1.3, cy + 4.0, 9.6, 9.4, 0.34, "110, 46, 40", 0);
+        const badgeG = g.createRadialGradient(cx + 3.0, cy - 0.6, 0.6, cx, cy + 2.4, 8.8);
+        badgeG.addColorStop(0, "#fff3c8");
+        badgeG.addColorStop(0.55, "#f3d996");
+        badgeG.addColorStop(1, "#d6ad5c");
+        g.fillStyle = badgeG;
+        g.beginPath(); g.arc(cx, cy + 2.4, 8.2, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(160, 116, 56, 0.7)"; g.lineWidth = 0.7;
+        g.beginPath(); g.arc(cx, cy + 2.4, 8.2, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = "rgba(255, 252, 236, 0.6)";
+        g.beginPath(); g.ellipse(cx + 3.4, cy - 1.6, 2.4, 1.1, -0.6, 0, Math.PI * 2); g.fill();
+        // 福 — 음각처럼 어두운 밑그림 + 밝은 글자
         g.save();
-        g.fillStyle = "#b5683f";
         g.font = "800 11px 'Noto Serif KR', 'Nanum Myeongjo', 'Batang', serif";
         g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillText("福", cx, cy + 2.9);
+        g.fillStyle = "rgba(255, 246, 214, 0.85)";
+        g.fillText("福", cx + 0.45, cy + 3.3);
+        g.fillStyle = "#a85a34";
+        g.fillText("福", cx, cy + 2.85);
         g.restore();
         // 아래 금술 장식
-        g.strokeStyle = "#d9b765"; g.lineWidth = 0.8; g.lineCap = "round";
+        g.strokeStyle = "#d9b765"; g.lineWidth = 0.85; g.lineCap = "round";
         [-2.2, 0, 2.2].forEach(function (dx) {
           g.beginPath(); g.moveTo(cx + dx, cy + 17.0); g.lineTo(cx + dx * 1.15, cy + 21.6); g.stroke();
         });
@@ -12834,73 +13429,118 @@
         ucSparkle(g, cx + 21.5, cy + 4, 1.5, "#f2d38f", 0.6 + 0.35 * Math.sin(t * 2.0 + 1.6));
       }
       // 설날 선반 소품 — 청자색 접시에 가래떡 3개 + 작은 금복자
+      // 설날 선반 소품 — 청자색 접시에 가래떡 3개(둥근 3D) + 작은 복주머니
       function drawDecorSeollalShelf(g) {
-        // 접시
-        g.fillStyle = "#eef2e6"; g.strokeStyle = "#b7c9b0"; g.lineWidth = 0.6;
-        g.beginPath(); g.ellipse(453, UC.shTopY - 0.4, 11.5, 2.9, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-        // 떡 3개
-        [[448.6, -3.2, 0.0], [453.6, -3.8, 0.04], [458.4, -3.2, -0.03]].forEach(function (d, i) {
+        // 접시 — 돌출된 앞 테두리(그늘) + 밝은 윗면
+        g.fillStyle = "#c3cfbb";
+        g.beginPath(); g.ellipse(453, UC.shTopY - 0.5, 11.5, 2.9, 0, 0, Math.PI); g.fill();
+        g.fillStyle = "rgba(106, 78, 46, 0.28)";
+        g.beginPath(); g.ellipse(452.4, UC.shTopY + 0.3, 12.2, 2.7, 0, 0, Math.PI * 2); g.fill();
+        const plG = g.createLinearGradient(442, 0, 465, 0);
+        plG.addColorStop(0, "#f4f7ee"); plG.addColorStop(0.6, "#e8eee1"); plG.addColorStop(1, "#d3dfd0");
+        g.fillStyle = plG;
+        g.beginPath(); g.ellipse(453, UC.shTopY - 0.9, 11.5, 2.7, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#b7c9b0"; g.lineWidth = 0.55;
+        g.beginPath(); g.ellipse(453, UC.shTopY - 0.9, 11.5, 2.7, 0, 0, Math.PI * 2); g.stroke();
+        // 떡 3개 — 통통한 둥근 막대(밑 그림자 + 빛 그라데이션)
+        [[448.6, -3.4, 0.0], [453.6, -4.0, 0.04], [458.4, -3.4, -0.03]].forEach(function (d, i) {
           g.save();
-          g.translate(d[0], UC.shTopY - 2.4); g.rotate(d[2]);
-          g.fillStyle = "#fffdf6"; g.strokeStyle = "#ded2bd"; g.lineWidth = 0.5;
-          drawRoundedRectPath(g, -3.3, d[1] - 2.4, 6.6, 5.0, 2.4); g.fill(); g.stroke();
+          g.translate(d[0], UC.shTopY - 2.6); g.rotate(d[2]);
+          uc3Blob(g, -0.7, 0.4, 4.6, 2.0, 0.34, null, 0);
+          const dg = g.createLinearGradient(-3.3, -3.0, 3.3, 2.4);
+          dg.addColorStop(0, "#ffffff");
+          dg.addColorStop(0.6, "#fbf5e8");
+          dg.addColorStop(1, "#e3d5bd");
+          g.fillStyle = dg;
+          drawRoundedRectPath(g, -3.3, d[1] - 2.4, 6.6, 5.0, 2.4); g.fill();
+          g.strokeStyle = "rgba(196, 176, 142, 0.65)"; g.lineWidth = 0.5; g.stroke();
           g.fillStyle = "rgba(255,255,255,0.85)";
-          g.beginPath(); g.ellipse(-0.7, d[1] - 1.0, 1.5, 0.7, 0, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.ellipse(0.7, d[1] - 1.25, 1.5, 0.62, 0.1, 0, Math.PI * 2); g.fill();
           g.restore();
         });
-        // 작은 복주머니(미니)
+        // 작은 복주머니(미니 볼륨)
         const px = 483, py = UC.shTopY - 3.4;
-        g.fillStyle = "#d8817a"; g.strokeStyle = "#c46e68"; g.lineWidth = 0.5;
-        g.beginPath();
-        g.moveTo(px - 2.2, py - 4.2);
-        g.bezierCurveTo(px - 6.4, py - 2.2, px - 6.2, py + 3.2, px, py + 3.6);
-        g.bezierCurveTo(px + 6.2, py + 3.2, px + 6.4, py - 2.2, px + 2.2, py - 4.2);
-        g.closePath(); g.fill(); g.stroke();
-        g.fillStyle = "#e9c878"; g.fillRect(px - 2.6, py - 4.8, 5.2, 1.5);
+        uc3Blob(g, px - 1.2, UC.shTopY - 0.2, 6.6, 2.4, 0.32, null, 0);
+        uc3Ball(g, px, py - 0.3, 4.2, "#f2a9a1", "#d8817a", "#b25f5a", 0.7, 4.0);
+        g.fillStyle = "#e9c878";
+        drawRoundedRectPath(g, px - 2.7, py - 5.0, 5.4, 1.6, 0.6); g.fill();
+        g.strokeStyle = "rgba(160, 116, 56, 0.55)"; g.lineWidth = 0.4; g.stroke();
+        g.fillStyle = "rgba(150, 72, 66, 0.5)";
+        g.beginPath(); g.moveTo(px - 1.4, py - 3.4); g.lineTo(px - 0.6, py - 1.0); g.stroke();
+        g.beginPath(); g.moveTo(px + 1.4, py - 3.4); g.lineTo(px + 0.6, py - 1.0); g.stroke();
       }
 
       // ---- 장식 ④ 추석 (음력 8/14~8/16) ---------------------------------------
       //  보름달(금빛) + 달 속 토끼 + 구름 + 선반 위 송편 접시·감
+      // ---- 장식 ④ 추석 (음력 8/14~8/16) ---------------------------------------
+      //  v165: 보름달을 돌출된 달 명패로(두께·리세스·둥근 볼륨) + 입체 토끼·구름 + 선반 위 송편 접시·감
       function drawDecorChuseok(g, t) {
         const cx = 465.5, cy = 284.5, r = 20.5;
-        ucHangCord(g, UC.nailX, UC.nailY + 0.8, cx, cy - r + 0.6, 0.2);
+        const T = 2.6, BX = T * 0.66, BY = T * 0.75;
+        uc3Cord(g, UC.nailX, UC.nailY + 0.9, cx - BX * 0.4, cy - r + 0.2, 0.2, 0.85);
+        uc3WallShadow(g, cx - BX * 0.8, cy - BY * 0.8, r * 1.10, r * 1.10, 1.0);
         ucGlow(g, cx, cy, r * 2.0, "255,226,150", 0.30);
-        // 보름달
-        const mg = g.createRadialGradient(cx - 6, cy - 6, 1.5, cx, cy, r);
-        mg.addColorStop(0, "#fff8dd");
-        mg.addColorStop(0.55, "#f8e3a6");
-        mg.addColorStop(1, "#eecb7e");
+        // 달 명패 두께(뒤 실루엣 — 금빛 옆면)
+        const sideG = g.createLinearGradient(cx - r, cy - r, cx + r * 0.4, cy + r * 0.7);
+        sideG.addColorStop(0, "#f6dfa2");
+        sideG.addColorStop(0.5, "#d9b56c");
+        sideG.addColorStop(1, "#b08c4c");
+        uc3Capsule(g, cx, cy, BX, BY, r, sideG);
+        uc3ArcHi(g, cx - BX, cy - BY, r - 0.5, -Math.PI * 0.86, -Math.PI * 0.40, 1.0, "rgba(255, 248, 220, 1)", 0.55);
+        // 보름달 — 오른쪽 위에서 빛을 받는 둥근 볼륨
+        const mg = g.createRadialGradient(cx + 6, cy - 6, 1.5, cx, cy, r * 1.02);
+        mg.addColorStop(0, "#fffbea");
+        mg.addColorStop(0.5, "#f9e6ab");
+        mg.addColorStop(0.86, "#efcf86");
+        mg.addColorStop(1, "#e2bb6a");
         g.fillStyle = mg;
         g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = "rgba(214,176,102,0.75)"; g.lineWidth = 0.8;
+        g.strokeStyle = "rgba(206, 166, 92, 0.8)"; g.lineWidth = 0.8;
         g.beginPath(); g.arc(cx, cy, r - 0.4, 0, Math.PI * 2); g.stroke();
         // 달 표면 무늬(옅은 크레이터)
         [[-7.5, -5.5, 3.8], [5.5, -8.0, 2.6], [-3.5, 3.5, 2.3], [10.5, 3.0, 2.8]].forEach(function (c) {
           g.fillStyle = "rgba(206,160,86,0.20)";
           g.beginPath(); g.arc(cx + c[0], cy + c[1], c[2], 0, Math.PI * 2); g.fill();
         });
-        // 달 속 토끼 (오른쪽 아래, 왼쪽 위를 올려다보는 자세)
+        // 달 안쪽 가장자리 그림자(오른쪽 위) + 아래 왼쪽 반사광
         g.save();
-        g.fillStyle = "rgba(150,108,52,0.20)";
+        g.beginPath(); g.arc(cx, cy, r - 0.6, 0, Math.PI * 2); g.clip();
+        const rec = g.createRadialGradient(cx - r * 0.12, cy + r * 0.14, r * 0.80, cx - r * 0.12, cy + r * 0.14, r * 1.10);
+        rec.addColorStop(0, "rgba(150, 96, 30, 0)");
+        rec.addColorStop(0.65, "rgba(150, 96, 30, 0.10)");
+        rec.addColorStop(1, "rgba(130, 80, 24, 0.36)");
+        g.fillStyle = rec; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+        g.restore();
+        uc3ArcHi(g, cx, cy, r * 0.93, Math.PI * 0.56, Math.PI * 1.0, 1.2, "rgba(255, 252, 236, 1)", 0.55);
+        // 달 속 토끼 (입체 — 토끼 뒤 그림자 + 밝은 윗면)
+        g.save();
+        g.fillStyle = "rgba(150,108,52,0.22)";
         g.beginPath(); g.ellipse(cx + 3.8, cy + 10.6, 5.6, 1.6, 0, 0, Math.PI * 2); g.fill();
         const rx = cx + 4.2, ry = cy + 8.0;
-        g.fillStyle = "#fffdf6";
-        // 몸통
+        uc3Blob(g, rx - 1.0, ry + 0.6, 6.4, 6.6, 0.22, "150, 100, 40", 0);
+        function rabbit(g2) {
+          g2.fillStyle = "#fffdf6";
+          g2.beginPath(); g2.ellipse(rx, ry, 4.1, 4.9, -0.16, 0, Math.PI * 2); g2.fill();      // 몸통
+          g2.beginPath(); g2.arc(rx - 3.9, ry + 2.2, 1.65, 0, Math.PI * 2); g2.fill();        // 꼬리
+          g2.beginPath(); g2.arc(rx + 2.8, ry - 3.9, 3.0, 0, Math.PI * 2); g2.fill();         // 머리
+          g2.save(); g2.translate(rx + 2.1, ry - 7.6); g2.rotate(-0.22);
+          g2.beginPath(); g2.ellipse(0, 0, 1.15, 3.4, 0, 0, Math.PI * 2); g2.fill();
+          g2.fillStyle = "#f6c9c9"; g2.beginPath(); g2.ellipse(0, 0.25, 0.5, 2.2, 0, 0, Math.PI * 2); g2.fill();
+          g2.restore();
+          g2.save(); g2.translate(rx + 4.3, ry - 7.2); g2.rotate(0.30);
+          g2.fillStyle = "#fffdf6";
+          g2.beginPath(); g2.ellipse(0, 0, 1.15, 3.2, 0, 0, Math.PI * 2); g2.fill();
+          g2.fillStyle = "#f6c9c9"; g2.beginPath(); g2.ellipse(0, 0.25, 0.5, 2.1, 0, 0, Math.PI * 2); g2.fill();
+          g2.restore();
+          g2.beginPath(); g2.ellipse(rx + 2.8, ry + 3.4, 1.5, 2.1, -0.5, 0, Math.PI * 2); g2.fill();   // 앞발
+        }
+        uc3ExtrudePath(g, rabbit, 0.9, 0.95, "#efe0c2", 2);
+        rabbit(g);
+        // 털 윗면 밝은 그라데이션
+        const furG = g.createLinearGradient(rx + 6, ry - 9, rx - 5, ry + 5);
+        furG.addColorStop(0, "rgba(255,255,255,0.55)"); furG.addColorStop(0.6, "rgba(255,255,255,0)");
+        g.fillStyle = furG;
         g.beginPath(); g.ellipse(rx, ry, 4.1, 4.9, -0.16, 0, Math.PI * 2); g.fill();
-        // 꼬리
-        g.beginPath(); g.arc(rx - 3.9, ry + 2.2, 1.65, 0, Math.PI * 2); g.fill();
-        // 머리
-        g.beginPath(); g.arc(rx + 2.8, ry - 3.9, 3.0, 0, Math.PI * 2); g.fill();
-        // 귀 두 개
-        g.save(); g.translate(rx + 2.1, ry - 7.6); g.rotate(-0.22);
-        g.beginPath(); g.ellipse(0, 0, 1.15, 3.4, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#f6c9c9"; g.beginPath(); g.ellipse(0, 0.25, 0.5, 2.2, 0, 0, Math.PI * 2); g.fill();
-        g.restore();
-        g.save(); g.translate(rx + 4.3, ry - 7.2); g.rotate(0.30);
-        g.fillStyle = "#fffdf6";
-        g.beginPath(); g.ellipse(0, 0, 1.15, 3.2, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#f6c9c9"; g.beginPath(); g.ellipse(0, 0.25, 0.5, 2.1, 0, 0, Math.PI * 2); g.fill();
-        g.restore();
         // 눈·볼·코
         g.fillStyle = "#8a6a4c";
         g.beginPath(); g.arc(rx + 4.0, ry - 4.3, 0.55, 0, Math.PI * 2); g.fill();
@@ -12908,63 +13548,95 @@
         g.beginPath(); g.arc(rx + 5.2, ry - 3.2, 0.75, 0, Math.PI * 2); g.fill();
         g.fillStyle = "#e8a6a2";
         g.beginPath(); g.arc(rx + 5.5, ry - 4.0, 0.4, 0, Math.PI * 2); g.fill();
-        // 앞발
-        g.fillStyle = "#fffdf6";
-        g.beginPath(); g.ellipse(rx + 2.8, ry + 3.4, 1.5, 2.1, -0.5, 0, Math.PI * 2); g.fill();
         g.restore();
-        // 구름 (달 앞 아래쪽)
-        function cloud(ccx, ccy, s) {
-          g.fillStyle = "rgba(255,248,235,0.96)";
+        // 구름 (달 앞 아래쪽) — 도톰한 구름(뒤 그늘 + 밝은 윗면)
+        function cloud(ccx, ccy, s, ox) {
+          function cP(gg) {
+            gg.beginPath();
+            gg.arc(ccx - 3.4 * s + ox, ccy, 2.5 * s, 0, Math.PI * 2);
+            gg.arc(ccx + ox, ccy - 1.6 * s, 3.1 * s, 0, Math.PI * 2);
+            gg.arc(ccx + 3.6 * s + ox, ccy, 2.4 * s, 0, Math.PI * 2);
+            gg.rect(ccx - 4.6 * s + ox, ccy, 9.0 * s, 2.3 * s);
+          }
+          uc3Blob(g, ccx - 1.2, ccy + 2.4 * s, 7.0 * s, 3.0 * s, 0.24, "140, 96, 40", 0);
+          g.fillStyle = "#e9d7b4"; cP(g); g.fill();
+          g.fillStyle = "rgba(255, 250, 238, 0.97)";
           g.beginPath();
           g.arc(ccx - 3.4 * s, ccy, 2.5 * s, 0, Math.PI * 2);
           g.arc(ccx, ccy - 1.6 * s, 3.1 * s, 0, Math.PI * 2);
           g.arc(ccx + 3.6 * s, ccy, 2.4 * s, 0, Math.PI * 2);
           g.fill();
           g.fillRect(ccx - 4.6 * s, ccy, 9.0 * s, 2.3 * s);
+          g.fillStyle = "rgba(255, 255, 255, 0.6)";
+          g.beginPath(); g.ellipse(ccx + 0.6 * s, ccy - 2.8 * s, 1.8 * s, 0.8 * s, -0.3, 0, Math.PI * 2); g.fill();
         }
-        cloud(cx - 10.5, cy + 14.2, 1.0);
-        cloud(cx + 12.5, cy + 10.8, 0.72);
+        cloud(cx - 10.5, cy + 14.2, 1.0, -0.9);
+        cloud(cx + 12.5, cy + 10.8, 0.72, -0.6);
         // 별
         ucSparkle(g, cx - 21, cy - 9, 2.2, "#fff2c8", 0.8);
         ucSparkle(g, cx + 22, cy - 11, 1.9, "#fff2c8", 0.7 + 0.25 * Math.sin(t * 2.2));
       }
       // 추석 선반 소품 — 송편 접시 + 감
+      // 추석 선반 소품 — 송편 접시(입체) + 통통한 감
       function drawDecorChuseokShelf(g) {
         // 송편 접시
-        g.fillStyle = "#eef2e6"; g.strokeStyle = "#b7c9b0"; g.lineWidth = 0.6;
-        g.beginPath(); g.ellipse(451.5, UC.shTopY - 0.4, 10.5, 2.7, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-        // 송편 3개 (반달 모양)
-        [[446.0, -3.4, "#f4f1e6", -0.12], [451.6, -4.6, "#d9e8cd", 0.05], [457.2, -3.3, "#f6dfe4", 0.16]].forEach(function (s) {
+        g.fillStyle = "rgba(106, 78, 46, 0.26)";
+        g.beginPath(); g.ellipse(451.0, UC.shTopY + 0.3, 11.2, 2.6, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#c3cfbb";
+        g.beginPath(); g.ellipse(451.5, UC.shTopY - 0.6, 10.5, 2.7, 0, 0, Math.PI); g.fill();
+        const plG = g.createLinearGradient(440, 0, 463, 0);
+        plG.addColorStop(0, "#f4f7ee"); plG.addColorStop(0.6, "#e6ecdf"); plG.addColorStop(1, "#d0dccc");
+        g.fillStyle = plG;
+        g.beginPath(); g.ellipse(451.5, UC.shTopY - 1.0, 10.5, 2.6, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#b7c9b0"; g.lineWidth = 0.55;
+        g.beginPath(); g.ellipse(451.5, UC.shTopY - 1.0, 10.5, 2.6, 0, 0, Math.PI * 2); g.stroke();
+        // 송편 3개 (반달 모양 — 밑 그림자 + 윗면 밝음)
+        [[446.0, -3.4, "#f4f1e6", -0.12, "#d9d2c0"], [451.6, -4.6, "#d9e8cd", 0.05, "#a9c49a"], [457.2, -3.3, "#f6dfe4", 0.16, "#d8aeb6"]].forEach(function (s) {
           g.save();
           g.translate(s[0], UC.shTopY - 1.5 + s[1]); g.rotate(s[3]);
-          g.fillStyle = s[2]; g.strokeStyle = "rgba(160,140,110,0.5)"; g.lineWidth = 0.5;
+          uc3Blob(g, -0.7, 2.6, 4.6, 1.8, 0.30, null, 0);
+          g.fillStyle = s[4];
+          g.beginPath();
+          g.arc(0.35, 1.9, 4.2, Math.PI * 0.98, 0.02, false);
+          g.quadraticCurveTo(0.35, 0.35, -3.85, 1.95);
+          g.closePath(); g.fill();
+          const sg = g.createLinearGradient(-3.5, -2, 3.5, 3);
+          sg.addColorStop(0, "#ffffff");
+          sg.addColorStop(0.45, s[2]);
+          sg.addColorStop(1, s[4]);
+          g.fillStyle = sg;
           g.beginPath();
           g.arc(0, 1.8, 4.2, Math.PI, 0, false);
           g.quadraticCurveTo(0, 0.2, -4.2, 1.8);
-          g.closePath(); g.fill(); g.stroke();
+          g.closePath(); g.fill();
+          g.strokeStyle = "rgba(160,140,110,0.5)"; g.lineWidth = 0.45; g.stroke();
+          g.fillStyle = "rgba(255,255,255,0.6)";
+          g.beginPath(); g.ellipse(1.0, 0.9, 1.5, 0.6, 0.3, 0, Math.PI * 2); g.fill();
           g.restore();
         });
         // 감
         const px = 484, py = UC.shTopY - 4.8;
-        g.fillStyle = "rgba(104,72,42,0.15)";
-        g.beginPath(); g.ellipse(px, UC.shTopY + 0.1, 5.8, 1.6, 0, 0, Math.PI * 2); g.fill();
-        const pg2 = g.createRadialGradient(px - 1.8, py - 1.8, 0.5, px, py, 6.2);
-        pg2.addColorStop(0, "#f7c896"); pg2.addColorStop(0.7, "#eeb07a"); pg2.addColorStop(1, "#e09b62");
-        g.fillStyle = pg2;
-        g.beginPath(); g.ellipse(px, py, 5.8, 5.3, 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = "rgba(190,130,80,0.5)"; g.lineWidth = 0.5; g.stroke();
+        uc3Blob(g, px - 1.6, UC.shTopY + 0.1, 6.8, 2.0, 0.34, null, 0);
+        uc3Ball(g, px, py, 5.8, "#fbd2a6", "#eeb07a", "#d98f55", 0.75, 5.3);
         // 꼭지(초록 꽃받침)
-        g.fillStyle = "#9dbb8f";
         [[-2.8, -0.6, -0.5], [2.8, -0.6, 0.5], [0, -1.8, 0.0], [0, 0.9, 1.57]].forEach(function (l) {
-          g.save(); g.translate(px, py - 4.8); g.rotate(l[2]);
-          g.beginPath(); g.ellipse(l[0] * 0.75, l[1] * 0.45, 2.3, 1.1, 0, 0, Math.PI * 2); g.fill();
+          g.save(); g.translate(px, py - 4.7); g.rotate(l[2]);
+          const lx = l[0] * 0.75, ly = l[1] * 0.45;
+          g.fillStyle = "#7f9b72";
+          g.beginPath(); g.ellipse(lx - 0.3, ly + 0.35, 2.3, 1.1, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#a9bf9a";
+          g.beginPath(); g.ellipse(lx, ly, 2.3, 1.1, 0, 0, Math.PI * 2); g.fill();
           g.restore();
         });
-        g.fillStyle = "#8a6a4c"; g.fillRect(px - 0.6, py - 7.6, 1.2, 2.2);
+        g.fillStyle = "#8a6a4c"; g.fillRect(px - 0.6, py - 7.5, 1.2, 2.2);
       }
 
       // ---- 장식 ⑤⑥⑦ 생일 (polaris 양력 7/13 · 4everbae 음력 2/27 → 양력) -----
       //  가랜드 + HBD 리본 배너 + 풍선 + 선반 위 미니 케이크(초 켜짐). 두 사람 색 구분.
+
+      // ---- 장식 ⑤⑥⑦ 생일 (polaris 양력 7/13 · 4everbae 음력 2/27 → 양력) -----
+      //  v165: 가랜드 깃발·풍선·HBD 리본 배너·선반 케이크 전부 입체 미니어처로
+      //        (깃발 두께·바람에 살짝 말린 면, 풍선 볼륨·하이라이트, 배너 접힌 꼬리, 케이크 원통 음영·체리·초)
       const BIRTHDAY_PALETTES = {
         birthday_polaris: {
           text: "HBD polaris", main: "#a9cfe0", mainDeep: "#5f97b8", cream: "#fff6e6",
@@ -12986,11 +13658,23 @@
       function drawDecorBirthday(g, t, key) {
         const P = BIRTHDAY_PALETTES[key] || BIRTHDAY_PALETTES.birthday_polaris;
         const cx = 467;
-        // 가랜드 줄: 못 → 양옆(438,265)-(496,265), 가운데 처짐 6.5 / 못에서 가운데로 짧은 줄
         const gx0 = 438.2, gy0 = 264.6, gx1 = 495.8, gy1 = 264.6, sag = 6.4;
-        ucHangCord(g, UC.nailX, UC.nailY + 0.8, cx, gy0 + sag, 0.1);
-        ucGarlandString(g, gx0, gy0, gx1, gy1, sag);
-        // 삼각 깃발 5개
+        // 걸이 끈 (못 → 가랜드 가운데)
+        uc3Cord(g, UC.nailX, UC.nailY + 0.9, cx, gy0 + sag, 0.1, 0.8);
+        // 가랜드 줄 — 그림자 위로 밝은 줄
+        g.save();
+        g.lineCap = "round";
+        g.strokeStyle = "rgba(110, 78, 46, 0.28)"; g.lineWidth = 1.15;
+        g.beginPath(); g.moveTo(gx0 + 0.9, gy0 + 1.1);
+        g.quadraticCurveTo((gx0 + gx1) / 2 + 0.9, (gy0 + gy1) / 2 + sag * 2 + 1.1, gx1 + 0.9, gy1 + 1.1); g.stroke();
+        g.strokeStyle = "rgba(168, 128, 84, 0.92)"; g.lineWidth = 0.85;
+        g.beginPath(); g.moveTo(gx0, gy0);
+        g.quadraticCurveTo((gx0 + gx1) / 2, (gy0 + gy1) / 2 + sag * 2, gx1, gy1); g.stroke();
+        g.strokeStyle = "rgba(244, 222, 188, 0.5)"; g.lineWidth = 0.32;
+        g.beginPath(); g.moveTo(gx0 - 0.2, gy0 - 0.25);
+        g.quadraticCurveTo((gx0 + gx1) / 2 - 0.2, (gy0 + gy1) / 2 + sag * 2 - 0.25, gx1 - 0.2, gy1 - 0.25); g.stroke();
+        g.restore();
+        // 삼각 깃발 5개 — 입체(뒤 두께 + 살짝 말린 앞면 그라데이션 + 벽 그림자)
         const flagX = [443.5, 455.0, 467.0, 479.0, 490.5];
         const flagCols = [P.main, P.cream, P.accent, P.cream, P.sub];
         flagX.forEach(function (fx, i) {
@@ -12998,15 +13682,39 @@
           const gp = ucGarlandPoint(gx0, gy0, gx1, gy1, sag, tt);
           const big = i === 2;
           const hw = big ? 5.0 : 4.2, drop = big ? 9.2 : 7.6;
-          g.fillStyle = flagCols[i % flagCols.length];
-          g.strokeStyle = "rgba(140,110,80,0.30)"; g.lineWidth = 0.45;
+          const col = flagCols[i % flagCols.length];
+          // 벽 그림자
+          uc3Blob(g, gp.x - 1.4, gp.y + drop * 0.56, hw * 1.45, drop * 0.62, 0.24, null, 0);
+          // 뒤 두께(왼쪽 위로 밀린 깃발)
+          g.fillStyle = "rgba(150, 122, 92, 0.55)";
+          g.beginPath();
+          g.moveTo(gp.x - hw - 1.2, gp.y + 0.1 - 0.9);
+          g.lineTo(gp.x + hw - 1.2, gp.y + 0.1 - 0.9);
+          g.lineTo(gp.x - 1.2, gp.y + drop - 0.9);
+          g.closePath(); g.fill();
+          // 앞면 — 오른쪽 위에서 빛을 받아 왼쪽 아래로 살짝 그늘
+          const fg = g.createLinearGradient(gp.x + hw, gp.y, gp.x - hw, gp.y + drop);
+          fg.addColorStop(0, col);
+          fg.addColorStop(0.55, col);
+          fg.addColorStop(1, "rgba(160, 130, 100, 0.35)");
+          g.fillStyle = col;
           g.beginPath();
           g.moveTo(gp.x - hw, gp.y + 0.2);
           g.lineTo(gp.x + hw, gp.y + 0.2);
           g.lineTo(gp.x, gp.y + drop);
-          g.closePath(); g.fill(); g.stroke();
+          g.closePath(); g.fill();
+          g.fillStyle = fg;
+          g.beginPath();
+          g.moveTo(gp.x - hw, gp.y + 0.2);
+          g.lineTo(gp.x + hw, gp.y + 0.2);
+          g.lineTo(gp.x, gp.y + drop);
+          g.closePath(); g.fill();
+          g.strokeStyle = "rgba(140,110,80,0.32)"; g.lineWidth = 0.45; g.stroke();
+          // 윗면 하이라이트(접힘선)
+          g.strokeStyle = "rgba(255, 252, 244, 0.55)"; g.lineWidth = 0.55; g.lineCap = "round";
+          g.beginPath(); g.moveTo(gp.x + hw * 0.55, gp.y + 0.9); g.lineTo(gp.x + 0.3, gp.y + drop * 0.62); g.stroke();
         });
-        // 풍선 4개 (양옆, 배너 뒤)
+        // 풍선 4개 (양옆, 배너 뒤) — 벽 그림자 + 통통한 볼륨 + 끈
         const bal = [
           [443.0, 288.6, 5.4, 6.4, P.main],
           [450.6, 296.2, 4.4, 5.4, P.sub],
@@ -13014,83 +13722,136 @@
           [483.4, 296.2, 4.4, 5.4, P.cream]
         ];
         bal.forEach(function (b, i) {
-          // 줄
+          // 벽 그림자(왼쪽 아래)
+          uc3Blob(g, b[0] - b[2] * 0.42, b[1] + b[3] * 0.52, b[2] * 1.45, b[3] * 1.42, 0.24, null, 0);
+          // 줄 (그림자 있는 끈)
+          uc3Cord(g, b[0], b[1] + b[3] + 0.6, b[0] + (i % 2 ? -0.4 : 0.4), 324.0, 0, 0.5);
+          // 풍선 몸통 — 오른쪽 위 하이라이트
           g.save();
-          g.strokeStyle = "rgba(150,112,72,0.55)"; g.lineWidth = 0.55; g.lineCap = "round";
-          g.beginPath(); g.moveTo(b[0], b[1] + b[4] + 0.6);
-          g.quadraticCurveTo(b[0] + (i % 2 ? 1.6 : -1.6), b[1] + b[4] + 10, b[0] + (i % 2 ? -0.4 : 0.4), 324.6);
-          g.stroke();
-          g.restore();
-          // 풍선 몸통
-          g.save();
+          g.translate(b[0], b[1]);
+          g.rotate(i % 2 ? 0.10 : -0.09);
+          const gr = g.createRadialGradient(b[2] * 0.36, -b[3] * 0.38, b[2] * 0.08, 0, 0, b[3] * 1.04);
+          gr.addColorStop(0, "rgba(255,255,255,0.75)");
+          gr.addColorStop(0.22, "rgba(255,255,255,0.22)");
+          gr.addColorStop(0.55, b[4]);
+          gr.addColorStop(1, "rgba(120, 96, 74, 0.55)");
           g.fillStyle = b[4];
-          g.beginPath(); g.ellipse(b[0], b[1], b[2], b[3], i % 2 ? 0.12 : -0.10, 0, Math.PI * 2); g.fill();
-          g.strokeStyle = "rgba(120,90,60,0.20)"; g.lineWidth = 0.45; g.stroke();
-          // 하이라이트
-          g.fillStyle = "rgba(255,255,255,0.55)";
-          g.beginPath(); g.ellipse(b[0] - b[2] * 0.36, b[1] - b[3] * 0.38, b[2] * 0.22, b[3] * 0.30, -0.5, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.ellipse(0, 0, b[2], b[3], 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = gr;
+          g.beginPath(); g.ellipse(0, 0, b[2], b[3], 0, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(120,90,60,0.22)"; g.lineWidth = 0.45;
+          g.beginPath(); g.ellipse(0, 0, b[2], b[3], 0, 0, Math.PI * 2); g.stroke();
+          // 하이라이트 점 + 아래 왼쪽 반사광
+          g.fillStyle = "rgba(255,255,255,0.62)";
+          g.beginPath(); g.ellipse(b[2] * 0.36, -b[3] * 0.40, b[2] * 0.22, b[3] * 0.30, -0.5, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(255, 250, 240, 0.30)"; g.lineWidth = b[2] * 0.16; g.lineCap = "round";
+          g.beginPath(); g.arc(0, 0, b[2] * 0.78, Math.PI * 0.2, Math.PI * 0.62); g.stroke();
           // 매듭
           g.fillStyle = b[4];
-          g.beginPath(); g.moveTo(b[0] - 0.9, b[1] + b[3] + 0.2); g.lineTo(b[0] + 0.9, b[1] + b[3] + 0.2); g.lineTo(b[0], b[1] + b[3] + 1.5); g.closePath(); g.fill();
+          g.beginPath(); g.moveTo(-0.9, b[3] + 0.2); g.lineTo(0.9, b[3] + 0.2); g.lineTo(0, b[3] + 1.5); g.closePath(); g.fill();
           g.restore();
         });
-        // HBD 리본 배너
+        // HBD 리본 배너 — 그림자 → 접힌 꼬리 → 도톰한 앞판 → 글자
         const bw = 56.5, bh = 12.2, bx = cx - bw / 2, by = 277.6;
+        uc3Blob(g, cx - 1.6, by + bh * 0.62, bw * 0.60, bh * 0.66, 0.24, null, 0);
         g.save();
-        g.shadowColor = "rgba(96,66,38,0.20)"; g.shadowBlur = 3; g.shadowOffsetY = 1.4;
-        // 양쪽 꼬리
-        g.fillStyle = P.border;
         [[-1], [1]].forEach(function (sd) {
           const sgn = sd[0];
           const ex = sgn < 0 ? bx : bx + bw;
+          // 뒤로 접힌 꼬리(그늘)
+          g.fillStyle = "rgba(120, 96, 72, 0.55)";
+          g.beginPath();
+          g.moveTo(ex - 1.0, by + 1.4 - 0.8); g.lineTo(ex + sgn * 4.6 - 1.0, by + 2.8 - 0.8);
+          g.lineTo(ex + sgn * 3.0 - 1.0, by + bh * 0.52 - 0.8); g.lineTo(ex + sgn * 5.0 - 1.0, by + bh + 0.9 - 0.8);
+          g.lineTo(ex - 1.0, by + bh - 1.4 - 0.8); g.closePath(); g.fill();
+          const tg = g.createLinearGradient(ex, by, ex + sgn * 5, by + bh);
+          tg.addColorStop(0, P.border);
+          tg.addColorStop(1, P.main);
+          g.fillStyle = tg;
           g.beginPath();
           g.moveTo(ex, by + 1.8); g.lineTo(ex + sgn * 4.6, by + 2.8);
           g.lineTo(ex + sgn * 3.0, by + bh * 0.52); g.lineTo(ex + sgn * 5.0, by + bh + 0.9);
           g.lineTo(ex, by + bh - 1.4); g.closePath(); g.fill();
+          g.strokeStyle = "rgba(120, 96, 72, 0.30)"; g.lineWidth = 0.4; g.stroke();
         });
+        const pg = g.createLinearGradient(0, by, 0, by + bh);
+        pg.addColorStop(0, "#fffdf8");
+        pg.addColorStop(0.5, P.cream);
+        pg.addColorStop(1, "rgba(190, 160, 128, 0.45)");
         g.fillStyle = P.cream;
         drawRoundedRectPath(g, bx, by, bw, bh, 2.8); g.fill();
-        g.shadowColor = "transparent";
+        g.fillStyle = pg;
+        drawRoundedRectPath(g, bx, by, bw, bh, 2.8); g.fill();
         g.strokeStyle = P.border; g.lineWidth = 0.85; g.stroke();
+        g.fillStyle = "rgba(255, 255, 255, 0.55)";
+        drawRoundedRectPath(g, bx + 2.4, by + 1.1, bw - 4.8, 1.2, 0.6); g.fill();
         ucTextFit(g, P.text, cx, by + bh / 2 + 0.2, bw - 8, 9.2, "800", P.textCol, "'Trebuchet MS', 'Noto Sans KR', sans-serif");
         g.restore();
-        // 케이크(선반 위) — 접시·2단 케이크·크림 드립·체리·초 + 불꽃
+        // 케이크(선반 위) — 입체: 접시·2단 원통·크림 드립·체리·초 + 불꽃
         const baseY = UC.shTopY - 0.4;
-        g.save();
-        g.fillStyle = "rgba(104,72,42,0.16)";
-        g.beginPath(); g.ellipse(cx, baseY + 0.4, 15.5, 2.6, 0, 0, Math.PI * 2); g.fill();
-        g.restore();
-        g.fillStyle = "#fffaf1"; g.strokeStyle = "#d9c4a6"; g.lineWidth = 0.6;
-        g.beginPath(); g.ellipse(cx, baseY, 14.5, 3.4, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-        // 아래 단
-        g.fillStyle = P.cream; g.strokeStyle = "#cfae8c"; g.lineWidth = 0.6;
-        drawRoundedRectPath(g, cx - 10.4, baseY - 11.6, 20.8, 10.6, 2.2); g.fill(); g.stroke();
-        // 맨 아래 띠
+        // 선반 위 접시 그림자
+        uc3Blob(g, cx - 2.4, baseY + 0.9, 17.5, 3.4, 0.34, null, 0);
+        // 접시 — 두께(앞 테두리) + 밝은 윗면
+        g.fillStyle = "#d8c5a6";
+        g.beginPath(); g.ellipse(cx, baseY + 0.55, 14.5, 3.4, 0, 0, Math.PI); g.fill();
+        const plG = g.createLinearGradient(cx - 14, 0, cx + 14, 0);
+        plG.addColorStop(0, "#f5e9d6"); plG.addColorStop(0.6, "#fffaf1"); plG.addColorStop(1, "#fffdf8");
+        g.fillStyle = plG;
+        g.beginPath(); g.ellipse(cx, baseY, 14.5, 3.4, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#d9c4a6"; g.lineWidth = 0.6;
+        g.beginPath(); g.ellipse(cx, baseY, 14.5, 3.4, 0, 0, Math.PI * 2); g.stroke();
+        // 아래 단 — 원통(오른쪽 밝음 → 왼쪽 그늘)
+        const tier1 = g.createLinearGradient(cx - 10.4, 0, cx + 10.4, 0);
+        tier1.addColorStop(0, "#e8d3b8");
+        tier1.addColorStop(0.45, P.cream);
+        tier1.addColorStop(1, "#fffbf3");
+        g.fillStyle = tier1;
+        drawRoundedRectPath(g, cx - 10.4, baseY - 11.6, 20.8, 10.6, 2.2); g.fill();
+        g.strokeStyle = "rgba(196, 166, 130, 0.6)"; g.lineWidth = 0.6; g.stroke();
+        // 맨 아래 띠(드리핑 색)
+        const bandG = g.createLinearGradient(cx - 10.4, 0, cx + 10.4, 0);
+        bandG.addColorStop(0, "rgba(120, 110, 96, 0.42)"); bandG.addColorStop(0.5, P.cakeDrip); bandG.addColorStop(1, P.cakeDrip);
         g.fillStyle = P.cakeDrip;
         g.fillRect(cx - 10.4, baseY - 7.2, 20.8, 1.9);
+        g.fillStyle = bandG;
+        g.fillRect(cx - 10.4, baseY - 7.2, 20.8, 1.9);
+        // 윗단의 아랫면 그림자(아래 단 위에 드리움)
+        g.fillStyle = "rgba(120, 90, 60, 0.22)";
+        g.beginPath(); g.ellipse(cx - 0.6, baseY - 10.4, 8.6, 2.0, 0, 0, Math.PI); g.fill();
         // 위 단
-        g.fillStyle = "#fffdf7";
-        drawRoundedRectPath(g, cx - 8.0, baseY - 18.4, 16.0, 8.0, 2.0); g.fill(); g.stroke();
-        // 크림 드립
-        g.fillStyle = "#fffdf8";
+        const tier2 = g.createLinearGradient(cx - 8.0, 0, cx + 8.0, 0);
+        tier2.addColorStop(0, "#efe0cb");
+        tier2.addColorStop(0.45, "#fffdf7");
+        tier2.addColorStop(1, "#ffffff");
+        g.fillStyle = tier2;
+        drawRoundedRectPath(g, cx - 8.0, baseY - 18.4, 16.0, 8.0, 2.0); g.fill();
+        g.strokeStyle = "rgba(196, 166, 130, 0.55)"; g.lineWidth = 0.6; g.stroke();
+        // 크림 드립 — 작은 방울(그림자 + 하이라이트)
         [-6.2, -2.4, 1.5, 5.6].forEach(function (dx, i) {
-          g.beginPath(); g.arc(cx + dx, baseY - 10.8 + (i % 2) * 0.5, 1.25, 0, Math.PI * 2); g.fill();
+          const yy = baseY - 10.8 + (i % 2) * 0.5;
+          g.fillStyle = "rgba(120, 90, 60, 0.20)";
+          g.beginPath(); g.arc(cx + dx - 0.5, yy + 0.7, 1.35, 0, Math.PI * 2); g.fill();
+          uc3Ball(g, cx + dx, yy, 1.25, "#ffffff", "#fffdf8", "#e8dcc6", 0.8);
         });
         // 체리 3개
         [[-4.8, P.accent], [0, "#f2d38f"], [4.8, P.accent]].forEach(function (c) {
-          g.fillStyle = c[1];
-          g.beginPath(); g.arc(cx + c[0], baseY - 19.2, 1.2, 0, Math.PI * 2); g.fill();
+          uc3Blob(g, cx + c[0] - 0.5, baseY - 18.2, 2.2, 1.8, 0.34, null, 0);
+          uc3Ball(g, cx + c[0], baseY - 19.4, 1.35, "#ffffff", c[1], "rgba(110, 80, 60, 0.6)", 0.8);
         });
-        // 초 (하늘색/라벤더 줄무늬) + 불꽃
+        // 초 (줄무늬 원통) + 불꽃
+        const cdG = g.createLinearGradient(cx - 1, 0, cx + 1, 0);
+        cdG.addColorStop(0, "rgba(98, 84, 70, 0.45)"); cdG.addColorStop(0.5, P.candle); cdG.addColorStop(1, P.candle);
         g.fillStyle = P.candle;
-        g.fillRect(cx - 0.95, baseY - 26.8, 1.9, 8.4);
+        g.fillRect(cx - 0.95, baseY - 27.0, 1.9, 8.6);
+        g.fillStyle = cdG;
+        g.fillRect(cx - 0.95, baseY - 27.0, 1.9, 8.6);
         g.strokeStyle = "#fffdf8"; g.lineWidth = 0.45;
         g.beginPath();
         g.moveTo(cx - 0.95, baseY - 24.2); g.lineTo(cx + 0.95, baseY - 23.4);
         g.moveTo(cx - 0.95, baseY - 21.6); g.lineTo(cx + 0.95, baseY - 20.8);
         g.stroke();
-        g.fillStyle = "#fff8ea"; g.fillRect(cx - 1.1, baseY - 19.2, 2.2, 1.3);
-        ucCandleFlame(g, cx, baseY - 28.0, t, 1.0);
+        g.fillStyle = "#fff8ea"; g.fillRect(cx - 1.1, baseY - 19.4, 2.2, 1.4);
+        ucCandleFlame(g, cx, baseY - 28.2, t, 1.0);
         // 반짝이
         ucSparkle(g, 437.6, 279.5, 2.1, P.mainDeep, 0.7 + 0.3 * Math.sin(t * 2.3));
         ucSparkle(g, 496.4, 300.5, 1.8, P.mainDeep, 0.7 + 0.3 * Math.sin(t * 2.3 + 1.5));
@@ -13098,28 +13859,57 @@
       }
 
       // ---- 장식 ⑧ 할로윈 (10/25~10/31) ----------------------------------------
+      // ---- 장식 ⑧ 할로윈 (10/25~10/31) ----------------------------------------
+      //  v165: 유령·박쥐를 부드러운 클레이 입체로(두께·볼륨·벽 그림자) + 선반 호박·사탕 입체
       function drawDecorHalloween(g, t) {
-        // 가랜드: 못에서 양옆으로 처진 줄 + 유령·박쥐·유령 깃발
         const gx0 = 438.6, gy0 = 264.2, gx1 = 495.4, gy1 = 264.2, sag = 6.2;
-        ucHangCord(g, UC.nailX, UC.nailY + 0.8, 467, gy0 + sag, 0.1);
-        ucGarlandString(g, gx0, gy0, gx1, gy1, sag);
-        // 유령(왼쪽) — 크림빛 둥근 머리 + 물결 밑단
+        uc3Cord(g, UC.nailX, UC.nailY + 0.9, 467, gy0 + sag, 0.1, 0.8);
+        // 가랜드 줄 (그림자 + 밝은 줄)
+        g.save();
+        g.lineCap = "round";
+        g.strokeStyle = "rgba(110, 78, 46, 0.28)"; g.lineWidth = 1.1;
+        g.beginPath(); g.moveTo(gx0 + 0.9, gy0 + 1.1);
+        g.quadraticCurveTo((gx0 + gx1) / 2 + 0.9, (gy0 + gy1) / 2 + sag * 2 + 1.1, gx1 + 0.9, gy1 + 1.1); g.stroke();
+        g.strokeStyle = "rgba(168, 128, 84, 0.92)"; g.lineWidth = 0.8;
+        g.beginPath(); g.moveTo(gx0, gy0);
+        g.quadraticCurveTo((gx0 + gx1) / 2, (gy0 + gy1) / 2 + sag * 2, gx1, gy1); g.stroke();
+        g.restore();
+        // 유령 — 클레이 입체: 벽 그림자 → 뒤 두께 → 볼륨 앞면 → 얼굴
+        function ghostPath(gg, s) {
+          gg.beginPath();
+          gg.moveTo(-4.6 * s, 9.5 * s);
+          gg.lineTo(-4.6 * s, 0.5 * s);
+          gg.arc(0, 0.4 * s, 4.6 * s, Math.PI, 0);
+          gg.lineTo(4.6 * s, 9.5 * s);
+          gg.quadraticCurveTo(3.1 * s, 7.6 * s, 1.6 * s, 9.5 * s);
+          gg.quadraticCurveTo(0, 7.6 * s, -1.6 * s, 9.5 * s);
+          gg.quadraticCurveTo(-3.1 * s, 7.6 * s, -4.6 * s, 9.5 * s);
+          gg.closePath();
+        }
         function ghost(gx, gy, s, tilt) {
+          uc3Blob(g, gx - 1.8, gy + 6.6 * s, 8.6 * s, 9.0 * s, 0.24, null, 0);
           g.save();
           g.translate(gx, gy); g.rotate(tilt);
-          g.fillStyle = "#fff8ec"; g.strokeStyle = "#d9c6a6"; g.lineWidth = 0.5;
-          g.beginPath();
-          g.moveTo(-4.6 * s, 9.5 * s);
-          g.lineTo(-4.6 * s, 0.5 * s);
-          g.arc(0, 0.4 * s, 4.6 * s, Math.PI, 0);
-          g.lineTo(4.6 * s, 9.5 * s);
-          g.quadraticCurveTo(3.1 * s, 7.6 * s, 1.6 * s, 9.5 * s);
-          g.quadraticCurveTo(0, 7.6 * s, -1.6 * s, 9.5 * s);
-          g.quadraticCurveTo(-3.1 * s, 7.6 * s, -4.6 * s, 9.5 * s);
-          g.closePath(); g.fill(); g.stroke();
+          // 뒤 두께(왼쪽 위로)
+          uc3ExtrudePath(g, function (gg) { ghostPath(gg, s); }, 1.25 * s, 1.3 * s, "#e3d6bd", 3);
+          // 앞면 — 오른쪽 위 밝고 아래로 갈수록 살짝 그늘
+          const gg2 = g.createLinearGradient(3 * s, -4.6 * s, -2 * s, 9.5 * s);
+          gg2.addColorStop(0, "#fffdf8");
+          gg2.addColorStop(0.55, "#fff8ec");
+          gg2.addColorStop(1, "#eadfc9");
+          g.fillStyle = gg2;
+          ghostPath(g, s); g.fill();
+          g.strokeStyle = "rgba(176, 152, 118, 0.55)"; g.lineWidth = 0.5; g.stroke();
+          // 윗면 하이라이트(머리 오른쪽 위)
+          g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = 0.9 * s; g.lineCap = "round";
+          g.beginPath(); g.arc(0, 0.4 * s, 3.4 * s, -Math.PI * 0.36, -Math.PI * 0.05); g.stroke();
+          // 눈·볼
           g.fillStyle = "#8f7a62";
           g.beginPath(); g.arc(-1.5 * s, -0.2 * s, 0.85 * s, 0, Math.PI * 2); g.fill();
           g.beginPath(); g.arc(1.5 * s, -0.2 * s, 0.85 * s, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "rgba(255,255,255,0.6)";
+          g.beginPath(); g.arc(-1.2 * s, -0.5 * s, 0.3 * s, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(1.8 * s, -0.5 * s, 0.3 * s, 0, Math.PI * 2); g.fill();
           g.fillStyle = "rgba(232,166,162,0.7)";
           g.beginPath(); g.arc(-3.1 * s, 1.4 * s, 0.9 * s, 0, Math.PI * 2); g.fill();
           g.beginPath(); g.arc(3.1 * s, 1.4 * s, 0.9 * s, 0, Math.PI * 2); g.fill();
@@ -13127,59 +13917,101 @@
         }
         ghost(449.5, 272.0, 0.95, -0.12);
         ghost(484.5, 272.0, 0.95, 0.12);
-        // 박쥐(가운데) — 둥근 몸통 + 좌우 날개 + 귀 (날개가 천천히 퍼덕임)
+        // 박쥐(가운데) — 클레이 입체(그림자·두께·그라데이션), 날개가 천천히 퍼덕임
         const bxp = 467, byp = 273.8;
         g.save();
         g.translate(bxp, byp);
         const flap = Math.sin(t * 3.0) * 0.10;
-        g.fillStyle = "#b7a8cf"; g.strokeStyle = "#9382b0"; g.lineWidth = 0.5;
+        uc3Blob(g, -1.8, 4.6, 11.0, 8.4, 0.24, null, 0);
+        function batPath(gg) {
+          gg.beginPath();
+          [-1, 1].forEach(function (sgn) {
+            gg.save(); gg.scale(sgn, 1); gg.rotate(-flap);
+            gg.moveTo(1.2, -1.6);
+            gg.quadraticCurveTo(5.8, -5.8, 11.6, -2.6);
+            gg.quadraticCurveTo(9.6, -0.4, 8.2, 2.4);
+            gg.quadraticCurveTo(6.4, 0.6, 5.0, 3.2);
+            gg.quadraticCurveTo(3.4, 1.2, 1.8, 3.4);
+            gg.closePath();
+            gg.restore();
+          });
+          gg.moveTo(-3.0, 0.6); gg.ellipse(0, 0.6, 3.0, 3.7, 0, 0, Math.PI * 2);
+          gg.moveTo(-2.7, -1.6); gg.lineTo(-2.5, -5.0); gg.lineTo(-0.7, -2.5); gg.closePath();
+          gg.moveTo(2.7, -1.6); gg.lineTo(2.5, -5.0); gg.lineTo(0.7, -2.5); gg.closePath();
+        }
+        uc3ExtrudePath(g, batPath, 1.0, 1.05, "#8a7aa6", 3);
+        const bg2 = g.createLinearGradient(6, -5, -6, 4);
+        bg2.addColorStop(0, "#cdbfe2");
+        bg2.addColorStop(0.55, "#b7a8cf");
+        bg2.addColorStop(1, "#8d7baa");
+        g.fillStyle = bg2;
+        g.beginPath();
         [-1, 1].forEach(function (sgn) {
           g.save(); g.scale(sgn, 1); g.rotate(-flap);
-          g.beginPath();
           g.moveTo(1.2, -1.6);
           g.quadraticCurveTo(5.8, -5.8, 11.6, -2.6);
           g.quadraticCurveTo(9.6, -0.4, 8.2, 2.4);
           g.quadraticCurveTo(6.4, 0.6, 5.0, 3.2);
           g.quadraticCurveTo(3.4, 1.2, 1.8, 3.4);
-          g.closePath(); g.fill(); g.stroke();
+          g.closePath();
+          g.fill();
+          g.strokeStyle = "rgba(120, 104, 150, 0.65)"; g.lineWidth = 0.5; g.stroke();
           g.restore();
         });
+        g.fillStyle = bg2;
+        g.strokeStyle = "rgba(120, 104, 150, 0.65)"; g.lineWidth = 0.5;
         g.beginPath(); g.ellipse(0, 0.6, 3.0, 3.7, 0, 0, Math.PI * 2); g.fill(); g.stroke();
         g.beginPath(); g.moveTo(-2.7, -1.6); g.lineTo(-2.5, -5.0); g.lineTo(-0.7, -2.5); g.closePath(); g.fill();
         g.beginPath(); g.moveTo(2.7, -1.6); g.lineTo(2.5, -5.0); g.lineTo(0.7, -2.5); g.closePath(); g.fill();
+        // 몸통 하이라이트(오른쪽 위)
+        g.strokeStyle = "rgba(255, 250, 255, 0.5)"; g.lineWidth = 0.8; g.lineCap = "round";
+        g.beginPath(); g.arc(0, 0.6, 2.2, -Math.PI * 0.5, -Math.PI * 0.05); g.stroke();
         g.fillStyle = "#f6d36e";
         g.beginPath(); g.arc(-1.25, 0.2, 0.62, 0, Math.PI * 2); g.fill();
         g.beginPath(); g.arc(1.25, 0.2, 0.62, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(255,255,255,0.7)";
+        g.beginPath(); g.arc(-1.05, 0.0, 0.22, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(1.45, 0.0, 0.22, 0, Math.PI * 2); g.fill();
         g.restore();
         // 반짝 별
         ucSparkle(g, 439.5, 284.0, 1.8, "#f2d38f", 0.55 + 0.35 * Math.sin(t * 2.4));
         ucSparkle(g, 494.5, 289.0, 1.6, "#f2d38f", 0.55 + 0.35 * Math.sin(t * 2.4 + 1.9));
       }
       // 할로윈 선반 소품 — 미니 호박 + 사탕
+      // 할로윈 선반 소품 — 입체 미니 호박(오른쪽 위 빛) + 볼륨 사탕
       function drawDecorHalloweenShelf(g) {
         // 호박
         const px = 462.5, py = UC.shTopY - 8.6;
-        g.fillStyle = "rgba(104,72,42,0.16)";
-        g.beginPath(); g.ellipse(px, UC.shTopY + 0.1, 13.4, 2.8, 0, 0, Math.PI * 2); g.fill();
+        uc3Blob(g, px - 3.2, UC.shTopY + 0.2, 14.6, 3.2, 0.34, null, 0);
         // 꼭지
+        g.fillStyle = "#7f9a74";
+        g.beginPath();
+        g.moveTo(px - 1.5 - 0.7, py - 7.6 - 0.6); g.quadraticCurveTo(px + 0.2 - 0.7, py - 11.4 - 0.6, px + 3.0 - 0.7, py - 10.2 - 0.6);
+        g.lineTo(px + 3.0 - 0.7, py - 8.6 - 0.6); g.quadraticCurveTo(px + 1.2 - 0.7, py - 9.2 - 0.6, px + 1.4 - 0.7, py - 7.4 - 0.6);
+        g.closePath(); g.fill();
         g.fillStyle = "#93ad86";
         g.beginPath();
         g.moveTo(px - 1.5, py - 7.6); g.quadraticCurveTo(px + 0.2, py - 11.4, px + 3.0, py - 10.2);
         g.lineTo(px + 3.0, py - 8.6); g.quadraticCurveTo(px + 1.2, py - 9.2, px + 1.4, py - 7.4);
         g.closePath(); g.fill();
-        // 세 갈래 둥근 마디
-        [[-6.4, "#e8a26a"], [6.4, "#e8a26a"], [0, "#f0b07a"]].forEach(function (r, i) {
+        // 세 갈래 둥근 마디 — 빛은 오른쪽 위
+        [[-6.4, "#e39b62"], [6.4, "#f0b07a"], [0, "#eda871"]].forEach(function (r, i) {
           const rx = i === 2 ? 8.2 : 6.9, ry = i === 2 ? 9.2 : 8.5;
-          const gr = g.createRadialGradient(px + r[0] - 2.4, py - 3.0, 1.0, px + r[0], py, rx + 1.5);
-          gr.addColorStop(0, "#f9c691"); gr.addColorStop(0.68, r[1]); gr.addColorStop(1, "#d98f58");
+          const gr = g.createRadialGradient(px + r[0] + 2.6, py - 3.2, 1.0, px + r[0], py, rx + 1.5);
+          gr.addColorStop(0, i === 0 ? "#f4bc85" : "#fbcb98");
+          gr.addColorStop(0.62, r[1]);
+          gr.addColorStop(1, "#c97f4a");
           g.fillStyle = gr;
           g.beginPath(); g.ellipse(px + r[0], py, rx, ry, 0, 0, Math.PI * 2); g.fill();
         });
-        g.strokeStyle = "rgba(176,110,62,0.42)"; g.lineWidth = 0.55;
+        g.strokeStyle = "rgba(160, 98, 52, 0.42)"; g.lineWidth = 0.55;
         [[-2.9], [2.9]].forEach(function (l) {
           g.beginPath(); g.ellipse(px + l[0], py, 4.6, 8.6, 0, -Math.PI / 2, Math.PI / 2);
           g.stroke();
         });
+        // 매끈한 윗면 하이라이트
+        g.fillStyle = "rgba(255, 236, 210, 0.55)";
+        g.beginPath(); g.ellipse(px + 2.6, py - 5.2, 2.6, 1.5, -0.5, 0, Math.PI * 2); g.fill();
         // 얼굴 (반달 눈웃음)
         g.fillStyle = "#7c5436";
         g.beginPath(); g.arc(px - 3.2, py - 1.2, 1.05, 0, Math.PI * 2); g.fill();
@@ -13189,42 +14021,78 @@
         g.fillStyle = "rgba(232,150,140,0.55)";
         g.beginPath(); g.arc(px - 5.6, py + 1.2, 1.2, 0, Math.PI * 2); g.fill();
         g.beginPath(); g.arc(px + 5.6, py + 1.2, 1.2, 0, Math.PI * 2); g.fill();
-        // 사탕 (오른쪽)
+        // 사탕 (오른쪽) — 볼륨 있는 래핑 캔디
         const cx2 = 484.5, cy2 = UC.shTopY - 3.3;
-        g.fillStyle = "#f6cfd6";
-        g.beginPath(); g.ellipse(cx2, cy2, 3.4, 2.5, 0.2, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = "rgba(190,130,140,0.6)"; g.lineWidth = 0.5;
-        g.beginPath(); g.moveTo(cx2 - 3.0, cy2 - 0.8); g.lineTo(cx2 + 3.0, cy2 + 0.8); g.stroke();
-        g.fillStyle = "#f6cfd6";
+        uc3Blob(g, cx2 - 1.8, UC.shTopY + 0.2, 7.6, 2.4, 0.30, null, 0);
+        // 양쪽 래퍼(접힌 사탕지)
         [[-1, -1], [1, 1]].forEach(function (sd) {
+          g.fillStyle = "#e8b3bc";
+          g.beginPath();
+          g.moveTo(cx2 + sd[0] * 3.2 - 0.6, cy2 + sd[1] * 0.3 - 0.5);
+          g.lineTo(cx2 + sd[0] * 6.4 - 0.6, cy2 + sd[1] * 2.2 - 1.0 - 0.5);
+          g.lineTo(cx2 + sd[0] * 6.0 - 0.6, cy2 + sd[1] * 0.4 + 1.6 - 0.5);
+          g.closePath(); g.fill();
+          g.fillStyle = sd[0] < 0 ? "#f6cfd6" : "#f2c2ca";
           g.beginPath();
           g.moveTo(cx2 + sd[0] * 3.2, cy2 + sd[1] * 0.3);
           g.lineTo(cx2 + sd[0] * 6.4, cy2 + sd[1] * 2.2 - 1.0);
           g.lineTo(cx2 + sd[0] * 6.0, cy2 + sd[1] * 0.4 + 1.6);
           g.closePath(); g.fill();
         });
-        g.fillStyle = "rgba(255,255,255,0.6)";
-        g.beginPath(); g.ellipse(cx2 - 1.0, cy2 - 0.9, 1.0, 0.5, 0.2, 0, Math.PI * 2); g.fill();
+        uc3Ball(g, cx2, cy2, 3.4, "#fde6ea", "#f6cfd6", "#d79aa6", 0.75, 2.5);
+        g.strokeStyle = "rgba(200, 140, 150, 0.65)"; g.lineWidth = 0.6;
+        g.beginPath(); g.moveTo(cx2 - 2.8, cy2 + 0.8); g.lineTo(cx2 + 2.8, cy2 - 0.8); g.stroke();
+        g.strokeStyle = "rgba(200, 140, 150, 0.4)"; g.lineWidth = 0.5;
+        g.beginPath(); g.moveTo(cx2 - 3.0, cy2 - 0.4); g.lineTo(cx2 + 3.0, cy2 - 1.6); g.stroke();
       }
 
       // ---- 장식 ⑨ 국경일·현충일 미니 태극기 (DECOR_NATIONAL_DAYS) ---------------
       //  3/1 삼일절 · 6/6 현충일(조기 게양) · 8/15 광복절 · 10/3 개천절 · 10/9 한글날
+      // ---- 장식 ⑨ 국경일·현충일 미니 태극기 (DECOR_NATIONAL_DAYS) ---------------
+      //  3/1 삼일절 · 6/6 현충일(조기 게양) · 8/15 광복절 · 10/3 개천절 · 10/9 한글날
+      //  v165: 접시 받침·원통 깃대·금빛 꼭지·화분 전부 입체(돌출 두께·원통 음영·하이라이트), 깃발에 벽 그림자
       function drawDecorNational(g, t, info) {
         const poleX = 458.5, baseY = UC.shTopY;
-        // 나무 받침 + 깃대
-        g.fillStyle = "rgba(104,72,42,0.16)";
-        g.beginPath(); g.ellipse(poleX, baseY + 0.2, 7.6, 2.0, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#d8b889"; g.strokeStyle = "#b8976a"; g.lineWidth = 0.5;
-        drawRoundedRectPath(g, poleX - 5.6, baseY - 4.0, 11.2, 4.2, 1.2); g.fill(); g.stroke();
-        g.fillStyle = "#c79b62";
-        g.fillRect(poleX - 0.95, 258.5, 1.9, 64.2);
-        g.fillStyle = "rgba(255,240,210,0.5)";
-        g.fillRect(poleX - 0.8, 258.5, 0.55, 64.2);
-        // 금빛 꼭지
-        g.fillStyle = "#e9c878"; g.strokeStyle = "#c9a356"; g.lineWidth = 0.5;
-        g.beginPath(); g.arc(poleX, 257.2, 2.1, 0, Math.PI * 2); g.fill(); g.stroke();
-        g.fillStyle = "rgba(255,250,220,0.8)";
-        g.beginPath(); g.arc(poleX - 0.6, 256.6, 0.7, 0, Math.PI * 2); g.fill();
+        // 나무 받침 — 그림자 → 옆면 → 윗면 → 앞면
+        uc3Blob(g, poleX - 1.4, baseY + 0.4, 9.0, 2.8, 0.34, null, 0);
+        // 받침 왼쪽 옆면
+        g.fillStyle = "#bf9a6a";
+        g.beginPath();
+        g.moveTo(poleX - 5.6, baseY - 0.4); g.lineTo(poleX - 5.6 - 1.5, baseY - 0.4 - 1.3);
+        g.lineTo(poleX - 5.6 - 1.5, baseY - 4.0 - 1.3); g.lineTo(poleX - 5.6, baseY - 4.0);
+        g.closePath(); g.fill();
+        // 받침 윗면
+        const topG = g.createLinearGradient(poleX - 5.6, baseY - 5.6, poleX + 5.6, baseY - 4);
+        topG.addColorStop(0, "#f2e0c0"); topG.addColorStop(1, "#e6cfa9");
+        g.fillStyle = topG;
+        g.beginPath();
+        g.moveTo(poleX - 5.6, baseY - 4.0); g.lineTo(poleX - 5.6 - 1.5, baseY - 4.0 - 1.3);
+        g.lineTo(poleX + 5.6 - 1.5, baseY - 4.0 - 1.3); g.lineTo(poleX + 5.6, baseY - 4.0);
+        g.closePath(); g.fill();
+        // 받침 앞면
+        const bkG = g.createLinearGradient(poleX - 5.6, 0, poleX + 5.6, 0);
+        bkG.addColorStop(0, "#c9a473"); bkG.addColorStop(0.6, "#dcbb8d"); bkG.addColorStop(1, "#ecd0a6");
+        g.fillStyle = bkG;
+        drawRoundedRectPath(g, poleX - 5.6, baseY - 4.0, 11.2, 4.1, 1.2); g.fill();
+        g.strokeStyle = "rgba(150, 112, 66, 0.6)"; g.lineWidth = 0.5; g.stroke();
+        g.fillStyle = "rgba(255, 248, 228, 0.5)";
+        drawRoundedRectPath(g, poleX - 4.6, baseY - 3.5, 9.0, 0.7, 0.35); g.fill();
+
+        // 깃대 — 원통(오른쪽 밝음 → 왼쪽 그늘) + 하이라이트
+        g.fillStyle = "rgba(104, 72, 40, 0.30)";
+        g.fillRect(poleX - 1.8, 259.2, 1.5, 63.6);                    // 벽 그림자(왼쪽)
+        const poleG = g.createLinearGradient(poleX - 0.98, 0, poleX + 0.98, 0);
+        poleG.addColorStop(0, "#a87f4c");
+        poleG.addColorStop(0.45, "#c79b62");
+        poleG.addColorStop(0.82, "#e3bd88");
+        poleG.addColorStop(1, "#cfa66c");
+        g.fillStyle = poleG;
+        g.fillRect(poleX - 0.98, 258.5, 1.96, 64.2);
+        g.fillStyle = "rgba(255, 240, 212, 0.55)";
+        g.fillRect(poleX + 0.30, 258.5, 0.42, 64.2);
+        // 금빛 꼭지 — 볼륨
+        uc3Blob(g, poleX - 1.0, 258.0, 3.4, 2.8, 0.36, null, 0);
+        uc3Ball(g, poleX, 257.2, 2.15, "#fbe9b4", "#e6bf70", "#a97c38", 0.85);
 
         // 태극기 — 6/6 현충일은 조기 게양(깃발을 아래로 내림)
         const isMemorial = info && info.month === 6 && info.day === 6;
@@ -13233,6 +14101,8 @@
         const fx0 = poleX + 0.9;
         const N = 12;
         const wave = function (u) { return Math.sin(u * 5.6 - t * 2.2) * 1.25 * u; };
+        // 깃발이 벽에 드리우는 그림자(왼쪽 아래)
+        uc3Blob(g, fx0 + flagW * 0.46 - 2.2, flagTop + flagH * 0.56 + 2.0, flagW * 0.62, flagH * 0.66, 0.20, null, 0);
         g.save();
         // 깃발 윤곽(물결)
         g.beginPath();
@@ -13249,13 +14119,18 @@
         g.fillStyle = "#fdfbf5"; g.fill();
         g.strokeStyle = "rgba(150,125,95,0.45)"; g.lineWidth = 0.55; g.stroke();
         g.clip();
-        // 접힘 음영
+        // 접힘 음영(입체 물결)
         const shg = g.createLinearGradient(fx0, 0, fx0 + flagW, 0);
-        shg.addColorStop(0, "rgba(120,96,66,0.14)");
+        shg.addColorStop(0, "rgba(120,96,66,0.20)");
         shg.addColorStop(0.28, "rgba(255,255,255,0.0)");
-        shg.addColorStop(0.62, "rgba(120,96,66,0.08)");
+        shg.addColorStop(0.62, "rgba(120,96,66,0.12)");
         shg.addColorStop(1, "rgba(255,255,255,0)");
         g.fillStyle = shg; g.fillRect(fx0, flagTop - 3, flagW, flagH + 6);
+        // 윗면 하이라이트 물결
+        g.strokeStyle = "rgba(255, 255, 255, 0.7)"; g.lineWidth = 0.7;
+        g.beginPath();
+        for (let i = 0; i <= N; i++) { const u = i / N; const x = fx0 + flagW * u, y = flagTop + wave(u) + 0.8; if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); }
+        g.stroke();
         // 태극 문양 (진한 파스텔 빨강/파랑)
         const tcx = fx0 + flagW * 0.5, tcy = flagTop + flagH * 0.5 + wave(0.5), tr = 4.7;
         g.save();
@@ -13266,6 +14141,9 @@
         g.beginPath(); g.arc(tcx + tr / 2, tcy, tr / 2, 0, Math.PI * 2); g.fill();
         g.fillStyle = "#d9767c";
         g.beginPath(); g.arc(tcx - tr / 2, tcy, tr / 2, 0, Math.PI * 2); g.fill();
+        // 태극 살짝 볼록한 빛(오른쪽 위)
+        g.fillStyle = "rgba(255, 255, 255, 0.16)";
+        g.beginPath(); g.ellipse(tcx + tr * 0.3, tcy - tr * 0.4, tr * 0.7, tr * 0.45, -0.6, 0, Math.PI * 2); g.fill();
         g.restore();
         // 네 괘 (간단한 막대 3줄씩)
         function trigram(gx, gy, rot, pat) {
@@ -13283,15 +14161,13 @@
           }
           g.restore();
         }
-        const tcX = tcx, tcY = tcy;
-        trigram(tcX - 9.4, tcY - 4.6, -0.86, [1, 1, 1]);   // 건 ☰ (왼위)
-        trigram(tcX + 9.4, tcY + 4.6, -0.86, [0, 0, 0]);   // 곤 ☷ (오른아래)
-        trigram(tcX + 9.2, tcY - 4.6, 0.86, [0, 1, 0]);    // 감 ☵ (오른위)
-        trigram(tcX - 9.2, tcY + 4.6, 0.86, [1, 0, 1]);    // 리 ☲ (왼아래)
+        trigram(tcx - 9.4, tcy - 4.6, -0.86, [1, 1, 1]);   // 건 ☰ (왼위)
+        trigram(tcx + 9.4, tcy + 4.6, -0.86, [0, 0, 0]);   // 곤 ☷ (오른아래)
+        trigram(tcx + 9.2, tcy - 4.6, 0.86, [0, 1, 0]);    // 감 ☵ (오른위)
+        trigram(tcx - 9.2, tcy + 4.6, 0.86, [1, 0, 1]);    // 리 ☲ (왼아래)
         g.restore();
-        // 깃대 연결 고리
-        g.fillStyle = "#c79b62";
-        g.beginPath(); g.arc(fx0, flagTop + 0.4 + wave(0), 0.9, 0, Math.PI * 2); g.fill();
+        // 깃대 연결 고리 (도톰한 금 고리)
+        uc3Ball(g, fx0, flagTop + 0.4 + wave(0), 1.0, "#fbe9b4", "#e6bf70", "#a97c38", 0.7);
         // 조기 게양(현충일) 표시 — 작은 검은 리본
         if (isMemorial) {
           g.fillStyle = "#6b6560";
@@ -13303,84 +14179,154 @@
         // 작은 별 반짝이
         ucSparkle(g, 494.5, 282.0, 1.7, "#d9b765", 0.55 + 0.35 * Math.sin(t * 2.1));
         ucSparkle(g, 441.0, 299.0, 1.5, "#d9b765", 0.55 + 0.35 * Math.sin(t * 2.1 + 1.8));
-        // 선반 위 작은 화분(목)
+        // 선반 위 작은 화분 — 원통 화분 + 볼륨 잎
         const potX = 486.5;
-        g.fillStyle = "#d8817a"; g.strokeStyle = "#c46e68"; g.lineWidth = 0.5;
+        uc3Blob(g, potX - 1.2, baseY + 0.3, 6.0, 2.0, 0.32, null, 0);
+        const potG = g.createLinearGradient(potX - 4.4, 0, potX + 4.4, 0);
+        potG.addColorStop(0, "#b0655f"); potG.addColorStop(0.5, "#d8817a"); potG.addColorStop(1, "#f0a59e");
+        g.fillStyle = potG;
         g.beginPath();
         g.moveTo(potX - 4.4, baseY - 6.6); g.lineTo(potX + 4.4, baseY - 6.6);
-        g.lineTo(potX + 3.2, baseY); g.lineTo(potX - 3.2, baseY); g.closePath(); g.fill(); g.stroke();
-        g.fillStyle = "#e08d86"; g.fillRect(potX - 4.8, baseY - 7.5, 9.6, 1.6);
-        ucLeaf(g, potX - 2.4, baseY - 9.6, 1.5, 3.2, -0.5, "#9dbb8f");
-        ucLeaf(g, potX + 2.4, baseY - 9.6, 1.5, 3.2, 0.5, "#a9bf9a");
-        ucLeaf(g, potX, baseY - 10.6, 1.5, 3.4, 0.0, "#93ad86");
+        g.lineTo(potX + 3.2, baseY); g.lineTo(potX - 3.2, baseY); g.closePath(); g.fill();
+        g.strokeStyle = "rgba(150, 80, 74, 0.55)"; g.lineWidth = 0.5; g.stroke();
+        const rimG = g.createLinearGradient(potX - 4.8, 0, potX + 4.8, 0);
+        rimG.addColorStop(0, "#c07069"); rimG.addColorStop(0.5, "#e08d86"); rimG.addColorStop(1, "#f6b3ab");
+        g.fillStyle = rimG;
+        drawRoundedRectPath(g, potX - 4.8, baseY - 7.6, 9.6, 1.7, 0.7); g.fill();
+        // 잎 3장 — 입체
+        [[-2.6, -9.8, -0.5, "#8aa67f"], [2.6, -9.6, 0.5, "#a9bf9a"], [0, -10.8, 0.0, "#9dbb8f"]].forEach(function (l) {
+          g.save();
+          g.fillStyle = "rgba(80, 100, 72, 0.45)";
+          g.beginPath(); g.ellipse(potX + l[0] - 0.4, baseY + l[1] + 4.2, 1.5, 3.2, l[2], 0, Math.PI * 2); g.fill();
+          const lg = g.createLinearGradient(potX + l[0] + 2, baseY + l[1] - 2, potX + l[0] - 2, baseY + l[1] + 4);
+          lg.addColorStop(0, "#c6d7b1"); lg.addColorStop(0.6, l[3]); lg.addColorStop(1, "#78936e");
+          g.fillStyle = lg;
+          g.beginPath(); g.ellipse(potX + l[0], baseY + l[1] + 2.4, 1.5, 3.2, l[2], 0, Math.PI * 2); g.fill();
+          g.restore();
+        });
       }
 
       // ---- 장식 ⑩⑪ 발렌타인(2/13~14) · 화이트데이(3/13~14) --------------------
       //  작은 하트들로 엮은 하트 리스 + 리본 + 선반 위 초콜릿 상자/사탕
+      // ---- 장식 ⑩⑪ 발렌타인(2/13~14) · 화이트데이(3/13~14) --------------------
+      //  v165: 작은 클레이 하트 16개를 겹친 입체 하트 리스(하나하나 두께·볼륨·접촉 그림자) + 3D 리본 활
+      // ---- 장식 ⑩⑪ 발렌타인(2/13~14) · 화이트데이(3/13~14) --------------------
+      //  v165: 작은 클레이 하트 16개를 겹친 입체 하트 리스(하나하나 두께·볼륨·접촉 그림자) + 3D 리본 활
       function drawDecorHeartDay(g, t, isWhite) {
         const cx = 467, cy = 293.0;
         const pal = isWhite
-          ? { hearts: ["#fffaf2", "#f4e6ee", "#e6e1f4", "#f7e6ea"], edge: "rgba(190,160,190,0.55)", bow: "#c3aede", bowDeep: "#ab93c9", accent: "#9fc7b6" }
-          : { hearts: ["#e79aa1", "#f2b8bf", "#dd8c96", "#f7c9cf"], edge: "rgba(170,96,106,0.5)", bow: "#dd8c96", bowDeep: "#c2747e", accent: "#e8a6a2" };
-        ucHangCord(g, UC.nailX, UC.nailY + 0.8, cx, cy - 22.4, 0.15);
-        // 하트 곡선 위에 작은 하트 16개 — 하트 모양 리스
+          ? { hearts: [["#ffffff", "#fffaf2", "#e6d8c4"], ["#fdf7fa", "#f4e6ee", "#d7c3d2"], ["#f3f0fb", "#e6e1f4", "#c2bbdb"], ["#fcf3f6", "#f7e6ea", "#dbc2c8"]],
+              edge: "rgba(176, 154, 182, 0.55)", bow: ["#e2d4f2", "#c3aede", "#9980bc"], accent: "#9fc7b6",
+              center: ["#fbd9de", "#f0bfc9", "#c98e9c"], knot: ["#d8c8ec", "#b99fd8", "#8f76b0"] }
+          : { hearts: [["#f7c3c8", "#e79aa1", "#c1707b"], ["#fbd5d9", "#f2b8bf", "#cf8792"], ["#f0aeb5", "#dd8c96", "#b66571"], ["#fbe1e4", "#f7c9cf", "#d49aa3"]],
+              edge: "rgba(160, 86, 98, 0.5)", bow: ["#f2a9a1", "#dd8c96", "#b9656f"], accent: "#e8a6a2",
+              center: ["#f8b0b6", "#e0838d", "#b65d69"], knot: ["#e79a94", "#cd7a84", "#a25661"] };
+        const T = 1.6, BX = T * 0.66, BY = T * 0.75;
+        uc3Cord(g, UC.nailX, UC.nailY + 0.9, cx - BX, cy - 22.4 - BY, 0.15, 0.8);
+        // 하트 리스 뒤 옅은 전체 그림자(테두리 안쪽만 — 개별 하트 그림자는 각 하트가 그립니다)
+        uc3Blob(g, cx - 1.2, cy + 2.0, 24.0, 23.0, 0.07, null, 0);
+        // 하트 곡선 위에 작은 클레이 하트 16개
         const N = 16;
         for (let i = 0; i < N; i++) {
           const th = (i / N) * Math.PI * 2;
           const hx = cx + 18.5 * Math.pow(Math.sin(th), 3);
           const hy = cy + (13 * Math.cos(th) - 5 * Math.cos(2 * th) - 2 * Math.cos(3 * th) - Math.cos(4 * th) + 6) * 1.62;
-          const size = 2.9 + 0.35 * Math.sin(th * 2 + 1);
-          g.save();
-          g.fillStyle = pal.hearts[i % pal.hearts.length];
+          const size = 3.1 + 0.35 * Math.sin(th * 2 + 1);
+          const c = pal.hearts[i % pal.hearts.length];
+          // 옆 하트 위 접촉 그림자(작게 — 왼쪽 아래)
+          uc3Blob(g, hx - size * 0.36, hy + size * 0.46, size * 1.75, size * 1.65, 0.24, null, 0);
+          // 뒤 두께(왼쪽 위로)
+          uc3ExtrudePath(g, function (gg) { ucHeartPath(gg, hx, hy, size); }, BX, BY, c[2], 2);
+          // 앞면 — 오른쪽 위 밝음 → 왼쪽 아래 그늘
+          const hg = g.createLinearGradient(hx + size, hy - size, hx - size, hy + size);
+          hg.addColorStop(0, c[0]);
+          hg.addColorStop(0.55, c[1]);
+          hg.addColorStop(1, "rgba(150, 110, 110, 0.35)");
+          g.fillStyle = c[1];
+          ucHeartPath(g, hx, hy, size); g.fill();
+          g.fillStyle = hg;
+          ucHeartPath(g, hx, hy, size); g.fill();
           g.strokeStyle = pal.edge; g.lineWidth = 0.45;
-          ucHeartPath(g, hx, hy, size);
-          g.fill(); g.stroke();
-          g.restore();
+          ucHeartPath(g, hx, hy, size); g.stroke();
+          // 작은 스페큘러
+          g.fillStyle = "rgba(255, 255, 255, 0.62)";
+          g.beginPath(); g.ellipse(hx + size * 0.34, hy - size * 0.30, size * 0.26, size * 0.18, -0.5, 0, Math.PI * 2); g.fill();
         }
-        // 가운데 작은 하트 (반짝)
+        // 가운데 작은 하트 (반짝) — 도톰한 클레이 하트
         const pulse = 0.88 + 0.12 * Math.sin(t * 2.0);
-        g.save();
-        g.fillStyle = isWhite ? "#f0bfc9" : "#e0838d";
-        ucHeartPath(g, cx, cy + 1.4, 4.7 * pulse);
-        g.fill();
-        g.fillStyle = "rgba(255,255,255,0.55)";
-        ucHeartPath(g, cx - 1.6, cy - 0.9, 1.5);
-        g.fill();
-        g.restore();
-        // 리본 활 (위)
+        const cs = 4.7 * pulse;
+        uc3Blob(g, cx - cs * 0.34, cy + 1.4 + cs * 0.50, cs * 2.1, cs * 1.9, 0.30, null, 0);
+        uc3ExtrudePath(g, function (gg) { ucHeartPath(gg, cx, cy + 1.4, cs); }, BX * 1.15, BY * 1.15, pal.center[2], 3);
+        const cg = g.createLinearGradient(cx + cs, cy - cs, cx - cs, cy + cs * 1.6);
+        cg.addColorStop(0, pal.center[0]);
+        cg.addColorStop(0.5, pal.center[1]);
+        cg.addColorStop(1, pal.center[2]);
+        g.fillStyle = cg;
+        ucHeartPath(g, cx, cy + 1.4, cs); g.fill();
+        g.strokeStyle = "rgba(150, 96, 104, 0.42)"; g.lineWidth = 0.45;
+        ucHeartPath(g, cx, cy + 1.4, cs); g.stroke();
+        g.fillStyle = "rgba(255,255,255,0.60)";
+        ucHeartPath(g, cx + cs * 0.32, cy + 0.4, cs * 0.30); g.fill();
+        // 리본 활 (위) — 리스 위 그림자 → 곡선 꼬리 → 볼륨 고리 → 매듭
+        uc3Blob(g, cx - 2.0, cy - 16.4, 11.0, 6.6, 0.28, null, 0);
         g.save();
         g.translate(cx, cy - 22.0);
-        g.fillStyle = pal.bow; g.strokeStyle = pal.bowDeep; g.lineWidth = 0.55;
-        [[-0.45, 1], [0.45, 1]].forEach(function (tl) {
-          g.save(); g.rotate(tl[0] * 0.8);
-          g.beginPath(); g.moveTo(0, 0); g.lineTo(-2.6, 9.4); g.lineTo(0.2, 8.0); g.closePath(); g.fill(); g.stroke();
+        // 꼬리 2가닥(곡선)
+        [-1, 1].forEach(function (sgn) {
+          g.save(); g.rotate(sgn * 0.45);
+          g.fillStyle = pal.bow[2];
+          g.beginPath();
+          g.moveTo(-0.4 - 0.8, -0.2 - 0.8); g.quadraticCurveTo(sgn * 2.2 - 0.8, 5.0 - 0.8, sgn * 2.8 - 0.8, 9.8 - 0.8);
+          g.lineTo(sgn * 0.4, 8.4); g.closePath(); g.fill();
+          const tg = g.createLinearGradient(0, 0, 0, 10);
+          tg.addColorStop(0, pal.bow[0]); tg.addColorStop(1, pal.bow[1]);
+          g.fillStyle = tg;
+          g.beginPath();
+          g.moveTo(0, 0); g.quadraticCurveTo(sgn * 1.8, 5.0, sgn * 2.4, 9.4);
+          g.lineTo(sgn * 0.2, 8.0); g.closePath(); g.fill();
+          g.strokeStyle = "rgba(150, 96, 110, 0.35)"; g.lineWidth = 0.4; g.stroke();
           g.restore();
         });
+        // 고리 2개
         [-1, 1].forEach(function (sgn) {
           g.save(); g.rotate(sgn * 0.55);
-          g.beginPath(); g.ellipse(sgn * 3.2, -0.6, 3.2, 1.9, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+          g.fillStyle = pal.bow[2];
+          g.beginPath(); g.ellipse(sgn * 3.2 - 0.9, -0.6 + 0.8, 3.2, 1.9, 0, 0, Math.PI * 2); g.fill();
+          const lg = g.createRadialGradient(sgn * 3.2 + 0.8, -1.2, 0.3, sgn * 3.2, -0.6, 3.4);
+          lg.addColorStop(0, pal.bow[0]); lg.addColorStop(0.6, pal.bow[1]); lg.addColorStop(1, pal.bow[2]);
+          g.fillStyle = lg;
+          g.beginPath(); g.ellipse(sgn * 3.2, -0.6, 3.2, 1.9, 0, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(150, 96, 110, 0.40)"; g.lineWidth = 0.45; g.stroke();
+          g.strokeStyle = "rgba(140, 88, 104, 0.35)"; g.lineWidth = 0.5;
+          g.beginPath(); g.ellipse(sgn * 3.1, -0.55, 1.6, 0.7, 0, 0, Math.PI * 2); g.stroke();
+          g.strokeStyle = "rgba(255, 242, 246, 0.55)"; g.lineWidth = 0.55;
+          g.beginPath(); g.ellipse(sgn * 3.2, -0.6, 2.5, 1.3, 0, -Math.PI * 0.82, -Math.PI * 0.2); g.stroke();
           g.restore();
         });
-        g.beginPath(); g.arc(0, 0, 1.3, 0, Math.PI * 2); g.fill(); g.stroke();
+        // 매듭
+        uc3Ball(g, 0, 0, 1.6, pal.knot[0], pal.knot[1], pal.knot[2], 0.7);
         g.restore();
         // 반짝 하트
         ucSparkle(g, 438.8, 288.0, 2.0, pal.accent, 0.62 + 0.35 * Math.sin(t * 2.2));
         ucSparkle(g, 495.0, 299.0, 1.8, pal.accent, 0.62 + 0.35 * Math.sin(t * 2.2 + 1.6));
         ucSparkle(g, 492.5, 282.0, 1.5, pal.accent, 0.55 + 0.3 * Math.sin(t * 2.2 + 2.6));
       }
+      // 하트 데이 선반 소품 — 입체 초콜릿 상자·사탕·꽃
+      // 하트 데이 선반 소품 — 입체 초콜릿 상자·사탕·꽃
       function drawDecorHeartDayShelf(g, isWhite) {
         const cx = 467, baseY = UC.shTopY;
-        g.fillStyle = "rgba(104,72,42,0.15)";
-        g.beginPath(); g.ellipse(cx, baseY + 0.1, 10.4, 2.2, 0, 0, Math.PI * 2); g.fill();
         if (isWhite) {
-          // 화이트데이: 민트 크림 사탕 + 작은 꽃
+          // 화이트데이: 민트 크림 사탕(볼륨) + 작은 라벤더 꽃
           const cxx = 462, cyy = baseY - 4.2;
-          g.fillStyle = "#fdfbf4"; g.strokeStyle = "#cdbfd9"; g.lineWidth = 0.5;
-          g.beginPath(); g.ellipse(cxx, cyy, 4.2, 3.2, 0.15, 0, Math.PI * 2); g.fill(); g.stroke();
-          g.fillStyle = "#bfe0cf";
-          g.beginPath(); g.ellipse(cxx - 1.2, cyy - 0.5, 0.9, 1.5, 0.6, 0, Math.PI * 2); g.fill();
-          g.beginPath(); g.ellipse(cxx + 1.4, cyy + 0.4, 0.9, 1.5, -0.6, 0, Math.PI * 2); g.fill();
+          uc3Blob(g, cxx - 2.1, baseY + 0.3, 9.6, 2.6, 0.30, null, 0);
+          // 양쪽 래퍼
           [[-1, -1], [1, 1]].forEach(function (sd) {
+            g.fillStyle = "#e3d9ec";
+            g.beginPath();
+            g.moveTo(cxx + sd[0] * 3.9 - 0.6, cyy + sd[1] * 0.4 - 0.5);
+            g.lineTo(cxx + sd[0] * 7.4 - 0.6, cyy + sd[1] * 2.4 - 1.1 - 0.5);
+            g.lineTo(cxx + sd[0] * 7.0 - 0.6, cyy + sd[1] * 0.3 + 1.7 - 0.5);
+            g.closePath(); g.fill();
             g.fillStyle = "#fdfbf4";
             g.beginPath();
             g.moveTo(cxx + sd[0] * 3.9, cyy + sd[1] * 0.4);
@@ -13388,128 +14334,259 @@
             g.lineTo(cxx + sd[0] * 7.0, cyy + sd[1] * 0.3 + 1.7);
             g.closePath(); g.fill();
           });
-          // 작은 라벤더 꽃
+          uc3Ball(g, cxx, cyy, 4.2, "#ffffff", "#fbf7ee", "#ddd2c2", 0.85, 3.2);
+          g.fillStyle = "#bfe0cf";
+          g.beginPath(); g.ellipse(cxx - 1.2, cyy - 0.5, 0.9, 1.5, 0.6, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.ellipse(cxx + 1.4, cyy + 0.4, 0.9, 1.5, -0.6, 0, Math.PI * 2); g.fill();
+          // 작은 라벤더 꽃 — 볼륨 있는 꽃잎 + 꽃심
           const fx = 484, fy = baseY - 5.0;
-          g.strokeStyle = "#9dbb8f"; g.lineWidth = 0.8;
-          g.beginPath(); g.moveTo(fx, baseY); g.lineTo(fx, fy); g.stroke();
+          uc3Blob(g, fx - 0.8, baseY + 0.2, 4.6, 1.8, 0.28, null, 0);
+          uc3Cord(g, fx, baseY, fx, fy, 0, 0.8);
           for (let p = 0; p < 5; p++) {
             const a = -Math.PI / 2 + p * Math.PI * 2 / 5;
-            g.fillStyle = p % 2 ? "#c9b6e2" : "#d9cbea";
-            g.beginPath(); g.ellipse(fx + Math.cos(a) * 1.9, fy + Math.sin(a) * 1.9, 1.5, 1.0, a, 0, Math.PI * 2); g.fill();
+            const px2 = fx + Math.cos(a) * 1.9, py2 = fy + Math.sin(a) * 1.9;
+            g.fillStyle = "rgba(90, 70, 110, 0.30)";
+            g.beginPath(); g.ellipse(px2 - 0.35, py2 + 0.45, 1.5, 1.0, a, 0, Math.PI * 2); g.fill();
+            const pg2 = g.createLinearGradient(px2 + 1.2, py2 - 1.2, px2 - 1.2, py2 + 1.2);
+            pg2.addColorStop(0, "#e6d9f5"); pg2.addColorStop(0.55, p % 2 ? "#c9b6e2" : "#d9cbea"); pg2.addColorStop(1, "#a48fca");
+            g.fillStyle = pg2;
+            g.beginPath(); g.ellipse(px2, py2, 1.5, 1.0, a, 0, Math.PI * 2); g.fill();
           }
-          g.fillStyle = "#f2d38f"; g.beginPath(); g.arc(fx, fy, 0.9, 0, Math.PI * 2); g.fill();
+          uc3Ball(g, fx, fy, 0.95, "#fbe7b0", "#f2d38f", "#c9a35a", 0.7);
         } else {
-          // 발렌타인: 하트 리본 초콜릿 상자
+          // 발렌타인: 3D 하트 리본 초콜릿 상자 + 한 송이 장미
           const bx = cx - 9.5, bw = 19, bh = 8.6, by = baseY - bh;
-          g.fillStyle = "#fff6e6"; g.strokeStyle = "#d9c19e"; g.lineWidth = 0.6;
-          drawRoundedRectPath(g, bx, by, bw, bh, 1.6); g.fill(); g.stroke();
+          uc3Blob(g, bx + bw / 2 - 1.8, baseY + 0.3, bw * 0.84, 2.8, 0.34, null, 0);
+          const DX = 2.0, DY = 1.8;
+          // 왼쪽 옆면
+          g.fillStyle = "#e2cfae";
+          g.beginPath();
+          g.moveTo(bx, by); g.lineTo(bx - DX, by - DY); g.lineTo(bx - DX, by + bh - DY); g.lineTo(bx, by + bh);
+          g.closePath(); g.fill();
+          // 윗면
+          const topG = g.createLinearGradient(bx - DX, by - DY, bx + bw, by);
+          topG.addColorStop(0, "#fffaf0"); topG.addColorStop(1, "#fdf1dd");
+          g.fillStyle = topG;
+          g.beginPath();
+          g.moveTo(bx, by); g.lineTo(bx - DX, by - DY); g.lineTo(bx + bw - DX, by - DY); g.lineTo(bx + bw, by);
+          g.closePath(); g.fill();
+          // 앞면
+          const fG = g.createLinearGradient(bx, by, bx + bw, by + bh);
+          fG.addColorStop(0, "#f7e9d6"); fG.addColorStop(0.5, "#fff6e6"); fG.addColorStop(1, "#fdf8f0");
+          g.fillStyle = fG;
+          drawRoundedRectPath(g, bx, by, bw, bh, 1.6); g.fill();
+          g.strokeStyle = "rgba(176, 140, 104, 0.65)"; g.lineWidth = 0.6; g.stroke();
+          // 리본 띠(앞면·윗면)
           g.fillStyle = "#e08f96";
           g.fillRect(bx + bw / 2 - 1.1, by, 2.2, bh);
           g.fillRect(bx, by + bh / 2 - 0.9, bw, 1.8);
+          g.fillStyle = "rgba(236, 160, 166, 0.95)";
+          g.beginPath();
+          g.moveTo(bx + bw / 2 - 1.1, by); g.lineTo(bx + bw / 2 - 1.1 - DX, by - DY);
+          g.lineTo(bx + bw / 2 - DX, by - DY); g.lineTo(bx + bw / 2, by); g.closePath(); g.fill();
+          g.fillStyle = "rgba(255, 232, 228, 0.5)";
+          g.fillRect(bx + bw / 2 - 0.75, by + 0.2, 0.5, bh - 0.4);
+          // 가운데 하트 엠블럼
+          uc3Blob(g, cx - 0.7, by + bh / 2 + 0.7, 3.6, 3.4, 0.30, null, 0);
           g.fillStyle = "#fff4ec"; g.strokeStyle = "#e08f96"; g.lineWidth = 0.5;
           ucHeartPath(g, cx, by + bh / 2, 2.4); g.fill(); g.stroke();
-          // 작은 장미 한 송이
+          g.fillStyle = "rgba(255,255,255,0.7)";
+          ucHeartPath(g, cx + 0.7, by + bh / 2 - 0.3, 0.7); g.fill();
+          // 한 송이 장미 — 통통한 꽃송이 + 돌돌 말린 잎 + 잎사귀
           const rx = 484.6, ry = baseY - 5.0;
-          g.strokeStyle = "#9dbb8f"; g.lineWidth = 0.8;
-          g.beginPath(); g.moveTo(rx, baseY); g.lineTo(rx, ry); g.stroke();
-          g.fillStyle = "#e8a6a2"; g.beginPath(); g.arc(rx, ry, 2.7, 0, Math.PI * 2); g.fill();
-          g.strokeStyle = "#c98083"; g.lineWidth = 0.55;
+          uc3Blob(g, rx - 0.9, baseY + 0.2, 4.8, 1.8, 0.28, null, 0);
+          uc3Cord(g, rx, baseY, rx, ry, 0, 0.8);
+          uc3Ball(g, rx, ry, 2.8, "#f9c9c4", "#e8a6a2", "#bd7478", 0.75);
+          g.strokeStyle = "rgba(150, 84, 88, 0.62)"; g.lineWidth = 0.55; g.lineCap = "round";
           g.beginPath(); g.arc(rx, ry, 1.6, 0.2, Math.PI * 1.5); g.stroke();
-          ucLeaf(g, rx - 2.8, ry + 2.2, 1.5, 3.0, -1.0, "#9dbb8f");
+          g.beginPath(); g.arc(rx + 0.3, ry - 0.2, 0.8, 0.6, Math.PI * 1.7); g.stroke();
+          g.save();
+          g.fillStyle = "#7f9a74";
+          g.beginPath(); g.ellipse(rx - 2.4, ry + 2.6, 1.5, 3.0, -1.0, 0, Math.PI * 2); g.fill();
+          const lf = g.createLinearGradient(rx - 1.4, ry + 2.8, rx - 4.0, ry + 4.2);
+          lf.addColorStop(0, "#c6d7b1"); lf.addColorStop(1, "#7f9a74");
+          g.fillStyle = lf;
+          g.beginPath(); g.ellipse(rx - 2.8, ry + 2.2, 1.45, 3.0, -1.0, 0, Math.PI * 2); g.fill();
+          g.restore();
         }
       }
 
       // ---- 장식 ⑫ 어린이날·가정의 달 (5/1~5/5) --------------------------------
       //  선반 위 작은 화분에 꽂힌 파스텔 바람개비 (천천히 회전) + 꽃
+      // ---- 장식 ⑫ 어린이날·가정의 달 (5/1~5/5) --------------------------------
+      //  v165: 화분에 꽂힌 파스텔 바람개비(입체 날개·중심 나사·막대) + 꽃 두 송이(클레이 볼륨)
+      // ---- 장식 ⑫ 어린이날·가정의 달 (5/1~5/5) --------------------------------
+      //  v165: 화분에 꽂힌 파스텔 바람개비(입체 날개·중심 나사·막대) + 꽃 두 송이(클레이 볼륨)
       function drawDecorChildren(g, t) {
         const cx = 467, baseY = UC.shTopY;
-        // 화분
-        g.fillStyle = "rgba(104,72,42,0.15)";
-        g.beginPath(); g.ellipse(cx, baseY + 0.1, 8.2, 2.0, 0, 0, Math.PI * 2); g.fill();
+        // 화분 그림자
+        uc3Blob(g, cx - 1.8, baseY + 0.4, 10.0, 2.8, 0.32, null, 0);
+        // 화분 — 원통(오른쪽 밝음)
         const potG = g.createLinearGradient(cx - 7, 0, cx + 7, 0);
-        potG.addColorStop(0, "#a9cfe0"); potG.addColorStop(0.5, "#c4dfea"); potG.addColorStop(1, "#9cc6db");
-        g.fillStyle = potG; g.strokeStyle = "#86b3cb"; g.lineWidth = 0.55;
+        potG.addColorStop(0, "#8fb8cf"); potG.addColorStop(0.45, "#b5d6e6"); potG.addColorStop(1, "#d6eaf4");
+        g.fillStyle = potG;
         g.beginPath();
         g.moveTo(cx - 6.4, baseY - 7.4); g.lineTo(cx + 6.4, baseY - 7.4);
-        g.lineTo(cx + 4.6, baseY); g.lineTo(cx - 4.6, baseY); g.closePath(); g.fill(); g.stroke();
-        g.fillStyle = "#c4dfea"; g.strokeStyle = "#86b3cb";
-        drawRoundedRectPath(g, cx - 7.2, baseY - 8.6, 14.4, 2.0, 1.0); g.fill(); g.stroke();
-        // 막대
-        g.fillStyle = "#e9d0a8"; g.strokeStyle = "rgba(150,120,80,0.45)"; g.lineWidth = 0.45;
+        g.lineTo(cx + 4.6, baseY); g.lineTo(cx - 4.6, baseY); g.closePath(); g.fill();
+        g.strokeStyle = "rgba(110, 150, 176, 0.6)"; g.lineWidth = 0.55; g.stroke();
+        g.fillStyle = "rgba(255, 255, 255, 0.25)";
+        g.beginPath(); g.moveTo(cx + 2.6, baseY - 6.8); g.lineTo(cx + 4.2, baseY - 6.8); g.lineTo(cx + 3.1, baseY - 0.4); g.lineTo(cx + 2.2, baseY - 0.4); g.closePath(); g.fill();
+        const rimG = g.createLinearGradient(cx - 7.2, 0, cx + 7.2, 0);
+        rimG.addColorStop(0, "#9cc6db"); rimG.addColorStop(0.5, "#c4dfea"); rimG.addColorStop(1, "#e2f1f8");
+        g.fillStyle = rimG;
+        drawRoundedRectPath(g, cx - 7.2, baseY - 8.6, 14.4, 2.0, 1.0); g.fill();
+        g.strokeStyle = "rgba(110, 150, 176, 0.6)"; g.lineWidth = 0.5; g.stroke();
+        // 막대 — 원통
+        const stG = g.createLinearGradient(cx - 0.75, 0, cx + 0.75, 0);
+        stG.addColorStop(0, "#c9a878"); stG.addColorStop(0.6, "#e9d0a8"); stG.addColorStop(1, "#f8e7c8");
+        g.fillStyle = stG;
         g.fillRect(cx - 0.75, 285.5, 1.5, baseY - 8.4 - 285.5);
-        // 바람개비 (4잎, 천천히 회전)
+        g.fillStyle = "rgba(110, 78, 40, 0.22)";
+        g.fillRect(cx - 1.9, 285.6, 1.2, baseY - 8.6 - 285.5);
+        // 바람개비 벽 그림자 (날개 뒤 왼쪽 아래)
         const hx = cx, hy = 285.6, pr = 12.6;
         const rot = t * 0.55;
-        const bladeCols = ["#a9cfe0", "#e8a6b2", "#f2d38f", "#b7d3a9"];
+        uc3Blob(g, hx - 2.6, hy + 2.8, pr * 1.12, pr * 1.10, 0.22, null, 0);
+        // 바람개비 (4잎, 천천히 회전) — 입체: 뒤 두께 + 밝은 앞면
+        const bladeCols = [["#cde6f2", "#a9cfe0", "#6f9ab4"], ["#f7cdd5", "#e8a6b2", "#b77480"], ["#fbe6b6", "#f2d38f", "#c09a52"], ["#d3e6c6", "#b7d3a9", "#80a172"]];
         g.save();
         g.translate(hx, hy);
-        for (let i = 0; i < 4; i++) {
-          const a = rot + i * Math.PI / 2;
-          g.save();
-          g.rotate(a);
-          g.fillStyle = bladeCols[i];
-          g.strokeStyle = "rgba(110,90,70,0.35)"; g.lineWidth = 0.5;
-          g.beginPath();
-          g.moveTo(0, 0);
-          g.quadraticCurveTo(pr * 0.72, -pr * 0.10, pr, -pr * 0.10);
-          g.quadraticCurveTo(pr * 0.66, pr * 0.42, pr * 0.10, pr * 0.14);
-          g.closePath(); g.fill(); g.stroke();
-          g.restore();
+        for (let layer = 1; layer >= 0; layer--) {
+          for (let i = 0; i < 4; i++) {
+            const a = rot + i * Math.PI / 2;
+            g.save();
+            g.rotate(a);
+            const ox = layer ? -0.95 : 0, oy = layer ? -0.95 : 0;
+            g.fillStyle = layer ? bladeCols[i][2] : bladeCols[i][1];
+            g.beginPath();
+            g.moveTo(ox, oy);
+            g.quadraticCurveTo(pr * 0.72 + ox, -pr * 0.10 + oy, pr + ox, -pr * 0.10 + oy);
+            g.quadraticCurveTo(pr * 0.66 + ox, pr * 0.42 + oy, pr * 0.10 + ox, pr * 0.14 + oy);
+            g.closePath(); g.fill();
+            if (!layer) {
+              const bg3 = g.createLinearGradient(0, 0, pr, pr * 0.35);
+              bg3.addColorStop(0, "rgba(255,255,255,0.55)");
+              bg3.addColorStop(0.45, "rgba(255,255,255,0)");
+              bg3.addColorStop(1, "rgba(120, 96, 70, 0.30)");
+              g.fillStyle = bg3;
+              g.beginPath();
+              g.moveTo(0, 0);
+              g.quadraticCurveTo(pr * 0.72, -pr * 0.10, pr, -pr * 0.10);
+              g.quadraticCurveTo(pr * 0.66, pr * 0.42, pr * 0.10, pr * 0.14);
+              g.closePath(); g.fill();
+              g.strokeStyle = "rgba(110,90,70,0.35)"; g.lineWidth = 0.5; g.stroke();
+              // 접힘 능선 하이라이트
+              g.strokeStyle = "rgba(255, 252, 244, 0.6)"; g.lineWidth = 0.55; g.lineCap = "round";
+              g.beginPath(); g.moveTo(pr * 0.22, 0.4); g.quadraticCurveTo(pr * 0.60, -pr * 0.04, pr * 0.86, -pr * 0.07); g.stroke();
+            }
+            g.restore();
+          }
         }
-        g.fillStyle = "#fff8ec"; g.strokeStyle = "#b99a70"; g.lineWidth = 0.7;
-        g.beginPath(); g.arc(0, 0, 2.1, 0, Math.PI * 2); g.fill(); g.stroke();
+        // 중심 나사 — 볼록한 나무 단추
+        uc3Blob(g, -0.9, 1.0, 3.4, 3.2, 0.34, null, 0);
+        uc3Ball(g, 0, 0, 2.2, "#fffdf6", "#fff8ec", "#c9b08a", 0.85);
         g.fillStyle = "#b99a70"; g.beginPath(); g.arc(0, 0, 0.85, 0, Math.PI * 2); g.fill();
         g.restore();
-        // 리본 끈 2가닥
+        // 리본 끈 2가닥 — 입체(그림자 + 색)
         g.save();
-        g.strokeStyle = "#e8a6b2"; g.lineWidth = 1.1; g.lineCap = "round";
+        g.lineCap = "round";
+        g.strokeStyle = "rgba(110, 78, 46, 0.22)"; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(hx - 1 + 0.9, hy + 7); g.quadraticCurveTo(hx - 12 + 0.9, hy + 12, hx - 10 + Math.sin(t * 2.2) * 1.4 + 0.9, hy + 21); g.stroke();
+        g.strokeStyle = "rgba(110, 78, 46, 0.22)";
+        g.beginPath(); g.moveTo(hx + 1 + 0.9, hy + 7); g.quadraticCurveTo(hx + 12 + 0.9, hy + 11, hx + 11 + Math.sin(t * 2.2 + 1.2) * 1.4 + 0.9, hy + 20); g.stroke();
+        g.strokeStyle = "#e8a6b2"; g.lineWidth = 1.15;
         g.beginPath(); g.moveTo(hx - 1, hy + 6); g.quadraticCurveTo(hx - 12, hy + 11, hx - 10 + Math.sin(t * 2.2) * 1.4, hy + 20); g.stroke();
         g.strokeStyle = "#a9cfe0";
         g.beginPath(); g.moveTo(hx + 1, hy + 6); g.quadraticCurveTo(hx + 12, hy + 10, hx + 11 + Math.sin(t * 2.2 + 1.2) * 1.4, hy + 19); g.stroke();
+        g.strokeStyle = "rgba(255, 255, 255, 0.5)"; g.lineWidth = 0.35;
+        g.beginPath(); g.moveTo(hx - 0.8, hy + 5.7); g.quadraticCurveTo(hx - 11.4, hy + 10.5, hx - 9.8 + Math.sin(t * 2.2) * 1.4, hy + 19.4); g.stroke();
         g.restore();
         // 반짝 별
-        ucSparkle(g, 441.0, 285.0, 1.8, "#f2d38f", 0.62 + 0.35 * Math.sin(t * 2.3));
-        ucSparkle(g, 493.5, 289.5, 1.7, "#f2d38f", 0.62 + 0.35 * Math.sin(t * 2.3 + 1.4));
+        ucSparkle(g, 441.0, 285.0, 1.8, "#f2d38f", 0.62 + 0.30 * Math.sin(t * 2.3));
+        ucSparkle(g, 493.5, 289.5, 1.7, "#f2d38f", 0.62 + 0.30 * Math.sin(t * 2.3 + 1.4));
         // 꽃 두 송이 (선반)
-        [[447.5, 5.6, "#e8a6b2"], [486.5, 5.0, "#f2d38f"]].forEach(function (f, i) {
+        [[447.5, 5.6, "#e8a6b2"], [487.0, 5.0, "#f2d38f"]].forEach(function (f, i) {
           const fx = f[0], fy = baseY - f[1];
-          g.strokeStyle = "#9dbb8f"; g.lineWidth = 0.8; g.lineCap = "round";
+          uc3Blob(g, fx - 0.8, baseY + 0.2, 4.6, 1.8, 0.26, null, 0);
+          g.save();
+          g.strokeStyle = "rgba(96, 120, 80, 0.5)"; g.lineWidth = 1.1; g.lineCap = "round";
+          g.beginPath(); g.moveTo(fx + 0.6, baseY + 0.4); g.quadraticCurveTo(fx + (i ? 1.2 : -1.2) + 0.6, fy + 2.8, fx + 0.6, fy + 1.0); g.stroke();
+          g.strokeStyle = "#9dbb8f"; g.lineWidth = 0.8;
           g.beginPath(); g.moveTo(fx, baseY); g.quadraticCurveTo(fx + (i ? 1.2 : -1.2), fy + 2.4, fx, fy); g.stroke();
-          for (let p = 0; p < 5; p++) {
-            const a = -Math.PI / 2 + p * Math.PI * 2 / 5 + i;
-            g.fillStyle = p % 2 ? f[2] : "#fff3f5";
-            g.beginPath(); g.ellipse(fx + Math.cos(a) * 2.1, fy + Math.sin(a) * 2.1, 1.7, 1.15, a, 0, Math.PI * 2); g.fill();
-          }
-          g.fillStyle = "#f6cf7c"; g.beginPath(); g.arc(fx, fy, 1.0, 0, Math.PI * 2); g.fill();
+          g.restore();
+          drawBloosomFlower(g, fx, fy, 2.5, i * 0.8, i ? "#fff3c4" : f[2], i ? f[2] : "#fff3f5");
         });
       }
 
       // ---- 장식 ⑬ 봄·벚꽃 (3~5월 평소) ----------------------------------------
+      // 벚꽃 한 송이 — v165: 볼륨 있는 클레이 꽃잎(그림자·그라데이션·꽃심 하이라이트)
+      // 벚꽃 한 송이 — v165: 볼륨 있는 클레이 꽃잎(그림자·그라데이션·꽃심 하이라이트)
       function drawBloosomFlower(g, x, y, r, rot, c1, c2) {
+        // 꽃 뒤 부드러운 그림자
+        uc3Blob(g, x - r * 0.22, y + r * 0.30, r * 1.55, r * 1.45, 0.22, "96, 70, 56", 0);
+        // 꽃잎 뒤 두께
         for (let p = 0; p < 5; p++) {
           const a = rot + p * Math.PI * 2 / 5;
-          g.fillStyle = p % 2 === 0 ? c1 : c2;
+          g.fillStyle = "rgba(208, 146, 158, 0.50)";
           g.beginPath();
-          g.ellipse(x + Math.cos(a) * r * 0.56, y + Math.sin(a) * r * 0.56, r * 0.52, r * 0.40, a, 0, Math.PI * 2);
+          g.ellipse(x + Math.cos(a) * r * 0.56 - r * 0.10, y + Math.sin(a) * r * 0.56 - r * 0.10, r * 0.53, r * 0.41, a, 0, Math.PI * 2);
           g.fill();
         }
-        g.fillStyle = "#f6cf7c";
-        g.beginPath(); g.arc(x, y, r * 0.24, 0, Math.PI * 2); g.fill();
+        // 꽃잎 5장 — 오른쪽 위 밝음 → 왼쪽 아래 그늘
+        for (let p = 0; p < 5; p++) {
+          const a = rot + p * Math.PI * 2 / 5;
+          const px = x + Math.cos(a) * r * 0.56, py = y + Math.sin(a) * r * 0.56;
+          const pg = g.createLinearGradient(px + r * 0.45, py - r * 0.45, px - r * 0.45, py + r * 0.45);
+          pg.addColorStop(0, "#fff6f8");
+          pg.addColorStop(0.45, p % 2 === 0 ? c1 : c2);
+          pg.addColorStop(1, "rgba(176, 118, 130, 0.36)");
+          g.fillStyle = p % 2 === 0 ? c1 : c2;
+          g.beginPath();
+          g.ellipse(px, py, r * 0.52, r * 0.40, a, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = pg;
+          g.beginPath();
+          g.ellipse(px, py, r * 0.52, r * 0.40, a, 0, Math.PI * 2);
+          g.fill();
+          g.strokeStyle = "rgba(186, 122, 134, 0.35)"; g.lineWidth = Math.max(r * 0.06, 0.3);
+          g.beginPath(); g.ellipse(px, py, r * 0.52, r * 0.40, a, 0, Math.PI * 2); g.stroke();
+        }
+        // 꽃심 — 볼록한 노란 수술
+        uc3Ball(g, x, y, r * 0.26, "#fff3c4", "#f6cf7c", "#c99a48", 0.7);
       }
+      // ---- 장식 ⑬ 봄·벚꽃 (3~5월 평소) ----------------------------------------
+      //  v165: 가지(입체 원통) + 클레이 볼륨 벚꽃 7송이 + 윤기 있는 잎
+      // ---- 장식 ⑬ 봄·벚꽃 (3~5월 평소) ----------------------------------------
+      //  v165: 가지(입체 원통) + 클레이 볼륨 벚꽃 7송이 + 윤기 있는 잎
       function drawDecorSpring(g, t) {
-        ucHangCord(g, UC.nailX, UC.nailY + 0.8, 467, 268.0, 0.1);
-        // 가지 (위로 활처럼 굽은 나무가지)
+        uc3Cord(g, UC.nailX, UC.nailY + 0.9, 467, 268.0, 0.1, 0.8);
+        // 가지가 벽에 드리우는 그림자
+        uc3Blob(g, 462.5, 277.6, 26.0, 9.4, 0.20, null, 0);
+        // 가지 (위로 활처럼 굽은 나무가지) — 아래 그늘선 + 밝은 윗면
         g.save();
-        g.strokeStyle = "#a9835f"; g.lineWidth = 1.85; g.lineCap = "round";
+        g.lineCap = "round";
+        g.strokeStyle = "rgba(96, 66, 40, 0.55)"; g.lineWidth = 2.6;
+        g.beginPath(); g.moveTo(438.0 - 0.9, 280.6 - 0.6); g.quadraticCurveTo(467 - 0.9, 259.5 - 0.6, 496.0 - 0.9, 277.2 - 0.6); g.stroke();
+        g.strokeStyle = "#a9835f"; g.lineWidth = 1.9;
         g.beginPath(); g.moveTo(438.0, 280.6); g.quadraticCurveTo(467, 259.5, 496.0, 277.2); g.stroke();
-        g.lineWidth = 1.15;
+        g.strokeStyle = "rgba(236, 206, 170, 0.75)"; g.lineWidth = 0.7;
+        g.beginPath(); g.moveTo(440.5, 278.2); g.quadraticCurveTo(467, 257.6, 493.5, 274.8); g.stroke();
+        g.strokeStyle = "#a9835f"; g.lineWidth = 1.2;
         [[446, 274.6, 441.8, 267.2], [486, 272.0, 492.0, 264.6], [465, 266.4, 467.4, 258.6], [474.5, 268.6, 479.4, 261.2], [455.0, 269.4, 450.6, 263.0], [480.0, 270.2, 484.2, 264.2]].forEach(function (tw) {
           g.beginPath(); g.moveTo(tw[0], tw[1]); g.quadraticCurveTo((tw[0] + tw[2]) / 2, tw[1] - 1.4, tw[2], tw[3]); g.stroke();
         });
         g.restore();
-        // 잎사귀
+        // 잎사귀 — 볼륨 있는 잎
         [[443.0, 272.0, -0.55], [489.4, 270.4, 0.55], [470.6, 264.2, 0.2], [456.8, 268.6, -0.3], [483.6, 266.6, 0.4], [462.6, 265.6, -0.2]].forEach(function (l) {
-          ucLeaf(g, l[0], l[1], 3.9, 1.7, l[2], l[0] < 467 ? "#a9bf9a" : "#b7c9a7");
+          g.save();
+          g.translate(l[0], l[1]); g.rotate(l[2]);
+          g.fillStyle = "rgba(70, 86, 60, 0.45)";
+          g.beginPath(); g.ellipse(-0.4, 0.6, 3.9, 1.7, 0, 0, Math.PI * 2); g.fill();
+          const lg = g.createLinearGradient(0, -1.7, 0, 1.7);
+          lg.addColorStop(0, "#cfe0bd"); lg.addColorStop(0.55, l[0] < 467 ? "#a9bf9a" : "#b7c9a7"); lg.addColorStop(1, "#829d76");
+          g.fillStyle = lg;
+          g.beginPath(); g.ellipse(0, 0, 3.9, 1.7, 0, 0, Math.PI * 2); g.fill();
+          g.restore();
         });
         // 벚꽃 7송이
         drawBloosomFlower(g, 441.0, 266.6, 3.7, 0.3, "#f7c9d0", "#f3b1bb");
@@ -13527,87 +14604,203 @@
         ucLeaf(g, 480.5 - Math.sin(t * 1.1) * 2, 285 + ((t * 4.2 + 5) % 12), 1.4, 0.8, -0.5, "#f3b1bb");
         g.restore();
       }
+      // 봄 선반 소품 — 입체 흰 꽃병 + 클레이 벚꽃 가지
+      // 봄 선반 소품 — 입체 흰 꽃병 + 클레이 벚꽃 가지
       function drawDecorSpringShelf(g) {
-        // 작은 흰 꽃병 + 벚꽃 한 가지
         const px = 484.4, baseY = UC.shTopY;
-        g.fillStyle = "rgba(104,72,42,0.15)";
-        g.beginPath(); g.ellipse(px, baseY + 0.1, 5.4, 1.5, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#fff7ec"; g.strokeStyle = "#d9c4a6"; g.lineWidth = 0.55;
+        uc3Blob(g, px - 1.2, baseY + 0.3, 6.6, 2.2, 0.30, null, 0);
+        // 화병 — 원통(오른쪽 밝음)
+        const vG = g.createLinearGradient(px - 4.2, 0, px + 4.2, 0);
+        vG.addColorStop(0, "#e8d9c4"); vG.addColorStop(0.45, "#fff7ec"); vG.addColorStop(1, "#ffffff");
+        g.fillStyle = vG;
         g.beginPath();
         g.moveTo(px - 2.8, baseY - 7.0); g.lineTo(px + 2.8, baseY - 7.0);
         g.quadraticCurveTo(px + 4.2, baseY - 3.0, px + 3.0, baseY);
         g.lineTo(px - 3.0, baseY);
-        g.quadraticCurveTo(px - 4.2, baseY - 3.0, px - 2.8, baseY - 7.0);
-        g.closePath(); g.fill(); g.stroke();
-        g.strokeStyle = "#a9835f"; g.lineWidth = 1.0; g.lineCap = "round";
-        g.beginPath(); g.moveTo(px, baseY - 7); g.quadraticCurveTo(px - 1.6, baseY - 12.6, px - 3.6, baseY - 16.6); g.stroke();
-        g.beginPath(); g.moveTo(px + 0.2, baseY - 7); g.quadraticCurveTo(px + 2.2, baseY - 11.4, px + 3.6, baseY - 14.4); g.stroke();
-        drawBloosomFlower(g, px - 3.8, baseY - 17.4, 2.7, 0.2, "#f7c9d0", "#f3b1bb");
-        drawBloosomFlower(g, px + 3.8, baseY - 15.2, 2.3, 0.8, "#f9d4d9", "#f3b1bb");
-        ucLeaf(g, px - 1.2, baseY - 13.0, 2.4, 1.1, -0.4, "#a9bf9a");
+        g.quadraticCurveTo(px - 3.9, baseY - 3.0, px - 2.8, baseY - 7.0);
+        g.closePath(); g.fill();
+        g.strokeStyle = "rgba(186, 160, 126, 0.7)"; g.lineWidth = 0.55; g.stroke();
+        g.fillStyle = "rgba(255, 255, 255, 0.65)";
+        g.beginPath(); g.ellipse(px + 1.6, baseY - 4.4, 0.75, 2.0, 0.08, 0, Math.PI * 2); g.fill();
+        // 가지 2줄기 — 입체
+        g.strokeStyle = "rgba(96, 66, 40, 0.45)"; g.lineWidth = 1.35; g.lineCap = "round";
+        g.beginPath(); g.moveTo(px - 0.8, baseY - 7.4); g.quadraticCurveTo(px - 4.8, baseY - 20.4, px - 8.8, baseY - 27.4); g.stroke();
+        g.beginPath(); g.moveTo(px - 0.3, baseY - 7.4); g.quadraticCurveTo(px + 4.2, baseY - 18.4, px + 8.2, baseY - 23.4); g.stroke();
+        g.strokeStyle = "#a9835f"; g.lineWidth = 1.05;
+        g.beginPath(); g.moveTo(px, baseY - 7); g.quadraticCurveTo(px - 4, baseY - 20, px - 8, baseY - 27); g.stroke();
+        g.beginPath(); g.moveTo(px + 0.5, baseY - 7); g.quadraticCurveTo(px + 5, baseY - 18, px + 9, baseY - 23); g.stroke();
+        // 잎사귀
+        [[-4.5, -17, -0.6], [4.2, -16, 0.5], [-1.5, -21, -0.2]].forEach(function (l) {
+          g.save();
+          g.fillStyle = "rgba(70, 86, 60, 0.4)";
+          g.beginPath(); g.ellipse(px + l[0] - 0.35, baseY + l[1] + 0.5, 3.2, 1.35, l[2], 0, Math.PI * 2); g.fill();
+          const lg = g.createLinearGradient(px + l[0], baseY + l[1] - 1.4, px + l[0], baseY + l[1] + 1.4);
+          lg.addColorStop(0, "#cfe0bd"); lg.addColorStop(0.6, "#a9bf9a"); lg.addColorStop(1, "#829d76");
+          g.fillStyle = lg;
+          g.beginPath(); g.ellipse(px + l[0], baseY + l[1], 3.2, 1.35, l[2], 0, Math.PI * 2); g.fill();
+          g.restore();
+        });
+        // 벚꽃 4송이 (파스텔 핑크)
+        const blooms = [[-8, -27.5, 3.1], [9, -23.5, 2.8], [-3, -20.5, 2.5], [3.5, -25, 2.4]];
+        blooms.forEach(function (b, bi) {
+          drawBloosomFlower(g, px + b[0], baseY + b[1], b[2], bi * 0.4, "#f7c9d0", "#f3b1bb");
+        });
       }
 
       // ---- 장식 ⑭ 여름 (6~8월 평소) -------------------------------------------
+      // ---- 장식 ⑭ 여름 (6~8월 평소) -------------------------------------------
+      //  v165: 잎 가랜드를 입체 잎(그림자·두께·윤기 그라데이션)으로 + 선반 허브 화분·찻잔 입체
       function drawDecorSummer(g, t) {
         const gx0 = 438.4, gy0 = 270.0, gx1 = 495.6, gy1 = 270.0, sag = 6.0;
-        ucHangCord(g, UC.nailX, UC.nailY + 0.8, 467, gy0 + sag, 0.05);
-        // 초록 잎 가랜드 (둥근 잎 9개)
-        ucGarlandString(g, gx0, gy0, gx1, gy1, sag);
+        uc3Cord(g, UC.nailX, UC.nailY + 0.9, 467, gy0 + sag, 0.05, 0.8);
+        // 가랜드 줄 (그림자 + 밝은 줄)
+        g.save();
+        g.lineCap = "round";
+        g.strokeStyle = "rgba(110, 78, 46, 0.28)"; g.lineWidth = 1.1;
+        g.beginPath(); g.moveTo(gx0 + 0.9, gy0 + 1.1);
+        g.quadraticCurveTo((gx0 + gx1) / 2 + 0.9, (gy0 + gy1) / 2 + sag * 2 + 1.1, gx1 + 0.9, gy1 + 1.1); g.stroke();
+        g.strokeStyle = "rgba(168, 128, 84, 0.92)"; g.lineWidth = 0.8;
+        g.beginPath(); g.moveTo(gx0, gy0);
+        g.quadraticCurveTo((gx0 + gx1) / 2, (gy0 + gy1) / 2 + sag * 2, gx1, gy1); g.stroke();
+        g.restore();
+        // 초록 잎 가랜드 (둥근 잎 9개) — 입체
         const N = 9;
         for (let i = 0; i < N; i++) {
           const tt = (i + 0.5) / N;
           const gp = ucGarlandPoint(gx0, gy0, gx1, gy1, sag, tt);
-          const c = i % 3 === 0 ? "#b7c9a7" : (i % 3 === 1 ? "#a2b993" : "#c3d4b0");
-          ucLeaf(g, gp.x, gp.y + 2.6, 3.4, 2.2, (i % 2 ? 0.5 : -0.5), c);
+          const lx = gp.x, ly = gp.y + 2.6, lr = (i % 2 ? 0.5 : -0.5);
+          const base = i % 3 === 0 ? "#a9c29b" : (i % 3 === 1 ? "#93b083" : "#bcd0a8");
+          // 벽 그림자
+          uc3Blob(g, lx - 1.2, ly + 1.6, 4.6, 3.2, 0.22, null, 0);
+          g.save();
+          g.translate(lx, ly); g.rotate(lr);
+          // 뒤 두께(왼쪽 위로)
+          g.fillStyle = "#78916c";
+          g.beginPath(); g.ellipse(-0.6, -0.65, 3.4, 2.2, 0, 0, Math.PI * 2); g.fill();
+          // 앞면 — 윗면 밝음
+          const lg = g.createLinearGradient(0, -2.2, 0, 2.2);
+          lg.addColorStop(0, "#d6e5c6"); lg.addColorStop(0.5, base); lg.addColorStop(1, "#6f8a66");
+          g.fillStyle = lg;
+          g.beginPath(); g.ellipse(0, 0, 3.4, 2.2, 0, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(84, 108, 76, 0.5)"; g.lineWidth = 0.4; g.stroke();
+          g.strokeStyle = "rgba(255, 255, 244, 0.55)"; g.lineWidth = 0.45; g.lineCap = "round";
+          g.beginPath(); g.moveTo(-2.0, -0.2); g.lineTo(2.0, -0.2); g.stroke();
+          g.restore();
         }
-        // 작은 흰 꽃 한 송이
+        // 작은 흰 꽃 한 송이 (클레이 볼륨)
         drawBloosomFlower(g, 467, 278.2, 2.7, 0.3, "#fffdf6", "#f4f1e2");
         // 반짝
         ucSparkle(g, 440.5, 287.0, 1.7, "#b7d3a9", 0.62 + 0.3 * Math.sin(t * 2.2));
         ucSparkle(g, 494.0, 290.0, 1.6, "#b7d3a9", 0.62 + 0.3 * Math.sin(t * 2.2 + 1.5));
       }
+      // 여름 선반 소품 — 입체 허브 화분(테라코타 원통 + 볼륨 잎) + 입체 찻잔
       function drawDecorSummerShelf(g) {
-        // 작은 허브 화분 (테라코타)
         const px = 452, baseY = UC.shTopY;
-        g.fillStyle = "rgba(104,72,42,0.15)";
-        g.beginPath(); g.ellipse(px, baseY + 0.1, 6.4, 1.7, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#e6b58f"; g.strokeStyle = "#c99a74"; g.lineWidth = 0.55;
+        uc3Blob(g, px - 1.6, baseY + 0.3, 8.2, 2.4, 0.32, null, 0);
+        // 잎 (화분 뒤)
+        [[-4.2, -10.8, -0.55, "#7f9a74", "#c6d7b1"], [4.2, -10.4, 0.55, "#93ad86", "#cfe0bd"], [-1.2, -13.4, -0.15, "#7f9a74", "#b7c9a7"], [1.8, -12.6, 0.3, "#a2b993", "#d6e5c6"], [0, -10.4, 0.05, "#93ad86", "#c6d7b1"]].forEach(function (l) {
+          g.save();
+          g.translate(px + l[0], baseY + l[1] + 2.4); g.rotate(l[2]);
+          g.fillStyle = l[3];
+          g.beginPath(); g.ellipse(-0.5, -0.6, 2.5, 1.35, 0, 0, Math.PI * 2); g.fill();
+          const lg = g.createLinearGradient(0, -1.35, 0, 1.35);
+          lg.addColorStop(0, l[4]); lg.addColorStop(0.55, l[3]); lg.addColorStop(1, "#6f8a66");
+          g.fillStyle = lg;
+          g.beginPath(); g.ellipse(0, 0, 2.5, 1.35, 0, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(84, 108, 76, 0.45)"; g.lineWidth = 0.4; g.stroke();
+          g.restore();
+        });
+        // 테라코타 화분 — 원통
+        const potG = g.createLinearGradient(px - 5, 0, px + 5, 0);
+        potG.addColorStop(0, "#c9946e"); potG.addColorStop(0.45, "#e6b58f"); potG.addColorStop(1, "#f6cfae");
+        g.fillStyle = potG;
         g.beginPath();
         g.moveTo(px - 5.0, baseY - 6.4); g.lineTo(px + 5.0, baseY - 6.4);
-        g.lineTo(px + 3.7, baseY); g.lineTo(px - 3.7, baseY); g.closePath(); g.fill(); g.stroke();
-        g.fillStyle = "#efc5a2"; g.fillRect(px - 5.5, baseY - 7.6, 11.0, 1.7);
-        [[-4.2, -10.8, -0.55, "#9dbb8f"], [4.2, -10.4, 0.55, "#a9bf9a"], [-1.2, -13.4, -0.15, "#93ad86"], [1.8, -12.6, 0.3, "#b7c9a7"], [0, -10.4, 0.05, "#a2b993"]].forEach(function (l) {
-          ucLeaf(g, px + l[0], baseY + l[1] + 2.4, 2.5, 1.35, l[2], l[3]);
-        });
-        // 작은 물뿌리개? 대신 흰 잔 하나 옆에
+        g.lineTo(px + 3.7, baseY); g.lineTo(px - 3.7, baseY); g.closePath(); g.fill();
+        g.strokeStyle = "rgba(160, 110, 76, 0.6)"; g.lineWidth = 0.55; g.stroke();
+        const rimG = g.createLinearGradient(px - 5.5, 0, px + 5.5, 0);
+        rimG.addColorStop(0, "#d6a37d"); rimG.addColorStop(0.5, "#efc5a2"); rimG.addColorStop(1, "#fbe0c6");
+        g.fillStyle = rimG;
+        drawRoundedRectPath(g, px - 5.5, baseY - 7.6, 11.0, 1.8, 0.8); g.fill();
+        g.strokeStyle = "rgba(160, 110, 76, 0.55)"; g.lineWidth = 0.45; g.stroke();
+        g.fillStyle = "rgba(255, 244, 232, 0.45)";
+        g.fillRect(px + 2.0, baseY - 6.2, 0.9, 5.4);
+        // 찻잔 (오른쪽) — 입체: 그림자 → 몸통 → 윗면 → 손잡이
         const cx2 = 484.5;
-        g.fillStyle = "#fffaf2"; g.strokeStyle = "#d9c4a6"; g.lineWidth = 0.55;
-        drawRoundedRectPath(g, cx2 - 5.4, baseY - 5.4, 10.8, 5.4, 1.6); g.fill(); g.stroke();
-        g.strokeStyle = "#d9c4a6"; g.lineWidth = 0.9;
+        uc3Blob(g, cx2 - 1.6, baseY + 0.3, 8.4, 2.4, 0.30, null, 0);
+        // 손잡이
+        g.strokeStyle = "#cdb48f"; g.lineWidth = 1.2; g.lineCap = "round";
+        g.beginPath(); g.arc(cx2 + 5.6 + 0.5, baseY - 2.9 + 0.6, 2.6, -1.2, 1.2); g.stroke();
+        g.strokeStyle = "#fffaf2"; g.lineWidth = 0.9;
         g.beginPath(); g.arc(cx2 + 5.6, baseY - 3.0, 2.6, -1.2, 1.2); g.stroke();
+        // 몸통
+        const cupG = g.createLinearGradient(cx2 - 5.4, 0, cx2 + 5.4, 0);
+        cupG.addColorStop(0, "#e2d5c2"); cupG.addColorStop(0.45, "#fffaf2"); cupG.addColorStop(1, "#ffffff");
+        g.fillStyle = cupG;
+        drawRoundedRectPath(g, cx2 - 5.4, baseY - 5.4, 10.8, 5.4, 1.6); g.fill();
+        g.strokeStyle = "rgba(186, 166, 138, 0.65)"; g.lineWidth = 0.55; g.stroke();
+        // 윗면(입구) 타원 — 안쪽 살짝 그늘
+        g.fillStyle = "#f3ead9";
+        g.beginPath(); g.ellipse(cx2, baseY - 5.4, 5.0, 1.4, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(186, 166, 138, 0.6)"; g.lineWidth = 0.5; g.stroke();
+        g.fillStyle = "rgba(120, 92, 60, 0.22)";
+        g.beginPath(); g.ellipse(cx2 - 0.2, baseY - 5.2, 3.6, 0.85, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(255, 255, 255, 0.7)";
+        g.beginPath(); g.ellipse(cx2 + 3.0, baseY - 3.2, 0.8, 1.8, 0.1, 0, Math.PI * 2); g.fill();
       }
 
       // ---- 장식 ⑮ 가을 (9~11월 평소) -----------------------------------------
+      // 단풍잎 — v165: 그림자·두께·빛 그라데이션·잎맥 하이라이트
       function drawMapleLeaf(g, x, y, s, rot, fill) {
+        function leafPath(gg, ox, oy) {
+          gg.beginPath();
+          gg.moveTo(ox, oy + s * 0.95);
+          gg.lineTo(ox - s * 0.42, oy + s * 0.36); gg.lineTo(ox - s * 0.92, oy + s * 0.48); gg.lineTo(ox - s * 0.62, oy - s * 0.02);
+          gg.lineTo(ox - s * 0.98, oy - s * 0.46); gg.lineTo(ox - s * 0.36, oy - s * 0.30);
+          gg.lineTo(ox, oy - s * 0.96); gg.lineTo(ox + s * 0.36, oy - s * 0.30); gg.lineTo(ox + s * 0.98, oy - s * 0.46);
+          gg.lineTo(ox + s * 0.62, oy - s * 0.02); gg.lineTo(ox + s * 0.92, oy + s * 0.48); gg.lineTo(ox + s * 0.42, oy + s * 0.36);
+          gg.closePath();
+        }
+        // 벽 그림자
+        uc3Blob(g, x - s * 0.22, y + s * 0.30, s * 1.35, s * 1.25, 0.22, null, 0);
         g.save();
         g.translate(x, y); g.rotate(rot);
+        // 뒤 두께(왼쪽 위로)
+        uc3ExtrudePath(g, function (gg) { leafPath(gg, 0, 0); }, s * 0.15, s * 0.17, "rgba(150, 96, 58, 0.85)", 2);
+        // 앞면
+        const lg = g.createLinearGradient(s * 0.7, -s * 0.8, -s * 0.7, s * 0.8);
+        lg.addColorStop(0, "rgba(255, 240, 214, 0.75)");
+        lg.addColorStop(0.35, "rgba(255, 240, 214, 0)");
+        lg.addColorStop(0.72, "rgba(150, 88, 48, 0.15)");
+        lg.addColorStop(1, "rgba(130, 70, 40, 0.42)");
         g.fillStyle = fill;
-        g.beginPath();
-        // 5갈래 단풍잎 (간단한 톱니)
-        g.moveTo(0, s * 0.95);
-        g.lineTo(-s * 0.42, s * 0.36); g.lineTo(-s * 0.92, s * 0.48); g.lineTo(-s * 0.62, -s * 0.02);
-        g.lineTo(-s * 0.98, -s * 0.46); g.lineTo(-s * 0.36, -s * 0.30);
-        g.lineTo(0, -s * 0.96); g.lineTo(s * 0.36, -s * 0.30); g.lineTo(s * 0.98, -s * 0.46);
-        g.lineTo(s * 0.62, -s * 0.02); g.lineTo(s * 0.92, s * 0.48); g.lineTo(s * 0.42, s * 0.36);
-        g.closePath(); g.fill();
+        leafPath(g, 0, 0); g.fill();
+        g.fillStyle = lg;
+        leafPath(g, 0, 0); g.fill();
         g.strokeStyle = "rgba(150,96,54,0.45)"; g.lineWidth = 0.45;
+        leafPath(g, 0, 0); g.stroke();
+        // 잎맥
+        g.strokeStyle = "rgba(150,96,54,0.5)"; g.lineWidth = 0.45;
         g.beginPath(); g.moveTo(0, s * 0.95); g.lineTo(0, -s * 0.5); g.stroke();
+        g.strokeStyle = "rgba(255, 244, 222, 0.5)"; g.lineWidth = 0.4;
+        g.beginPath(); g.moveTo(s * 0.1, s * 0.7); g.lineTo(s * 0.1, -s * 0.35); g.stroke();
         g.restore();
       }
+      // ---- 장식 ⑮ 가을 (9~11월 평소) -----------------------------------------
+      //  v165: 단풍잎 가랜드를 입체 단풍잎으로(그림자·두께·잎맥) + 도토리·감 입체
       function drawDecorAutumn(g, t) {
         const gx0 = 438.4, gy0 = 269.0, gx1 = 495.6, gy1 = 269.0, sag = 5.6;
-        ucHangCord(g, UC.nailX, UC.nailY + 0.8, 467, gy0 + sag, 0.05);
-        ucGarlandString(g, gx0, gy0, gx1, gy1, sag);
+        uc3Cord(g, UC.nailX, UC.nailY + 0.9, 467, gy0 + sag, 0.05, 0.8);
+        // 가랜드 줄
+        g.save();
+        g.lineCap = "round";
+        g.strokeStyle = "rgba(110, 78, 46, 0.28)"; g.lineWidth = 1.1;
+        g.beginPath(); g.moveTo(gx0 + 0.9, gy0 + 1.1);
+        g.quadraticCurveTo((gx0 + gx1) / 2 + 0.9, (gy0 + gy1) / 2 + sag * 2 + 1.1, gx1 + 0.9, gy1 + 1.1); g.stroke();
+        g.strokeStyle = "rgba(168, 128, 84, 0.92)"; g.lineWidth = 0.8;
+        g.beginPath(); g.moveTo(gx0, gy0);
+        g.quadraticCurveTo((gx0 + gx1) / 2, (gy0 + gy1) / 2 + sag * 2, gx1, gy1); g.stroke();
+        g.restore();
         // 단풍잎 5개
         const leaves = [
           [443.6, 275.2, 5.0, -0.25, "#e8a36a"],
@@ -13617,87 +14810,118 @@
           [490.0, 274.6, 5.0, 0.3, "#f0c070"]
         ];
         leaves.forEach(function (l) { drawMapleLeaf(g, l[0], l[1], l[2], l[3], l[4]); });
-        // 작은 도토리
-        g.fillStyle = "#b58a5c";
-        g.beginPath(); g.ellipse(486.2, 283.4, 1.7, 2.2, 0.3, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#8a6a4c";
-        g.beginPath(); g.ellipse(486.0, 281.9, 1.9, 1.2, 0.3, 0, Math.PI * 2); g.fill();
+        // 작은 도토리 — 입체(모자 + 몸통)
+        uc3Blob(g, 485.6, 285.6, 3.6, 3.0, 0.26, null, 0);
+        uc3Ball(g, 486.2, 283.6, 1.75, "#d9a97a", "#b58a5c", "#87603c", 0.7, 2.2);
+        g.fillStyle = "#7d5f44";
+        g.beginPath(); g.ellipse(485.9, 282.0, 2.0, 1.25, 0.3, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#a07c5c";
+        g.beginPath(); g.ellipse(486.1, 281.75, 1.7, 0.85, 0.3, 0, Math.PI * 2); g.fill();
         // 반짝
         ucSparkle(g, 440.0, 287.0, 1.7, "#f2c46a", 0.62 + 0.3 * Math.sin(t * 2.2));
         ucSparkle(g, 494.5, 288.0, 1.6, "#f2c46a", 0.62 + 0.3 * Math.sin(t * 2.2 + 1.4));
       }
+      // 가을 선반 소품 — 입체 감 + 3D 단풍잎
       function drawDecorAutumnShelf(g) {
-        // 감 한 알 + 단풍잎
-        const px = 484.5, py = UC.shTopY - 4.9;
-        g.fillStyle = "rgba(104,72,42,0.15)";
-        g.beginPath(); g.ellipse(px, UC.shTopY + 0.1, 5.8, 1.6, 0, 0, Math.PI * 2); g.fill();
-        const pg2 = g.createRadialGradient(px - 1.8, py - 1.8, 0.5, px, py, 6.2);
-        pg2.addColorStop(0, "#f7c896"); pg2.addColorStop(0.7, "#eeb07a"); pg2.addColorStop(1, "#e09b62");
-        g.fillStyle = pg2;
-        g.beginPath(); g.ellipse(px, py, 5.8, 5.3, 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = "rgba(190,130,80,0.5)"; g.lineWidth = 0.5; g.stroke();
-        g.fillStyle = "#9dbb8f";
-        [[-2.8, -0.6, -0.5], [2.8, -0.6, 0.5], [0, -1.8, 0.0], [0, 0.9, 1.57]].forEach(function (l) {
-          g.save(); g.translate(px, py - 4.8); g.rotate(l[2]);
-          g.beginPath(); g.ellipse(l[0] * 0.75, l[1] * 0.45, 2.3, 1.1, 0, 0, Math.PI * 2); g.fill();
-          g.restore();
-        });
+        // 단풍잎 2장 (뒤)
         drawMapleLeaf(g, 449.0, UC.shTopY - 3.8, 4.6, -0.35, "#e8a36a");
         drawMapleLeaf(g, 456.2, UC.shTopY - 2.8, 3.6, 0.55, "#f0c070");
+        // 감 한 알 — 통통한 볼륨
+        const px = 484.5, py = UC.shTopY - 4.9;
+        uc3Blob(g, px - 1.6, UC.shTopY + 0.1, 6.8, 2.0, 0.34, null, 0);
+        uc3Ball(g, px, py, 5.8, "#fbd2a6", "#eeb07a", "#d98f55", 0.75, 5.3);
+        [[-2.8, -0.6, -0.5], [2.8, -0.6, 0.5], [0, -1.8, 0.0], [0, 0.9, 1.57]].forEach(function (l) {
+          g.save(); g.translate(px, py - 4.7); g.rotate(l[2]);
+          const lx = l[0] * 0.75, ly = l[1] * 0.45;
+          g.fillStyle = "#7f9b72";
+          g.beginPath(); g.ellipse(lx - 0.3, ly + 0.35, 2.3, 1.1, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#a9bf9a";
+          g.beginPath(); g.ellipse(lx, ly, 2.3, 1.1, 0, 0, Math.PI * 2); g.fill();
+          g.restore();
+        });
+        g.fillStyle = "#8a6a4c"; g.fillRect(px - 0.6, py - 7.5, 1.2, 2.2);
       }
 
       // ---- 장식 ⑯ 겨울 (1/4~2/28 평소) ----------------------------------------
+      // ---- 장식 ⑯ 겨울 (1/4~2/28 평소) ----------------------------------------
+      //  v165: 솔가지 가랜드에 입체 솔잎(그림자·윤기)·통통한 흰 열매 + 선반 눈사람·소나무 입체
       function drawDecorWinter(g, t) {
         const gx0 = 438.4, gy0 = 268.6, gx1 = 495.6, gy1 = 268.6, sag = 5.0;
-        ucHangCord(g, UC.nailX, UC.nailY + 0.8, 467, gy0 + sag, 0.05);
-        ucGarlandString(g, gx0, gy0, gx1, gy1, sag);
-        // 솔가지 다발 (짧은 바늘)
+        uc3Cord(g, UC.nailX, UC.nailY + 0.9, 467, gy0 + sag, 0.05, 0.8);
+        // 가랜드 줄
+        g.save();
+        g.lineCap = "round";
+        g.strokeStyle = "rgba(110, 78, 46, 0.28)"; g.lineWidth = 1.1;
+        g.beginPath(); g.moveTo(gx0 + 0.9, gy0 + 1.1);
+        g.quadraticCurveTo((gx0 + gx1) / 2 + 0.9, (gy0 + gy1) / 2 + sag * 2 + 1.1, gx1 + 0.9, gy1 + 1.1); g.stroke();
+        g.strokeStyle = "rgba(168, 128, 84, 0.92)"; g.lineWidth = 0.8;
+        g.beginPath(); g.moveTo(gx0, gy0);
+        g.quadraticCurveTo((gx0 + gx1) / 2, (gy0 + gy1) / 2 + sag * 2, gx1, gy1); g.stroke();
+        g.restore();
+        // 솔가지 다발 (짧은 바늘) — 그림자 + 두 톤 바늘 + 윗면 하이라이트
         [446, 458, 467, 476, 488].forEach(function (x, i) {
           const tt = (x - gx0) / (gx1 - gx0);
           const gp = ucGarlandPoint(gx0, gy0, gx1, gy1, sag, tt);
+          uc3Blob(g, gp.x - 1.6, gp.y + 3.6, 6.4, 5.0, 0.22, null, 0);
           g.save();
           g.translate(gp.x, gp.y + 0.6);
-          g.strokeStyle = i % 2 ? "#8fa981" : "#a2b993"; g.lineWidth = 1.15; g.lineCap = "round";
+          g.lineCap = "round";
           for (let k = 0; k < 5; k++) {
             const a = Math.PI / 2 + (k - 2) * 0.32;
+            g.strokeStyle = "rgba(92, 66, 44, 0.55)"; g.lineWidth = 1.4;
+            g.beginPath(); g.moveTo(-0.8, -0.5); g.lineTo(Math.cos(a) * 6.4 - 0.8, Math.sin(a) * 6.4 - 0.5); g.stroke();
+          }
+          for (let k = 0; k < 5; k++) {
+            const a = Math.PI / 2 + (k - 2) * 0.32;
+            g.strokeStyle = i % 2 ? "#8fa981" : "#a2b993"; g.lineWidth = 1.15;
             g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 6.4, Math.sin(a) * 6.4); g.stroke();
+            g.strokeStyle = "rgba(228, 238, 214, 0.55)"; g.lineWidth = 0.4;
+            g.beginPath(); g.moveTo(0.3, -0.2); g.lineTo(Math.cos(a) * 5.2 + 0.3, Math.sin(a) * 5.2 - 0.2); g.stroke();
           }
           g.restore();
         });
-        // 흰 열매 3개
+        // 흰 열매 3개 (통통한 볼륨)
         [[452.4, 275.2], [466.5, 279.6], [481.0, 275.4]].forEach(function (b) {
-          g.fillStyle = "#fffdf6"; g.strokeStyle = "rgba(160,170,180,0.55)"; g.lineWidth = 0.45;
-          g.beginPath(); g.arc(b[0], b[1], 1.5, 0, Math.PI * 2); g.fill(); g.stroke();
+          uc3Blob(g, b[0] - 0.7, b[1] + 0.9, 3.0, 2.8, 0.24, null, 0);
+          uc3Ball(g, b[0], b[1], 1.55, "#ffffff", "#fffdf6", "#cfd9e4", 0.85);
+          g.strokeStyle = "rgba(150, 164, 180, 0.55)"; g.lineWidth = 0.4;
+          g.beginPath(); g.arc(b[0], b[1], 1.55, 0, Math.PI * 2); g.stroke();
         });
         // 눈송이 3개 (반짝)
-        [ [445.0, 284.6, 2.2, 0.0], [490.4, 286.0, 2.0, 1.2], [467.5, 288.2, 1.7, 2.2] ].forEach(function (s) {
+        [[445.0, 284.6, 2.2, 0.0], [490.4, 286.0, 2.0, 1.2], [467.5, 288.2, 1.7, 2.2]].forEach(function (s) {
           const tw = 0.6 + 0.4 * Math.sin(t * 2.0 + s[3]);
           ucSparkle(g, s[0], s[1], s[2], "#a9cfe0", 0.75 * tw);
         });
       }
+      // 겨울 선반 소품 — 입체 눈사람(오른쪽 위 빛) + 입체 미니 소나무
       function drawDecorWinterShelf(g) {
-        // 미니 눈사람
         const sx = 453.5, baseY = UC.shTopY;
-        g.fillStyle = "rgba(104,72,42,0.16)";
-        g.beginPath(); g.ellipse(sx, baseY + 0.1, 7.0, 1.8, 0, 0, Math.PI * 2); g.fill();
+        uc3Blob(g, sx - 2.0, baseY + 0.2, 9.4, 2.8, 0.34, null, 0);
         function ball(x, y, r) {
-          const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.15, x, y, r);
-          gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.7, "#f6f8fb"); gr.addColorStop(1, "#dbe4ee");
+          uc3Blob(g, x - r * 0.36, y + r * 0.30, r * 1.25, r * 0.72, 0.24, null, 0);   // 아래 공 위 그림자
+          const gr = g.createRadialGradient(x + r * 0.36, y - r * 0.40, r * 0.12, x, y, r * 1.02);
+          gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.6, "#f6f9fc"); gr.addColorStop(1, "#cfdbe9");
           g.fillStyle = gr;
           g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-          g.strokeStyle = "rgba(150,160,175,0.45)"; g.lineWidth = 0.45; g.stroke();
+          g.strokeStyle = "rgba(150,165,185, 0.5)"; g.lineWidth = 0.45; g.stroke();
         }
         ball(sx, baseY - 5.2, 5.6);
         ball(sx, baseY - 12.4, 4.0);
         ball(sx, baseY - 17.6, 3.0);
-        // 모자(작은 양동이) + 스카프
-        g.fillStyle = "#a9cfe0";
+        // 모자(작은 양동이) — 원통 그라데이션 + 스카프
+        const hatG = g.createLinearGradient(sx - 3, 0, sx + 3, 0);
+        hatG.addColorStop(0, "#7fa8c2"); hatG.addColorStop(0.5, "#a9cfe0"); hatG.addColorStop(1, "#d6eaf4");
+        g.fillStyle = hatG;
         g.beginPath();
         g.moveTo(sx - 3.0, baseY - 19.4); g.lineTo(sx + 3.0, baseY - 19.4);
         g.lineTo(sx + 2.4, baseY - 23.6); g.lineTo(sx - 2.4, baseY - 23.6); g.closePath(); g.fill();
-        g.fillRect(sx - 4.3, baseY - 20.2, 8.6, 1.3);
-        g.fillStyle = "#e8a6b2";
-        g.fillRect(sx - 4.0, baseY - 15.0, 8.0, 1.6);
+        g.strokeStyle = "rgba(110, 150, 176, 0.6)"; g.lineWidth = 0.45; g.stroke();
+        g.fillStyle = "#c4dfea";
+        drawRoundedRectPath(g, sx - 4.3, baseY - 20.4, 8.6, 1.4, 0.6); g.fill();
+        const scG = g.createLinearGradient(sx - 4, 0, sx + 4, 0);
+        scG.addColorStop(0, "rgba(150, 96, 106, 0.5)"); scG.addColorStop(0.5, "#e8a6b2"); scG.addColorStop(1, "#f8cbd4");
+        g.fillStyle = scG;
+        drawRoundedRectPath(g, sx - 4.0, baseY - 15.2, 8.0, 1.8, 0.8); g.fill();
         g.beginPath(); g.moveTo(sx + 2.4, baseY - 14.4); g.lineTo(sx + 4.6, baseY - 10.0); g.lineTo(sx + 2.2, baseY - 10.4); g.closePath(); g.fill();
         // 얼굴
         g.fillStyle = "#5f6570";
@@ -13706,21 +14930,37 @@
         g.fillStyle = "#efa66a";
         g.beginPath(); g.moveTo(sx, baseY - 17.2); g.lineTo(sx + 2.2, baseY - 16.7); g.lineTo(sx, baseY - 16.4); g.closePath(); g.fill();
         // 단추
-        g.fillStyle = "#8fb3cb";
-        g.beginPath(); g.arc(sx, baseY - 12.6, 0.55, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.arc(sx, baseY - 10.2, 0.55, 0, Math.PI * 2); g.fill();
-        // 작은 소나무 한 그루 오른쪽
-        const tx = 484.5, ty = UC.shTopY - 1.0;
-        g.fillStyle = "#b58a5c";
-        g.fillRect(tx - 0.8, ty - 3.0, 1.6, 3.0);
-        [[0, -6.6, 4.6], [0, -11.0, 3.7], [0, -14.8, 2.8]].forEach(function (l) {
-          g.fillStyle = "#93ad96";
+        g.fillStyle = "#6f98b5";
+        g.beginPath(); g.arc(sx, baseY - 12.6, 0.6, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(sx, baseY - 10.2, 0.6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(255,255,255,0.6)";
+        g.beginPath(); g.arc(sx + 0.2, baseY - 12.8, 0.22, 0, Math.PI * 2); g.fill();
+        // 작은 소나무 한 그루 오른쪽 — 입체(두께·그라데이션·눈)
+        const tx = 485.0, ty = UC.shTopY - 1.0;
+        uc3Blob(g, tx - 2.0, UC.shTopY + 0.1, 7.0, 2.2, 0.32, null, 0);
+        // 줄기
+        const tkG = g.createLinearGradient(tx - 0.8, 0, tx + 0.8, 0);
+        tkG.addColorStop(0, "#8f6a48"); tkG.addColorStop(1, "#c79b6a");
+        g.fillStyle = tkG;
+        g.fillRect(tx - 0.8, ty - 3.2, 1.6, 3.2);
+        [[0, -6.6, 4.6, "#7f9a80"], [0, -11.0, 3.7, "#8aa68e"], [0, -14.8, 2.8, "#96b29a"]].forEach(function (l, i) {
+          const ty0 = ty + l[1] - 3.2, ty1 = ty + l[1];
+          // 뒤 두께
+          g.fillStyle = "rgba(92, 112, 96, 0.85)";
           g.beginPath();
-          g.moveTo(tx + l[0], ty + l[1] - 3.2); g.lineTo(tx + l[0] + l[2], ty + l[1]); g.lineTo(tx + l[0] - l[2], ty + l[1]); g.closePath(); g.fill();
+          g.moveTo(tx + l[0] - 0.9, ty0 - 0.95); g.lineTo(tx + l[0] + l[2] - 0.9, ty1 - 0.95); g.lineTo(tx + l[0] - l[2] - 0.9, ty1 - 0.95); g.closePath(); g.fill();
+          const tg = g.createLinearGradient(tx - l[2], 0, tx + l[2], 0);
+          tg.addColorStop(0, "#7b9683"); tg.addColorStop(0.55, l[3]); tg.addColorStop(1, "#c2d6bd");
+          g.fillStyle = tg;
+          g.beginPath();
+          g.moveTo(tx + l[0], ty0); g.lineTo(tx + l[0] + l[2], ty1); g.lineTo(tx + l[0] - l[2], ty1); g.closePath(); g.fill();
+          g.strokeStyle = "rgba(92, 112, 96, 0.5)"; g.lineWidth = 0.4; g.stroke();
         });
-        g.fillStyle = "#fbfdff";
-        g.beginPath(); g.arc(tx - 1.4, ty - 8.0, 0.9, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.arc(tx + 1.2, ty - 5.0, 0.8, 0, Math.PI * 2); g.fill();
+        // 눈 포인트
+        g.fillStyle = "rgba(253, 254, 255, 0.95)";
+        g.beginPath(); g.arc(tx + 1.4, ty - 8.0, 0.95, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(tx - 1.2, ty - 5.0, 0.85, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(tx + 1.2, ty - 12.2, 0.8, 0, Math.PI * 2); g.fill();
       }
 
       // ---- 장식 라우터 ---------------------------------------------------------
@@ -13768,88 +15008,127 @@
       }
 
       // ---- v156 미니 소품 두 가지(그대로 유지) ---------------------------------
-      // 🎂 7/13 생일 미니 케이크 — 소파 앞 원목 티 테이블 위(이미지 598,843)
+      // 🎂 7/13 생일 미니 케이크 — 소파 앞 원목 티 테이블 위(이미지 586,823 · v165에서 (600,831) → 상판 안쪽으로 이동)
+      //  v165: 입체 미니어처 — 접시 테두리·2단 원통 음영(오른쪽 밝음)·크림 방울·체리·초·불꽃
       function drawPropBirthdayCake(g, cx, baseY, t) {
-        g.save();
-        g.fillStyle = "rgba(96,66,38,0.20)";
-        g.beginPath(); g.ellipse(cx, baseY + 1.5, 14, 3.8, 0, 0, Math.PI * 2); g.fill();
-        g.restore();
-        // 접시
-        g.fillStyle = "#fffaf1"; g.strokeStyle = "#d9c4a6"; g.lineWidth = 0.7;
-        g.beginPath(); g.ellipse(cx, baseY, 13.5, 3.4, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-        // 아래 단 (크림빛 케이크)
-        g.fillStyle = "#f6e2cc";
-        g.strokeStyle = "#cfae8c"; g.lineWidth = 0.7;
-        drawRoundedRectPath(g, cx - 9.5, baseY - 11.5, 19, 10, 2.2); g.fill(); g.stroke();
+        // 테이블 위 접시 그림자(왼쪽 아래)
+        uc3Blob(g, cx - 3.0, baseY + 2.2, 19.0, 5.2, 0.34, null, 0);
+        // 접시 — 두께(앞 테두리 그늘) + 밝은 윗면
+        g.fillStyle = "#d6c2a2";
+        g.beginPath(); g.ellipse(cx, baseY + 0.65, 13.5, 3.4, 0, 0, Math.PI); g.fill();
+        const plG = g.createLinearGradient(cx - 13.5, 0, cx + 13.5, 0);
+        plG.addColorStop(0, "#f3e6d2"); plG.addColorStop(0.55, "#fffaf1"); plG.addColorStop(1, "#fffdf8");
+        g.fillStyle = plG;
+        g.beginPath(); g.ellipse(cx, baseY, 13.5, 3.4, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#d9c4a6"; g.lineWidth = 0.7;
+        g.beginPath(); g.ellipse(cx, baseY, 13.5, 3.4, 0, 0, Math.PI * 2); g.stroke();
+        // 아래 단 (크림빛 케이크) — 원통: 왼쪽 그늘 → 오른쪽 밝음
+        const t1 = g.createLinearGradient(cx - 9.5, 0, cx + 9.5, 0);
+        t1.addColorStop(0, "#e3cfb6");
+        t1.addColorStop(0.45, "#f6e2cc");
+        t1.addColorStop(1, "#fff8ee");
+        g.fillStyle = t1;
+        drawRoundedRectPath(g, cx - 9.5, baseY - 11.5, 19, 10, 2.2); g.fill();
+        g.strokeStyle = "rgba(196, 166, 126, 0.65)"; g.lineWidth = 0.7; g.stroke();
         // 딸기 시럽 띠
+        const t1b = g.createLinearGradient(cx - 9.5, 0, cx + 9.5, 0);
+        t1b.addColorStop(0, "rgba(136, 96, 92, 0.5)"); t1b.addColorStop(0.5, "#eeaaa6"); t1b.addColorStop(1, "#f8c6c1");
         g.fillStyle = "#eeaaa6";
         g.fillRect(cx - 9.5, baseY - 7.4, 19, 2.1);
+        g.fillStyle = t1b;
+        g.fillRect(cx - 9.5, baseY - 7.4, 19, 2.1);
+        // 윗단 아랫면 그림자
+        g.fillStyle = "rgba(120, 90, 60, 0.20)";
+        g.beginPath(); g.ellipse(cx - 0.5, baseY - 10.2, 7.8, 1.8, 0, 0, Math.PI); g.fill();
         // 위 단
-        g.fillStyle = "#fffaf2";
-        drawRoundedRectPath(g, cx - 7.2, baseY - 17.5, 14.4, 7.5, 2); g.fill(); g.stroke();
-        // 크림 드립
-        g.fillStyle = "#fffdf8";
+        const t2 = g.createLinearGradient(cx - 7.2, 0, cx + 7.2, 0);
+        t2.addColorStop(0, "#eee0cc");
+        t2.addColorStop(0.45, "#fffaf2");
+        t2.addColorStop(1, "#ffffff");
+        g.fillStyle = t2;
+        drawRoundedRectPath(g, cx - 7.2, baseY - 17.5, 14.4, 7.5, 2); g.fill();
+        g.strokeStyle = "rgba(196, 166, 126, 0.6)"; g.lineWidth = 0.7; g.stroke();
+        // 크림 드립 — 작은 방울
         [-5.2, -1.4, 2.4, 5.6].forEach(function (dx, i) {
-          g.beginPath(); g.arc(cx + dx, baseY - 10.6 + (i % 2) * 0.4, 1.25, 0, Math.PI * 2); g.fill();
+          const yy = baseY - 10.6 + (i % 2) * 0.4;
+          g.fillStyle = "rgba(120, 90, 60, 0.22)";
+          g.beginPath(); g.arc(cx + dx - 0.5, yy + 0.7, 1.35, 0, Math.PI * 2); g.fill();
+          uc3Ball(g, cx + dx, yy, 1.25, "#ffffff", "#fffdf8", "#e8dcc6", 0.8);
         });
-        // 체리 3개
+        // 체리 3개 — 볼륨 + 스페큘러
         [[-4.2, "#e08f8d"], [0, "#f2d38f"], [4.2, "#e08f8d"]].forEach(function (c) {
-          g.fillStyle = c[1];
-          g.beginPath(); g.arc(cx + c[0], baseY - 18.2, 1.15, 0, Math.PI * 2); g.fill();
+          uc3Blob(g, cx + c[0] - 0.45, baseY - 17.2, 2.0, 1.7, 0.34, null, 0);
+          uc3Ball(g, cx + c[0], baseY - 18.4, 1.3, "#ffffff", c[1], "rgba(110, 80, 60, 0.55)", 0.82);
         });
-        // 초 (하늘색 줄무늬) + 불꽃
+        // 초 (하늘색 줄무늬) — 원통 + 하이라이트, 불꽃
+        const cdG = g.createLinearGradient(cx - 0.9, 0, cx + 0.9, 0);
+        cdG.addColorStop(0, "rgba(80, 100, 116, 0.5)"); cdG.addColorStop(0.5, "#a9cfe0"); cdG.addColorStop(1, "#d8ecf6");
         g.fillStyle = "#a9cfe0";
-        g.fillRect(cx - 0.9, baseY - 25.4, 1.8, 7.2);
+        g.fillRect(cx - 0.9, baseY - 25.6, 1.8, 7.4);
+        g.fillStyle = cdG;
+        g.fillRect(cx - 0.9, baseY - 25.6, 1.8, 7.4);
         g.strokeStyle = "#fffdf8"; g.lineWidth = 0.45;
         g.beginPath();
         g.moveTo(cx - 0.9, baseY - 23); g.lineTo(cx + 0.9, baseY - 22.2);
         g.moveTo(cx - 0.9, baseY - 20.6); g.lineTo(cx + 0.9, baseY - 19.8);
         g.stroke();
-        ucCandleFlame(g, cx, baseY - 27.0, t, 0.92);
+        g.fillStyle = "#fff8ea"; g.fillRect(cx - 1.05, baseY - 18.4, 2.1, 1.3);
+        ucCandleFlame(g, cx, baseY - 27.2, t, 0.92);
       }
 
       // 🌸 봄(3~5월) 미니 벚꽃 가지 — 탕비실 선반 두 화분 사이(이미지 1037,291)
+      // 🌸 봄(3~5월) 미니 벚꽃 가지 — 탕비실 선반 두 화분 사이(이미지 1037,291)
+      //  v165: 입체 화병(원통 음영)·입체 가지·클레이 볼륨 벚꽃
       function drawPropSpringBlossom(g, cx, baseY, t) {
-        g.save();
-        g.fillStyle = "rgba(96,66,38,0.18)";
-        g.beginPath(); g.ellipse(cx, baseY + 1, 8.5, 2.4, 0, 0, Math.PI * 2); g.fill();
-        g.restore();
-        // 작은 크림 화병
-        g.fillStyle = "#fff7ec"; g.strokeStyle = "#d9c4a6"; g.lineWidth = 0.7;
+        uc3Blob(g, cx - 1.4, baseY + 1.4, 10.0, 3.2, 0.32, null, 0);
+        // 작은 크림 화병 — 원통(오른쪽 밝음)
+        const vG = g.createLinearGradient(cx - 4.6, 0, cx + 4.6, 0);
+        vG.addColorStop(0, "#e3d4be"); vG.addColorStop(0.45, "#fff7ec"); vG.addColorStop(1, "#ffffff");
+        g.fillStyle = vG;
         g.beginPath();
         g.moveTo(cx - 4.6, baseY - 9); g.lineTo(cx + 4.6, baseY - 9);
         g.lineTo(cx + 3.4, baseY - 0.5);
         g.quadraticCurveTo(cx, baseY + 1.6, cx - 3.4, baseY - 0.5);
-        g.closePath(); g.fill(); g.stroke();
-        // 가지 2줄기
-        g.strokeStyle = "#a9835f"; g.lineWidth = 1.05; g.lineCap = "round";
+        g.closePath(); g.fill();
+        g.strokeStyle = "rgba(186, 160, 126, 0.7)"; g.lineWidth = 0.7; g.stroke();
+        g.fillStyle = "rgba(255, 255, 255, 0.7)";
+        g.beginPath(); g.ellipse(cx + 1.9, baseY - 5.0, 0.8, 2.4, 0.08, 0, Math.PI * 2); g.fill();
+        // 입구 타원
+        g.fillStyle = "#f0e6d4";
+        g.beginPath(); g.ellipse(cx, baseY - 9, 4.6, 1.5, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(186, 160, 126, 0.6)"; g.lineWidth = 0.5; g.stroke();
+        g.fillStyle = "rgba(120, 92, 60, 0.20)";
+        g.beginPath(); g.ellipse(cx - 0.2, baseY - 8.9, 3.2, 0.9, 0, 0, Math.PI * 2); g.fill();
+        // 가지 2줄기 — 그림자 + 두 톤
+        g.strokeStyle = "rgba(96, 66, 40, 0.5)"; g.lineWidth = 1.45; g.lineCap = "round";
+        g.beginPath(); g.moveTo(cx - 0.8, baseY - 9.6); g.quadraticCurveTo(cx - 4.8, baseY - 20.6, cx - 8.8, baseY - 27.6); g.stroke();
+        g.beginPath(); g.moveTo(cx - 0.3, baseY - 9.6); g.quadraticCurveTo(cx + 4.2, baseY - 18.6, cx + 8.2, baseY - 23.6); g.stroke();
+        g.strokeStyle = "#a9835f"; g.lineWidth = 1.05;
         g.beginPath(); g.moveTo(cx, baseY - 9); g.quadraticCurveTo(cx - 4, baseY - 20, cx - 8, baseY - 27); g.stroke();
         g.beginPath(); g.moveTo(cx + 0.5, baseY - 9); g.quadraticCurveTo(cx + 5, baseY - 18, cx + 9, baseY - 23); g.stroke();
-        // 잎사귀
-        g.fillStyle = "#a9bf9a";
+        // 잎사귀 — 볼륨
         [[-4.5, -17, -0.6], [4.2, -16, 0.5], [-1.5, -21, -0.2]].forEach(function (l) {
-          g.beginPath(); g.ellipse(cx + l[0], baseY + l[1], 3.2, 1.35, l[2], 0, Math.PI * 2); g.fill();
+          g.save();
+          g.translate(cx + l[0], baseY + l[1]); g.rotate(l[2]);
+          g.fillStyle = "rgba(70, 86, 60, 0.42)";
+          g.beginPath(); g.ellipse(-0.45, -0.55, 3.2, 1.35, 0, 0, Math.PI * 2); g.fill();
+          const lg = g.createLinearGradient(0, -1.35, 0, 1.35);
+          lg.addColorStop(0, "#cfe0bd"); lg.addColorStop(0.55, "#a9bf9a"); lg.addColorStop(1, "#7f9a74");
+          g.fillStyle = lg;
+          g.beginPath(); g.ellipse(0, 0, 3.2, 1.35, 0, 0, Math.PI * 2); g.fill();
+          g.restore();
         });
-        // 벚꽃 5장 (파스텔 핑크) × 4송이
+        // 벚꽃 4송이 (파스텔 핑크) — 클레이 볼륨
         const blooms = [[-8, -27.5, 3.1], [9, -23.5, 2.8], [-3, -20.5, 2.5], [3.5, -25, 2.4]];
         blooms.forEach(function (b, bi) {
-          const bx = cx + b[0], by = baseY + b[1], r = b[2];
-          for (let p = 0; p < 5; p++) {
-            const a = -Math.PI / 2 + p * (Math.PI * 2 / 5) + bi * 0.4;
-            g.fillStyle = (p % 2 === 0) ? "#f7c9d0" : "#f3b1bb";
-            g.beginPath();
-            g.ellipse(bx + Math.cos(a) * r * 0.55, by + Math.sin(a) * r * 0.55, r * 0.52, r * 0.38, a, 0, Math.PI * 2);
-            g.fill();
-          }
-          g.fillStyle = "#f6cf7c";
-          g.beginPath(); g.arc(bx, by, r * 0.24, 0, Math.PI * 2); g.fill();
+          drawBloosomFlower(g, cx + b[0], baseY + b[1], b[2], bi * 0.4, "#f7c9d0", "#f3b1bb");
         });
       }
 
       // ---- 상태 갱신 · 깊이 정렬 렌더 -----------------------------------------
       //  · 벽시계 밑 장식(v158)은 벽·시계 위, 캐릭터 아래(항상 캐릭터 뒤) — drawSeasonalPropBack().
       //  · v156 그대로: 3~5월 탕비실 선반 벚꽃(1037,291) → drawSeasonalPropBack()
-      //  · v156 그대로 + v158 확장: 생일이면 티 테이블 케이크(600,831) — 캐릭터 발 Y 와 견주어 앞뒤 정렬.
+      //  · v156 그대로 + v158 확장: 생일이면 티 테이블 케이크(586,823, v165 상판 안쪽 보정) — 캐릭터 발 Y 와 견주어 앞뒤 정렬.
       function updateSeasonalPropState() {
         const info = getSeasonalDecorInfo();
         const kind = info ? info.key : null;
@@ -13906,7 +15185,7 @@
         if (!isBirthdayDecor(seasonalPropKind)) return null;
         const rect = getDioramaRect();
         if (!rect.dw || !rect.dh) return null;
-        return rect.dy + (831 + 1.5) * (rect.dh / DIORAMA.h);
+        return rect.dy + (823 + 1.5) * (rect.dh / DIORAMA.h);
       }
       function drawSeasonalPropCake() {
         if (!isBirthdayDecor(seasonalPropKind)) return;
@@ -13917,7 +15196,7 @@
         ctx.save();
         ctx.translate(rect.dx, rect.dy);
         ctx.scale(sx, sy);
-        drawPropBirthdayCake(ctx, 600, 831, t);
+        drawPropBirthdayCake(ctx, 586, 823, t);
         ctx.restore();
       }
 
