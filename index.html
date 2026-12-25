@@ -225,8 +225,8 @@
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preload" as="image" href="./diorama-bg.png?v=20261224b" />
-  <link rel="preload" as="image" href="./uspecial-sheet.png" />
-  <link rel="preload" as="image" href="./4everbae-sheet.png" />
+  <link rel="preload" as="image" href="./uspecial-sheet.png?v=20261225b" />
+  <link rel="preload" as="image" href="./4everbae-sheet.png?v=20261225b" />
   <title>polaris와 4everbae의 비서실</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -4792,8 +4792,8 @@
         return sheet;
       }
       const sprites = {
-        uspecial: makeSpriteSheet("./uspecial-sheet.png", 30, 148, 300, 100, "./uspecial.png"),
-        "4everbae": makeSpriteSheet("./4everbae-sheet.png", 30, 162, 300, 100, "./4everbae.png")
+        uspecial: makeSpriteSheet("./uspecial-sheet.png?v=20261225b", 30, 148, 300, 100, "./uspecial.png?v=20261225b"),
+        "4everbae": makeSpriteSheet("./4everbae-sheet.png?v=20261225b", 30, 162, 300, 100, "./4everbae.png?v=20261225b")
       };
 
       // === 🚶 v110: 3/4 측면 앞모습 걷기 스프라이트 시트 (로밍 중일 때만 재생, 위·아래 이동에도 늘 이 시트) ===
@@ -4821,8 +4821,8 @@
       const WALK_FOOT_LIFT = 2; // 걷기 시트 발바닥(셀 y=297)이 idle(295)보다 2px 아래 → 그만큼 올려 그림
       const WALK_FRAME_MS = { uspecial: 42, "4everbae": 50 }; // 시트 원본 24fps(41.7ms)에서 출발 — 보폭/이동 1:1 실측값
       const walkSprites = {
-        uspecial: makeSpriteSheet("./uspecial-walk-sheet.png", 36, 125, 300, WALK_FRAME_MS.uspecial, "./uspecial.png", 400),
-        "4everbae": makeSpriteSheet("./4everbae-walk-sheet.png", 32, 160, 300, WALK_FRAME_MS["4everbae"], "./4everbae.png", 400)
+        uspecial: makeSpriteSheet("./uspecial-walk-sheet.png?v=20261225b", 36, 125, 300, WALK_FRAME_MS.uspecial, "./uspecial.png?v=20261225b", 400),
+        "4everbae": makeSpriteSheet("./4everbae-walk-sheet.png?v=20261225b", 32, 160, 300, WALK_FRAME_MS["4everbae"], "./4everbae.png?v=20261225b", 400)
       };
       // 🚶 v110: 화면 배율 보정 프레임 간격. 로밍 이동 속도는 타일 폭(tileW)에, 걷기 시트 보폭은 drawH 에 비례해 화면에 그려지므로
       //   기준 화면(1440×950: drawH 115 · tileW 42.5) 대비 drawH/tileW 가 커지면(모바일) 프레임 간격을 그만큼 늘려 발 미끄러짐을 막습니다.
@@ -4833,6 +4833,170 @@
         const factor = (drawH / tileW) / WALK_SYNC_REF;
         return sheet.delay * Math.max(0.6, Math.min(1.6, factor));
       }
+
+      // ============================================================
+      //  🧸 v168 B안(3D 클레이) — 가벼운 접지 그림자 전용 모듈 (CLAY3D)
+      //   · 클레이 시트(uspecial-sheet · 4everbae-sheet · *-walk-sheet · kiss-sheet)는
+      //     자체 조명(스튜디오 라이트)이 있어 리라이트/음영을 얹지 않습니다.
+      //   · 앱이 그려 주던 단순 타원 그림자를 **2단 접지 그림자**로 대체:
+      //       ① 방향성 드롭섀도 — 실루엣을 오른쪽 위 창문 빛 기준 왼쪽·아래로 비스듬히 눕힌 것
+      //       ② 접촉 AO — 발밑 radial-gradient 타원
+      //     걷기 위상(±4%/±10%)·서있기 숨쉬기(±1.5%)에 맞춰 아주 미세하게 출렁입니다.
+      //   · 밤 모드(hudMode === "night")에서는 드롭·AO 알파를 자동으로 낮춥니다.
+      // ============================================================
+      const CLAY3D = (function () {
+        const SIL_SCALE = 1 / 6;     // 드롭섀도 실루엣 해상도(확대 시 자연스러운 블러)
+        const silCache = new Map();
+        const MAX_CACHE = 260;
+        // 그림자 강도(낮 · 밤) — A/B안(0.30/0.56)보다 살짝 은은하게
+        const SH = { dropDay: 0.28, dropNight: 0.21, aoDay: 0.52, aoNight: 0.45 };
+
+        function putCache(map, key, val) {
+          map.set(key, val);
+          if (map.size > MAX_CACHE) map.delete(map.keys().next().value);
+        }
+
+        // 원본 셀 프레임 → 드롭섀도용 실루엣(위쪽으로 갈수록 옅게)
+        function buildSil(img, sx, cellW, cellH, flip) {
+          const w = Math.max(6, Math.round(cellW * SIL_SCALE));
+          const h = Math.max(8, Math.round(cellH * SIL_SCALE));
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const g = c.getContext("2d", { willReadFrequently: true });
+          g.imageSmoothingEnabled = true;
+          if (flip) { g.translate(w, 0); g.scale(-1, 1); }
+          g.drawImage(img, sx, 0, cellW, cellH, 0, 0, w, h);
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          const id = g.getImageData(0, 0, w, h);
+          const d = id.data;
+          for (let y = 0; y < h; y++) {
+            const fade = 0.28 + 0.72 * (y / (h - 1));
+            for (let x = 0; x < w; x++) {
+              const p = (y * w + x) * 4;
+              d[p] = 58; d[p + 1] = 36; d[p + 2] = 20;
+              d[p + 3] = Math.round((d[p + 3] / 255) * fade * 255);
+            }
+          }
+          g.putImageData(id, 0, 0);
+          return c;
+        }
+
+        function silFor(img, sx, cellW, cellH, flip, tag, frame) {
+          const key = tag + "|" + frame + "|" + (flip ? "L" : "R");
+          let c = silCache.get(key);
+          if (!c) { c = buildSil(img, sx, cellW, cellH, flip); putCache(silCache, key, c); }
+          return c;
+        }
+
+        // 2단 접지 그림자 — ① 방향성 드롭섀도(오른쪽 위 빛 → 왼쪽·아래) ② 접촉 AO 타원
+        function groundShadow(ctx, cx, feetY, drawW, drawH, sil, opt) {
+          const k = drawH / 114;
+          const step = opt.step || 0;
+          const breath = opt.breath || 0;
+          const night = !!opt.night;
+          // ① 드롭섀도: 셀(가로 drawW × 세로 drawH)을 바닥에 비스듬히 눕힌다
+          ctx.save();
+          ctx.globalAlpha = (night ? SH.dropNight : SH.dropDay) * (1 - 0.10 * step);
+          ctx.translate(cx - 1.0 * k, feetY - 1.8 * k);
+          ctx.transform(1 + 0.035 * step + 0.012 * breath, 0.05, 0.62, -0.245, 0, 0);
+          ctx.drawImage(sil, -drawW * 0.5, -drawH, drawW, drawH);
+          ctx.restore();
+          // ② 접촉 AO: 발밑에 붙는 진한 타원 → 가장자리로 부드럽게 0
+          const rx = 21 * k * (1 + 0.04 * step + 0.015 * breath);
+          const ry = 8.6 * k * (1 + 0.03 * step);
+          ctx.save();
+          ctx.translate(cx - 1.4 * k, feetY + 0.2 * k);
+          ctx.scale(1, ry / rx);
+          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+          const a0 = night ? SH.aoNight : SH.aoDay;
+          g.addColorStop(0, "rgba(45, 27, 12, " + a0.toFixed(3) + ")");
+          g.addColorStop(0.45, "rgba(45, 27, 12, " + (a0 * 0.52).toFixed(3) + ")");
+          g.addColorStop(1, "rgba(45, 27, 12, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 서 있는·걷는 캐릭터 — 그림자 + 클레이 시트(무보정)
+        function drawActor(ctx, actor, sheet, frame, pos, drawH, footLift, walking) {
+          const cellW = sheet.cellW, cellH = sheet.cellH;
+          const drawW = (cellW / cellH) * drawH;
+          const x = pos.x - drawW * 0.5;
+          const y = pos.y - drawH + 6 - footLift;
+          const feetY = y + drawH;
+          const sx = frame * cellW;
+          const flip = !!actor.facingLeft;
+          const tag = (walking ? "walk:" : "idle:") + actor.id;
+          const now = performance.now();
+          const night = (typeof hudMode === "string" && hudMode === "night");
+          let step = 0, breath = 0;
+          if (walking) {
+            const cyc = (actor.walkMs || 0) / (walkFrameDelay(sheet) * sheet.frames);
+            step = Math.sin(cyc * Math.PI * 2);
+          } else {
+            breath = Math.sin(now / 1750 + (actor.id === "uspecial" ? 0 : 2.1));
+          }
+          const sil = silFor(sheet.img, sx, cellW, cellH, flip, tag, frame);
+          groundShadow(ctx, pos.x, feetY, drawW, drawH, sil, { step: step, breath: breath, night: night });
+          ctx.save();
+          if (flip) {
+            ctx.translate(pos.x, 0); ctx.scale(-1, 1);
+            ctx.drawImage(sheet.img, sx, 0, cellW, cellH, -drawW * 0.5, y, drawW, drawH);
+          } else {
+            ctx.drawImage(sheet.img, sx, 0, cellW, cellH, x, y, drawW, drawH);
+          }
+          ctx.restore();
+        }
+
+        // 만남 키스 그림(한 셀에 두 사람) — 같은 2단 접지 그림자(남·여 AO 2개) + 클레이 시트
+        function drawKiss(ctx, frame, pos, feetY, cellW, cellH, alpha) {
+          const now = performance.now();
+          const night = (typeof hudMode === "string" && hudMode === "night");
+          const top = feetY - cellH * (KISS.footCellY / KISS.cellH);
+          const sx = frame * KISS.cellW;
+          const sil = silFor(kissSheet.img, sx, KISS.cellW, KISS.cellH, false, "kiss", frame);
+          const k = cellW / 114;
+          const breath = Math.sin(now / 1750);
+          const ly0 = -KISS.footCellY * (cellH / KISS.cellH);
+          // 방향성 드롭섀도 — 두 사람 실루엣 전체
+          ctx.save();
+          ctx.globalAlpha = (night ? SH.dropNight : SH.dropDay) * alpha;
+          ctx.translate(pos.x - 1.2 * k, feetY - 1.5 * k);
+          ctx.transform(1 + 0.012 * breath, 0.05, 0.62, -0.245, 0, 0);
+          ctx.drawImage(sil, -cellW * 0.5, ly0, cellW, cellH);
+          ctx.restore();
+          // 접촉 AO — 남자(왼쪽)·여자(오른쪽) 발밑 각각
+          const a0 = (night ? SH.aoNight : SH.aoDay) * alpha;
+          [[0.31, 1.0], [0.67, 0.94]].forEach(function (ft) {
+            const rx = cellW * 0.21 * ft[1] * (1 + 0.015 * breath);
+            const ry = cellW * 0.062 * ft[1];
+            ctx.save();
+            ctx.translate(pos.x + (ft[0] - 0.5) * cellW - 1.0 * k, feetY - 2.0 * k);
+            ctx.scale(1, ry / rx);
+            const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+            g.addColorStop(0, "rgba(45, 27, 12, " + a0.toFixed(3) + ")");
+            g.addColorStop(0.45, "rgba(45, 27, 12, " + (a0 * 0.5).toFixed(3) + ")");
+            g.addColorStop(1, "rgba(45, 27, 12, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          });
+          // 그림 — 기존과 같은 발바닥 축 미세 흔들림 유지
+          const elapsed = Math.max(0, now - kissScene.playStart);
+          const swayDeg = Math.sin(elapsed / 1000 * (Math.PI * 2 / 2.2)) * 0.4;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(pos.x, feetY);
+          ctx.rotate(swayDeg * Math.PI / 180);
+          ctx.translate(-pos.x, -feetY);
+          ctx.drawImage(kissSheet.img, sx, 0, KISS.cellW, KISS.cellH, pos.x - cellW * 0.5, top, cellW, cellH);
+          ctx.restore();
+        }
+
+        return { drawActor: drawActor, drawKiss: drawKiss };
+      })();
 
       // === 💋 두 캐릭터 만남 키스 시트 (전신 키스 그림 → 투명 배경) ===
       //  · 성과물1 GIF의 키스 클로즈업은 무릎 아래가 프레임 밖으로 잘려 하반신이 마루 위로 흐려 보였습니다.
@@ -4847,7 +5011,7 @@
       const kissSheet = {
         img: new Image(),
         loaded: false,
-        src: "./kiss-sheet.png?v=20261208f",
+        src: "./kiss-sheet.png?v=20261225b",
         frames: 26,
         cellW: 180,
         cellH: 222,         // v59: 여자 키 보정으로 발이 내려와 셀 아래를 15px 늘렸습니다
@@ -8919,12 +9083,7 @@
         const walking = !!(walkSp && walkSp.loaded && walkSp.img.naturalWidth > 0 && walkSp.frames > 0);
         const active = walking ? walkSp : sp;
 
-        ctx.save();
-        ctx.fillStyle = "rgba(48, 30, 14, 0.24)";
-        ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y + 3 * k, 21 * k, 10.5 * k, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        // 🧸 v168-clay: 단순 타원 그림자 → CLAY3D.drawActor 의 2단 접지 그림자(드롭+AO·밤 모드 자동 완화)
 
         // 스프라이트 시트에서 지금 시각에 해당하는 프레임을 골라 그립니다.
         // (GIF 를 그대로 drawImage 하면 첫 프레임에 멈춰 서므로 직접 순환)
@@ -8942,19 +9101,8 @@
         const footLift = (walking && sheetReady === walkSp) ? (WALK_FOOT_LIFT * drawH) / sheetReady.cellH : 0;
 
         if (sheetReady) {
-          const cellW = sheetReady.cellW;
-          const cellH = sheetReady.cellH;
-          const drawW = (cellW / cellH) * drawH;
-          const sx = sheetFrame * cellW;
-          ctx.save();
-          if (actor.facingLeft) {
-            ctx.translate(pos.x, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(sheetReady.img, sx, 0, cellW, cellH, -drawW * 0.5, pos.y - drawH - bob + 6 - footLift, drawW, drawH);
-          } else {
-            ctx.drawImage(sheetReady.img, sx, 0, cellW, cellH, pos.x - drawW * 0.5, pos.y - drawH - bob + 6 - footLift, drawW, drawH);
-          }
-          ctx.restore();
+          // 🧸 v168-clay: 클레이 시트 + 2단 접지 그림자(드롭섀도 + 접촉 AO, 밤 모드 자동 완화)
+          CLAY3D.drawActor(ctx, actor, sheetReady, sheetFrame, pos, drawH, footLift, walking);
         } else if (sp && sp.fallbackLoaded && sp.fallback.naturalWidth > 0) {
           const img = sp.fallback;
           const drawW = (img.naturalWidth / img.naturalHeight) * drawH;
@@ -9137,22 +9285,8 @@
         const feetY = pos.y + 6 - drawH * (4 / 300);
         const top = feetY - cellH * (KISS.footCellY / KISS.cellH);
 
-        ctx.save();
-        ctx.globalAlpha = alpha * 0.22;
-        ctx.fillStyle = "rgba(48, 30, 14, 1)";
-        ctx.beginPath();
-        ctx.ellipse(pos.x, feetY - 2, cellW * 0.24, cellW * 0.09, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = alpha;
-        ctx.translate(pos.x, feetY);
-        ctx.rotate(swayDeg * Math.PI / 180);
-        ctx.translate(-pos.x, -feetY);
-        ctx.drawImage(
-          kissSheet.img,
-          frame * KISS.cellW, 0, KISS.cellW, KISS.cellH,
-          pos.x - cellW * 0.5, top, cellW, cellH
-        );
-        ctx.restore();
+        // 🧸 v168-clay: 2단 접지 그림자(남·여 AO) + 클레이 키스 시트 (기존 단순 타원 대체)
+        CLAY3D.drawKiss(ctx, frame, pos, feetY, cellW, cellH, alpha);
         return true;
       }
 
