@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- v170b (2026-12-26) — ☕ 커피잔 이스터에그 영상 어깨 손·이음새 보정본 교체(승욱님 `[#34491]` "그래" 승인):
+  ① secret-coffee.mp4 교체 — v169c(MD5 020726c2b0ba59b0468f7e8619d9de84, 5,108,420B) → v170b 보정본(downloads/v170b-secret-coffee.mp4, MD5 1ddbc8a7b44afb43734823c1783a3ba5, 5,403,237B, 21.958초·1280×720·24fps·H.264/AAC). 백업은 work/v169-ee-videos/out/secret-coffee-v169c-live-backup.mp4.
+  ② 코드: secret-coffee.mp4 캐시버스터 ?v=20261226c → ?v=20261226e 뿐. secret-cushion.mp4·secret-laptop.mp4(?v=20261226c)·diorama-bg.png(?v=20261226d)·캐릭터 PNG·벽시계·계절 장식·브롬톤 OBSTACLE_BOXES·보안/PWA 메타·기능 변경 없음(수정 1파일 index.html + secret-coffee.mp4). -->
 <!-- v170 (2026-12-26) — 🚲 우측 벽 브롬톤 B안(승욱님이 v170 비교 시안 `[#34387]` 선택 카드에서 "B안 — 벽 축(+30°) 정렬 + 3D 클레이 입체화" 승인):
   ① 배경 diorama-bg.png 교체 — v169c(MD5 e130776678f6012e650b0ee385356556) → v170 B안(MD5 99daf4d8defbca3f287e83d14dd23c6c, 1312×1199 RGBA). 우측 벽 걸레받이 축(+29.8°)에 맞춰 정렬한 3D 클레이 미니어처 브롬톤(차콜 바퀴·파스텔 로켓레드 프레임)과 벽·바닥 그림자를 깨끗한 플레이트(work/v170-brompton-draft/clean-plate.png) 위에 합성. 변경 14,440px — 전부 (1085–1218 × 410–554) 안, 그 밖 0px · 알파 100% 동일(반투명 25,240px·완전 투명 23,279px 그대로). v169c 배경은 work/v170-brompton-draft/diorama-bg-v169c-backup.png 에 백업.
   ② 코드: OBSTACLE_BOXES.brompton [1113,459,1191,534] → [1125,428,1179,516] (새 실루엣 bbox 54×88px — 클릭·호버 판정 getBromptonRect/isOverBrompton 도 이 박스를 그대로 씀). 캐시버스터 diorama-bg.png ?v=20261224b → ?v=20261226d.
@@ -2225,7 +2228,7 @@
       <video
         class="secret-video-player"
         id="secretCoffeeVideo"
-        data-src="./secret-coffee.mp4?v=20261226c"
+        data-src="./secret-coffee.mp4?v=20261226e"
         playsinline
         webkit-playsinline
         preload="none"
