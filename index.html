@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- v171 (2026-12-26) — 🪑 화병 뒤 6번째 의자 '살짝 보이기' B안(승욱님이 `[#34611]` "B안으로 해줘"로 선택):
+  ① 배경 diorama-bg.png 교체 — v170b(MD5 99daf4d8defbca3f287e83d14dd23c6c) → v171 B안(MD5 58d61fb6d5543160d9e446f1b56a67be, 1312×1199 RGBA). 회의실 꽃다발·화병 뒤 6번째(뒷줄 가운데) 의자 돔을 오른쪽 +18px·아래 +10px 옮겨(꼭대기 443) 꽃다발 오른쪽 꽃잎 밖으로 어깨(x 404–429 · y 443–465)가 살짝 보이게 함 — 꽃다발·화병 뒤로만 보이고(가림 마스크) 탁자 뒷변에서 잘림. 변경 740px — 전부 (344–435 × 434–478) 안, 알파 100% 동일(반투명 25,240px·완전 투명 23,279px 그대로). v170b 배경은 work/v171-chair-draft/diorama-bg-v170b-backup.png 에 백업.
+  ② 코드: 캐시버스터 diorama-bg.png ?v=20261226d → ?v=20261226f 뿐. secret-coffee.mp4(?v=20261226e)·secret-cushion.mp4·secret-laptop.mp4(?v=20261226c)·캐릭터 PNG(?v=20261225b)·벽시계·계절 장식·브롬톤 OBSTACLE_BOXES·보안/PWA 메타·기능 변경 없음(수정 1파일 index.html + diorama-bg.png). -->
 <!-- v170b (2026-12-26) — ☕ 커피잔 이스터에그 영상 어깨 손·이음새 보정본 교체(승욱님 `[#34491]` "그래" 승인):
   ① secret-coffee.mp4 교체 — v169c(MD5 020726c2b0ba59b0468f7e8619d9de84, 5,108,420B) → v170b 보정본(downloads/v170b-secret-coffee.mp4, MD5 1ddbc8a7b44afb43734823c1783a3ba5, 5,403,237B, 21.958초·1280×720·24fps·H.264/AAC). 백업은 work/v169-ee-videos/out/secret-coffee-v169c-live-backup.mp4.
   ② 코드: secret-coffee.mp4 캐시버스터 ?v=20261226c → ?v=20261226e 뿐. secret-cushion.mp4·secret-laptop.mp4(?v=20261226c)·diorama-bg.png(?v=20261226d)·캐릭터 PNG·벽시계·계절 장식·브롬톤 OBSTACLE_BOXES·보안/PWA 메타·기능 변경 없음(수정 1파일 index.html + secret-coffee.mp4). -->
@@ -231,7 +234,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261226d" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261226f" />
   <link rel="preload" as="image" href="./uspecial-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./4everbae-sheet.png?v=20261225b" />
   <title>polaris와 4everbae의 비서실</title>
@@ -5035,7 +5038,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261226d",
+        src: "./diorama-bg.png?v=20261226f",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
