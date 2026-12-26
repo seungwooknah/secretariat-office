@@ -1,4 +1,16 @@
 <!DOCTYPE html>
+<!-- v174 (2026-12-27) — ✉️✅📅 지메일·할 일(Google Tasks)·캘린더 쓰기/삭제 연결(승욱님 `[#35072]` "그래" 승인):
+  ① Gmail 탭 — 메일 행마다 [읽음/안읽음]·[휴지통] 버튼(확인 모달 후 실행 · 휴지통 이동만, 영구 삭제 없음 · 30일간 복구 가능).
+     성공 시 즉시 목록·안 읽음 배지·요약 갱신 + 토스트.
+  ② 할일 탭 — Google Tasks 구조화 목록(완료 체크박스 + [삭제] 확인 모달) + `＋ 할 일 추가` 폼. 완료 항목은 최근 것만 남겨 체크를 풀어 되돌릴 수 있음.
+     Keep [할일] 버튼: Apps Script v17 쓰기 지원(write:true)이면 Google Tasks에 바로 추가, 미연결/미승인/구버전이면 기존 로컬 할일 폴백.
+  ③ 일정 탭 — `＋ 일정 추가` 토글 폼(제목·날짜·종일/시작·종료·장소·메모) + 일정 행마다 [수정]·[삭제](확인 모달 · 반복 일정은 전체 적용 경고).
+  ④ Apps Script v17(같은 프로젝트 · 배포 URL 그대로) — SECRET_KEY 검증 뒤 쓰기 액션 8종
+     (gmail_mark_read · gmail_trash · task_add · task_toggle · task_delete · cal_add · cal_update · cal_delete).
+     all 응답에 version:17·write:true 와 구조화 필드(id/threadId/isUnread · listId/completed/completedAt · calendarId/startIso/endIso/description/recurring).
+  ⑤ 권한 미승인(insufficient_scope)·구버전(unknown_action) 응답은 안내 문구(#writeNotice)·토스트로 보여 주고 화면은 유지.
+  · 배경 diorama-bg.png(?v=20261226f)·캐릭터 시트 7종(?v=20261225b)·비밀 영상 3종·OBSTACLE_BOXES·보안/PWA 메타·기존 좌표 변경 없음.
+  · 검증용: window.__officeNav.v174. -->
 <!-- v173 (2026-12-26) — 🧹 미니 상태판(5번) 삭제 + Gmail 문서수발실 중복 링크 삭제(승욱님 `[#35024]` "5번 항목은 필요없는 것 같아. 삭제해줘. 그리고 첨부한 이미지처럼 저 항목은 중복이라 이것도 삭제해줘" · IMG_9176 하늘색 원):
   ① v172 ⑤ 미니 상태판(#miniStatus) 전체 삭제 — HTML 섹션(우측 패널 맨 위 접이식 한 줄 + #miniStatusBody)·전용 CSS(.mini-status·.mini-status-summary·.mini-status-body·.ms-dot/.ms-seg/.ms-sep/.ms-caret/.ms-row/.ms-k/.ms-v)·JS(renderMiniStatus·stepsStatusInfo·geminiStatusInfo·formatHmFromIso·jsonSafeSyncShort·접이기 클릭 핸들러·hudRenderChips 호출) 제거. 미니 상태판 전용이던 Gemini 마지막 결과 기록(setAiStatus/appData.aiStatus)과 검증 핸들 v172.getMiniStatus·getAiStatus 도 함께 제거.
   ② Gmail 문서수발실 카드 안쪽 아래의 중복 링크 `Gmail 받은편지함 전체 열기 ↗` 한 줄 삭제 — 오른쪽 위 `Gmail 열기 ↗`(#btnOpenZoneExternal) 버튼은 유지. 링크가 빠지며 그 위 받은편지함 행의 점선 구분선도 :last-child 로 함께 사라짐.
@@ -2267,6 +2279,128 @@
       .ai-ask-bar .mic-btn { padding: 0 8px; min-width: 34px; font-size: 14px; }
     }
 
+
+    /* ============================================================
+       v174: ✉️✅📅 Gmail · 할일 · 일정 쓰기/삭제 UI (크림·우드)
+       ============================================================ */
+    .gmail-item { border-bottom: 1px dashed #e5d4b8; padding: 3px 0 5px; }
+    .gmail-item:last-child { border-bottom: none; }
+    .gmail-item .gmail-row.briefing-row { border-bottom: none; padding: 3px 0 2px; }
+    .mail-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; margin-top: 1px; }
+    .row-act-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1.5px solid #e3cda9;
+      background: #fbf3e4;
+      color: #6b4520;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .row-act-btn:hover { background: #f3e4c7; }
+    .row-act-btn:active { transform: scale(0.96); }
+    .row-act-btn:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    .row-act-btn:disabled { opacity: 0.45; cursor: default; }
+    .row-act-btn.is-trash { border-color: #ecc9c4; background: #fdf1ef; color: #9b3b30; }
+    .row-act-btn.is-trash:hover { background: #fbe2de; }
+    .panel-hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
+    .write-form { display: flex; gap: 6px; margin: 2px 0 4px; flex-wrap: wrap; }
+    .write-form .text-input { padding: 7px 10px; font-size: 13px; }
+    .write-form .small-btn { padding: 7px 12px; font-size: 12.5px; border-radius: 11px; }
+    .write-notice {
+      background: #fef6e4;
+      border: 1.5px solid #ecc98a;
+      color: #7a4a12;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .task-row { gap: 6px; }
+    .task-row .task-check { align-items: flex-start; }
+    .task-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .task-title { overflow-wrap: anywhere; }
+    .task-due { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .task-row.is-done .task-title { text-decoration: line-through; color: #9a8570; }
+    .cal-form-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .cal-form-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cal-form-mode { font-size: 12px; font-weight: 800; color: #6b4520; }
+    .cal-form { flex-direction: column; gap: 6px; background: #fffdf8; border: 1px solid #e6d3b3; border-radius: 12px; padding: 9px 10px; margin: 0; }
+    .cal-form-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .cal-form-row[hidden] { display: none; }
+    .cal-form-row label { font-size: 11.5px; font-weight: 800; color: #8a5a2b; white-space: nowrap; }
+    .cal-form .text-input { flex: 1 1 120px; padding: 6px 9px; font-size: 12.5px; }
+    .cal-form input[type="date"], .cal-form input[type="time"] { flex: 0 1 136px; }
+    .cal-form .cal-check { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: #6b4520; cursor: pointer; }
+    .cal-form .cal-check input { accent-color: #8a5730; }
+    .cal-form-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .cal-row { align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+    .cal-row-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 150px; }
+    .cal-title { font-weight: 800; color: #3b2a19; font-size: 13px; overflow-wrap: anywhere; }
+    .cal-when { font-size: 11.5px; color: #7b6855; font-weight: 700; }
+    .cal-sub { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+    .cal-rec { font-weight: 800; color: #9a5a1a; }
+    /* v174: 쓰기·삭제 확인 모달 */
+    .op-confirm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(38, 24, 12, 0.42);
+      padding: 18px;
+    }
+    .op-confirm-overlay[hidden] { display: none; }
+    .op-confirm-card {
+      width: min(340px, 100%);
+      background: linear-gradient(180deg, #fffdf8 0%, #fbf3e4 100%);
+      border: 1.5px solid #d9bd94;
+      border-radius: 16px;
+      padding: 14px 15px 12px;
+      box-shadow: 0 16px 40px rgba(38, 24, 12, 0.32);
+      color: #2b1d12;
+    }
+    .op-confirm-title { font-size: 14px; font-weight: 900; color: #6b4520; margin-bottom: 5px; }
+    .op-confirm-msg { font-size: 12.5px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+    .op-confirm-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 11px; }
+    .op-confirm-cancel {
+      appearance: none;
+      border: 1.5px solid #e2d2b9;
+      background: #fff;
+      color: #7b6855;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .op-confirm-ok {
+      appearance: none;
+      border: none;
+      background: var(--wood);
+      color: #fffaf2;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .op-confirm-ok.is-danger { background: #b0483a; }
+    .op-confirm-ok:hover { filter: brightness(0.95); }
+    @media (max-width: 560px) {
+      .gmail-item .mail-actions { justify-content: flex-start; }
+      .cal-form input[type="date"], .cal-form input[type="time"] { flex: 1 1 110px; }
+    }
   </style>
 </head>
 <body>
@@ -2538,6 +2672,18 @@
       <p class="recap-greet" id="recapGreet">오늘 하루를 한눈에 정리해 드려요.</p>
       <div class="recap-grid" id="recapGrid"></div>
       <div class="recap-foot" id="recapFoot">항목을 누르면 해당 구역으로 이동해요 · 비서실 오늘 데이터 기준</div>
+    </div>
+  </div>
+
+  <!-- v174: 쓰기·삭제 확인 모달 (크림·우드) — data-gmail-trash · data-task-del · data-cal-del 공용 -->
+  <div class="op-confirm-overlay" id="opConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="opConfirmTitle" hidden>
+    <div class="op-confirm-card">
+      <div class="op-confirm-title" id="opConfirmTitle">확인</div>
+      <div class="op-confirm-msg" id="opConfirmMsg"></div>
+      <div class="op-confirm-actions">
+        <button type="button" class="op-confirm-cancel" id="btnOpConfirmCancel">취소</button>
+        <button type="button" class="op-confirm-ok" id="btnOpConfirmOk">확인</button>
+      </div>
     </div>
   </div>
 
@@ -3475,6 +3621,11 @@
         if (!Array.isArray(obj.quickTasks)) obj.quickTasks = [];
         // v172 ③ 걸음 목표(기본 8,000보) — 사용자가 바꾸지 않았으면 8000
         if (healthNum(obj.stepGoal) === null || healthNum(obj.stepGoal) <= 0) obj.stepGoal = 8000;
+        // v174 ✉️✅📅 쓰기/삭제 연결 — Apps Script v17 응답(all)의 write/version·구조화 목록
+        if (typeof obj.gasWriteReady !== "boolean") obj.gasWriteReady = false;
+        if (typeof obj.gasVersion !== "number") obj.gasVersion = 0;
+        if (!Array.isArray(obj.tasksDetailed)) obj.tasksDetailed = [];
+        if (!Array.isArray(obj.calendarDetailed)) obj.calendarDetailed = [];
       }
 
       // ============================================================
@@ -12205,6 +12356,487 @@
         }
       };
 
+      // ============================================================
+      //  ✉️✅📅 v174: 지메일 · 할 일(Google Tasks) · 캘린더 쓰기/삭제 연결
+      //   - 모든 쓰기 요청은 Apps Script v17 로 { key, action, ... } POST.
+      //   - 성공하면 응답의 항목으로 이 브라우저 데이터(appData)를 즉시 갱신한다.
+      //   - insufficient_scope → "구글 쓰기 권한 재승인이 필요해요" 안내
+      //     unknown_action     → "구버전 Apps Script" 안내 (구버전 배포에서도 화면이 깨지지 않음)
+      // ============================================================
+      let gasWriteBusy = false;
+      let opConfirmPending = null;
+      let writeNotice = { code: "", text: "" };
+      // 일정 추가/수정 폼 상태 — 60초 자동 동기화로 패널이 다시 그려져도 입력 중인 값을 잃지 않게 보관
+      let calFormState = { open: false, mode: "add", id: "", calendarId: "", title: "", date: "", allDay: false, startTime: "09:00", endTime: "10:00", location: "", description: "" };
+      let taskAddDraft = "";
+
+      function hasGasConnection() {
+        return !!(String(appData.gasUrl || "").trim() && String(appData.gasKey || "").trim());
+      }
+
+      function gasWriteErrorMessage(res) {
+        const code = (res && res.errorCode) ? String(res.errorCode) : "";
+        if (code === "insufficient_scope" || code === "permission_required") {
+          return "🔐 Google 쓰기 권한 재승인이 필요해요 — Apps Script 편집기에서 한 번 승인해 주세요.";
+        }
+        if (code === "unknown_action") {
+          return "⚠️ 구버전 Apps Script예요 — 새 버전(v17)을 배포하면 이 버튼이 동작해요.";
+        }
+        if (code === "unauthorized") return "🔒 Apps Script 비밀 키가 일치하지 않습니다.";
+        if (code === "not_configured") return "⚙️ 먼저 Apps Script 웹앱 주소와 비밀 키를 등록해 주세요.";
+        return "⚠️ " + ((res && res.message) ? res.message : "Apps Script 쓰기 요청을 처리하지 못했어요.");
+      }
+
+      function setWriteNotice(code, text) {
+        writeNotice = { code: code || "", text: text || "" };
+        if (appData.activeZone === "gmail" || appData.activeZone === "tasks" || appData.activeZone === "schedule") {
+          renderRightPanel();
+        }
+      }
+
+      function buildWriteNoticeHtml() {
+        if (!writeNotice || !writeNotice.code) return "";
+        return '<div class="write-notice" id="writeNotice">' + escapeHtml(writeNotice.text) + '</div>';
+      }
+
+      async function gasWriteAction(action, params) {
+        const url = String(appData.gasUrl || "").trim();
+        const key = String(appData.gasKey || "").trim();
+        if (!url || !key) return { ok: false, errorCode: "not_configured", message: "연동 설정이 없습니다." };
+        try {
+          const res = await fetch(url, {
+            method: "POST", redirect: "follow", cache: "no-store",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(Object.assign({ key: key, action: action }, params || {}))
+          });
+          if (!res.ok) return { ok: false, errorCode: "http_" + res.status, message: "HTTP " + res.status };
+          let data = null;
+          try { data = await res.json(); } catch (e) { data = null; }
+          if (!data || typeof data !== "object") return { ok: false, errorCode: "bad_response", message: "응답을 읽지 못했어요." };
+          if (data.ok === true) return Object.assign({ ok: true }, data);
+          return { ok: false, errorCode: String(data.error || "failed"), message: data.message || "" };
+        } catch (err) {
+          return { ok: false, errorCode: "network", message: "Apps Script 연결 실패" };
+        }
+      }
+
+      function handleWriteFailure(res) {
+        const code = (res && res.errorCode) ? String(res.errorCode) : "";
+        const msg = gasWriteErrorMessage(res);
+        if (code === "insufficient_scope" || code === "permission_required") {
+          setWriteNotice("insufficient_scope", "🔐 Google 쓰기 권한 재승인이 필요해요 — Apps Script 편집기에서 새 범위를 한 번 승인한 뒤 다시 배포해 주세요.");
+        } else if (code === "unknown_action") {
+          setWriteNotice("unknown_action", "⚠️ 구버전 Apps Script예요 — 새 버전(v17)을 배포하면 메일·할일·일정 쓰기 버튼이 동작해요.");
+        }
+        showToast(msg);
+      }
+
+      function clearWriteNoticeIfOk() {
+        if (writeNotice && writeNotice.code) writeNotice = { code: "", text: "" };
+      }
+
+      // --- 확인 모달 (크림·우드) ---
+      function openOpConfirm(opts) {
+        return new Promise(function (resolve) {
+          const ov = document.getElementById("opConfirmOverlay");
+          if (!ov) { resolve(window.confirm((opts && opts.message) || "진행할까요?")); return; }
+          opConfirmPending = { resolve: resolve };
+          document.getElementById("opConfirmTitle").textContent = (opts && opts.title) || "확인";
+          document.getElementById("opConfirmMsg").textContent = (opts && opts.message) || "";
+          const okBtn = document.getElementById("btnOpConfirmOk");
+          okBtn.textContent = (opts && opts.okText) || "확인";
+          okBtn.classList.toggle("is-danger", !!(opts && opts.danger));
+          ov.hidden = false;
+        });
+      }
+      function closeOpConfirm(result) {
+        const ov = document.getElementById("opConfirmOverlay");
+        if (ov) ov.hidden = true;
+        const p = opConfirmPending;
+        opConfirmPending = null;
+        if (p && p.resolve) p.resolve(!!result);
+      }
+      (function bindOpConfirmOnce() {
+        const ov = document.getElementById("opConfirmOverlay");
+        const okBtn = document.getElementById("btnOpConfirmOk");
+        const cancelBtn = document.getElementById("btnOpConfirmCancel");
+        if (okBtn) okBtn.addEventListener("click", function () { closeOpConfirm(true); });
+        if (cancelBtn) cancelBtn.addEventListener("click", function () { closeOpConfirm(false); });
+        if (ov) ov.addEventListener("click", function (ev) { if (ev.target === ov) closeOpConfirm(false); });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && opConfirmPending) closeOpConfirm(false);
+        });
+      })();
+
+      // --- 목록 표시 도우미 ---
+      function formatHmLocal(iso) {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+      function calendarEventWhenLabel(ev) {
+        const s = ev && (ev.startIso || ev.start);
+        if (!s) return "";
+        const sd = new Date(s);
+        if (isNaN(sd.getTime())) return String(s);
+        let label = pad2(sd.getMonth() + 1) + "-" + pad2(sd.getDate()) + " " + pad2(sd.getHours()) + ":" + pad2(sd.getMinutes());
+        const e = ev && (ev.endIso || ev.end);
+        if (e) {
+          const ed = new Date(e);
+          if (!isNaN(ed.getTime())) {
+            const sameDay = ed.getFullYear() === sd.getFullYear() && ed.getMonth() === sd.getMonth() && ed.getDate() === sd.getDate();
+            label += " ~ " + (sameDay ? "" : pad2(ed.getMonth() + 1) + "-" + pad2(ed.getDate()) + " ") + pad2(ed.getHours()) + ":" + pad2(ed.getMinutes());
+          }
+        }
+        return label;
+      }
+      function formatTaskDueLabel(due) {
+        if (!due) return "";
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(due));
+        if (m) return m[2] + "-" + m[3];
+        return formatCalendarStart(due);
+      }
+      function calendarEventToLine(ev) {
+        const title = (ev && ev.title) || "(제목 없는 일정)";
+        if (ev && ev.allDay) {
+          const dayStr = String(ev.start || ev.startIso || "").slice(0, 10);
+          return title + (dayStr ? " (" + dayStr + " 종일)" : " (종일)");
+        }
+        const timeLabel = formatCalendarStart(ev && ev.start);
+        const locLabel = (ev && ev.location) ? " · " + ev.location : "";
+        return title + (timeLabel ? " (" + timeLabel + ")" : "") + locLabel;
+      }
+      function rebuildCalendarLegacyFromDetailed() {
+        const evs = Array.isArray(appData.calendarDetailed) ? appData.calendarDetailed : [];
+        appData.calendarItems = evs.length > 0 ? evs.map(calendarEventToLine) : ["예정된 일정이 없습니다."];
+        appData.calendarSummary = evs[0]
+          ? ((evs[0].title || "예정된 일정 있음") + (evs[0].allDay ? " (종일)" : (formatCalendarStart(evs[0].start) ? " (" + formatCalendarStart(evs[0].start) + ")" : "")))
+          : "오늘 예정 일정 없음";
+      }
+      function rebuildTasksLegacyFromDetailed(noteText) {
+        const all = Array.isArray(appData.tasksDetailed) ? appData.tasksDetailed : [];
+        const titles = all.filter(function (t) { return t && !t.completed && String(t.title || "").trim(); })
+          .map(function (t) { return String(t.title).trim(); });
+        if (titles.length > 0) {
+          appData.tasksItems = titles;
+          appData.tasksSummary = titles[0];
+        } else {
+          appData.tasksItems = ["완료되지 않은 할 일이 없습니다."];
+          appData.tasksSummary = "남은 할 일 없음";
+          if (noteText) appData.tasksItems = [String(noteText)];
+        }
+      }
+      function rebuildGmailSummaryFromItems() {
+        const list = Array.isArray(appData.gmailItems) ? appData.gmailItems : [];
+        const unreadCount = list.filter(function (item) { return item && typeof item === "object" && item.unread === true; }).length;
+        if (appData.gmailSynced) {
+          appData.gmailSummary = list.length > 0
+            ? "받은편지함 최신 " + list.length + "건" + (unreadCount > 0 ? " (안 읽음 " + unreadCount + "건)" : "")
+            : "새 수신 메일 없음";
+        }
+      }
+
+      // --- Gmail: 읽음/안읽음 · 휴지통 ---
+      async function gmailToggleRead(idx) {
+        const item = (appData.gmailItems || [])[idx];
+        if (!item || typeof item !== "object") return;
+        const id = String(item.threadId || item.id || "");
+        if (!id) { showToast("이 메일은 ID가 없어 처리할 수 없어요 · 동기화 후 다시 시도해 주세요."); return; }
+        if (gasWriteBusy) return;
+        const wantRead = !!item.unread;
+        gasWriteBusy = true;
+        const res = await gasWriteAction("gmail_mark_read", { id: id, read: wantRead });
+        gasWriteBusy = false;
+        if (!res.ok) { handleWriteFailure(res); return; }
+        clearWriteNoticeIfOk();
+        item.unread = (res.unread === true || res.isUnread === true);
+        rebuildGmailSummaryFromItems();
+        saveStateData();
+        renderRightPanel();
+        showToast(item.unread ? "📬 안 읽음으로 표시했어요" : "✉️ 읽음으로 표시했어요");
+      }
+      async function gmailTrash(idx) {
+        const item = (appData.gmailItems || [])[idx];
+        if (!item || typeof item !== "object") return;
+        const id = String(item.threadId || item.id || "");
+        if (!id) { showToast("이 메일은 ID가 없어 처리할 수 없어요 · 동기화 후 다시 시도해 주세요."); return; }
+        const ok = await openOpConfirm({
+          title: "🗑️ 메일 휴지통으로 이동",
+          message: "“" + String(item.subject || "(제목 없음)") + "”\n" + String(item.from || "") + "\n\n휴지통으로 이동할까요? Gmail 휴지통에서 30일간 복구할 수 있어요.",
+          okText: "휴지통으로", danger: true
+        });
+        if (!ok || gasWriteBusy) return;
+        gasWriteBusy = true;
+        const res = await gasWriteAction("gmail_trash", { id: id });
+        gasWriteBusy = false;
+        if (!res.ok) {
+          if (res.errorCode === "not_found") {
+            appData.gmailItems.splice(idx, 1);
+            rebuildGmailSummaryFromItems(); saveStateData(); renderRightPanel();
+          }
+          handleWriteFailure(res);
+          return;
+        }
+        clearWriteNoticeIfOk();
+        appData.gmailItems.splice(idx, 1);
+        rebuildGmailSummaryFromItems();
+        saveStateData();
+        renderRightPanel();
+        showToast("🗑️ 휴지통으로 이동했어요 · 30일간 복구할 수 있어요");
+      }
+
+      // --- Google Tasks: 추가 · 완료/미완료 · 삭제 ---
+      async function submitTaskAdd() {
+        const title = String(taskAddDraft || "").replace(/\s+/g, " ").trim();
+        if (!title) { showToast("추가할 할 일 제목을 입력해 주세요."); return; }
+        if (!hasGasConnection()) { showToast("⚙️ 먼저 Apps Script 웹앱 주소와 비밀 키를 등록해 주세요."); openSettingsModal(); return; }
+        if (gasWriteBusy) return;
+        const first = (Array.isArray(appData.tasksDetailed) ? appData.tasksDetailed : []).find(function (t) { return t && t.listId; });
+        const listId = first ? first.listId : "";
+        gasWriteBusy = true;
+        const payload = { title: title.slice(0, 200) };
+        if (listId) payload.listId = listId;
+        const res = await gasWriteAction("task_add", payload);
+        gasWriteBusy = false;
+        if (!res.ok || !res.task) { handleWriteFailure(res); return; }
+        clearWriteNoticeIfOk();
+        if (!Array.isArray(appData.tasksDetailed)) appData.tasksDetailed = [];
+        appData.tasksDetailed.unshift(res.task);   // Google Tasks 목록처럼 새 할 일을 맨 위에
+        taskAddDraft = "";
+        rebuildTasksLegacyFromDetailed("");
+        saveStateData();
+        renderRightPanel();
+        showToast("✅ Google Tasks에 추가했어요");
+      }
+      async function toggleGoogleTask(idx, checked) {
+        const t = (appData.tasksDetailed || [])[idx];
+        if (!t || !t.id) return;
+        if (gasWriteBusy) { renderRightPanel(); return; }
+        gasWriteBusy = true;
+        const res = await gasWriteAction("task_toggle", { listId: t.listId || "", id: t.id, completed: !!checked });
+        gasWriteBusy = false;
+        if (!res.ok || !res.task) { handleWriteFailure(res); renderRightPanel(); return; }
+        clearWriteNoticeIfOk();
+        t.completed = res.task.completed === true;
+        t.status = res.task.status || (t.completed ? "completed" : "needsAction");
+        t.completedAt = res.task.completedAt || "";
+        rebuildTasksLegacyFromDetailed("");
+        saveStateData();
+        renderRightPanel();
+        showToast(t.completed ? "☑️ 할 일을 완료로 표시했어요" : "↩️ 다시 남은 할 일로 돌렸어요");
+      }
+      async function deleteGoogleTask(idx) {
+        const t = (appData.tasksDetailed || [])[idx];
+        if (!t || !t.id) return;
+        const ok = await openOpConfirm({
+          title: "🗑️ 할 일 삭제",
+          message: "“" + String(t.title || "") + "”\n\nGoogle Tasks에서 삭제할까요? 삭제한 할 일은 되돌릴 수 없어요.",
+          okText: "삭제", danger: true
+        });
+        if (!ok || gasWriteBusy) return;
+        gasWriteBusy = true;
+        const res = await gasWriteAction("task_delete", { listId: t.listId || "", id: t.id });
+        gasWriteBusy = false;
+        if (!res.ok) {
+          if (res.errorCode === "not_found") {
+            appData.tasksDetailed.splice(idx, 1);
+            rebuildTasksLegacyFromDetailed(""); saveStateData(); renderRightPanel();
+          }
+          handleWriteFailure(res);
+          return;
+        }
+        clearWriteNoticeIfOk();
+        appData.tasksDetailed.splice(idx, 1);
+        rebuildTasksLegacyFromDetailed("");
+        saveStateData();
+        renderRightPanel();
+        showToast("🗑️ 할 일을 삭제했어요");
+      }
+
+      // --- Keep [할일] → Google Tasks(쓰기 지원 시) · 아니면 기존 로컬 폴백 ---
+      async function handleKeepToTask(line) {
+        const text = String(line || "").replace(/\s+/g, " ").trim();
+        if (!text) return;
+        if (hasGasConnection() && appData.gasWriteReady === true) {
+          if (gasWriteBusy) return;
+          gasWriteBusy = true;
+          const res = await gasWriteAction("task_add", { title: text.slice(0, 200), notes: "Keep 메모에서 추가" });
+          gasWriteBusy = false;
+          if (res.ok && res.task) {
+            clearWriteNoticeIfOk();
+            if (!Array.isArray(appData.tasksDetailed)) appData.tasksDetailed = [];
+            appData.tasksDetailed.unshift(res.task);   // Google Tasks 목록처럼 새 할 일을 맨 위에
+            rebuildTasksLegacyFromDetailed("");
+            saveStateData();
+            showToast("✅ Google Tasks에 할 일을 추가했어요");
+            if (appData.activeZone === "tasks") renderRightPanel();
+            return;
+          }
+          if (res.errorCode === "insufficient_scope" || res.errorCode === "permission_required" || res.errorCode === "unknown_action") {
+            const fb = addQuickTaskFromText(text, "keep");
+            if (fb && fb.duplicate) { showToast("✅ 이미 할일 목록에 있어요 · 할일 탭에서 확인해 보세요."); return; }
+            handleWriteFailure(res);
+            showToast("✅ 이 브라우저 할 일에 추가했어요 · Google Tasks에는 권한 재승인 후 추가돼요");
+            renderRightPanel();
+            return;
+          }
+          handleWriteFailure(res);
+          return;
+        }
+        const res2 = addQuickTaskFromText(text, "keep");
+        if (!res2) return;
+        if (res2.duplicate) {
+          showToast("✅ 이미 할일 목록에 있어요 · 할일 탭에서 확인해 보세요.");
+          return;
+        }
+        showToast("✅ 할 일에 추가했어요 · 이 브라우저에 저장(할일 탭에서 보기)");
+        renderRightPanel();
+      }
+
+      // --- Calendar: 추가 · 수정 · 삭제 (한국 시간 기준) ---
+      function resetCalForm() {
+        calFormState = { open: false, mode: "add", id: "", calendarId: "", title: "", date: getTodayLocalISO(), allDay: false, startTime: "09:00", endTime: "10:00", location: "", description: "" };
+      }
+      function openCalAddForm() {
+        calFormState = {
+          open: true, mode: "add", id: "", calendarId: "", title: "",
+          date: getTodayLocalISO(), allDay: false,
+          startTime: calFormState.startTime || "09:00", endTime: calFormState.endTime || "10:00",
+          location: "", description: ""
+        };
+        renderRightPanel();
+        const el = document.getElementById("calTitleInput");
+        if (el) { try { el.focus(); } catch (e) {} }
+      }
+      function addMinutesHmLocal(hm, mins) {
+        const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || ""));
+        if (!m) return "";
+        const total = ((Number(m[1]) * 60 + Number(m[2]) + Number(mins || 0)) % 1440 + 1440) % 1440;
+        return pad2(Math.floor(total / 60)) + ":" + pad2(total % 60);
+      }
+      function openCalEditForm(idx) {
+        const ev = (appData.calendarDetailed || [])[idx];
+        if (!ev || !ev.id) return;
+        const allDay = ev.allDay === true;
+        const startStr = String(ev.startIso || ev.start || "");
+        let date = "";
+        if (allDay) {
+          date = startStr.slice(0, 10);
+        } else {
+          const sd = new Date(startStr);
+          date = isNaN(sd.getTime()) ? getTodayLocalISO() : (sd.getFullYear() + "-" + pad2(sd.getMonth() + 1) + "-" + pad2(sd.getDate()));
+        }
+        let st = "09:00", et = "10:00";
+        if (!allDay) {
+          st = formatHmLocal(startStr) || "09:00";
+          et = formatHmLocal(ev.endIso || ev.end) || addMinutesHmLocal(st, 60);
+        }
+        calFormState = {
+          open: true, mode: "edit", id: String(ev.id), calendarId: String(ev.calendarId || ""),
+          title: String(ev.title || ""), date: date, allDay: allDay,
+          startTime: st, endTime: et, location: String(ev.location || ""), description: String(ev.description || "")
+        };
+        renderRightPanel();
+        const el = document.getElementById("calTitleInput");
+        if (el) { try { el.focus(); } catch (e) {} }
+      }
+      function readCalFormFromDom() {
+        const val = function (id) { const el = document.getElementById(id); return el ? String(el.value || "") : ""; };
+        const chk = function (id) { const el = document.getElementById(id); return !!(el && el.checked); };
+        if (!document.getElementById("calForm")) return;
+        calFormState.title = val("calTitleInput");
+        calFormState.date = val("calDateInput");
+        calFormState.allDay = chk("calAllDayInput");
+        calFormState.startTime = val("calStartInput") || calFormState.startTime;
+        calFormState.endTime = val("calEndInput") || calFormState.endTime;
+        calFormState.location = val("calLocationInput");
+        calFormState.description = val("calDescInput");
+      }
+      async function submitCalForm() {
+        readCalFormFromDom();
+        const f = calFormState;
+        const title = String(f.title || "").trim();
+        if (!title) { showToast("일정 제목을 입력해 주세요."); return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(f.date || ""))) { showToast("날짜를 선택해 주세요."); return; }
+        if (!f.allDay) {
+          if (!/^\d{1,2}:\d{2}$/.test(String(f.startTime || ""))) { showToast("시작 시각을 입력해 주세요."); return; }
+          if (f.endTime && f.endTime <= f.startTime) { showToast("종료 시각은 시작 시각보다 뒤여야 해요."); return; }
+        }
+        if (!hasGasConnection()) { showToast("⚙️ 먼저 Apps Script 웹앱 주소와 비밀 키를 등록해 주세요."); openSettingsModal(); return; }
+        if (gasWriteBusy) return;
+        const payload = {
+          title: title.slice(0, 300), date: f.date, allDay: !!f.allDay,
+          location: String(f.location || "").trim(), description: String(f.description || "").trim()
+        };
+        if (!f.allDay) { payload.startTime = f.startTime; payload.endTime = f.endTime || ""; }
+        let res = null;
+        if (f.mode === "edit" && f.id) {
+          payload.id = f.id;
+          if (f.calendarId) payload.calendarId = f.calendarId;
+          gasWriteBusy = true;
+          res = await gasWriteAction("cal_update", payload);
+          gasWriteBusy = false;
+          if (!res.ok || !res.event) { handleWriteFailure(res); return; }
+          clearWriteNoticeIfOk();
+          const list = Array.isArray(appData.calendarDetailed) ? appData.calendarDetailed : [];
+          const pos = list.findIndex(function (ev) { return ev && ev.id === f.id; });
+          if (pos >= 0) list[pos] = res.event; else list.push(res.event);
+          rebuildCalendarLegacyFromDetailed();
+          saveStateData();
+          resetCalForm();
+          renderRightPanel();
+          showToast("✏️ 일정을 수정했어요");
+        } else {
+          gasWriteBusy = true;
+          res = await gasWriteAction("cal_add", payload);
+          gasWriteBusy = false;
+          if (!res.ok || !res.event) { handleWriteFailure(res); return; }
+          clearWriteNoticeIfOk();
+          if (!Array.isArray(appData.calendarDetailed)) appData.calendarDetailed = [];
+          appData.calendarDetailed.push(res.event);
+          appData.calendarDetailed.sort(function (a, b) {
+            const as = String((a && (a.startIso || a.start)) || "");
+            const bs = String((b && (b.startIso || b.start)) || "");
+            return as < bs ? -1 : (as > bs ? 1 : 0);
+          });
+          rebuildCalendarLegacyFromDetailed();
+          saveStateData();
+          resetCalForm();
+          renderRightPanel();
+          showToast("📅 일정을 추가했어요");
+        }
+      }
+      async function deleteCalendarEvent(idx) {
+        const ev = (appData.calendarDetailed || [])[idx];
+        if (!ev || !ev.id) return;
+        const when = ev.allDay ? (String(ev.startIso || ev.start || "").slice(0, 10) + " · 종일") : calendarEventWhenLabel(ev);
+        const recLine = ev.recurring ? "\n🔁 반복 일정이에요 — 이 일정을 포함한 반복 전체가 삭제돼요." : "";
+        const ok = await openOpConfirm({
+          title: "🗑️ 일정 삭제",
+          message: "“" + String(ev.title || "(제목 없는 일정)") + "”\n" + when + recLine + "\n\nGoogle Calendar에서 삭제할까요?",
+          okText: "삭제", danger: true
+        });
+        if (!ok || gasWriteBusy) return;
+        gasWriteBusy = true;
+        const res = await gasWriteAction("cal_delete", { id: ev.id, calendarId: ev.calendarId || "" });
+        gasWriteBusy = false;
+        if (!res.ok) {
+          if (res.errorCode === "not_found") {
+            appData.calendarDetailed.splice(idx, 1);
+            rebuildCalendarLegacyFromDetailed(); saveStateData(); renderRightPanel();
+          }
+          handleWriteFailure(res);
+          return;
+        }
+        clearWriteNoticeIfOk();
+        appData.calendarDetailed.splice(idx, 1);
+        if (calFormState.open && calFormState.mode === "edit" && calFormState.id === ev.id) resetCalForm();
+        rebuildCalendarLegacyFromDetailed();
+        saveStateData();
+        renderRightPanel();
+        showToast("🗑️ 일정을 삭제했어요");
+      }
+
       function renderRightPanel() {
         const zk = appData.activeZone || "hq";
         const z = ZONES[zk] || ZONES.hq;
@@ -12296,29 +12928,44 @@
                     ? "https://mail.google.com/mail/u/0/#inbox/" + encodeURIComponent(threadId)
                     : "https://mail.google.com/mail/u/0/#inbox";
                   return (
-                    '<a class="briefing-row gmail-row" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer" title="Gmail에서 이 메일 열기">' +
-                      '<span class="gmail-row-main">' +
-                        '<span class="gmail-subject">' + (idx + 1) + '. ' + escapeHtml(item.subject || "(제목 없음)") + '</span>' +
-                        '<span class="gmail-from">' + escapeHtml(item.from || "발신자 미상") + '</span>' +
-                      '</span>' +
-                      (item.unread ? '<span class="gmail-unread-pill">안 읽음</span>' : '') +
-                    '</a>'
+                    '<div class="gmail-item' + (item.unread ? " is-unread" : "") + '">' +
+                      '<a class="briefing-row gmail-row" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer" title="Gmail에서 이 메일 열기">' +
+                        '<span class="gmail-row-main">' +
+                          '<span class="gmail-subject">' + (idx + 1) + '. ' + escapeHtml(item.subject || "(제목 없음)") + '</span>' +
+                          '<span class="gmail-from">' + escapeHtml(item.from || "발신자 미상") + '</span>' +
+                        '</span>' +
+                        (item.unread ? '<span class="gmail-unread-pill">안 읽음</span>' : '') +
+                      '</a>' +
+                      '<div class="mail-actions">' +
+                        '<button type="button" class="row-act-btn" data-gmail-read="' + idx + '"' + (threadId ? '' : ' disabled') + ' title="' + (item.unread ? "읽음으로 표시" : "안 읽음으로 표시") + '">' + (item.unread ? "읽음" : "안읽음") + '</button>' +
+                        '<button type="button" class="row-act-btn is-trash" data-gmail-trash="' + idx + '"' + (threadId ? '' : ' disabled') + ' title="휴지통으로 이동 (30일간 복구 가능)">휴지통</button>' +
+                      '</div>' +
+                    '</div>'
                   );
                 }
                 return '<div class="briefing-row"><span>' + (idx + 1) + '. ' + escapeHtml(String(item)) + '</span></div>';
               }).join("");
           summaryHtml =
+            buildWriteNoticeHtml() +
             '<div class="briefing-box">' +
               '<div style="font-weight:800; color:var(--wood); font-size:14px;">📥 받은편지함 최신 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
               gmailRowsHtml +
+              (gList.some(function (it) { return it && typeof it === "object"; })
+                ? '<div class="panel-hint">행 아래 [읽음/안읽음]·[휴지통] 버튼은 Google 계정에 바로 반영돼요 · 휴지통은 30일간 복구할 수 있어요.</div>'
+                : '') +
             '</div>';
         } else if (zk === "tasks") {
           const tList = Array.isArray(appData.tasksItems) ? appData.tasksItems : [appData.tasksSummary];
-          // v172 ④: Keep 메모에서 넘긴 로컬 할일 목록(이 브라우저에만 저장 · Google Tasks 는 읽기 전용)
+          const detailed = Array.isArray(appData.tasksDetailed) ? appData.tasksDetailed : [];
+          const hasStructured = detailed.some(function (t) { return t && t.id; });
+          // v172 ④: Keep 메모에서 넘긴 로컬 할일 목록(이 브라우저에만 저장)
           const qList = getQuickTasks();
           const qPending = qList.filter(function (t) { return !t.done; }).length;
           let quickHtml = "";
           if (qList.length > 0) {
+            const quickFoot = appData.gasWriteReady === true
+              ? "이 브라우저에만 저장돼요 · 💡 Keep의 [할일]은 Google Tasks에 바로 추가돼요."
+              : "이 브라우저에만 저장돼요 · Google Tasks는 읽기 전용이라 서버로는 올라가지 않아요.";
             quickHtml =
               '<div class="briefing-box quick-task-box">' +
                 '<div style="font-weight:800; color:var(--wood); font-size:14px;">📝 내가 적은 할 일 (' + qPending + '건 남음 · ' + qList.length + '건)</div>' +
@@ -12331,24 +12978,125 @@
                     '</div>'
                   );
                 }).join("") +
-                '<div class="quick-foot">이 브라우저에만 저장돼요 · Google Tasks는 읽기 전용이라 서버로는 올라가지 않아요.</div>' +
+                '<div class="quick-foot">' + quickFoot + '</div>' +
               '</div>';
           }
-          summaryHtml = quickHtml +
+          // v174: Google Tasks — 추가 폼 + 완료 체크박스·삭제 버튼이 있는 구조화 목록
+          const taskAddFormHtml =
+            '<form id="taskAddForm" class="write-form">' +
+              '<input type="text" class="text-input" id="taskAddInput" placeholder="새 할 일 제목 (Google Tasks에 추가)" autocomplete="off" maxlength="200" value="' + escapeHtml(taskAddDraft) + '" />' +
+              '<button type="submit" class="small-btn">＋ 할 일 추가</button>' +
+            '</form>';
+          let googleTasksHtml = "";
+          if (hasStructured) {
+            googleTasksHtml = detailed.length > 0
+              ? detailed.map(function (t, idx) {
+                  const dueLabel = t.due ? formatTaskDueLabel(t.due) : "";
+                  return (
+                    '<div class="briefing-row task-row' + (t.completed ? " is-done" : "") + '">' +
+                      '<label class="quick-check task-check">' +
+                        '<input type="checkbox" data-task-toggle="' + idx + '"' + (t.completed ? " checked" : "") + ' aria-label="할 일 완료 전환" />' +
+                        '<span class="task-text">' +
+                          '<span class="task-title">' + escapeHtml(t.title || "") + '</span>' +
+                          (dueLabel ? '<span class="task-due">📅 ' + escapeHtml(dueLabel) + '</span>' : "") +
+                        '</span>' +
+                      '</label>' +
+                      '<button type="button" class="del-btn" data-task-del="' + idx + '" aria-label="할 일 삭제">삭제</button>' +
+                    '</div>'
+                  );
+                }).join("")
+              : '<div class="briefing-row"><span>남은 할 일이 없어요. 위에서 새 할 일을 추가해 보세요.</span></div>';
+          } else {
+            // 구버전 Apps Script(구조화 id 없음)나 연동 전: 기존 읽기 전용 목록
+            googleTasksHtml = tList.map(function (line) {
+              return '<div class="briefing-row"><span>☐ ' + escapeHtml(line) + '</span></div>';
+            }).join("");
+          }
+          summaryHtml = buildWriteNoticeHtml() +
             '<div class="briefing-box">' +
-              '<div style="font-weight:800; color:var(--wood); font-size:14px;">📌 Google Tasks 항목 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
-              tList.map(function (line) {
-                return '<div class="briefing-row"><span>☐ ' + escapeHtml(line) + '</span></div>';
-              }).join("") +
-            '</div>';
+              '<div style="font-weight:800; color:var(--wood); font-size:14px;">📌 Google Tasks (' + escapeHtml(appData.lastSyncText) + ')</div>' +
+              taskAddFormHtml +
+              googleTasksHtml +
+              (hasStructured ? '<div class="panel-hint">완료한 할 일은 최근 것만 아래에 남아 체크를 풀어 되돌릴 수 있어요 · 삭제는 확인 후 실행돼요.</div>' : '') +
+            '</div>' +
+            quickHtml;
         } else if (zk === "schedule") {
           const cList = Array.isArray(appData.calendarItems) ? appData.calendarItems : [appData.calendarSummary];
-          summaryHtml =
+          const calDetailed = Array.isArray(appData.calendarDetailed) ? appData.calendarDetailed : [];
+          const hasStructuredCal = calDetailed.some(function (ev) { return ev && ev.id; });
+          const f = calFormState;
+          const calFormHtml = f.open
+            ? ('<form id="calForm" class="write-form cal-form">' +
+                '<div class="cal-form-row">' +
+                  '<label for="calTitleInput">제목</label>' +
+                  '<input type="text" class="text-input" id="calTitleInput" maxlength="300" placeholder="일정 제목" autocomplete="off" value="' + escapeHtml(f.title || "") + '" />' +
+                '</div>' +
+                '<div class="cal-form-row">' +
+                  '<label for="calDateInput">날짜</label>' +
+                  '<input type="date" class="text-input" id="calDateInput" value="' + escapeHtml(f.date || "") + '" />' +
+                  '<label class="cal-check"><input type="checkbox" id="calAllDayInput"' + (f.allDay ? " checked" : "") + ' /> 종일</label>' +
+                '</div>' +
+                '<div class="cal-form-row" id="calTimeRow"' + (f.allDay ? ' hidden' : '') + '>' +
+                  '<label for="calStartInput">시작</label>' +
+                  '<input type="time" class="text-input" id="calStartInput" value="' + escapeHtml(f.startTime || "") + '"' + (f.allDay ? ' disabled' : '') + ' />' +
+                  '<label for="calEndInput">종료</label>' +
+                  '<input type="time" class="text-input" id="calEndInput" value="' + escapeHtml(f.endTime || "") + '"' + (f.allDay ? ' disabled' : '') + ' />' +
+                '</div>' +
+                '<div class="cal-form-row">' +
+                  '<label for="calLocationInput">장소</label>' +
+                  '<input type="text" class="text-input" id="calLocationInput" maxlength="300" placeholder="장소 (선택)" autocomplete="off" value="' + escapeHtml(f.location || "") + '" />' +
+                '</div>' +
+                '<div class="cal-form-row">' +
+                  '<label for="calDescInput">메모</label>' +
+                  '<input type="text" class="text-input" id="calDescInput" maxlength="500" placeholder="메모 (선택)" autocomplete="off" value="' + escapeHtml(f.description || "") + '" />' +
+                '</div>' +
+                '<div class="cal-form-actions">' +
+                  '<button type="button" class="op-confirm-cancel" id="btnCalFormCancel">취소</button>' +
+                  '<button type="submit" class="small-btn" id="btnCalFormSubmit">' + (f.mode === "edit" ? "수정 저장" : "추가") + '</button>' +
+                '</div>' +
+              '</form>')
+            : "";
+          let calListHtml = "";
+          if (hasStructuredCal) {
+            calListHtml = calDetailed.length > 0
+              ? calDetailed.map(function (ev, idx) {
+                  const when = ev.allDay
+                    ? (String(ev.startIso || ev.start || "").slice(0, 10) + " · 종일")
+                    : calendarEventWhenLabel(ev);
+                  const locHtml = ev.location ? '<span class="cal-loc">📍 ' + escapeHtml(ev.location) + '</span>' : "";
+                  const recHtml = ev.recurring ? '<span class="cal-rec" title="반복 일정 — 수정·삭제하면 반복 전체에 적용돼요">🔁 반복</span>' : "";
+                  return (
+                    '<div class="briefing-row cal-row">' +
+                      '<div class="cal-row-main">' +
+                        '<span class="cal-title">' + escapeHtml(ev.title || "(제목 없는 일정)") + '</span>' +
+                        '<span class="cal-when">🗓️ ' + escapeHtml(when) + '</span>' +
+                        ((locHtml || recHtml) ? '<span class="cal-sub">' + locHtml + recHtml + '</span>' : '') +
+                      '</div>' +
+                      '<div class="mail-actions">' +
+                        '<button type="button" class="row-act-btn" data-cal-edit="' + idx + '">수정</button>' +
+                        '<button type="button" class="row-act-btn is-trash" data-cal-del="' + idx + '">삭제</button>' +
+                      '</div>' +
+                    '</div>'
+                  );
+                }).join("")
+              : '<div class="briefing-row"><span>예정된 일정이 없습니다.</span></div>';
+          } else {
+            calListHtml = cList.map(function (line) {
+              return '<div class="briefing-row"><span>• ' + escapeHtml(line) + '</span></div>';
+            }).join("");
+          }
+          summaryHtml = buildWriteNoticeHtml() +
             '<div class="briefing-box">' +
               '<div style="font-weight:800; color:var(--wood); font-size:14px;">🗓️ Google Calendar 일정 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
-              cList.map(function (line) {
-                return '<div class="briefing-row"><span>• ' + escapeHtml(line) + '</span></div>';
-              }).join("") +
+              '<div class="cal-form-wrap">' +
+                '<div class="cal-form-head">' +
+                  '<button type="button" class="pill-btn cal-add-toggle" id="btnCalAddToggle">' + (f.open && f.mode === "add" ? "✕ 닫기" : "＋ 일정 추가") + '</button>' +
+                  (f.open ? '<span class="cal-form-mode">' + (f.mode === "edit" ? "✏️ 일정 수정" : "➕ 새 일정") + '</span>' : '') +
+                '</div>' +
+                calFormHtml +
+              '</div>' +
+              calListHtml +
+              (hasStructuredCal ? '<div class="panel-hint">추가·수정·삭제는 한국 시간(Asia/Seoul) 기준 · 삭제는 확인 후 실행돼요.</div>' : '') +
             '</div>';
         } else if (zk === "keep") {
           const kList = Array.isArray(appData.keepItems) ? appData.keepItems : [];
@@ -12459,6 +13207,20 @@
           });
         }
 
+        // v174: Gmail 탭 — 읽음/안읽음 · 휴지통 (휴지통은 확인 모달 후 실행)
+        if (zk === "gmail") {
+          infoCard.querySelectorAll("[data-gmail-read]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              gmailToggleRead(Number(btn.getAttribute("data-gmail-read")));
+            });
+          });
+          infoCard.querySelectorAll("[data-gmail-trash]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              gmailTrash(Number(btn.getAttribute("data-gmail-trash")));
+            });
+          });
+        }
+
         if (zk === "keep") {
           const keepForm = document.getElementById("keepNoteForm");
           if (keepForm) {
@@ -12484,21 +13246,14 @@
               }
             });
           });
-          // v172 ④: Keep 메모 → 할일(로컬) / 질문창 채우기
+          // v174: Keep 메모 → 할일 (Google Tasks 우선 · 미연결/미승인/구버전이면 기존 로컬 폴백) / 질문창 채우기
           infoCard.querySelectorAll("[data-keep-task]").forEach(function (taskBtn) {
             taskBtn.addEventListener("click", function (ev) {
               ev.stopPropagation();
               const tIdx = Number(taskBtn.getAttribute("data-keep-task"));
               const line = Array.isArray(appData.keepItems) ? appData.keepItems[tIdx] : null;
               if (!line) return;
-              const res = addQuickTaskFromText(line, "keep");
-              if (!res) return;
-              if (res.duplicate) {
-                showToast("✅ 이미 할일 목록에 있어요 · 할일 탭에서 확인해 보세요.");
-                return;
-              }
-              showToast("✅ 할 일에 추가했어요 · 이 브라우저에 저장(할일 탭에서 보기)");
-              renderRightPanel();    // Keep 탭 다시 그리기 — hudRenderChips()가 확인 배지·미니 상태판도 갱신
+              handleKeepToTask(line);
             });
           });
           infoCard.querySelectorAll("[data-keep-ask]").forEach(function (askBtn) {
@@ -12512,7 +13267,7 @@
           });
         }
 
-        // v172 ④: 할일 탭 — 로컬 할일 체크/삭제
+        // v172 ④: 할일 탭 — 로컬 할일 체크/삭제 · v174: Google Tasks 체크/삭제/추가
         if (zk === "tasks") {
           infoCard.querySelectorAll("[data-quick-done]").forEach(function (cb) {
             cb.addEventListener("change", function () {
@@ -12540,6 +13295,59 @@
                 showToast("🗑️ 로컬 할일에서 삭제했어요");
               }
             });
+          });
+          // v174: Google Tasks — 추가 폼 · 완료 체크박스 · 삭제(확인 모달)
+          const taskAddForm = document.getElementById("taskAddForm");
+          if (taskAddForm) {
+            const taskInp = document.getElementById("taskAddInput");
+            if (taskInp) taskInp.addEventListener("input", function () { taskAddDraft = taskInp.value || ""; });
+            taskAddForm.addEventListener("submit", function (ev) {
+              ev.preventDefault();
+              if (taskInp) taskAddDraft = taskInp.value || "";
+              submitTaskAdd();
+            });
+          }
+          infoCard.querySelectorAll("[data-task-toggle]").forEach(function (cb) {
+            cb.addEventListener("change", function () {
+              toggleGoogleTask(Number(cb.getAttribute("data-task-toggle")), !!cb.checked);
+            });
+          });
+          infoCard.querySelectorAll("[data-task-del]").forEach(function (delBtn) {
+            delBtn.addEventListener("click", function () {
+              deleteGoogleTask(Number(delBtn.getAttribute("data-task-del")));
+            });
+          });
+        }
+
+        // v174: 일정 탭 — 추가/수정 폼 · 삭제(확인 모달)
+        if (zk === "schedule") {
+          const calAddToggle = document.getElementById("btnCalAddToggle");
+          if (calAddToggle) {
+            calAddToggle.addEventListener("click", function () {
+              if (calFormState.open && calFormState.mode === "add") { resetCalForm(); renderRightPanel(); }
+              else { openCalAddForm(); }
+            });
+          }
+          const calFormEl = document.getElementById("calForm");
+          if (calFormEl) {
+            calFormEl.addEventListener("submit", function (ev) { ev.preventDefault(); submitCalForm(); });
+            calFormEl.addEventListener("input", function () { readCalFormFromDom(); });
+            const allDayChk = document.getElementById("calAllDayInput");
+            if (allDayChk) {
+              allDayChk.addEventListener("change", function () {
+                readCalFormFromDom();
+                calFormState.allDay = !!allDayChk.checked;
+                renderRightPanel();
+              });
+            }
+            const calCancelBtn = document.getElementById("btnCalFormCancel");
+            if (calCancelBtn) calCancelBtn.addEventListener("click", function () { resetCalForm(); renderRightPanel(); });
+          }
+          infoCard.querySelectorAll("[data-cal-edit]").forEach(function (btn) {
+            btn.addEventListener("click", function () { openCalEditForm(Number(btn.getAttribute("data-cal-edit"))); });
+          });
+          infoCard.querySelectorAll("[data-cal-del]").forEach(function (btn) {
+            btn.addEventListener("click", function () { deleteCalendarEvent(Number(btn.getAttribute("data-cal-del"))); });
           });
         }
 
@@ -12763,6 +13571,10 @@
             return false;
           }
 
+          // v174: Apps Script v17 이상이면 쓰기/삭제 액션을 지원한다(all 응답의 write:true).
+          appData.gasWriteReady = data.write === true;
+          appData.gasVersion = Number(data.version || 0) || 0;
+
           let unreadCount = 0;
           if (Array.isArray(data.gmail)) {
             appData.gmailSynced = true;
@@ -12775,7 +13587,8 @@
                 from: cleanFrom(item && item.from) || "발신자 미상",
                 // v155: 하루 마무리 카드의 '오늘 새 메일' 집계용 — Apps Script 가 주는 date (ISO) 보존
                 date: (item && item.date) ? String(item.date) : "",
-                unread: !!(item && item.unread)
+                // v174: Apps Script v17 은 isUnread 도 함께 준다(예전 응답은 unread).
+                unread: !!(item && (item.unread === true || item.isUnread === true))
               };
             });
             unreadCount = appData.gmailItems.filter(function (item) { return item.unread; }).length;
@@ -12786,37 +13599,47 @@
 
           if (Array.isArray(data.calendar)) {
             const evs = data.calendar;
-            appData.calendarItems = evs.length > 0
-              ? evs.map(function (ev) {
-                  const title = (ev && ev.title) || "(제목 없는 일정)";
-                  if (ev && ev.allDay) {
-                    const dayStr = String(ev.start || "").slice(0, 10);
-                    return title + (dayStr ? " (" + dayStr + " 종일)" : " (종일)");
-                  }
-                  const timeLabel = formatCalendarStart(ev && ev.start);
-                  const locLabel = (ev && ev.location) ? " · " + ev.location : "";
-                  return title + (timeLabel ? " (" + timeLabel + ")" : "") + locLabel;
-                })
-              : ["예정된 일정이 없습니다."];
-            appData.calendarSummary = evs[0]
-              ? ((evs[0].title || "예정된 일정 있음") + (evs[0].allDay ? " (종일)" : (formatCalendarStart(evs[0].start) ? " (" + formatCalendarStart(evs[0].start) + ")" : "")))
-              : "오늘 예정 일정 없음";
+            // v174: 일정 행의 수정/삭제에 쓰도록 구조화 목록(calendarDetailed)을 함께 보관한다.
+            appData.calendarDetailed = evs.filter(function (ev) { return ev && typeof ev === "object"; }).map(function (ev) {
+              const allDay = ev.allDay === true;
+              const startIso = String(ev.startIso || ev.start || "");
+              return {
+                id: String(ev.id || ""),
+                calendarId: String(ev.calendarId || ""),
+                title: String(ev.title || "(제목 없는 일정)"),
+                start: String(ev.start || startIso),
+                end: String(ev.end || ""),
+                startIso: startIso,
+                endIso: String(ev.endIso || ev.end || ""),
+                location: String(ev.location || ""),
+                description: String(ev.description || ""),
+                allDay: allDay,
+                recurring: ev.recurring === true
+              };
+            });
+            rebuildCalendarLegacyFromDetailed();
           }
 
           if (Array.isArray(data.tasks)) {
-            const taskTitles = data.tasks.map(function (t) {
-              return String((t && t.title) || "").trim();
-            }).filter(function (t) { return !!t; });
-            if (taskTitles.length > 0) {
-              appData.tasksItems = taskTitles;
-              appData.tasksSummary = taskTitles[0];
-            } else {
-              appData.tasksItems = ["완료되지 않은 할 일이 없습니다."];
-              appData.tasksSummary = "남은 할 일 없음";
-              if (data.notes && data.notes.tasks) {
-                appData.tasksItems = [String(data.notes.tasks)];
-              }
-            }
+            // v174: 항목마다 id·listId·completed 가 있으면 구조화 목록(tasksDetailed)으로 보관한다.
+            appData.tasksDetailed = data.tasks.map(function (t) {
+              return (typeof t === "string") ? { title: t } : t;
+            }).filter(function (t) {
+              return t && typeof t === "object" && String(t.title || "").trim();
+            }).map(function (t) {
+              const completed = (t.completed === true) || String(t.status || "") === "completed";
+              return {
+                id: String(t.id || ""),
+                listId: String(t.listId || ""),
+                title: String(t.title || "").trim(),
+                notes: String(t.notes || ""),
+                due: String(t.due || ""),
+                status: String(t.status || (completed ? "completed" : "needsAction")),
+                completed: completed,
+                completedAt: String(t.completedAt || "")
+              };
+            });
+            rebuildTasksLegacyFromDetailed(data.notes && data.notes.tasks ? String(data.notes.tasks) : "");
           }
 
           // 💚 iPhone 건강(걸음수·자전거·수면) — health 객체가 오면 캐시(localStorage)에 보관한다.
@@ -16828,6 +17651,27 @@
             lastRowBorder: lastRow ? getComputedStyle(lastRow).borderBottomStyle : null
           };
         }
+      };
+
+      // v174 검증용 핸들 — 쓰기/삭제 연결 상태와 구조화 목록을 읽습니다.
+      window.__officeNav.v174 = {
+        getWriteState: function () {
+          const ov = document.getElementById("opConfirmOverlay");
+          return {
+            gasWriteReady: appData.gasWriteReady === true,
+            gasVersion: Number(appData.gasVersion || 0) || 0,
+            notice: writeNotice ? { code: writeNotice.code, text: writeNotice.text } : { code: "", text: "" },
+            busy: !!gasWriteBusy,
+            confirmOpen: !!(ov && !ov.hidden),
+            confirmTitle: ov ? (document.getElementById("opConfirmTitle").textContent || "") : "",
+            confirmText: ov ? (document.getElementById("opConfirmMsg").textContent || "") : "",
+            confirmOkText: ov ? (document.getElementById("btnOpConfirmOk").textContent || "") : "",
+            calForm: { open: !!calFormState.open, mode: calFormState.mode, id: calFormState.id, title: calFormState.title, date: calFormState.date, allDay: !!calFormState.allDay, startTime: calFormState.startTime, endTime: calFormState.endTime, location: calFormState.location, description: calFormState.description },
+            taskAddDraft: String(taskAddDraft || "")
+          };
+        },
+        getTasksDetailed: function () { return (appData.tasksDetailed || []).map(function (t) { return Object.assign({}, t); }); },
+        getCalendarDetailed: function () { return (appData.calendarDetailed || []).map(function (e) { return Object.assign({}, e); }); }
       };
 
       let lastTime = performance.now();
