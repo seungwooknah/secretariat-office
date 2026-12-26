@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- v173 (2026-12-26) — 🧹 미니 상태판(5번) 삭제 + Gmail 문서수발실 중복 링크 삭제(승욱님 `[#35024]` "5번 항목은 필요없는 것 같아. 삭제해줘. 그리고 첨부한 이미지처럼 저 항목은 중복이라 이것도 삭제해줘" · IMG_9176 하늘색 원):
+  ① v172 ⑤ 미니 상태판(#miniStatus) 전체 삭제 — HTML 섹션(우측 패널 맨 위 접이식 한 줄 + #miniStatusBody)·전용 CSS(.mini-status·.mini-status-summary·.mini-status-body·.ms-dot/.ms-seg/.ms-sep/.ms-caret/.ms-row/.ms-k/.ms-v)·JS(renderMiniStatus·stepsStatusInfo·geminiStatusInfo·formatHmFromIso·jsonSafeSyncShort·접이기 클릭 핸들러·hudRenderChips 호출) 제거. 미니 상태판 전용이던 Gemini 마지막 결과 기록(setAiStatus/appData.aiStatus)과 검증 핸들 v172.getMiniStatus·getAiStatus 도 함께 제거.
+  ② Gmail 문서수발실 카드 안쪽 아래의 중복 링크 `Gmail 받은편지함 전체 열기 ↗` 한 줄 삭제 — 오른쪽 위 `Gmail 열기 ↗`(#btnOpenZoneExternal) 버튼은 유지. 링크가 빠지며 그 위 받은편지함 행의 점선 구분선도 :last-child 로 함께 사라짐.
+  ③ v172 나머지 5개 기능(① 캐릭터 요약 팝오버 ② 🔔 확인 배지 ③ 책상 포스트잇·걸음 스파클 ④ Keep→할일/질문 ⑥ 음성 질문 🎤)·배경 diorama-bg.png(?v=20261226f)·캐릭터 시트 7종(?v=20261225b)·비밀 영상 3종·OBSTACLE_BOXES·보안/PWA 메타·기존 좌표 변경 없음(수정 1파일 index.html). 검증용: window.__officeNav.v173. -->
 <!-- v172 (2026-12-26) — ✨ 비서실 추천 기능 6종 반영(승욱님이 추천 아이디어 1~6번 `[#34664]` "반영해줘" 승인):
   ① 캐릭터 클릭 → 상태 요약 팝오버(#charPopover · polaris: 다음 일정·최우선 마감·오늘 걸음수 / 4everbae: 안 읽은 메일 수·제목 2건 미리보기·남은 할일·마지막 동기화 시각). 기존 캔버스 말풍선·클릭 히트박스(시계·브롬톤·쿠션·노트북·커피잔·LP·카펫) 불변, 바깥 클릭·×·Esc·10초 자동 닫힘·같은 캐릭터 재클릭 토글, 무대 안으로 위치 클램프.
   ② 🔔 확인 배지(#hudNeeds — 무대 상단 가운데, .hud-chip 아님): D-1 이하 마감 · 안 읽은 메일 · 직접 추가한 할일 · 동기화 오류를 모아 `확인 N` 표시(0건이면 숨김), 누르면 목록(#needsPop) → 항목별로 회의실/Gmail/할일/연동 설정으로 이동.
@@ -2063,7 +2067,7 @@
     /* ============================================================
        v172: 추천 기능 6종 스타일
        ① 캐릭터 요약 팝오버(#charPopover) ② 🔔 확인 배지(#hudNeeds)+목록(#needsPop)
-       ④ Keep 메모 할일·질문 버튼 + 로컬 할일 목록 ⑤ 미니 상태판(#miniStatus) ⑥ 음성 질문(#btnAskMic)
+       ④ Keep 메모 할일·질문 버튼 + 로컬 할일 목록 ⑥ 음성 질문(#btnAskMic)   (⑤ 미니 상태판은 v173에서 삭제)
        (③ 포스트잇·스파클은 캔버스 벡터로 그립니다)
        ============================================================ */
     /* ① 캐릭터 클릭 → 상태 요약 팝오버 (크림 말풍선 카드 · 말풍선 캔버스 z7 위 · 무대 안에서만) */
@@ -2226,57 +2230,6 @@
     .quick-task-row.is-done .quick-task-text { text-decoration: line-through; color: #9a8570; }
     .quick-foot { font-size: 11px; color: var(--muted); line-height: 1.45; }
 
-    /* ⑤ 미니 상태판 — 무대(질문창·답변 박스) 아래 접이식 한 줄 */
-    .mini-status {
-      display: flex;
-      flex-direction: column;
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 4px 11px;
-      box-shadow: var(--shadow);
-      font-size: 11px;
-      color: #6b4520;
-    }
-    .mini-status-summary {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      width: 100%;
-      min-width: 0;
-      appearance: none;
-      -webkit-appearance: none;
-      border: 0;
-      background: transparent;
-      font-family: inherit;
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #6b4520;
-      line-height: 1.3;
-      letter-spacing: -0.2px;
-      padding: 4px 2px;
-      cursor: pointer;
-      text-align: left;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .mini-status-summary:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; border-radius: 8px; }
-    .ms-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; background: #bcab97; }
-    .ms-dot.is-live { background: #3fae6d; box-shadow: 0 0 0 2px rgba(63, 174, 109, 0.18); }
-    .ms-dot.is-stale { background: #d79a2b; box-shadow: 0 0 0 2px rgba(215, 154, 43, 0.18); }
-    .ms-dot.is-off { background: #bcab97; box-shadow: 0 0 0 2px rgba(150, 128, 105, 0.14); }
-    .ms-seg { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    .ms-sep { color: rgba(107, 69, 32, 0.4); flex: 0 0 auto; }
-    .ms-caret { margin-left: auto; flex: 0 0 auto; font-size: 9px; padding-left: 4px; color: #a58d72; transition: transform 0.15s ease; }
-    .mini-status.is-open .ms-caret { transform: rotate(180deg); }
-    .mini-status-body { display: flex; flex-direction: column; gap: 3px; padding: 4px 2px 6px; border-top: 1px dashed #e5d4b8; }
-    .mini-status-body[hidden] { display: none; }
-    .ms-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11px; line-height: 1.4; }
-    .ms-row .ms-k { flex: 0 0 auto; font-weight: 800; color: #8a5a2b; white-space: nowrap; }
-    .ms-row .ms-v { flex: 1 1 auto; min-width: 0; text-align: right; font-weight: 800; color: #3a2a1c; overflow-wrap: anywhere; }
-    .ms-row .ms-v.is-warn { color: #b4552f; }
-    .ms-row .ms-v.is-muted { color: #9a8570; font-weight: 700; }
-
     /* ⑥ 음성 질문 마이크 버튼 (질문 버튼 왼쪽) */
     .ai-ask-bar .mic-btn {
       appearance: none;
@@ -2312,7 +2265,6 @@
     .ai-ask-bar.is-filled .text-input { box-shadow: 0 0 0 2px rgba(201, 138, 44, 0.45) inset; }
     @media (max-width: 560px) {
       .ai-ask-bar .mic-btn { padding: 0 8px; min-width: 34px; font-size: 14px; }
-      .mini-status-summary { font-size: 10px; gap: 4px; }
     }
 
   </style>
@@ -2415,20 +2367,6 @@
 
       <!-- 우측 슬림 정보 & 학습 패널 -->
       <aside class="right-panel">
-        <!-- v172 ⑤ 미니 상태판 — 연결·동기화 헬스체크(접이식 한 줄 · 패널 맨 위라 데스크톱·모바일 모두 바로 보임).
-             Gemini 키 값은 절대 표시하지 않고 준비 여부만 보여 줍니다. -->
-        <section class="mini-status" id="miniStatus" aria-label="연결 상태 점검">
-          <button type="button" class="mini-status-summary" id="miniStatusToggle" aria-expanded="false" aria-controls="miniStatusBody">
-            <span class="ms-dot is-off" id="msDot"></span>
-            <span class="ms-seg" id="msSync">연동 확인 중</span>
-            <span class="ms-sep">·</span>
-            <span class="ms-seg" id="msGemini">✨ –</span>
-            <span class="ms-sep">·</span>
-            <span class="ms-seg" id="msSteps">👟 –</span>
-            <span class="ms-caret" aria-hidden="true">▾</span>
-          </button>
-          <div class="mini-status-body" id="miniStatusBody" hidden></div>
-        </section>
         <!-- 🌍 출장 모드: 다가오는 항공·출장 일정이 있을 때만 보입니다. -->
         <section class="status-card travel-card" id="travelModeCard" hidden aria-label="출장 모드"></section>
 
@@ -3535,9 +3473,6 @@
         if (!obj.tripMemos || typeof obj.tripMemos !== "object") obj.tripMemos = {};
         // v172 ④ Keep 메모 → 할일(로컬) — Google Tasks는 읽기 전용이라 이 브라우저(localStorage)에만 저장
         if (!Array.isArray(obj.quickTasks)) obj.quickTasks = [];
-        // v172 ⑤ 미니 상태판 — 마지막 Gemini 질문 결과({state:'ready'|'missing_key'|'invalid_key'|'unauthorized'|'error', at})
-        //   키 값은 저장하지 않습니다(키는 Apps Script 스크립트 속성에만 있음).
-        if (!obj.aiStatus || typeof obj.aiStatus !== "object") obj.aiStatus = { state: "unknown", at: 0 };
         // v172 ③ 걸음 목표(기본 8,000보) — 사용자가 바꾸지 않았으면 8000
         if (healthNum(obj.stepGoal) === null || healthNum(obj.stepGoal) <= 0) obj.stepGoal = 8000;
       }
@@ -12000,7 +11935,6 @@
         hudRenderMoodChip();
         hudRenderMusicChip();
         renderNeedsChip();     // v172 ② 🔔 확인 배지
-        renderMiniStatus();    // v172 ⑤ 미니 상태판
       }
 
       // ============================================================
@@ -12111,83 +12045,6 @@
         }
       }
 
-      // ============================================================
-      //  v172 ⑤ 미니 상태판 — 연결·동기화 헬스체크(접이식 한 줄)
-      //   · Apps Script 연결 상태·마지막 동기화 시각
-      //   · Gemini 질문창 준비 상태(키 값은 절대 표시하지 않고 준비 여부만 boolean)
-      //   · 오늘 걸음 수 데이터 상태·최근 갱신 시각
-      // ============================================================
-      function formatHmFromIso(iso) {
-        if (!iso) return "";
-        const d = new Date(iso);
-        if (isNaN(d.getTime())) return "";
-        return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-      }
-      function stepsStatusInfo() {
-        const rec = healthRecordForToday(appData.health);
-        const n = healthNum(rec && rec.steps);
-        const hm = formatHmFromIso(rec && (rec.syncedAt || rec.updatedAt || ""));
-        if (n === null) return { key: "off", steps: null, updatedAt: hm, label: "기록 없음", detail: "오늘 걸음 수 기록이 아직 없어요" };
-        const txt = Math.round(n).toLocaleString("ko-KR");
-        return {
-          key: "ok", steps: n, updatedAt: hm, label: txt + "보",
-          detail: txt + "보 · " + (hm ? "최근 갱신 " + hm : "갱신 시각 정보 없음")
-        };
-      }
-      function geminiStatusInfo() {
-        const configured = !!(String(appData.gasUrl || "").trim() && String(appData.gasKey || "").trim());
-        const st = (appData.aiStatus && appData.aiStatus.state) || "unknown";
-        if (!configured) return { key: "off", ready: false, label: "연결 전", detail: "Apps Script를 연결하면 질문창을 쓸 수 있어요" };
-        if (st === "missing_key") return { key: "warn", ready: false, label: "키 미등록", detail: "Apps Script 스크립트 속성에 GEMINI_API_KEY를 등록해 주세요" };
-        if (st === "invalid_key") return { key: "warn", ready: false, label: "키 확인 필요", detail: "GEMINI_API_KEY가 올바르지 않아요" };
-        if (st === "unauthorized") return { key: "warn", ready: false, label: "연결 확인", detail: "Apps Script 비밀 키가 일치하지 않아요" };
-        if (st === "ready") return { key: "ok", ready: true, label: "준비됨", detail: "마지막 질문에 정상 답변 · 키는 서버(스크립트 속성)에만 있어요" };
-        if (st === "error") return { key: "warn", ready: true, label: "응답 오류", detail: "마지막 질문이 실패했어요 · 다시 시도해 보세요" };
-        return { key: "ok", ready: true, label: "준비됨", detail: "Apps Script 경유로 연결됨 · 키는 서버(스크립트 속성)에만 보관해요" };
-      }
-
-      function renderMiniStatus() {
-        const root = document.getElementById("miniStatus");
-        if (!root) return;
-        const sync = hudSyncInfo();
-        const gem = geminiStatusInfo();
-        const stp = stepsStatusInfo();
-        const configured = !!(String(appData.gasUrl || "").trim() && String(appData.gasKey || "").trim()) || !!(typeof accessToken !== "undefined" && accessToken);
-        const lastSync = String(appData.lastSyncText || "대기 중");
-        const syncBad = String(lastSync).indexOf("⚠️") >= 0 || String(lastSync).indexOf("🔒") >= 0 || String(lastSync).indexOf("재연결") >= 0;
-        const syncShort = jsonSafeSyncShort(sync, configured);
-        const dot = document.getElementById("msDot");
-        if (dot) dot.className = "ms-dot is-" + (syncBad ? "stale" : (sync.key === "live" ? "live" : (sync.key === "stale" ? "stale" : "off")));
-        const segSync = document.getElementById("msSync");
-        if (segSync) segSync.textContent = "연동 " + syncShort + (configured && !syncBad ? " · " + lastSync : "");
-        const segGem = document.getElementById("msGemini");
-        if (segGem) segGem.textContent = "✨ Gemini " + gem.label;
-        const segSteps = document.getElementById("msSteps");
-        if (segSteps) segSteps.textContent = "👟 " + (stp.steps === null ? "기록 없음" : stp.label + (stp.updatedAt ? " " + stp.updatedAt : ""));
-        const body = document.getElementById("miniStatusBody");
-        if (body) {
-          const syncDetail = !configured
-            ? "연결 전 · ⚙️ 연동 설정에서 연결"
-            : (syncBad ? lastSync + " · 확인 필요" : (sync.key === "live" ? "연결됨 · 자동 동기화 Live" : (sync.key === "stale" ? "연결됨 · 쉬는 중" : "재연결 필요")) + " · 마지막 동기화 " + lastSync);
-          body.innerHTML =
-            '<div class="ms-row"><span class="ms-k">⚙️ Apps Script</span><span class="ms-v' + ((!configured || syncBad) ? ' is-warn' : '') + '">' + escapeHtml(syncDetail) + '</span></div>' +
-            '<div class="ms-row"><span class="ms-k">✨ Gemini 질문창</span><span class="ms-v' + (gem.key === "warn" ? ' is-warn' : (gem.key === "off" ? ' is-muted' : '')) + '">' + escapeHtml(gem.label + " · " + gem.detail) + '</span></div>' +
-            '<div class="ms-row"><span class="ms-k">👟 오늘 걸음 수</span><span class="ms-v' + (stp.steps === null ? ' is-muted' : '') + '">' + escapeHtml(stp.detail) + '</span></div>';
-        }
-        const toggle = document.getElementById("miniStatusToggle");
-        if (toggle) {
-          const label = "연결 상태 점검 — 연동 " + syncShort + ", Gemini " + gem.label + ", 걸음수 " + (stp.steps === null ? "기록 없음" : stp.label) + " · 눌러서 자세히";
-          if (toggle.title !== label) toggle.title = label;
-          if (toggle.getAttribute("aria-label") !== label) toggle.setAttribute("aria-label", label);
-        }
-      }
-      function jsonSafeSyncShort(sync, configured) {
-        if (!configured) return "연결 전";
-        if (sync.key === "live") return "Live";
-        if (sync.key === "stale") return "쉬는 중";
-        return sync.label === "재연결" ? "재연결 필요" : sync.label;
-      }
-
       function initHudWidgets() {
         const weatherBtn = document.getElementById("hudWeather");
         const inboxBtn = document.getElementById("hudInbox");
@@ -12258,20 +12115,6 @@
         document.addEventListener("keydown", function (ev) {
           if ((ev.key === "Escape" || ev.key === "Esc") && needsOpen) closeNeedsPop();
         });
-
-        // v172 ⑤ 미니 상태판 — 접이기/펼치기
-        const miniToggle = document.getElementById("miniStatusToggle");
-        const miniRoot = document.getElementById("miniStatus");
-        const miniBody = document.getElementById("miniStatusBody");
-        if (miniToggle && miniBody) {
-          miniToggle.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            const opening = miniBody.hidden;
-            miniBody.hidden = !opening;
-            if (miniRoot) miniRoot.classList.toggle("is-open", opening);
-            miniToggle.setAttribute("aria-expanded", opening ? "true" : "false");
-          });
-        }
 
         hudManual = hudReadManual();
         hudApplyMode(hudResolveMode(Date.now()));
@@ -12468,7 +12311,6 @@
             '<div class="briefing-box">' +
               '<div style="font-weight:800; color:var(--wood); font-size:14px;">📥 받은편지함 최신 (' + escapeHtml(appData.lastSyncText) + ')</div>' +
               gmailRowsHtml +
-              '<a href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener noreferrer" style="font-size:12px; color:var(--wood); font-weight:800; text-align:right; text-decoration:none;">Gmail 받은편지함 전체 열기 ↗</a>' +
             '</div>';
         } else if (zk === "tasks") {
           const tList = Array.isArray(appData.tasksItems) ? appData.tasksItems : [appData.tasksSummary];
@@ -13352,15 +13194,6 @@
           .trim();
       }
 
-      // v172 ⑤: 마지막 Gemini 질문 결과를 미니 상태판용으로 기록(키 값은 저장·표시하지 않음)
-      function setAiStatus(state) {
-        if (!appData.aiStatus || typeof appData.aiStatus !== "object") appData.aiStatus = { state: "unknown", at: 0 };
-        appData.aiStatus.state = state;
-        appData.aiStatus.at = Date.now();
-        saveStateData();
-        renderMiniStatus();
-      }
-
       // v172 ④: Keep 메모 → Gemini 질문창에 채우고 포커스/스크롤만 이동(자동 전송 안 함)
       function fillAiQuestionFromMemo(text) {
         const val = String(text || "").replace(/\s+/g, " ").trim().slice(0, 500);
@@ -13421,7 +13254,6 @@
 
           if (data && data.ok === true && typeof data.answer === "string" && data.answer.trim()) {
             showAiAnswer("answer", tidyAiAnswer(data.answer));
-            setAiStatus("ready");
             return;
           }
 
@@ -13432,17 +13264,14 @@
               "🔑 Apps Script 스크립트 속성에 GEMINI_API_KEY를 등록하면 바로 답변해 드려요.",
               "✨ Gemini 안내"
             );
-            setAiStatus("missing_key");
             return;
           }
           if (errCode === "unauthorized") {
             showAiAnswer("notice", "🔒 Apps Script 비밀 키가 일치하지 않아요 · '연동 설정'에서 다시 확인해 주세요.", "✨ Gemini 안내");
-            setAiStatus("unauthorized");
             return;
           }
           if (errCode === "gemini_key_invalid") {
             showAiAnswer("notice", "🔑 Gemini API 키가 올바르지 않아요 · 스크립트 속성의 GEMINI_API_KEY를 확인해 주세요.", "✨ Gemini 안내");
-            setAiStatus("invalid_key");
             return;
           }
           if (errCode === "unknown_action") {
@@ -13450,11 +13279,9 @@
             return;
           }
           showAiAnswer("error", "⚠️ 답변을 받지 못했어요. 잠시 뒤 다시 질문해 주세요.", "✨ Gemini 오류");
-          setAiStatus("error");
         } catch (err) {
           if (seq !== aiAskSeq) return;
           showAiAnswer("error", "⚠️ Gemini 연결에 실패했어요 · 네트워크와 Apps Script 배포 권한(모든 사용자)을 확인해 주세요.", "✨ Gemini 오류");
-          setAiStatus("error");
         }
       }
 
@@ -16944,20 +16771,6 @@
             items: (needsState.items || []).map(function (it) { return Object.assign({}, it); })
           };
         },
-        getMiniStatus: function () {
-          const body = document.getElementById("miniStatusBody");
-          const sum = document.getElementById("miniStatusToggle");
-          const gem = geminiStatusInfo();
-          return {
-            open: !!(body && !body.hidden),
-            sync: hudSyncInfo(),
-            gemini: { key: gem.key, ready: !!gem.ready, label: gem.label, detail: gem.detail },
-            steps: stepsStatusInfo(),
-            summaryText: sum ? sum.textContent : "",
-            bodyText: body ? body.textContent : "",
-            html: body ? body.innerHTML : ""
-          };
-        },
         getDynamicLayer: function () {
           const steps = getTodaySteps();
           const goal = getStepGoal();
@@ -16978,11 +16791,43 @@
           };
         },
         getQuickTasks: function () { return getQuickTasks().map(function (t) { return Object.assign({}, t); }); },
-        getAiStatus: function () { return appData.aiStatus ? Object.assign({}, appData.aiStatus) : null; },
         openCharPopover: openCharPopover,
         closeCharPopover: closeCharPopover,
         closeNeedsPop: closeNeedsPop,
         toggleNeedsPop: toggleNeedsPop
+      };
+
+      // v173 검증용 핸들 — 삭제한 미니 상태판(5번)·Gmail 문서수발실 중복 링크가 남아 있지 않은지 읽습니다.
+      window.__officeNav.v173 = {
+        getCleanup: function () {
+          const card = document.getElementById("zoneInfoCard");
+          const extBtn = document.getElementById("btnOpenZoneExternal");
+          const box = card ? card.querySelector(".briefing-box") : null;
+          const rows = box ? box.querySelectorAll(".briefing-row") : [];
+          const lastRow = rows.length ? rows[rows.length - 1] : null;
+          let cssHits = 0;
+          try {
+            for (let i = 0; i < document.styleSheets.length; i++) {
+              const rules = document.styleSheets[i].cssRules || [];
+              for (let j = 0; j < rules.length; j++) {
+                const t = rules[j].cssText || "";
+                if (t.indexOf("mini-status") >= 0 || /\.ms-(dot|seg|sep|caret|row)\b/.test(t)) cssHits++;
+              }
+            }
+          } catch (e) {}
+          return {
+            zone: appData.activeZone,
+            miniStatusEl: !!document.getElementById("miniStatus"),
+            miniStatusEls: document.querySelectorAll(".mini-status, .mini-status-summary, .mini-status-body, #miniStatusToggle, #miniStatusBody, #msDot, #msSync, #msGemini, #msSteps, .ms-dot, .ms-seg, .ms-sep, .ms-caret, .ms-row").length,
+            miniStatusCss: cssHits,
+            miniStatusFn: (typeof renderMiniStatus !== "undefined") || (typeof stepsStatusInfo !== "undefined") || (typeof geminiStatusInfo !== "undefined") || (typeof jsonSafeSyncShort !== "undefined") || (typeof setAiStatus !== "undefined"),
+            cardHtml: card ? card.innerHTML : "",
+            cardText: card ? card.textContent : "",
+            gmailOpenBtn: extBtn ? extBtn.textContent.trim() : null,
+            gmailBoxLinks: box ? box.querySelectorAll("a").length : -1,
+            lastRowBorder: lastRow ? getComputedStyle(lastRow).borderBottomStyle : null
+          };
+        }
       };
 
       let lastTime = performance.now();
