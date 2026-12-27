@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!-- v177 (2026-12-27) — 😴 밤 소파 수면 포즈 B안 "어깨에 기대기"(승욱님이 v177 시안 선택 카드에서 "네가 추천한 1번 B안으로 해줘"로 확정):
+  ① 밤 모드(hudMode === 'night', 20:00~07:59)에서 polaris·4everbae가 소파 앞 밤 거점(nightA 398,888 · nightB 586,922)에 둘 다 도착하면(waypoints 없음 && 거리 ≤ 42px) 서 있는 idle+💤 원형 배지 대신 투명 RGBA 스프라이트 sofa-sleep.png 한 장면 — 두 사람이 소파에 앉아 여자가 남자의 어깨에 기대어 눈을 감고 잠듭니다(중심 x 493 · 발바닥 y 841 · 높이 170 이미지 px · 접지 그림자 · ±0.4% 미세 숨쉬기 · 은은한 z z Z 세 글자 · 엇갈린 두 줄 이름표 polaris/4everbae). 걸어오는 동안은 기존 걷기·💤 그대로.
+  ② 탕비실 ☕ 휴식 타이머가 걸려 있으면 기존 휴식 거점 우선(수면 장면 미표시).
+  ③ 기상 복귀: 08:00 도래 또는 HUD ☀️/낮 버튼으로 hudMode 'day'가 되면 즉시 수면 장면 해제 — 두 사람은 소파 앞 같은 자리에 일어서서 기존 낮 디렉터(⏳ 마감·임박 일정 → 회의실 / ✉️ 안 읽은 메일 → Gmail) 또는 자유 로밍으로 복귀.
+  ④ 클릭 우선순위(1번 B안 확정): 수면 장면이 그려질 때만 자는 두 사람 히트박스(스프라이트 사각형 왼쪽 절반 = polaris · 오른쪽 절반 = 4everbae)를 SECRET_CUSHION_POLY 판정보다 먼저 검사 → 탭 시 기존 v172 캐릭터 요약 팝오버(#charPopover · 같은 사람 재탭 시 토글 닫기)를 열고, 드러난 오른쪽 흰 쿠션(약 57%)은 기존처럼 비밀 영상(secret-cushion.mp4). 낮 모드·수면 장면 미표시 때는 기존 쿠션 클릭 판정 100% 그대로.
+  ⑤ sofa-sleep.png 신규(524×798 · 200색 팔레트 · 84,823B · SHA-256 2a549182…b5dfa88) · 캐시버스터 ?v=20261227a · head preload 1줄. v176 계절 장식 B안(UC3V)·v175 viewport(maximum-scale=5.0 · user-scalable=yes)·touch-action auto·v174 쓰기 UI·배경 diorama-bg.png(?v=20261226f)·캐릭터 시트 7종(?v=20261225b)·비밀 영상 3종·OBSTACLE_BOXES·보안/PWA 메타 변경 없음(수정 index.html + sofa-sleep.png). 검증용: window.__officeNav.v177. -->
 <!-- v176 (2026-12-27) — 🎄 계절 장식 B안 "또렷한 클레이 입체감(두께·그림자·크기 +5%)" 반영(승욱님이 v176 비교 시안 선택 카드에서 "B안 — 또렷한 클레이 입체감 (두께·그림자·크기 +5%)" 선택):
   ① 공통 조절값 UC3V(B안: blobK 1.18 · shadowK 1.18 · shadowOff 1.30 · shadowSpread 1.12 · thickK 1.80 · shelfK 1.50 · hiK 1.34 · specK 1.30 · aoK 1.65 · contactK 1.30 · sizeK 1.05)를 새로 두고 v165 3D 클레이 장식 헬퍼(uc3Blob · uc3WallShadow 4겹 · uc3Drop 이중 접촉 · uc3ExtrudePath 옆면 그늘 · uc3Ball 림라이트·접촉 그늘 · uc3ArcHi · ucNail · ucShelf)가 이 배수를 곱해 그림자·돌출 두께·하이라이트를 키움.
   ② 장식별: 크리스마스 리스(크기 +5% · 두께 1.8배 · 옆면 겹 수 5→9 · 접촉선) · 새해 메달(크기 +5% · 두께 · 해 그림자/하이라이트 · 언덕 능선 · 리세스 · 배너 베벨 · 금별 +7%) · 설날 복주머니 두께 · 추석 달 명패(크기 · 두께 · 리세스 · 토끼 두께) · 하트데이 두께 · 할로윈 유령·박쥐 두께 · 가을 단풍잎 두께 · 어린이날 바람개비 날개 두께 · 겨울 눈사람 림라이트/접촉 그늘 · 벚꽃 꽃잎 두께. 장식 위치·날짜 규칙·깊이 정렬 불변.
@@ -265,6 +271,7 @@
   <link rel="preload" as="image" href="./diorama-bg.png?v=20261226f" />
   <link rel="preload" as="image" href="./uspecial-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./4everbae-sheet.png?v=20261225b" />
+  <link rel="preload" as="image" href="./sofa-sleep.png?v=20261227a" />
   <title>polaris와 4everbae의 비서실</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -5390,6 +5397,129 @@
         return { drawActor: drawActor, drawKiss: drawKiss };
       })();
 
+      // ============================================================
+      //  😴 v177 — 밤 소파 수면 포즈 B안 "어깨에 기대기".
+      //  두 사람이 소파에 나란히 앉아 눈을 감고 여자가 남자의 어깨에 기대어 잠듭니다.
+      //  · 스프라이트: sofa-sleep.png (투명 RGBA 524×798, 두 사람 한 장면)
+      //  · 앵커는 디오라마 이미지 좌표(1312×1199) 고정 — 중심 x 493 · 발바닥 y 841 · 높이 170px
+      //  · night 모드에서 두 사람이 소파 앞 거점(STATUS_ANCHORS.nightA/nightB)에 도착하면
+      //    drawCharacter 대신 이 한 장면을 그리고, 클릭 히트박스(왼쪽 절반 polaris · 오른쪽 절반 4everbae)도
+      //    sofaSleepActive() 일 때만 SECRET_CUSHION_POLY 보다 먼저 검사합니다.
+      // ============================================================
+      const SOFA_SLEEP = (function () {
+        const cfg = {
+          src: "./sofa-sleep.png?v=20261227a",
+          imgW: 1312, imgH: 1199,
+          cx: 493,                     // 두 사람 정중앙(머리 맞댄 곳) 이미지 x
+          baseY: 841,                  // 발바닥이 닿는 러그 이미지 y
+          h: 170,                      // 스프라이트 전체 높이(이미지 px)
+          manCx: 472, womanCx: 516,    // 이름표 중심 이미지 x
+          labelY1: 850, labelY2: 874,  // 이름표 위 모서리 이미지 y (두 줄로 어긋나게)
+          aspect: 524 / 798            // 스프라이트 가로/세로 비(이미지 로드 전에도 히트박스 계산)
+        };
+        const img = new Image();
+        let loaded = false;
+        img.onload = function () { loaded = true; };
+        img.src = cfg.src;
+
+        function getBox() {
+          const rect = getDioramaRect();
+          if (!rect.dw || !rect.dh) return null;
+          const sx = rect.dw / cfg.imgW, sy = rect.dh / cfg.imgH;
+          const ar = (img.naturalWidth && img.naturalHeight) ? (img.naturalWidth / img.naturalHeight) : cfg.aspect;
+          const drawW = cfg.h * ar * sx, drawH = cfg.h * sy;
+          const cxS = rect.dx + cfg.cx * sx;
+          const baseS = rect.dy + cfg.baseY * sy;
+          return {
+            l: cxS - drawW * 0.5, r: cxS + drawW * 0.5,
+            t: baseS - drawH, b: baseS,
+            cx: cxS, base: baseS, drawW: drawW, drawH: drawH, sx: sx, sy: sy
+          };
+        }
+
+        // 자는 두 사람 히트박스 — 스프라이트 사각형을 정중앙에서 반으로 갈라 왼쪽=uspecial(polaris) · 오른쪽=4everbae
+        function hitActor(px, py) {
+          const box = getBox();
+          if (!box) return null;
+          if (px < box.l || px > box.r || py < box.t || py > box.b) return null;
+          return px < box.cx ? "uspecial" : "4everbae";
+        }
+
+        function draw(ctx, opt) {
+          if (!loaded || !img.naturalWidth) return;
+          const box = getBox();
+          if (!box) return;
+          const rect = getDioramaRect();
+          const sx = box.sx, sy = box.sy;
+          const now = performance.now();
+          const grow = 1 + 0.004 * Math.sin(now / 2300);              // 아주 미세한 숨쉬기
+          const drawH = box.drawH * grow;
+          const drawW = box.drawW * grow;
+          const cxS = box.cx, baseS = box.base;
+          const k = getCharacterDrawH() / 114;
+          // ① 접지 그림자 — 소파 앞 러그·쿠션에 닿는 부드러운 타원
+          ctx.save();
+          ctx.translate(cxS, baseS - 2 * sy);
+          ctx.scale(1, 0.32);
+          const g = ctx.createRadialGradient(0, 0, 1, 0, 0, drawW * 0.56);
+          g.addColorStop(0, "rgba(45, 27, 12, 0.34)");
+          g.addColorStop(0.55, "rgba(45, 27, 12, 0.15)");
+          g.addColorStop(1, "rgba(45, 27, 12, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(0, 0, drawW * 0.56, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          // ② 클레이 스프라이트
+          ctx.save();
+          if (opt && typeof opt.alpha === "number") ctx.globalAlpha = opt.alpha;
+          ctx.drawImage(img, cxS - drawW * 0.5, baseS - drawH, drawW, drawH);
+          ctx.restore();
+          // ③ 은은한 Zzz — 머리 위에서 살짝 떠오르듯 흔들림
+          const zx = rect.dx + (cfg.cx + 11) * sx;
+          const zy = rect.dy + (cfg.baseY - cfg.h - 2) * sy;
+          const zs = [
+            { dx: -1.5, dy: 5.5, size: 8.5, min: 7.0, a: 0.70, ph: 0.0 },
+            { dx: 2.5, dy: 0.0, size: 11.0, min: 8.5, a: 0.82, ph: 1.3 },
+            { dx: 7.5, dy: -6.5, size: 14.0, min: 10.5, a: 0.92, ph: 2.6 }
+          ];
+          zs.forEach(function (z) {
+            const bob = Math.sin(now / 900 + z.ph) * 1.3 * k;
+            ctx.save();
+            ctx.globalAlpha = z.a;
+            ctx.font = "900 " + Math.max(z.min, z.size * k).toFixed(1) + "px -apple-system, 'Arial Rounded MT Bold', sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.lineWidth = Math.max(1.5, 2.2 * k);
+            ctx.strokeStyle = "rgba(128, 88, 44, 0.72)";
+            ctx.fillStyle = "rgba(255, 250, 236, 0.97)";
+            ctx.strokeText("z", zx + z.dx * k, zy + z.dy * k + bob);
+            ctx.fillText("z", zx + z.dx * k, zy + z.dy * k + bob);
+            ctx.restore();
+          });
+          // ④ 이름표 — 발밑에 두 줄로 살짝 어긋나게
+          [["polaris", cfg.manCx, cfg.labelY1], ["4everbae", cfg.womanCx, cfg.labelY2]].forEach(function (lb) {
+            const fs = 11.5 * k;
+            ctx.save();
+            ctx.font = "800 " + fs.toFixed(1) + "px -apple-system, sans-serif";
+            const tw = ctx.measureText(lb[0]).width + 16 * k;
+            const lx = rect.dx + lb[1] * sx, ly = rect.dy + lb[2] * sy;
+            ctx.fillStyle = "rgba(255, 253, 249, 0.82)";
+            ctx.strokeStyle = "rgba(217, 197, 165, 0.85)";
+            ctx.lineWidth = 1.2 * k;
+            drawRoundedRectPath(ctx, lx - tw * 0.5, ly, tw, 19 * k, 9.5 * k);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "rgba(54, 40, 28, 0.88)";
+            ctx.textAlign = "center";
+            ctx.fillText(lb[0], lx, ly + 13.5 * k);
+            ctx.restore();
+          });
+        }
+        return {
+          cfg: cfg, draw: draw, getBox: getBox, hitActor: hitActor,
+          isLoaded: function () { return loaded && img.naturalWidth > 0; },
+          naturalWidth: function () { return img.naturalWidth || 0; },
+          naturalHeight: function () { return img.naturalHeight || 0; }
+        };
+      })();
+
       // === 💋 두 캐릭터 만남 키스 시트 (전신 키스 그림 → 투명 배경) ===
       //  · 성과물1 GIF의 키스 클로즈업은 무릎 아래가 프레임 밖으로 잘려 하반신이 마루 위로 흐려 보였습니다.
       //    그래서 하반신(바지·스커트·구두·힐)까지 온전히 이어 그린 전신 키스 그림을 새로 만들고,
@@ -10493,7 +10623,12 @@
           if (cakeY !== null && !cakeBeforeKiss) drawSeasonalPropCake();
         } else {
           let cakeDrawn = false;
+          // v177: 밤 + 휴식 아님 + 두 사람 모두 소파 앞 밤 거점에 도착(waypoints 없음 && 거리 ≤ 42)이면
+          //   서 있는 캐릭터(idle+💤) 대신 소파 수면 한 장면(sofa-sleep.png)을 그립니다.
+          const sofaSleep = sofaSleepActive();
+          if (sofaSleep) SOFA_SLEEP.draw(ctx, {});
           sortedActors.forEach(function (actor) {
+            if (sofaSleep) return;
             if (cakeY !== null && !cakeDrawn && iso(actor.gx, actor.gy, 0.02).y >= cakeY) {
               drawSeasonalPropCake();
               cakeDrawn = true;
@@ -11574,6 +11709,18 @@
           noteClick("brompton");
           showBromptonCheer();
           return;
+        }
+
+        // 2-3b. 😴 v177: 밤 소파 수면 장면이 그려질 때만 — 자는 두 사람 히트박스(왼쪽 절반 = polaris ·
+        //      오른쪽 절반 = 4everbae)를 쿠션 비밀영상 판정보다 먼저 검사해 탭하면 v172 요약 팝오버를 엽니다.
+        //      드러난 오른쪽 흰 쿠션은 이 박스 밖이라 지금처럼 쿠션 비밀영상으로 흘러갑니다.
+        if (sofaSleepActive()) {
+          const sleepHit = SOFA_SLEEP.hitActor(clickX, clickY);
+          if (sleepHit) {
+            noteClick("actor");
+            if (prevPopoverActor !== sleepHit) openCharPopover(sleepHit);
+            return;
+          }
         }
 
         // 2-4. 🛋️ 소파 위 쿠션 — 화면에 힌트를 두지 않은 숨은 이스터에그.
@@ -17402,6 +17549,26 @@
         });
       }
 
+      // ---- v177: 밤 소파 수면 장면 조건 -------------------------------------------
+      //  hudMode === 'night' · ☕ 휴식 타이머 아님(휴식 거점 우선) · 키스 재생 아님 ·
+      //  두 사람 모두 directorMode === 'night' 이고 소파 앞 거점(nightA/nightB)에 도착(waypoints 없음 && 거리 ≤ 42px).
+      function sofaSleepActive() {
+        if (hudMode !== "night") return false;
+        if (isBreakRunning()) return false;
+        if (kissScene.phase !== "idle") return false;
+        if (!actors || actors.length !== 2) return false;
+        if (!SOFA_SLEEP || !SOFA_SLEEP.isLoaded()) return false;
+        for (let i = 0; i < actors.length; i++) {
+          const a = actors[i];
+          if (!a || a.directorMode !== "night") return false;
+          if (a.waypoints && a.waypoints.length > 0) return false;
+          const home = a.id === "uspecial" ? STATUS_ANCHORS.nightA : STATUS_ANCHORS.nightB;
+          const anchor = a.directorAnchor || findNearestWalkable(home.gx, home.gy);
+          if (navScreenDist(a.gx, a.gy, anchor.gx, anchor.gy) > 42) return false;
+        }
+        return true;
+      }
+
       // ---- 상태 미니 아이콘(머리 위) — 이름표(발 아래)·말풍선과 겹치지 않는 자리 --------
       function drawActorStatusIcon(actor, pos, drawH, k) {
         const icon = actor && actor.statusIcon;
@@ -17796,6 +17963,27 @@
         },
         getTasksDetailed: function () { return (appData.tasksDetailed || []).map(function (t) { return Object.assign({}, t); }); },
         getCalendarDetailed: function () { return (appData.calendarDetailed || []).map(function (e) { return Object.assign({}, e); }); }
+      };
+
+      // v177 검증용 핸들 — 밤 소파 수면 장면(조건·히트박스·이미지 로드) 상태를 읽습니다.
+      window.__officeNav.v177 = {
+        src: SOFA_SLEEP.cfg.src,
+        isActive: sofaSleepActive,
+        hitActor: function (px, py) { return sofaSleepActive() ? SOFA_SLEEP.hitActor(px, py) : null; },
+        getSofaSleep: function () {
+          const box = SOFA_SLEEP.getBox();
+          return {
+            active: sofaSleepActive(), loaded: SOFA_SLEEP.isLoaded(),
+            naturalW: SOFA_SLEEP.naturalWidth(), naturalH: SOFA_SLEEP.naturalHeight(),
+            box: box ? { l: box.l, t: box.t, r: box.r, b: box.b, cx: box.cx, w: box.drawW, h: box.drawH } : null,
+            hudMode: hudMode, breakRunning: isBreakRunning(), kissPhase: kissScene.phase,
+            anchors: { nightA: STATUS_ANCHORS.nightA, nightB: STATUS_ANCHORS.nightB },
+            actors: actors.map(function (a) {
+              return { id: a.id, directorMode: a.directorMode || null, waypoints: a.waypoints ? a.waypoints.length : 0,
+                       directorAnchor: a.directorAnchor || null };
+            })
+          };
+        }
       };
 
       let lastTime = performance.now();
