@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!-- v179 (2026-12-28) — 🚶 알림 말풍선 유지 + 캐릭터 자유 이동 & 😴 밤 소파 수면 23:00~06:59(07:00 기상)(승욱님 "새로운 이메일이나 할 일, 일정이 생기면 캐릭터들이 위에 말풍선이 생기면서 그 위치로 이동해서 가만히 있잖아. 말풍선(모래시계·이메일)은 그냥 놔두고 그냥 움직이게 해 줘" + "잠자는 시간을 밤 11시에 잠자게 하고 아침 7시에 깨어나게 해 줘"):
+  ① 상태 연동 디렉터의 낮 알림(⏳ 마감·3시간 안 일정 → polaris / ✉️ 안 읽은 메일 → 4everbae)은 머리 위 말풍선(미니 아이콘 statusIcon)만 그대로 유지하고, 거점(STATUS_ANCHORS.deadline·mail)으로 보내 멈춰 세우지 않습니다 — directorMode 를 잡지 않아 키스·자유 로밍이 평소처럼 이어지고, 아이콘은 매 프레임 캐릭터 머리를 따라다닙니다(directorModePinsActor: ☕ break·💤 night 만 거점 고정).
+  ② v177 밤 소파 수면 시간대를 20:00~07:59 → 23:00~06:59(SOFA_SLEEP_FROM_HOUR 23 · SOFA_SLEEP_UNTIL_HOUR 7, isSofaSleepWindow: hour>=23 || hour<7)로 분리. 방의 밤/낮 배경 테마(hudMode·무드등·창밖 달·별, 20:00~07:59)는 그대로이고, 캐릭터 소파 수면(💤 밤 거점 → sofa-sleep.png)만 23:00 진입·07:00 자동 기상. 20:00~22:59 와 07:00~07:59(밤 테마 유지)에는 자유 이동하며, HUD ☀️/낮 수동 전환 시 기존처럼 즉시 기상.
+  ③ 23:00 진입·07:00 기상 시 거점 고정을 풀면(releaseDirectorPin) 로밍 재개를 160ms 안에 앞당김 — 기존 ☕ 휴식(15분 타이머)·💤 밤 수면·성과물1 키스·요약 팝오버·비밀 영상 동작은 그대로.
+  ④ 배경 diorama-bg.png(?v=20261226f)·캐릭터 시트 7종(?v=20261225b)·sofa-sleep.png(?v=20261227a)·비밀 영상 3종·OBSTACLE_BOXES·보안/PWA 메타 변경 없음(수정 1파일 index.html). 검증용: window.__officeNav.v179. -->
 <!-- v178 (2026-12-27) — 🌹 비밀 영상 이스터에그 트리거를 소파 위 흰 쿠션 → 소파 앞 원형 티 테이블 위 작은 화분(흰/크림 꽃병 + 흰 장미 꽃다발)으로 이동(승욱님 "좋아. 근데 소파 위 쿠션을 클릭하기 조금 불편하니까 앞으로는 그 앞 테이블 위에 있는 조그만 화분을 클릭하면 이스터에그가 나오게 해줘"):
   ① SECRET_CUSHION_POLY 를 diorama-bg.png 1312×1199 실측 화분 외곽 21꼭짓점(외접 34×54px · x 542~576 · y 775~829 · 꽃다발 꼭대기 558,775 · 화병 바닥 558,829)으로 교체. 재생 영상(secret-cushion.mp4 ?v=20261226c)·모달(secretCushionOverlay/Video)·버튼·테두리·힌트 없는 숨은 이스터에그 방식은 v91 그대로.
   ② 소파 위 흰 쿠션은 비밀 영상 트리거에서 해제(낮·밤 모두) — 이제 쿠션을 누르면 일반 캔버스 클릭(캐릭터·카펫·바닥 이동)으로 흐릅니다.
@@ -17473,6 +17478,15 @@
         nightA:   navPxToGrid(398, 888),    // polaris → 소파 앞 러그 왼쪽
         nightB:   navPxToGrid(586, 922)     // 4everbae → 소파 앞·하늘색 빈백 옆
       };
+      // v179: 밤 소파 수면 시간대 — 밤 11시 ~ 아침 7시 (07:00 기상).
+      //  · 방의 밤/낮 배경 테마(hudMode: 20:00~07:59 밤)와 분리된 '캐릭터 소파 수면' 조건입니다.
+      //  · hudMode 는 그대로 두고, 캐릭터가 소파로 가 잠드는(💤 night 거점 → sofa-sleep.png) 시간만 23:00~06:59.
+      const SOFA_SLEEP_FROM_HOUR = 23;   // 23:00 ~
+      const SOFA_SLEEP_UNTIL_HOUR = 7;   // ~ 06:59 (07:00 기상)
+      function isSofaSleepWindow(nowMs) {
+        const h = new Date(typeof nowMs === "number" ? nowMs : Date.now()).getHours();
+        return h >= SOFA_SLEEP_FROM_HOUR || h < SOFA_SLEEP_UNTIL_HOUR;
+      }
       const directorState = { lastCheck: 0, lastPlanKey: "" };
 
       function getUpcomingSoonEvent(nowMs) {
@@ -17495,14 +17509,17 @@
       function getDirectorSignals() {
         const nowMs = Date.now();
         const breakOn = isBreakRunning();
-        const night = hudMode === "night";
+        const nightTheme = hudMode === "night";                       // 방 배경·조명 테마 (20:00~07:59)
+        const sleepWindow = isSofaSleepWindow(nowMs);                  // v179: 캐릭터 소파 수면 시간 (23:00~06:59)
+        const night = nightTheme && sleepWindow;                       // 💤 밤 거점·소파 수면은 두 조건이 모두 맞을 때만
         const synced = !!appData.gmailSynced;
         const unread = synced ? getGmailUnreadCount() : 0;
         const dl = hudNearestDeadline();
         const urgentDL = !!(dl && dl.diff !== null && dl.diff >= 0 && dl.diff <= 3);
         const soonEvent = getUpcomingSoonEvent(nowMs);
         return {
-          breakOn: breakOn, night: night, synced: synced, unread: unread,
+          breakOn: breakOn, night: night, nightTheme: nightTheme, sleepWindow: sleepWindow,
+          synced: synced, unread: unread,
           urgentDL: urgentDL, dl: dl, soonEvent: soonEvent
         };
       }
@@ -17523,6 +17540,22 @@
         return plan;
       }
 
+      // v179: 거점으로 불러 멈춰 세우는 모드는 ☕ 휴식(break)·💤 밤 소파 수면(night) 뿐입니다.
+      //  · ⏳ 마감·임박 일정 / ✉️ 안 읽은 메일은 머리 위 말풍선(statusIcon)만 띄우고 자유롭게 돌아다닙니다.
+      function directorModePinsActor(mode) {
+        return mode === "break" || mode === "night";
+      }
+
+      // v179: 거점 고정 해제(휴식 종료·07:00 기상·수면 창 밖) — 걸어가는 중이 아니면 로밍 재개를 160ms 안에 앞당깁니다.
+      function releaseDirectorPin(actor, nowMs) {
+        if (!actor.directorMode) return;
+        actor.directorMode = null;
+        actor.directorAnchor = null;
+        if (!actor.waypoints || actor.waypoints.length === 0) {
+          actor.nextRoamAt = Math.min(actor.nextRoamAt || 0, nowMs + 160);
+        }
+      }
+
       function directorTick(nowMs) {
         if (nowMs - directorState.lastCheck < 320) return;
         directorState.lastCheck = nowMs;
@@ -17531,24 +17564,27 @@
         const planKey = (plan.a0 ? plan.a0.mode : "-") + "|" + (plan.a1 ? plan.a1.mode : "-");
         if (planKey !== directorState.lastPlanKey) {
           directorState.lastPlanKey = planKey;
-          // 휴식·밤처럼 두 사람을 부르는 연출이 시작되면 진행 중이던 만남은 조용히 접습니다.
+          // 휴식·밤 수면처럼 두 사람을 부르는 연출이 시작되면 진행 중이던 만남은 조용히 접습니다.
           if ((s.breakOn || s.night) && kissScene.phase !== "idle") abortKiss("director:" + planKey);
         }
         actors.forEach(function (actor, idx) {
           const want = idx === 0 ? plan.a0 : plan.a1;
           if (!want) {
             actor.statusIcon = null;
-            if (actor.directorMode) {
-              actor.directorMode = null;
-              // 걸어가는 중이 아닐 때만 로밍 재개 시각을 앞당깁니다(구역 이동·복귀 배정은 그대로).
-              if (!actor.waypoints || actor.waypoints.length === 0) {
-                actor.nextRoamAt = Math.min(actor.nextRoamAt || 0, nowMs + 160);
-              }
-            }
+            actor.statusMode = null;
+            releaseDirectorPin(actor, nowMs);
+            return;
+          }
+          actor.statusIcon = want.icon;
+          actor.statusMode = want.mode;
+          // v179: ⏳·✉️ 낮 알림 — 말풍선만 띄우고 거점으로 부르지 않습니다. 평소처럼 자유 로밍(아이콘은 머리를 따라다님).
+          if (!directorModePinsActor(want.mode)) {
+            // 수면·휴식 거점에 있던 캐릭터가 알림 모드로 바뀌면(07:00 기상 등) 고정을 풀어 자유 이동으로 복귀합니다.
+            releaseDirectorPin(actor, nowMs);
+            actor.directorAnchor = null;
             return;
           }
           actor.directorMode = want.mode;
-          actor.statusIcon = want.icon;
           if (kissScene.phase !== "idle") return;   // 키스 중에는 건드리지 않고 끝난 뒤 다시 잡습니다
           const anchor = findNearestWalkable(want.anchor.gx, want.anchor.gy);
           actor.directorAnchor = anchor;
@@ -17587,6 +17623,7 @@
       //  두 사람 모두 directorMode === 'night' 이고 소파 앞 거점(nightA/nightB)에 도착(waypoints 없음 && 거리 ≤ 42px).
       function sofaSleepActive() {
         if (hudMode !== "night") return false;
+        if (!isSofaSleepWindow(Date.now())) return false;   // v179: 23:00~06:59 에만 소파 수면 (07:00 기상)
         if (isBreakRunning()) return false;
         if (kissScene.phase !== "idle") return false;
         if (!actors || actors.length !== 2) return false;
@@ -18032,6 +18069,44 @@
         isVaseCanvas: function (px, py) { return isOverSecretVase(px, py); },
         isVaseExactCanvas: function (px, py) { return isOverSecretVase(px, py, true); },
         getVaseState: function () { return getSecretVideoState(cushionModal); }
+      };
+
+      // v179 검증용 핸들 — 알림 말풍선 유지+자유 이동 / 소파 수면 시간창(23:00~06:59) 상태를 읽습니다.
+      window.__officeNav.v179 = {
+        sleepFromHour: SOFA_SLEEP_FROM_HOUR,
+        sleepUntilHour: SOFA_SLEEP_UNTIL_HOUR,
+        isSofaSleepWindow: isSofaSleepWindow,
+        pinsActor: directorModePinsActor,
+        getState: function () {
+          const nowMs = Date.now();
+          const plan = computeDirectorPlan();
+          return {
+            hudMode: hudMode,
+            sleepWindow: isSofaSleepWindow(nowMs),
+            sofaSleepActive: sofaSleepActive(),
+            signals: getDirectorSignals(),
+            plan: { a0: plan.a0 ? { mode: plan.a0.mode, icon: plan.a0.icon } : null,
+                    a1: plan.a1 ? { mode: plan.a1.mode, icon: plan.a1.icon } : null },
+            anchors: STATUS_ANCHORS,
+            actors: actors.map(function (a) {
+              const pos = iso(a.gx, a.gy, 0.02);
+              const drawH = getCharacterDrawH();
+              const k = drawH / 114;
+              const r = Math.max(8.5, 11.5 * k);
+              const bob = Math.sin(performance.now() / 640 + (a.id === "uspecial" ? 0 : 1.9)) * Math.max(0.7, 1.3 * k);
+              return {
+                id: a.id, gx: a.gx, gy: a.gy,
+                statusIcon: a.statusIcon || null,
+                statusMode: a.statusMode || null,
+                directorMode: a.directorMode || null,
+                directorAnchor: a.directorAnchor || null,
+                waypoints: a.waypoints ? a.waypoints.length : 0,
+                isWalking: !!a.isWalking,
+                badge: { x: pos.x, y: pos.y - drawH + 6 - r * 1.28 + bob, r: r }
+              };
+            })
+          };
+        }
       };
 
       let lastTime = performance.now();
