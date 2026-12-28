@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!-- v183 (2026-12-29) — 🌞 방의 자동 낮/밤 전환을 소파 수면 시간창과 같은 07:00 / 23:00 으로 통일(승욱님 "비서실이 아침 7시에 낮으로 변하고 밤 11시에 밤으로 변하게 해줘" + "물리적인 버튼으로도 밤낮 바뀌는 건 그대로 유지하고"):
+  ① 자동 기준 — HUD_DAY_FROM_HOUR 8 → 7, HUD_NIGHT_FROM_HOUR 20 → 23. hudAutoModeAt(ms) = hour >= 7 && hour < 23 ? "day" : "night" → 낮 07:00~22:59 · 밤 23:00~06:59 판정(무드등·간접등·창밖 달·별·낮 필터·창밖 하늘·디렉터 💤 거점·소파 수면·표정·하루 정리 인사)가 모두 이 값 하나를 따릅니다. hudNextBoundaryAt(ms) 는 07:00 / 23:00 를 다음 경계로 계산.
+  ② 소파 수면 창(SOFA_SLEEP_FROM_HOUR 23 · SOFA_SLEEP_UNTIL_HOUR 7, isSofaSleepWindow)은 그대로 — 방 테마와 수면 창이 같은 시간대가 되어 07:00 자동 기상과 함께 방도 낮으로, 23:00 잠자리 진입과 함께 방도 밤으로 바뀝니다.
+  ③ 수동 낮/밤 버튼(hudToggleMode · #hudMood · localStorage uspecial_4everbae_hud_mode_v1 {mode,setAt,nextBoundary})은 그대로 — 낮에도 밤 버튼 → 즉시 밤 조명 + 소파 수면 진입, 밤에도 낮 버튼 → 즉시 낮 조명 + 기상. 수동 기록은 다음 07:00 / 23:00 경계에서 자동으로 풀립니다.
+  ④ 18:00 이후 하루 정리 버튼 강조(is-evening · UI 색만, 방 테마 아님)와 07:00 생일 배너(BIRTHDAY_START_HOUR)는 별도 분기로 유지.
+  ⑤ v182 배경 diorama-bg.png(?v=20261228b)·v181 표정 스티커·v180 수동 밤·v179 소파 수면·v178 비밀 영상·v175 핀치·Apps Script 연동·보안/PWA 메타 변경 없음(수정 1파일 index.html). 검증용: window.__officeNav.v183. -->
 <!-- v181 (2026-12-28) — ✨ 3D 클레이 표정 스티커 42장(캐릭터별 01~21)을 캐릭터 클릭 상태 팝오버(#charPopover)의 상황별 자동 표정으로 연동(승욱님 "그래" 승인):
   ① 자산 — downloads/emoticons-clay-png 512×512 RGBA 42장(6.6MB)을 256×256 WebP(q90 · 투명 보존 · 0.5MB)로 경량화해 assets/emoticons/polaris/01.webp~21.webp · assets/emoticons/4everbae/01.webp~21.webp 로 추가. 파일명은 숫자만(URL 인코딩 문제 0). 팝오버를 처음 열 때 그 캐릭터 21장만 미리 받습니다(preloadEmoticons · 첫 화면 로딩 부담 0).
   ② 매핑(실제 상태 데이터만 사용 · 우선순위) — 공통: 수면(sofaSleepActive) → 14 졸림 / 휴식 타이머(isBreakRunning) → 19 커피휴식 / 밤 수면 시간대(isSofaSleepTime · 소파로 걸어가는 중 포함) → 14 졸림.
@@ -1916,7 +1922,7 @@
       .hud-mini { width: 18px; height: 18px; font-size: 9.5px; }
     }
 
-    /* ===== v106: 밤 무드 (08:00~19:59 낮 / 20:00~07:59 밤) =====
+    /* ===== v106: 밤 무드 (v183: 07:00~22:59 낮 / 23:00~06:59 밤) =====
        배경 PNG는 그대로 두고 캔버스를 한 단계 어둡게 + 남색 multiply + 우하단 등불빛 screen 으로 만듭니다.
        레이어는 낮에도 DOM에 있지만 opacity 0 이라 그리지 않습니다(전환은 0.65초 페이드). */
     #officeCanvas { transition: filter 0.65s ease; }
@@ -5731,7 +5737,7 @@
       //  · 모든 날씨·달·별·빗줄기·눈송이 레이어는 WINDOW_GLASS_POLYS(유리창 안쪽)로 클리핑해
       //    방 안이나 창틀 밖으로 새지 않습니다. 계절 베이스 그림도 유리창 클리핑 안에서 톤을 바꿉니다.
       //  · 검증·미리보기용 URL 쿼리: ?weather=clear|cloudy|rain|snow|thunder (기본은 서울 실시간 weather_code).
-      //    낮/밤은 HUD 낮/밤 모드(hudMode, 08:00~19:59 낮 · 20:00~07:59 밤 · 우하단 토글)와
+      //    낮/밤은 HUD 낮/밤 모드(hudMode, v183: 07:00~22:59 낮 · 23:00~06:59 밤 · 우하단 토글)와
       //    ?time=day|night 오버라이드를 그대로 공유합니다.
       const WINDOW_WEATHER_CLASSES = ["clear", "cloudy", "rain", "snow", "thunder"];
 
@@ -12197,13 +12203,13 @@
       //   ↗️ 안 읽은 메일 · 남은 할 일(연동 전에는 –), 탕비실 휴식 중에는 ☕ MM:SS 휴식 → 탭: Gmail(휴식 중엔 탕비실)
       //   ↙️ 오늘 Google Health 걸음수 → 탭: 탕비실 건강 카드
       //   ↘️ 낮/밤 무드등 토글 + 1분 자동 동기화 상태 → 탭: 즉시 낮↔밤
-      //   · 낮밤 기준은 기기 로컬 시각 08:00~19:59 낮 / 20:00~07:59 밤.
+      //   · 낮밤 기준은 기기 로컬 시각 v183: 07:00~22:59 낮 / 23:00~06:59 밤(소파 수면 창과 통일).
       //     수동 전환은 { mode, setAt, nextBoundary } 로 localStorage에 남겨 새로고침에도 유지하고,
-      //     다음 08:00/20:00 경계가 지나면 자동 모드로 돌아갑니다(15초마다 확인).
+      //     다음 07:00/23:00 경계가 지나면 자동 모드로 돌아갑니다(15초마다 확인).
       // ============================================================
       const HUD_MODE_KEY = "uspecial_4everbae_hud_mode_v1";
-      const HUD_DAY_FROM_HOUR = 8;      // 08:00 ~
-      const HUD_NIGHT_FROM_HOUR = 20;   // 20:00 ~
+      const HUD_DAY_FROM_HOUR = 7;      // v183: 07:00 ~
+      const HUD_NIGHT_FROM_HOUR = 23;   // v183: 23:00 ~
       const HUD_MODE_CHECK_MS = 15 * 1000;
       const HUD_SYNC_FRESH_MS = 5 * 60 * 1000;
       let hudMode = "";            // 화면에 적용된 모드("day" | "night")
@@ -12224,7 +12230,7 @@
         return (h >= HUD_DAY_FROM_HOUR && h < HUD_NIGHT_FROM_HOUR) ? "day" : "night";
       }
 
-      // ms 이후 처음 오는 08:00 또는 20:00(기기 로컬 시각)
+      // ms 이후 처음 오는 07:00 또는 23:00(기기 로컬 시각 · v183)
       function hudNextBoundaryAt(ms) {
         const base = new Date(ms);
         const out = [HUD_DAY_FROM_HOUR, HUD_NIGHT_FROM_HOUR].map(function (hour) {
@@ -12300,7 +12306,7 @@
         hudApplyMode(next, { announce: true });
       }
 
-      // 15초마다: 08:00/20:00 경계를 넘었는지 보고, 수동 기록이 만료되면 자동 모드로 돌아갑니다.
+      // 15초마다: 07:00/23:00 경계를 넘었는지 보고, 수동 기록이 만료되면 자동 모드로 돌아갑니다.
       function hudTick() {
         const changed = hudApplyMode(hudResolveMode(Date.now()));
         if (!changed) hudRenderChips();
@@ -17730,15 +17736,15 @@
         nightB:   navPxToGrid(586, 922)     // 4everbae → 소파 앞·하늘색 빈백 옆
       };
       // v179: 밤 소파 수면 시간대 — 밤 11시 ~ 아침 7시 (07:00 기상).
-      //  · 방의 밤/낮 배경 테마(hudMode: 20:00~07:59 밤)와 분리된 '캐릭터 소파 수면' 조건입니다.
-      //  · hudMode 는 그대로 두고, 캐릭터가 소파로 가 잠드는(💤 night 거점 → sofa-sleep.png) 시간만 23:00~06:59.
+      //  · v183: 방의 밤/낮 배경 테마(hudMode)도 같은 23:00~06:59 밤 창으로 통일되어, 이제 두 조건은 같은 시간대입니다.
+      //  · 캐릭터가 소파로 가 잠드는(💤 night 거점 → sofa-sleep.png) 시간은 23:00~06:59(07:00 기상).
       const SOFA_SLEEP_FROM_HOUR = 23;   // 23:00 ~
       const SOFA_SLEEP_UNTIL_HOUR = 7;   // ~ 06:59 (07:00 기상)
       function isSofaSleepWindow(nowMs) {
         const h = new Date(typeof nowMs === "number" ? nowMs : Date.now()).getHours();
         return h >= SOFA_SLEEP_FROM_HOUR || h < SOFA_SLEEP_UNTIL_HOUR;
       }
-      // v180: 사용자가 HUD 밤 버튼으로 직접 바꾼 상태(hudManual.mode === 'night' 이고 다음 08:00/20:00 경계 전)면
+      // v180: 사용자가 HUD 밤 버튼으로 직접 바꾼 상태(hudManual.mode === 'night' 이고 다음 07:00/23:00 경계 전)면
       //   시계가 낮이어도 '밤처럼' 소파 거점·수면(💤 밤 거점 · sofa-sleep.png)을 작동시킵니다. 낮 버튼을 누르면 즉시 해제.
       function isHudManualNight(nowMs) {
         const t = typeof nowMs === "number" ? nowMs : Date.now();
@@ -17770,7 +17776,7 @@
       function getDirectorSignals() {
         const nowMs = Date.now();
         const breakOn = isBreakRunning();
-        const nightTheme = hudMode === "night";                       // 방 배경·조명 테마 (20:00~07:59)
+        const nightTheme = hudMode === "night";                       // 방 배경·조명 테마 (v183: 23:00~06:59 · 수동 전환 포함)
         const sleepWindow = isSofaSleepWindow(nowMs);                  // v179: 캐릭터 소파 수면 시간 (23:00~06:59)
         const manualNight = isHudManualNight(nowMs);                   // v180: HUD 밤 버튼 수동 전환(낮에도 밤처럼 잠들기)
         const night = nightTheme && (sleepWindow || manualNight);      // 💤 밤 거점·소파 수면은 두 조건이 모두 맞을 때만
@@ -18446,6 +18452,49 @@
             overflowX: el && !el.hidden ? (el.scrollWidth - el.clientWidth) : 0,
             overflowY: el && !el.hidden ? (el.scrollHeight - el.clientHeight) : 0,
             docOverflowX: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)
+          };
+        }
+      };
+
+      // v183 검증용 핸들 — 자동 낮/밤 경계(07:00 / 23:00)와 방 테마·수면·수동 버튼 상태를 읽습니다.
+      window.__officeNav.v183 = {
+        dayFromHour: HUD_DAY_FROM_HOUR,
+        nightFromHour: HUD_NIGHT_FROM_HOUR,
+        sleepFromHour: SOFA_SLEEP_FROM_HOUR,
+        sleepUntilHour: SOFA_SLEEP_UNTIL_HOUR,
+        autoModeAt: function (ms) { return hudAutoModeAt(typeof ms === "number" ? ms : Date.now()); },
+        nextBoundaryAt: function (ms) { return hudNextBoundaryAt(typeof ms === "number" ? ms : Date.now()); },
+        isSofaSleepWindow: isSofaSleepWindow,
+        isSofaSleepTime: isSofaSleepTime,
+        getState: function () {
+          const nowMs = Date.now();
+          const stage = document.getElementById("dioramaStage");
+          const s = getDirectorSignals();
+          const plan = computeDirectorPlan();
+          const dusk = document.querySelector(".hud-dusk");
+          const mood = document.getElementById("hudMood");
+          return {
+            nowMs: nowMs,
+            hudMode: hudMode,
+            stageNightClass: !!(stage && stage.classList.contains("hud-night")),
+            canvasFilter: getComputedStyle(document.getElementById("officeCanvas")).filter,
+            duskOpacity: dusk ? getComputedStyle(dusk).opacity : null,
+            auto: hudAutoModeAt(nowMs),
+            nextBoundary: hudNextBoundaryAt(nowMs),
+            manual: hudManual ? { mode: hudManual.mode, setAt: hudManual.setAt, nextBoundary: hudManual.nextBoundary } : null,
+            manualNight: isHudManualNight(nowMs),
+            sleepWindow: isSofaSleepWindow(nowMs),
+            sleepTime: isSofaSleepTime(nowMs),
+            sofaSleepActive: sofaSleepActive(),
+            signals: s,
+            plan: { a0: plan.a0 ? { mode: plan.a0.mode, icon: plan.a0.icon } : null,
+                    a1: plan.a1 ? { mode: plan.a1.mode, icon: plan.a1.icon } : null },
+            moodText: mood ? (mood.querySelector(".hud-mode") ? mood.querySelector(".hud-mode").textContent : "") : "",
+            windowState: window.__officeWindow ? window.__officeWindow.getState() : null,
+            actors: actors.map(function (a) {
+              return { id: a.id, directorMode: a.directorMode || null, statusIcon: a.statusIcon || null,
+                       gx: a.gx, gy: a.gy, waypoints: a.waypoints ? a.waypoints.length : 0 };
+            })
           };
         }
       };
