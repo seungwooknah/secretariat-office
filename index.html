@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!-- v181 (2026-12-28) — ✨ 3D 클레이 표정 스티커 42장(캐릭터별 01~21)을 캐릭터 클릭 상태 팝오버(#charPopover)의 상황별 자동 표정으로 연동(승욱님 "그래" 승인):
+  ① 자산 — downloads/emoticons-clay-png 512×512 RGBA 42장(6.6MB)을 256×256 WebP(q90 · 투명 보존 · 0.5MB)로 경량화해 assets/emoticons/polaris/01.webp~21.webp · assets/emoticons/4everbae/01.webp~21.webp 로 추가. 파일명은 숫자만(URL 인코딩 문제 0). 팝오버를 처음 열 때 그 캐릭터 21장만 미리 받습니다(preloadEmoticons · 첫 화면 로딩 부담 0).
+  ② 매핑(실제 상태 데이터만 사용 · 우선순위) — 공통: 수면(sofaSleepActive) → 14 졸림 / 휴식 타이머(isBreakRunning) → 19 커피휴식 / 밤 수면 시간대(isSofaSleepTime · 소파로 걸어가는 중 포함) → 14 졸림.
+     polaris: 마감 D-0~D-1 → 13 멘붕 / 마감 D-2~D-3 또는 2시간 안 일정 → 18 고민하는중 / 걸음 8,000보 이상 → 16 엄지척 / 진행 중·오늘 일정·남은 할일 → 17 열심히일하는중 / 여유 → 03 폭소.
+     4everbae: 동기화 오류(⚠️·🔒·재연결·needsReauth) → 13 멘붕 / 안 읽은 메일 3통 이상 → 17 열심히일하는중 / 1~2통 → 11 의아 / 메일 0·할일 0 → 21 감사인사 / 남은 할일만 있음 → 17 열심히일하는중 / 여유 → 06 입가리고웃기.
+  ③ 팝오버 상단에 둥근 크림 배지 위 60×60 스티커(투명 WebP) + 현재 상태 한 줄(예: "마감 D-1 · 멘붕!" / "휴식 중 ☕" / "여유로워요!") · 스티커를 누르면 21종을 차례로 미리 보기(8초 뒤 자동 표정 복귀 · 10초 자동 닫힘 타이머 연장) · 이미지가 실패하면 🎭 폴백.
+  ④ 기존 팝오버 항목·동작(다음 일정·마감·걸음 / 메일·할일·동기화 시각, 바깥 클릭·×·Esc·10초 닫힘·재클릭 토글·무대 클램프)과 v180(끼임 해소·수동 밤·키스 크기)·v179·v178·v176·v175·PWA·보안 메타는 그대로. 검증용: window.__officeNav.v181. -->
 <!-- v180 (2026-12-28) — 🚶 소파·티테이블·수국 화분·LP 테이블·하늘색 빈백 사이에 캐릭터가 갇히던 문제 해소 + 🌙 낮에 '밤' 버튼을 누르면 소파에서 잠들기 + 💋 키스 그림 크기를 평상시 키와 일치(승욱님 "해당 지점에 캐릭터가 위치하면 주변 사물에 갇혀서 움직이질 못해. 근처 화분이나 LP 테이블 등을 조금만 이동시켜 이점을 바로잡아줘" + "낮인데 밤으로 변경하는 버튼을 누르면 마치 밤처럼 캐릭터가 소파로 이동해서 잠들게 해줘" + "키스 할때 캐릭터가 아주 조금 작아졌다가 다시 커지는데 이것도 수정해주고")
   ① 갇힘 원인(진단) — 포켓(수국 화분·LP 테이블·하늘색 빈백·화분·티테이블 사이)은 NAV_MARGIN 12px 여유를 더하면 남는 바닥이 「y 792..799 짜리 8px 띠 + x 745..760 짜리 15px 틈」뿐이라 두 캐릭터가 서로 MIN_SEP 150px 안에 들어오면 빠져나갈 방향이 없음. 게다가 분리 밀어내기(push)는 MOVE_MARGIN 11.5px 로만 확인해 캐릭터를 11.5~12px 경계 틈(예: 694,753)에 밀어 넣었고, 그 자리에서 findNearestWalkable(12px) 이 파트너 쪽인 (702,753)을 돌려줘 A* 첫 걸음이 늘 파트너 쪽 → 양보(hold) 650ms → 우회(bypass) → 같은 방향 → 워치독 recover 무한 반복으로 영구 정지.
   ② 수정 — 배경 diorama-bg.png 에서 수국 화분(684,764)과 원목 LP 터테이블(738,774)을 한 묶음으로 +24px 동쪽 이동(708,764 · 762,774, 그림자·빈백 뒤 가림·픽셀 톤은 compose_draft 규칙 그대로). 바꾼 자리(옛 소품+그림자)만 v126 클린 바닥에서 복원해 나머지 픽셀 100% 보존(변경 16,303px · bbox x 684~861 · y 764~890 · 알파 동일). 캐시버스터 ?v=20261226f → ?v=20261228a.
@@ -2162,6 +2169,30 @@
       margin-top: 5px; padding: 4px 7px; border-radius: 9px; background: rgba(244, 218, 150, 0.38);
       color: #8a5a14; font-size: 10.5px; font-weight: 900; text-align: center;
     }
+    /* v181 ①: 3D 클레이 표정 스티커 — 팝오버 상단 둥근 크림 배지(60×60) + 현재 상태 한 줄 · 눌러서 21종 구경 */
+    .cp-mood {
+      display: flex; align-items: center; gap: 9px;
+      margin: 2px 0 6px; padding: 6px 8px;
+      border-radius: 12px; border: 1px solid #f0e2c9; background: rgba(255, 255, 255, 0.62);
+    }
+    .cp-sticker {
+      position: relative; flex: 0 0 auto; width: 60px; height: 60px; padding: 2px; margin: 0;
+      appearance: none; -webkit-appearance: none; cursor: pointer; overflow: hidden;
+      border-radius: 16px; border: 1.5px solid #ead3ae;
+      background: radial-gradient(circle at 50% 32%, #fffdf7 0%, #fbf1dd 72%, #f4e4c6 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 7px rgba(110, 72, 28, 0.14);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cp-sticker:hover { border-color: #d8b47f; }
+    .cp-sticker:active { transform: scale(0.96); }
+    .cp-sticker:focus-visible { outline: 2px solid #b4552f; outline-offset: 2px; }
+    .cp-sticker img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .cp-sticker-fb { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; font-size: 26px; }
+    .cp-sticker.is-fallback .cp-sticker-fb { display: flex; }
+    .cp-sticker.is-fallback img { visibility: hidden; }
+    .cp-mood-text { flex: 1 1 auto; min-width: 0; display: block; }
+    .cp-mood-line { display: block; font-size: 12px; font-weight: 900; color: #5c3415; line-height: 1.3; letter-spacing: -0.2px; overflow-wrap: anywhere; }
+    .cp-mood-sub { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 700; color: #9a8370; line-height: 1.3; overflow-wrap: anywhere; }
 
     /* ② 🔔 확인 배지 — 무대 상단 가운데(HUD 유리 알약 계열이지만 .hud-chip 계약은 건드리지 않음) + 펼침 목록 */
     .hud-needs {
@@ -11547,8 +11578,141 @@
       //   · 바깥 클릭 · × · Esc · 10초 뒤 자동 닫힘 · 같은 캐릭터 재클릭 토글. 무대 안으로 위치 클램프.
       // ============================================================
       const CHAR_POPOVER_MS = 10000;
+      const CHAR_STICKER_PREVIEW_MS = 8000;
+      const EMOTICON_COUNT = 21;
+      const EMOTICON_ASSET_V = "20261228a";
+      // 01~21 순서 — assets/emoticons/<char>/<NN>.webp 와 1:1 (파일명은 숫자만 → URL 인코딩 문제 없음)
+      const EMOTICON_NAMES = [
+        "", "화남", "삐짐", "폭소", "윙크메롱", "윙크콕", "입가리고웃기", "깜짝",
+        "한숨", "대성통곡", "머쓱", "의아", "하트눈", "멘붕", "졸림", "파이팅",
+        "엄지척", "열심히일하는중", "고민하는중", "커피휴식", "아이디어번쩍", "감사인사"
+      ];
+      const EMOTICON_PRELOAD = {};
       const charPopoverEl = document.getElementById("charPopover");
-      const charPopover = { open: false, actorId: "", timer: null, w: 228, h: 96 };
+      const charPopover = { open: false, actorId: "", timer: null, previewTimer: null, w: 228, h: 96,
+                            autoEmotion: null, previewId: 0, shownId: 0 };
+
+      function emoticonActorDir(actorId) {
+        return actorId === "uspecial" ? "polaris" : "4everbae";
+      }
+      function emoticonUrl(actorId, id) {
+        return "./assets/emoticons/" + emoticonActorDir(actorId) + "/" + pad2(id) + ".webp?v=" + EMOTICON_ASSET_V;
+      }
+      // 팝오버를 처음 열 때 그 캐릭터의 21장만 미리 받아 둡니다(42장 전체를 첫 화면에서 받지 않음).
+      function preloadEmoticons(actorId) {
+        const dir = emoticonActorDir(actorId);
+        if (EMOTICON_PRELOAD[dir]) return;
+        EMOTICON_PRELOAD[dir] = [];
+        for (let i = 1; i <= EMOTICON_COUNT; i++) {
+          const im = new Image();
+          im.src = emoticonUrl(actorId, i);
+          EMOTICON_PRELOAD[dir].push(im);
+        }
+      }
+
+      // v172 ② 확인 배지와 같은 기준 — 동기화 확인이 필요한 상태(재인증·오류 문구)
+      function hasSyncErrorState() {
+        const syncTxt = String((appData && appData.lastSyncText) || "");
+        return (typeof needsReauth !== "undefined" && needsReauth) ||
+          syncTxt.indexOf("⚠️") >= 0 || syncTxt.indexOf("🔒") >= 0 || syncTxt.indexOf("재연결") >= 0;
+      }
+
+      // 일정 신호 — events60(60일) + calendarDetailed(14일) 를 합쳐
+      //   soon(2시간 안 시작) · active(지금 진행 중/오늘 종일) · todayLater(오늘 남은 일정) 를 찾습니다.
+      function getCharScheduleSignal(nowMs) {
+        const seen = {};
+        const list = [];
+        const add = function (ev) {
+          if (!ev || !ev.title) return;
+          const key = String(ev.title) + "|" + String(ev.start || "");
+          if (seen[key]) return;
+          seen[key] = true;
+          list.push(ev);
+        };
+        if (Array.isArray(appData.events60)) appData.events60.forEach(add);
+        if (Array.isArray(appData.calendarDetailed)) appData.calendarDetailed.forEach(add);
+        const today = getTodayLocalISO();
+        let soon = null, active = null, todayLater = null;
+        list.forEach(function (ev) {
+          const raw = String(ev.start || "");
+          if (!raw) return;
+          const allDay = ev.allDay === true || raw.length <= 10;
+          if (allDay) {
+            if (raw.slice(0, 10) === today && !active) active = { title: String(ev.title), allDay: true };
+            return;
+          }
+          const st = new Date(raw).getTime();
+          if (!isFinite(st)) return;
+          if (st > nowMs) {
+            if (st - nowMs <= 2 * 60 * 60 * 1000) {
+              if (!soon || st < soon.st) soon = { title: String(ev.title), st: st };
+            } else if (eventStartDate(ev) === today) {
+              if (!todayLater || st < todayLater.st) todayLater = { title: String(ev.title), st: st };
+            }
+            return;
+          }
+          const en = ev.end ? new Date(String(ev.end)).getTime() : st + 60 * 60 * 1000;
+          if (isFinite(en) && nowMs < en && !active) active = { title: String(ev.title), st: st };
+        });
+        return { soon: soon, active: active, todayLater: todayLater };
+      }
+
+      function formatKstClockText(ms) {
+        try {
+          return new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false
+          }).format(new Date(ms));
+        } catch (e) {
+          const d = new Date(ms);
+          return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+        }
+      }
+
+      // v181: 실제 상태 데이터로만 표정을 고릅니다(가짜·개인 데이터 하드코딩 없음).
+      //   우선순위: 수면 → 휴식 → 밤 수면 시간대 → (polaris) 마감 → 임박 일정 → 걸음 → 진행 중 → 여유
+      //             → (4everbae) 동기화 오류 → 메일 → 남은 할일 → 여유.
+      function computeCharEmotion(actorId, m) {
+        const nowMs = Date.now();
+        const emo = function (id, key, line) {
+          return { id: id, name: EMOTICON_NAMES[id], key: key, line: line };
+        };
+        if (sofaSleepActive()) return emo(14, "sleep", "꿀잠 자는 중 💤");
+        if (isBreakRunning()) return emo(19, "break", "휴식 중 ☕");
+        if (hudMode === "night" && isSofaSleepTime(nowMs)) return emo(14, "nightprep", "잘 시간이에요 💤");
+        if (actorId === "uspecial") {
+          const dl = m && m.deadline ? m.deadline : null;
+          if (dl && dl.diff !== null && dl.diff !== undefined && dl.diff <= 1) {
+            return emo(13, "deadline-urgent", (dl.diff === 0 ? "오늘 마감 D-Day" : "마감 D-" + dl.diff) + " · 멘붕!");
+          }
+          if (dl && dl.diff !== null && dl.diff !== undefined && dl.diff <= 3) {
+            return emo(18, "deadline-soon", "마감 D-" + dl.diff + " · 고민 중");
+          }
+          const sched = getCharScheduleSignal(nowMs);
+          if (sched.soon) return emo(18, "event-soon", formatKstClockText(sched.soon.st) + " 일정 임박 · 고민 중");
+          const steps = m ? m.steps : null;
+          if (steps !== null && steps >= 8000) {
+            return emo(16, "steps", Math.round(steps).toLocaleString("ko-KR") + "보 달성 · 엄지척!");
+          }
+          const remainTasks = (hudTaskCount() || 0) + pendingQuickTaskCount();
+          if (sched.active) return emo(17, "event-now", "일정 진행 중 · 열심히!");
+          if (sched.todayLater) return emo(17, "event-today", "오늘 일정 있음 · 열심히!");
+          if (remainTasks > 0) return emo(17, "tasks", "할 일 " + remainTasks + "건 · 열심히!");
+          return emo(3, "calm", "여유로워요!");
+        }
+        if (hasSyncErrorState()) return emo(13, "sync-error", "동기화 확인 필요 ⚠️");
+        const unread = (m && m.synced) ? m.unread : null;
+        if (unread !== null && unread >= 3) return emo(17, "mail-many", "안 읽은 메일 " + unread + "통 · 열심히");
+        if (unread !== null && unread >= 1) return emo(11, "mail-some", "새 메일 " + unread + "통 · 어?");
+        const remain = m ? m.remainTasks : null;
+        if (m && m.synced && unread === 0 && remain === 0) return emo(21, "all-clear", "모두 처리 완료 · 감사해요");
+        if (remain !== null && remain > 0) return emo(17, "tasks", "남은 할 일 " + remain + "건 · 열심히");
+        return emo(6, "calm", "여유로운 하루 🌸");
+      }
+
+      function getCharEmotionFor(actorId) {
+        const id = actorId === "4everbae" ? "4everbae" : "uspecial";
+        return computeCharEmotion(id, getCharPopoverModel(id));
+      }
 
       function getCharPopoverModel(actorId) {
         const synced = !!appData.gmailSynced;
@@ -11589,8 +11753,19 @@
         };
       }
 
-      function buildCharPopoverHtml(m) {
+      function buildCharPopoverHtml(m, emo) {
         const esc = escapeHtml;
+        if (!emo) emo = computeCharEmotion(m.actorId, m);
+        const mood = '<div class="cp-mood" id="cpMood">' +
+          '<button type="button" class="cp-sticker" id="btnCharSticker" aria-label="표정 스티커 — 눌러서 다른 표정 구경" title="눌러서 다른 표정 구경 (21종)">' +
+            '<img id="cpStickerImg" src="' + esc(emoticonUrl(m.actorId, emo.id)) + '" alt="' + esc(emo.name) + ' 표정" width="60" height="60" draggable="false" />' +
+            '<span class="cp-sticker-fb" aria-hidden="true">🎭</span>' +
+          '</button>' +
+          '<span class="cp-mood-text" id="cpMoodText">' +
+            '<span class="cp-mood-line" id="cpMoodLine">' + esc(emo.line) + '</span>' +
+            '<span class="cp-mood-sub" id="cpMoodSub">눌러서 다른 표정 구경</span>' +
+          '</span>' +
+        '</div>';
         let rows = "";
         if (m.actorId === "uspecial") {
           rows += '<div class="cp-row"><span class="cp-k">📅 다음 일정</span><span class="cp-v' + (m.nextEvent ? '' : ' is-muted') + '">' +
@@ -11630,7 +11805,53 @@
           cheer = '<div class="cp-cheer">🎉 오늘 ' + esc(m.stepGoal.toLocaleString("ko-KR")) + '보 목표 달성!</div>';
         }
         return '<div class="cp-head"><span class="cp-title">' + esc(m.icon) + ' ' + esc(m.name) + '의 한눈에</span>' +
-          '<button type="button" class="cp-close" id="btnCloseCharPopover" aria-label="닫기">×</button></div>' + rows + cheer;
+          '<button type="button" class="cp-close" id="btnCloseCharPopover" aria-label="닫기">×</button></div>' + mood + rows + cheer;
+      }
+
+      // v181: 표시 중인 스티커를 바꿉니다(isPreview=true 면 구경 모드 문구, false 면 자동 표정 문구).
+      function paintCharPopoverSticker(id, isPreview) {
+        if (!charPopoverEl) return;
+        const emo = charPopover.autoEmotion;
+        if (!emo) return;
+        const n = Math.min(EMOTICON_COUNT, Math.max(1, Math.round(Number(id) || 1)));
+        const btn = document.getElementById("btnCharSticker");
+        const img = document.getElementById("cpStickerImg");
+        const line = document.getElementById("cpMoodLine");
+        const sub = document.getElementById("cpMoodSub");
+        charPopover.shownId = n;
+        if (btn && img) {
+          btn.classList.remove("is-fallback");
+          const url = emoticonUrl(charPopover.actorId, n);
+          if (img.getAttribute("src") !== url) img.setAttribute("src", url);
+          img.setAttribute("alt", EMOTICON_NAMES[n] + " 표정");
+        }
+        if (isPreview) {
+          if (line) line.textContent = EMOTICON_NAMES[n] + " (" + n + "/" + EMOTICON_COUNT + ")";
+          if (sub) sub.textContent = "표정 구경 · 눌러서 다음";
+        } else {
+          if (line) line.textContent = emo.line;
+          if (sub) sub.textContent = "눌러서 다른 표정 구경";
+        }
+        measureCharPopover();
+        layoutCharPopover();
+      }
+
+      function onCharStickerClick(ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        if (!charPopover.open || !charPopover.autoEmotion) return;
+        const cur = charPopover.previewId || charPopover.autoEmotion.id;
+        const next = (cur % EMOTICON_COUNT) + 1;
+        charPopover.previewId = next;
+        paintCharPopoverSticker(next, true);
+        if (charPopover.timer) clearTimeout(charPopover.timer);
+        charPopover.timer = setTimeout(function () { closeCharPopover(); }, CHAR_POPOVER_MS);
+        if (charPopover.previewTimer) clearTimeout(charPopover.previewTimer);
+        charPopover.previewTimer = setTimeout(function () {
+          charPopover.previewTimer = null;
+          if (!charPopover.open || !charPopover.autoEmotion) return;
+          charPopover.previewId = 0;
+          paintCharPopoverSticker(charPopover.autoEmotion.id, false);
+        }, CHAR_STICKER_PREVIEW_MS);
       }
 
       function measureCharPopover() {
@@ -11674,8 +11895,12 @@
       function closeCharPopover() {
         if (!charPopoverEl) return;
         if (charPopover.timer) { clearTimeout(charPopover.timer); charPopover.timer = null; }
+        if (charPopover.previewTimer) { clearTimeout(charPopover.previewTimer); charPopover.previewTimer = null; }
         charPopover.open = false;
         charPopover.actorId = "";
+        charPopover.autoEmotion = null;
+        charPopover.previewId = 0;
+        charPopover.shownId = 0;
         charPopoverEl.hidden = true;
         charPopoverEl.classList.remove("is-open");
       }
@@ -11683,15 +11908,32 @@
       function openCharPopover(actorId) {
         if (!charPopoverEl) return;
         const model = getCharPopoverModel(actorId);
+        const emo = computeCharEmotion(model.actorId, model);
         charPopover.open = true;
         charPopover.actorId = actorId;
-        charPopoverEl.innerHTML = buildCharPopoverHtml(model);
+        charPopover.autoEmotion = emo;
+        charPopover.previewId = 0;
+        charPopover.shownId = emo.id;
+        if (charPopover.previewTimer) { clearTimeout(charPopover.previewTimer); charPopover.previewTimer = null; }
+        charPopoverEl.innerHTML = buildCharPopoverHtml(model, emo);
         charPopoverEl.hidden = false;
         charPopoverEl.setAttribute("aria-label", (actorId === "uspecial" ? "polaris" : "4everbae") + " 상태 요약");
         measureCharPopover();
         layoutCharPopover();
         const closeBtn = document.getElementById("btnCloseCharPopover");
         if (closeBtn) closeBtn.addEventListener("click", function (ev) { ev.stopPropagation(); closeCharPopover(); });
+        const stickerBtn = document.getElementById("btnCharSticker");
+        if (stickerBtn) stickerBtn.addEventListener("click", onCharStickerClick);
+        const stickerImg = document.getElementById("cpStickerImg");
+        if (stickerImg) {
+          stickerImg.addEventListener("error", function () {
+            if (stickerBtn) stickerBtn.classList.add("is-fallback");
+          });
+          stickerImg.addEventListener("load", function () {
+            if (stickerBtn) stickerBtn.classList.remove("is-fallback");
+          });
+        }
+        preloadEmoticons(actorId);
         if (charPopover.timer) clearTimeout(charPopover.timer);
         charPopover.timer = setTimeout(function () { closeCharPopover(); }, CHAR_POPOVER_MS);
       }
@@ -18162,6 +18404,48 @@
                        kissHeightMin: m.kissHeightMin, kissHeightMax: m.kissHeightMax, kissFootY: m.kissFootY, roamFootY: m.roamFootY,
                        footDiff: m.footDiff, cellToCharK: m.cellToCharK, sizeGain: m.sizeGain };
             })() : null
+          };
+        }
+      };
+
+      // v181 검증용 핸들 — 표정 스티커 매핑·표시 상태를 읽습니다(구경 클릭은 실제 DOM 버튼 #btnCharSticker).
+      window.__officeNav.v181 = {
+        assetVersion: EMOTICON_ASSET_V,
+        count: EMOTICON_COUNT,
+        names: EMOTICON_NAMES.slice(1),
+        urlFor: function (actorId, id) { return emoticonUrl(actorId, id); },
+        getEmotion: function (actorId) { return getCharEmotionFor(actorId || "uspecial"); },
+        getSticker: function () {
+          const el = document.getElementById("charPopover");
+          const img = document.getElementById("cpStickerImg");
+          const btn = document.getElementById("btnCharSticker");
+          const line = document.getElementById("cpMoodLine");
+          const sub = document.getElementById("cpMoodSub");
+          const b = canvas.getBoundingClientRect();
+          const rel = function (q) {
+            return q ? { l: q.left - b.left, t: q.top - b.top, r: q.right - b.left, b: q.bottom - b.top, w: q.width, h: q.height } : null;
+          };
+          const r = (el && !el.hidden) ? el.getBoundingClientRect() : null;
+          const mood = document.getElementById("cpMood");
+          return {
+            open: charPopover.open, actorId: charPopover.actorId,
+            auto: charPopover.autoEmotion ? Object.assign({}, charPopover.autoEmotion) : null,
+            previewId: charPopover.previewId || 0,
+            shownId: charPopover.shownId || 0,
+            shownName: EMOTICON_NAMES[charPopover.shownId] || "",
+            imgSrc: img ? String(img.getAttribute("src") || "") : "",
+            imgComplete: img ? !!img.complete : false,
+            naturalW: img ? img.naturalWidth : 0, naturalH: img ? img.naturalHeight : 0,
+            fallback: btn ? btn.classList.contains("is-fallback") : false,
+            line: line ? line.textContent : "",
+            sub: sub ? sub.textContent : "",
+            lineOverflow: line ? Math.max(0, line.scrollWidth - line.clientWidth) : 0,
+            subOverflow: sub ? Math.max(0, sub.scrollWidth - sub.clientWidth) : 0,
+            pop: rel(r), mood: rel(mood ? mood.getBoundingClientRect() : null),
+            btn: rel(btn ? btn.getBoundingClientRect() : null), img: rel(img ? img.getBoundingClientRect() : null),
+            overflowX: el && !el.hidden ? (el.scrollWidth - el.clientWidth) : 0,
+            overflowY: el && !el.hidden ? (el.scrollHeight - el.clientHeight) : 0,
+            docOverflowX: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)
           };
         }
       };
