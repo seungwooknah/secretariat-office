@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!-- v180 (2026-12-28) — 🚶 소파·티테이블·수국 화분·LP 테이블·하늘색 빈백 사이에 캐릭터가 갇히던 문제 해소 + 🌙 낮에 '밤' 버튼을 누르면 소파에서 잠들기 + 💋 키스 그림 크기를 평상시 키와 일치(승욱님 "해당 지점에 캐릭터가 위치하면 주변 사물에 갇혀서 움직이질 못해. 근처 화분이나 LP 테이블 등을 조금만 이동시켜 이점을 바로잡아줘" + "낮인데 밤으로 변경하는 버튼을 누르면 마치 밤처럼 캐릭터가 소파로 이동해서 잠들게 해줘" + "키스 할때 캐릭터가 아주 조금 작아졌다가 다시 커지는데 이것도 수정해주고")
+  ① 갇힘 원인(진단) — 포켓(수국 화분·LP 테이블·하늘색 빈백·화분·티테이블 사이)은 NAV_MARGIN 12px 여유를 더하면 남는 바닥이 「y 792..799 짜리 8px 띠 + x 745..760 짜리 15px 틈」뿐이라 두 캐릭터가 서로 MIN_SEP 150px 안에 들어오면 빠져나갈 방향이 없음. 게다가 분리 밀어내기(push)는 MOVE_MARGIN 11.5px 로만 확인해 캐릭터를 11.5~12px 경계 틈(예: 694,753)에 밀어 넣었고, 그 자리에서 findNearestWalkable(12px) 이 파트너 쪽인 (702,753)을 돌려줘 A* 첫 걸음이 늘 파트너 쪽 → 양보(hold) 650ms → 우회(bypass) → 같은 방향 → 워치독 recover 무한 반복으로 영구 정지.
+  ② 수정 — 배경 diorama-bg.png 에서 수국 화분(684,764)과 원목 LP 터테이블(738,774)을 한 묶음으로 +24px 동쪽 이동(708,764 · 762,774, 그림자·빈백 뒤 가림·픽셀 톤은 compose_draft 규칙 그대로). 바꾼 자리(옛 소품+그림자)만 v126 클린 바닥에서 복원해 나머지 픽셀 100% 보존(변경 16,303px · bbox x 684~861 · y 764~890 · 알파 동일). 캐시버스터 ?v=20261226f → ?v=20261228a.
+  ③ 장애물 동기화 — OBSTACLE_BOXES.hydrangea-pot [721,838,772,858]·poly +24x, turntable-table [768,842,851,872]·poly +24x, LP_PLAYER_POLY·LP_NOTE_ANCHORS +24x. MOVE_MARGIN = NAV_MARGIN(12) 로 이동·밀어내기·A* 기준 통일(11.5~12px 경계 틈 제거). SECRET_CUSHION_POLY(티테이블 화분)·sofa-sleep·nightA/B·zones·시트 7종은 그대로.
+  ④ 수동 밤 버튼 — 낮(또는 20:00~22:59·07:00~07:59)에 HUD 밤 버튼으로 바꾸면(hudManual.mode==='night' 이고 경계 전) isHudManualNight() 가 참 → 디렉터 💤 밤 거점(nightA/nightB)·sofa-sleep.png 수면 작동. 낮 버튼 · 08:00/20:00 경계 지나 자동 복귀 · 07:00 자동 기상은 기존 그대로.
+  ⑤ 키스 크기 — KISS_SIZE_GAIN 1.12 → 1.00: 로밍 키 113px(데스크톱 1440 기준) 대비 키스 프레임 126px(+11.5%, 모바일 402 57→65px +14%) 이던 팝을 없애 키스 프레임 실측 높이(남 189.4/222 셀)가 로밍 실루엣 높이와 같아짐. 발바닥 앵커(footCellY 204.4) 그대로. 검증용: window.__officeNav.v180. -->
 <!-- v179 (2026-12-28) — 🚶 알림 말풍선 유지 + 캐릭터 자유 이동 & 😴 밤 소파 수면 23:00~06:59(07:00 기상)(승욱님 "새로운 이메일이나 할 일, 일정이 생기면 캐릭터들이 위에 말풍선이 생기면서 그 위치로 이동해서 가만히 있잖아. 말풍선(모래시계·이메일)은 그냥 놔두고 그냥 움직이게 해 줘" + "잠자는 시간을 밤 11시에 잠자게 하고 아침 7시에 깨어나게 해 줘"):
   ① 상태 연동 디렉터의 낮 알림(⏳ 마감·3시간 안 일정 → polaris / ✉️ 안 읽은 메일 → 4everbae)은 머리 위 말풍선(미니 아이콘 statusIcon)만 그대로 유지하고, 거점(STATUS_ANCHORS.deadline·mail)으로 보내 멈춰 세우지 않습니다 — directorMode 를 잡지 않아 키스·자유 로밍이 평소처럼 이어지고, 아이콘은 매 프레임 캐릭터 머리를 따라다닙니다(directorModePinsActor: ☕ break·💤 night 만 거점 고정).
   ② v177 밤 소파 수면 시간대를 20:00~07:59 → 23:00~06:59(SOFA_SLEEP_FROM_HOUR 23 · SOFA_SLEEP_UNTIL_HOUR 7, isSofaSleepWindow: hour>=23 || hour<7)로 분리. 방의 밤/낮 배경 테마(hudMode·무드등·창밖 달·별, 20:00~07:59)는 그대로이고, 캐릭터 소파 수면(💤 밤 거점 → sofa-sleep.png)만 23:00 진입·07:00 자동 기상. 20:00~22:59 와 07:00~07:59(밤 테마 유지)에는 자유 이동하며, HUD ☀️/낮 수동 전환 시 기존처럼 즉시 기상.
@@ -280,7 +286,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261226f" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261228a" />
   <link rel="preload" as="image" href="./uspecial-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./4everbae-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./sofa-sleep.png?v=20261227a" />
@@ -5562,7 +5568,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261226f",
+        src: "./diorama-bg.png?v=20261228a",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
@@ -6277,10 +6283,11 @@
         //    (캐릭터 이동은 여기에 NAV_MARGIN 12px 여유를 더한 만큼만 비켜 갑니다 — v128 실루엣 윤곽보다 작아 통행이 더 자유롭습니다.)
         // v137 (steering): 승욱님 승인 시안(downloads/hydrangea-moved-draft.png) — 수국·LP 테이블을 하늘색 빈백 왼쪽 위
         //   (수국 684,764 · 테이블 738,774, 75% 크기 78×95 / 97×98, shift Δ(−16,−126))로 이동.
-        { name: "hydrangea-pot",       box: [697, 838, 748, 858],
-          poly: [[748, 848], [748, 851], [744, 854], [727, 858], [708, 857], [700, 853], [697, 850], [698, 846], [701, 843], [718, 838], [738, 840], [746, 844]] },
-        { name: "turntable-table",     box: [744, 842, 827, 872],
-          poly: [[827, 868], [824, 872], [748, 871], [745, 869], [744, 867], [784, 843], [787, 842], [825, 864]] }
+        // v180: 수국·LP 테이블을 통째로 +24px 동쪽 이동(684,764 → 708,764 · 738,774 → 762,774). 갇힘 포켓의 동쪽 출구를 여는 최소 이동.
+        { name: "hydrangea-pot",       box: [721, 838, 772, 858],
+          poly: [[772, 848], [772, 851], [768, 854], [751, 858], [732, 857], [724, 853], [721, 850], [722, 846], [725, 843], [742, 838], [762, 840], [770, 844]] },
+        { name: "turntable-table",     box: [768, 842, 851, 872],
+          poly: [[851, 868], [848, 872], [772, 871], [769, 869], [768, 867], [808, 843], [811, 842], [849, 864]] }
       ];
       // 폴리곤 장애물의 경계 상자(빠른 제외 판정용)를 미리 계산해 둡니다.
       OBSTACLE_BOXES.forEach(function (o) {
@@ -7009,7 +7016,7 @@
       //  · WALK_GRACE_MS: 목적지가 남은 채 한두 프레임 멈칫해도 걷기 시트를 이어 가는 유예.
       //  · WALK_IDLE_MIN_MS: idle 로 내려가면 최소 이만큼은 서 있다가 다시 걷기(시트 깜빡임 방지).
       //  · HOLD_MIN_MS/HOLD_RELEASE_MARGIN: 상대 양보에는 최소 유지 시간과 해제 여유를 둡니다.
-      const MOVE_MARGIN = NAV_MARGIN - 0.5;
+      const MOVE_MARGIN = NAV_MARGIN;   // v180: NAV_MARGIN - 0.5 → NAV_MARGIN(12). 11.5~12px 경계 틈에서 A* 시작점(findNearestWalkable, 12px)이 파트너 쪽으로 돌아가 양보(hold)가 풀리지 않던 갇힘을 막기 위해 이동·밀어내기·A* 기준을 통일
       const FACING_EPS = 0.0015;
       const FACING_COOLDOWN_MS = 280;
       const WALK_GRACE_MS = 220;
@@ -7241,7 +7248,7 @@
       //     키스 그림이 다리가 긴 3.4등신이라 생기는 차이입니다 — 화면에서 로밍 캐릭터와 같은 크기로 읽힙니다.
       //   · ×1.16 은 104%·키 +17% 로 이미 로밍보다 커 보이기 시작해, 로밍 크기에 가장 맞는 ×1.12 를 택했습니다.
       //   · 배율은 v70 과 똑같이 **연출 내내 고정**(kissPairScale() = 1) — 프레임 0부터 25까지 126px 그대로.
-      const KISS_SIZE_GAIN = 1.12;   // 키스 그림 고정 배율(로밍 대비) — 연출 중 변하지 않습니다. (v81: 1.28 → 1.12)
+      const KISS_SIZE_GAIN = 1.00;   // v180: 키스 그림 고정 배율 — 1.12 → 1.00. 키스 프레임(남 189.4px/222 셀)의 실제 그려진 키가 로밍 실루엣 키와 같아져(데스크톱 113px · 모바일 57px) 키스 진입·종료 때 크기가 튀지 않습니다.
 
       // 💋 v69: 재생 시간을 **약 5초**로 — v68의 10.23초 체류 시간표를 네 액트 비율 그대로 반으로 줄였습니다.
       //  · 프레임 그림(26장·kiss-sheet.png)과 네 액트의 리듬 비율은 손대지 않고 **머무는 시간만** 절반으로:
@@ -11061,13 +11068,14 @@
       const LP_MUSIC_SRC = "./lp-music-1-sweet-acoustic.mp3?v=20261219e";
       const LP_MUSIC_VOLUME = 0.55;
       // 2026-12-20 (v137): 테이블이 하늘색 빈백 왼쪽 위(738,774)로 이동(Δ−16,−126)해 다각형·음표 앵커도 함께 이동.
+      // v180: 테이블을 +24px 동쪽(762,774)으로 이동 — LP 클릭 다각형·음표 앵커도 +24x.
       const LP_PLAYER_POLY = [
-        [745, 790], [756, 776], [799, 770], [830, 773],
-        [835, 795], [827, 809], [783, 814], [742, 804]
+        [769, 790], [780, 776], [823, 770], [854, 773],
+        [859, 795], [851, 809], [807, 814], [766, 804]
       ];
-      // 재생 중 음표가 떠오르는 자리(이미지 px) — 레코드(왼쪽)·스피커(오른쪽) 위 (v137: −16,−126 이동)
+      // 재생 중 음표가 떠오르는 자리(이미지 px) — 레코드(왼쪽)·스피커(오른쪽) 위 (v137: −16,−126 이동 · v180: +24x)
       const LP_NOTE_ANCHORS = [
-        { x: 768, y: 781 }, { x: 781, y: 782 }, { x: 814, y: 777 }
+        { x: 792, y: 781 }, { x: 805, y: 782 }, { x: 838, y: 777 }
       ];
       const LP_MUSIC = {
         audio: null,
@@ -17487,6 +17495,16 @@
         const h = new Date(typeof nowMs === "number" ? nowMs : Date.now()).getHours();
         return h >= SOFA_SLEEP_FROM_HOUR || h < SOFA_SLEEP_UNTIL_HOUR;
       }
+      // v180: 사용자가 HUD 밤 버튼으로 직접 바꾼 상태(hudManual.mode === 'night' 이고 다음 08:00/20:00 경계 전)면
+      //   시계가 낮이어도 '밤처럼' 소파 거점·수면(💤 밤 거점 · sofa-sleep.png)을 작동시킵니다. 낮 버튼을 누르면 즉시 해제.
+      function isHudManualNight(nowMs) {
+        const t = typeof nowMs === "number" ? nowMs : Date.now();
+        return !!(hudManual && hudManual.mode === "night" && t < hudManual.nextBoundary);
+      }
+      // 소파 수면 시각 = 자동 창(23:00~06:59) 또는 수동 밤 버튼 상태
+      function isSofaSleepTime(nowMs) {
+        return isSofaSleepWindow(nowMs) || isHudManualNight(nowMs);
+      }
       const directorState = { lastCheck: 0, lastPlanKey: "" };
 
       function getUpcomingSoonEvent(nowMs) {
@@ -17511,14 +17529,15 @@
         const breakOn = isBreakRunning();
         const nightTheme = hudMode === "night";                       // 방 배경·조명 테마 (20:00~07:59)
         const sleepWindow = isSofaSleepWindow(nowMs);                  // v179: 캐릭터 소파 수면 시간 (23:00~06:59)
-        const night = nightTheme && sleepWindow;                       // 💤 밤 거점·소파 수면은 두 조건이 모두 맞을 때만
+        const manualNight = isHudManualNight(nowMs);                   // v180: HUD 밤 버튼 수동 전환(낮에도 밤처럼 잠들기)
+        const night = nightTheme && (sleepWindow || manualNight);      // 💤 밤 거점·소파 수면은 두 조건이 모두 맞을 때만
         const synced = !!appData.gmailSynced;
         const unread = synced ? getGmailUnreadCount() : 0;
         const dl = hudNearestDeadline();
         const urgentDL = !!(dl && dl.diff !== null && dl.diff >= 0 && dl.diff <= 3);
         const soonEvent = getUpcomingSoonEvent(nowMs);
         return {
-          breakOn: breakOn, night: night, nightTheme: nightTheme, sleepWindow: sleepWindow,
+          breakOn: breakOn, night: night, nightTheme: nightTheme, sleepWindow: sleepWindow, manualNight: manualNight,
           synced: synced, unread: unread,
           urgentDL: urgentDL, dl: dl, soonEvent: soonEvent
         };
@@ -17623,7 +17642,7 @@
       //  두 사람 모두 directorMode === 'night' 이고 소파 앞 거점(nightA/nightB)에 도착(waypoints 없음 && 거리 ≤ 42px).
       function sofaSleepActive() {
         if (hudMode !== "night") return false;
-        if (!isSofaSleepWindow(Date.now())) return false;   // v179: 23:00~06:59 에만 소파 수면 (07:00 기상)
+        if (!isSofaSleepTime(Date.now())) return false;   // v180: 23:00~06:59 자동 창 또는 HUD 밤 버튼 수동 전환
         if (isBreakRunning()) return false;
         if (kissScene.phase !== "idle") return false;
         if (!actors || actors.length !== 2) return false;
@@ -18105,6 +18124,43 @@
                 badge: { x: pos.x, y: pos.y - drawH + 6 - r * 1.28 + bob, r: r }
               };
             })
+          };
+        }
+      };
+
+      // v180 검증용 핸들 — 수동 밤 버튼 수면 + 옮긴 수국·LP 장애물/클릭 영역 상태를 읽습니다.
+      window.__officeNav.v180 = {
+        isHudManualNight: isHudManualNight,
+        isSofaSleepWindow: isSofaSleepWindow,
+        isSofaSleepTime: isSofaSleepTime,
+        sleepFromHour: SOFA_SLEEP_FROM_HOUR,
+        sleepUntilHour: SOFA_SLEEP_UNTIL_HOUR,
+        MOVE_MARGIN: MOVE_MARGIN,
+        NAV_MARGIN: NAV_MARGIN,
+        LP_PLAYER_POLY: LP_PLAYER_POLY,
+        LP_NOTE_ANCHORS: LP_NOTE_ANCHORS,
+        getState: function () {
+          const nowMs = Date.now();
+          const s = getDirectorSignals();
+          const plan = computeDirectorPlan();
+          return {
+            hudMode: hudMode,
+            manual: hudManual ? { mode: hudManual.mode, setAt: hudManual.setAt, nextBoundary: hudManual.nextBoundary } : null,
+            manualNight: isHudManualNight(nowMs),
+            sleepWindow: isSofaSleepWindow(nowMs),
+            sleepTime: isSofaSleepTime(nowMs),
+            sofaSleepActive: sofaSleepActive(),
+            signals: s,
+            plan: { a0: plan.a0 ? { mode: plan.a0.mode, icon: plan.a0.icon } : null,
+                    a1: plan.a1 ? { mode: plan.a1.mode, icon: plan.a1.icon } : null },
+            sofa: window.__officeNav.v177.getSofaSleep(),
+            sizes: window.__officeNav.getSizeMetrics ? (function () {
+              const m = window.__officeNav.getSizeMetrics();
+              return { drawH: m.drawH, roamVisibleH: m.roamVisibleH, kissVisibleH: m.kissVisibleH, heightDiff: m.heightDiff,
+                       roamVisibleH_F: m.roamVisibleH_F, kissVisibleH_F: m.kissVisibleH_F, heightDiff_F: m.heightDiff_F,
+                       kissHeightMin: m.kissHeightMin, kissHeightMax: m.kissHeightMax, kissFootY: m.kissFootY, roamFootY: m.roamFootY,
+                       footDiff: m.footDiff, cellToCharK: m.cellToCharK, sizeGain: m.sizeGain };
+            })() : null
           };
         }
       };
