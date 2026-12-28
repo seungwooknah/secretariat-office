@@ -3,7 +3,7 @@
   ① 자산 — downloads/emoticons-clay-png 512×512 RGBA 42장(6.6MB)을 256×256 WebP(q90 · 투명 보존 · 0.5MB)로 경량화해 assets/emoticons/polaris/01.webp~21.webp · assets/emoticons/4everbae/01.webp~21.webp 로 추가. 파일명은 숫자만(URL 인코딩 문제 0). 팝오버를 처음 열 때 그 캐릭터 21장만 미리 받습니다(preloadEmoticons · 첫 화면 로딩 부담 0).
   ② 매핑(실제 상태 데이터만 사용 · 우선순위) — 공통: 수면(sofaSleepActive) → 14 졸림 / 휴식 타이머(isBreakRunning) → 19 커피휴식 / 밤 수면 시간대(isSofaSleepTime · 소파로 걸어가는 중 포함) → 14 졸림.
      polaris: 마감 D-0~D-1 → 13 멘붕 / 마감 D-2~D-3 또는 2시간 안 일정 → 18 고민하는중 / 걸음 8,000보 이상 → 16 엄지척 / 진행 중·오늘 일정·남은 할일 → 17 열심히일하는중 / 여유 → 03 폭소.
-     4everbae: 동기화 오류(⚠️·🔒·재연결·needsReauth) → 13 멘붕 / 안 읽은 메일 3통 이상 → 17 열심히일하는중 / 1~2통 → 11 의아 / 메일 0·할일 0 → 21 감사인사 / 남은 할일만 있음 → 17 열심히일하는중 / 여유 → 06 입가리고웃기.
+     4everbae: 동기화 오류(⚠️·🔒·재연결·needsReauth) → 13 멘붕 / 안 읽은 메일 3건 이상 → 17 열심히일하는중 / 1~2건 → 11 의아 / 메일 0·할일 0 → 21 감사인사 / 남은 할일만 있음 → 17 열심히일하는중 / 여유 → 06 입가리고웃기.
   ③ 팝오버 상단에 둥근 크림 배지 위 60×60 스티커(투명 WebP) + 현재 상태 한 줄(예: "마감 D-1 · 멘붕!" / "휴식 중 ☕" / "여유로워요!") · 스티커를 누르면 21종을 차례로 미리 보기(8초 뒤 자동 표정 복귀 · 10초 자동 닫힘 타이머 연장) · 이미지가 실패하면 🎭 폴백.
   ④ 기존 팝오버 항목·동작(다음 일정·마감·걸음 / 메일·할일·동기화 시각, 바깥 클릭·×·Esc·10초 닫힘·재클릭 토글·무대 클램프)과 v180(끼임 해소·수동 밤·키스 크기)·v179·v178·v176·v175·PWA·보안 메타는 그대로. 검증용: window.__officeNav.v181. -->
 <!-- v180 (2026-12-28) — 🚶 소파·티테이블·수국 화분·LP 테이블·하늘색 빈백 사이에 캐릭터가 갇히던 문제 해소 + 🌙 낮에 '밤' 버튼을 누르면 소파에서 잠들기 + 💋 키스 그림 크기를 평상시 키와 일치(승욱님 "해당 지점에 캐릭터가 위치하면 주변 사물에 갇혀서 움직이질 못해. 근처 화분이나 LP 테이블 등을 조금만 이동시켜 이점을 바로잡아줘" + "낮인데 밤으로 변경하는 버튼을 누르면 마치 밤처럼 캐릭터가 소파로 이동해서 잠들게 해줘" + "키스 할때 캐릭터가 아주 조금 작아졌다가 다시 커지는데 이것도 수정해주고")
@@ -11682,29 +11682,29 @@
         if (actorId === "uspecial") {
           const dl = m && m.deadline ? m.deadline : null;
           if (dl && dl.diff !== null && dl.diff !== undefined && dl.diff <= 1) {
-            return emo(13, "deadline-urgent", (dl.diff === 0 ? "오늘 마감 D-Day" : "마감 D-" + dl.diff) + " · 멘붕!");
+            return emo(13, "deadline-urgent", (dl.diff === 0 ? "D-Day 마감" : "마감 D-" + dl.diff) + " · 멘붕!");
           }
           if (dl && dl.diff !== null && dl.diff !== undefined && dl.diff <= 3) {
             return emo(18, "deadline-soon", "마감 D-" + dl.diff + " · 고민 중");
           }
           const sched = getCharScheduleSignal(nowMs);
-          if (sched.soon) return emo(18, "event-soon", formatKstClockText(sched.soon.st) + " 일정 임박 · 고민 중");
+          if (sched.soon) return emo(18, "event-soon", formatKstClockText(sched.soon.st) + " 일정 · 고민 중");
           const steps = m ? m.steps : null;
           if (steps !== null && steps >= 8000) {
             return emo(16, "steps", Math.round(steps).toLocaleString("ko-KR") + "보 달성 · 엄지척!");
           }
           const remainTasks = (hudTaskCount() || 0) + pendingQuickTaskCount();
           if (sched.active) return emo(17, "event-now", "일정 진행 중 · 열심히!");
-          if (sched.todayLater) return emo(17, "event-today", "오늘 일정 있음 · 열심히!");
+          if (sched.todayLater) return emo(17, "event-today", "오늘 일정 · 열심히!");
           if (remainTasks > 0) return emo(17, "tasks", "할 일 " + remainTasks + "건 · 열심히!");
           return emo(3, "calm", "여유로워요!");
         }
         if (hasSyncErrorState()) return emo(13, "sync-error", "동기화 확인 필요 ⚠️");
         const unread = (m && m.synced) ? m.unread : null;
-        if (unread !== null && unread >= 3) return emo(17, "mail-many", "안 읽은 메일 " + unread + "통 · 열심히");
-        if (unread !== null && unread >= 1) return emo(11, "mail-some", "새 메일 " + unread + "통 · 어?");
+        if (unread !== null && unread >= 3) return emo(17, "mail-many", "메일 " + unread + "건 · 열심히");
+        if (unread !== null && unread >= 1) return emo(11, "mail-some", "새 메일 " + unread + "건 · 어?");
         const remain = m ? m.remainTasks : null;
-        if (m && m.synced && unread === 0 && remain === 0) return emo(21, "all-clear", "모두 처리 완료 · 감사해요");
+        if (m && m.synced && unread === 0 && remain === 0) return emo(21, "all-clear", "모두 완료 · 감사해요");
         if (remain !== null && remain > 0) return emo(17, "tasks", "남은 할 일 " + remain + "건 · 열심히");
         return emo(6, "calm", "여유로운 하루 🌸");
       }
