@@ -4,7 +4,8 @@
   ② 수정 — 배경 diorama-bg.png 에서 수국 화분(684,764)과 원목 LP 터테이블(738,774)을 한 묶음으로 +24px 동쪽 이동(708,764 · 762,774, 그림자·빈백 뒤 가림·픽셀 톤은 compose_draft 규칙 그대로). 바꾼 자리(옛 소품+그림자)만 v126 클린 바닥에서 복원해 나머지 픽셀 100% 보존(변경 16,303px · bbox x 684~861 · y 764~890 · 알파 동일). 캐시버스터 ?v=20261226f → ?v=20261228a.
   ③ 장애물 동기화 — OBSTACLE_BOXES.hydrangea-pot [721,838,772,858]·poly +24x, turntable-table [768,842,851,872]·poly +24x, LP_PLAYER_POLY·LP_NOTE_ANCHORS +24x. MOVE_MARGIN = NAV_MARGIN(12) 로 이동·밀어내기·A* 기준 통일(11.5~12px 경계 틈 제거). SECRET_CUSHION_POLY(티테이블 화분)·sofa-sleep·nightA/B·zones·시트 7종은 그대로.
   ④ 수동 밤 버튼 — 낮(또는 20:00~22:59·07:00~07:59)에 HUD 밤 버튼으로 바꾸면(hudManual.mode==='night' 이고 경계 전) isHudManualNight() 가 참 → 디렉터 💤 밤 거점(nightA/nightB)·sofa-sleep.png 수면 작동. 낮 버튼 · 08:00/20:00 경계 지나 자동 복귀 · 07:00 자동 기상은 기존 그대로.
-  ⑤ 키스 크기 — KISS_SIZE_GAIN 1.12 → 1.00: 로밍 키 113px(데스크톱 1440 기준) 대비 키스 프레임 126px(+11.5%, 모바일 402 57→65px +14%) 이던 팝을 없애 키스 프레임 실측 높이(남 189.4/222 셀)가 로밍 실루엣 높이와 같아짐. 발바닥 앵커(footCellY 204.4) 그대로. 검증용: window.__officeNav.v180. -->
+  ⑤ 키스 크기 — KISS_SIZE_GAIN 1.12 → 1.00: 로밍 키 113px(데스크톱 1440 기준) 대비 키스 프레임 126px(+11.5%, 모바일 402 57→65px +14%) 이던 팝을 없애 키스 프레임 실측 높이(남 189.4/222 셀)가 로밍 실루엣 높이와 같아짐. 발바닥 앵커(footCellY 204.4) 그대로. 검증용: window.__officeNav.v180.
+  ⑥ 수면 거점 도착 갇힘 — 디렉터 거점(☕ 휴식·💤 밤) 이동 중에는 상대 양보(hold)와 분리 밀어내기(push)를 끕니다. 먼저 도착한 상대(nightB) 옆을 지나 nightA 로 가는 길에서 hold → 650ms 우회 → directorTick 재지정 → 다시 hold, 또 push 가 150px 밖으로 밀어내며 서행·정지하던 문제(라이브에서 재현) 해소. -->
 <!-- v179 (2026-12-28) — 🚶 알림 말풍선 유지 + 캐릭터 자유 이동 & 😴 밤 소파 수면 23:00~06:59(07:00 기상)(승욱님 "새로운 이메일이나 할 일, 일정이 생기면 캐릭터들이 위에 말풍선이 생기면서 그 위치로 이동해서 가만히 있잖아. 말풍선(모래시계·이메일)은 그냥 놔두고 그냥 움직이게 해 줘" + "잠자는 시간을 밤 11시에 잠자게 하고 아침 7시에 깨어나게 해 줘"):
   ① 상태 연동 디렉터의 낮 알림(⏳ 마감·3시간 안 일정 → polaris / ✉️ 안 읽은 메일 → 4everbae)은 머리 위 말풍선(미니 아이콘 statusIcon)만 그대로 유지하고, 거점(STATUS_ANCHORS.deadline·mail)으로 보내 멈춰 세우지 않습니다 — directorMode 를 잡지 않아 키스·자유 로밍이 평소처럼 이어지고, 아이콘은 매 프레임 캐릭터 머리를 따라다닙니다(directorModePinsActor: ☕ break·💤 night 만 거점 고정).
   ② v177 밤 소파 수면 시간대를 20:00~07:59 → 23:00~06:59(SOFA_SLEEP_FROM_HOUR 23 · SOFA_SLEEP_UNTIL_HOUR 7, isSofaSleepWindow: hour>=23 || hour<7)로 분리. 방의 밤/낮 배경 테마(hudMode·무드등·창밖 달·별, 20:00~07:59)는 그대로이고, 캐릭터 소파 수면(💤 밤 거점 → sofa-sleep.png)만 23:00 진입·07:00 자동 기상. 20:00~22:59 와 07:00~07:59(밤 테마 유지)에는 자유 이동하며, HUD ☀️/낮 수동 전환 시 기존처럼 즉시 기상.
@@ -18241,7 +18242,11 @@
               //   150px 경계에서 매 프레임 맞서 제자리 진동(실측 0.7초)을 만들었습니다.
               const partnerForMove = actors[1 - idx] || null;
               let holdForPartner = false;
-              if (partnerForMove && !kissBusy()) {
+              // v180: ☕ 휴식·💤 밤(디렉터 거점 고정 이동) 중에는 상대 양보(hold)를 하지 않습니다 —
+              //   먼저 도착해 선 상대(nightB) 옆을 지나 거점(nightA)으로 가야 하는데, hold → 650ms 뒤 우회·
+              //   directorTick 재지정 → 다시 hold 가 반복돼 영구 정지하던 문제를 막습니다(키스는 directorMode 중
+              //   이미 금지 — kissReady).
+              if (partnerForMove && !kissBusy() && !actor.directorMode) {
                 const dNow = navScreenDist(actor.gx, actor.gy, partnerForMove.gx, partnerForMove.gy);
                 const dNext = navScreenDist(nextX, nextY, partnerForMove.gx, partnerForMove.gy);
                 if (actor.heldSince) {
@@ -18389,7 +18394,9 @@
           //  · 한쪽이 벽·가구에 막혀 밀리지 못하면 남은 몫을 다른 쪽이 더 밀려
           //    두 스프라이트·이름표가 겹치지 않는 간격을 지킵니다.
           const a0 = actors[0], a1 = actors[1];
-          if (a0 && a1 && !kissBusy()) {
+          // v180: ☕ 휴식·💤 밤(디렉터 거점 고정 이동) 중에는 분리 밀어내기를 끕니다 — 거점으로 가는 길에
+          //   먼저 도착한 상대 옆을 MIN_SEP(150px) 밖으로 비켜 가느라 좁은 틈에서 둘 다 서행·정지하던 문제를 막습니다.
+          if (a0 && a1 && !kissBusy() && !a0.directorMode && !a1.directorMode) {
             const sx = ((a1.gx - a1.gy) - (a0.gx - a0.gy)) * TILE_W_PX;
             const sy = ((a1.gx + a1.gy) - (a0.gx + a0.gy)) * TILE_H_PX;
             const sepD = Math.hypot(sx, sy);
