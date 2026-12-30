@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!-- v184 (2026-12-30) — ✨ 비서실 5대 기능 추가(승욱님이 제안 5가지 전부 "다해줘" 승인):
+  ① LP 플레이어 곡 3트랙 + 날씨 환경음(Web Audio) — 1번 스위트 어쿠스틱 유지 · 2번 포근한 로파이 재즈(lp-music-2-cozy-jazz.mp3, 52.0초·96kbps·610KB) · 3번 잔잔한 밤 피아노(lp-music-3-soft-piano.mp3, 50.5초·96kbps·593KB)를 새로 생성(media-generation music, 기악)해 추가. LP 테이블 또는 우하단 미니 🎵 를 누르면 재생/일시정지와 함께 컴팩트 미니 팝오버(#lpPopover: ⏮ ⏭ · 트랙 3개 선택 · 환경음 끔/🌧 빗소리/🔥 모닥불)가 열립니다. 환경음은 Web Audio 필터드 노이즈 합성(파일 없음 · 기본 끔 · 사용자 탭 안에서만 AudioContext 생성 — 자동재생 정책 준수).
+  ② 조용한 소품 미니 인터랙션 — 서재 책장(Keep 책꽂이, BOOKCASE_POLY) 클릭 → 📖 오늘의 영어 팝오버(#studyPopover): 동기화된 오늘 캘린더의 `📖 [오늘의 영어]` 일정 제목/설명을 파싱해 보여 주고, 없거나 오프라인이면 ENGLISH_SENTENCES 를 날짜 기준으로 고른 문장을 표시 · 🔊 듣기(speakText en-US). 유리창(WINDOW_GLASS_POLYS) 클릭 → 시간별 날씨 팝오버(#windowPopover): Open-Meteo 에 hourly=temperature_2m,weathercode,precipitation_probability 를 추가 요청해 향후 12시간을 2시간 간격 6슬롯(기온·아이콘·강수확률)으로 서울·제주 비교, localStorage 캐시, 실패 시 현재 날씨만 표시.
+  ③ 아침 7시 기상 인사 — hudMode night→day 전환(07:00 자동 기상 · 수면 중 수동 낮 버튼) 시 두 사람이 자유 로밍 그대로(고정 없음) 6.5초 동안 짧은 말풍선: polaris "좋은 아침! ☀️ 서울 4° 맑음" / 4everbae 오늘 첫 일정 한 줄 요약 또는 "오늘도 편안한 하루!".
+  ④ 기념일 D-0 자동 작은 연출 — 캘린더 기념일(생일 제외)이 오늘(D-0)이면 소파 앞 티 테이블 오른쪽 위(이미지 616,806)에 3D 우드·클레이 톤 미니 꽃다발을 그려(화분 비밀 영상 영역 x542~576·생일 케이크 자리와 겹침 0) 첫 진입·클릭 시 두 사람 축하 말풍선 + 반짝이/하트 파티클. `?testAnniv=기념일명` 으로 강제 미리보기.
+  ⑤ v174 쓰기 기능 점검·수정 + HUD `+` 빠른 추가 버튼(#hudQuickAdd → #quickAddOverlay: 할일/일정 탭, 탭 2번 안에 등록) — 비동기 대기 중 60초 자동 동기화로 목록이 바뀌어도 id 로 다시 찾아 갱신(인덱스 어긋남 수정), HH:mm 정규화·편집 시 한국 시간(Asia/Seoul) 기준 날짜/시각·종일↔시간 변경 사전 안내, 일정 쓰기 뒤 events60 캐시 즉시 갱신, Google Tasks/일정 쓰기 성공 시 HUD·기념일 소품 갱신.
+  · 배경 diorama-bg.png(?v=20261228b)·캐릭터 시트·비밀 영상 3종·OBSTACLE_BOXES·보안/PWA 메타 변경 없음(수정 index.html + 신규 mp3 2개). 검증용: window.__officeNav.v184. -->
 <!-- v183 (2026-12-29) — 🌞 방의 자동 낮/밤 전환을 소파 수면 시간창과 같은 07:00 / 23:00 으로 통일(승욱님 "비서실이 아침 7시에 낮으로 변하고 밤 11시에 밤으로 변하게 해줘" + "물리적인 버튼으로도 밤낮 바뀌는 건 그대로 유지하고"):
   ① 자동 기준 — HUD_DAY_FROM_HOUR 8 → 7, HUD_NIGHT_FROM_HOUR 20 → 23. hudAutoModeAt(ms) = hour >= 7 && hour < 23 ? "day" : "night" → 낮 07:00~22:59 · 밤 23:00~06:59 판정(무드등·간접등·창밖 달·별·낮 필터·창밖 하늘·디렉터 💤 거점·소파 수면·표정·하루 정리 인사)가 모두 이 값 하나를 따릅니다. hudNextBoundaryAt(ms) 는 07:00 / 23:00 를 다음 경계로 계산.
   ② 소파 수면 창(SOFA_SLEEP_FROM_HOUR 23 · SOFA_SLEEP_UNTIL_HOUR 7, isSofaSleepWindow)은 그대로 — 방 테마와 수면 창이 같은 시간대가 되어 07:00 자동 기상과 함께 방도 낮으로, 23:00 잠자리 진입과 함께 방도 밤으로 바뀝니다.
@@ -2469,6 +2476,151 @@
       .gmail-item .mail-actions { justify-content: flex-start; }
       .cal-form input[type="date"], .cal-form input[type="time"] { flex: 1 1 110px; }
     }
+
+    /* ============================================================
+       v184: ① LP 미니 팝오버 · ② 서재/유리창 팝오버 · ⑤ 빠른 추가(+) 모달
+       (크림·우드 톤, 기존 .char-popover · .op-confirm 계열과 같은 결)
+       ============================================================ */
+    .hud-mini.hud-quick-add { font-size: 15px; font-weight: 900; line-height: 1; }
+    .hud-mini.hud-quick-add.is-open {
+      color: #b4552f;
+      background: linear-gradient(180deg, rgba(255, 244, 220, 0.96), rgba(255, 214, 160, 0.84));
+    }
+    @media (max-width: 520px) { .hud-mini.hud-quick-add { font-size: 12px; } }
+    @media (max-width: 360px) { .hud-mini.hud-quick-add { font-size: 11px; } }
+
+    .lp-popover {
+      position: absolute;
+      z-index: 9;
+      right: 2.4%;
+      bottom: calc(2.6% + 36px);
+      width: 214px;
+      max-width: calc(100% - 12px);
+      padding: 9px 10px 8px;
+      background: linear-gradient(180deg, #fffdf8 0%, #fbf3e4 100%);
+      border: 1.5px solid #d9bd94;
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(76, 48, 20, 0.22), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+      color: #2b1d12;
+      font-size: 11.5px;
+      line-height: 1.35;
+      letter-spacing: -0.1px;
+      text-align: left;
+      pointer-events: auto;
+      animation: charPopIn 0.16s ease-out;
+    }
+    .lp-popover[hidden] { display: none; }
+    /* 모빌 좁은 화면: LP 테이블(오른쪽 아래)을 가리지 않게 왼쪽으로 */
+    .lp-popover.is-left { right: auto; left: 2.4%; }
+    .lp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+    .lp-title { font-size: 12px; font-weight: 900; color: #6b4520; white-space: nowrap; }
+    .lp-close {
+      appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: #a58d72;
+      font-size: 16px; line-height: 1; width: 20px; height: 20px; padding: 0; cursor: pointer; border-radius: 50%; flex: 0 0 auto;
+    }
+    .lp-close:hover { background: #f3e4c7; color: #6b4520; }
+    .lp-now { display: flex; align-items: center; gap: 5px; padding: 5px 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.66); border: 1px solid #f0e2c9; }
+    .lp-ctl {
+      appearance: none; -webkit-appearance: none; border: 1.5px solid #e3cda9; background: #fbf3e4; color: #6b4520;
+      border-radius: 999px; min-width: 26px; height: 26px; padding: 0 6px; font-family: inherit; font-size: 12px; font-weight: 800;
+      line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    }
+    .lp-ctl:hover { background: #f3e4c7; }
+    .lp-ctl:active { transform: scale(0.94); }
+    .lp-ctl:focus-visible, .lp-track:focus-visible, .lp-amb:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    .lp-ctl.is-main { background: #f6e2bd; border-color: #d9b77c; min-width: 30px; }
+    .lp-now-text { flex: 1 1 auto; min-width: 0; display: block; }
+    .lp-now-name { display: block; font-size: 11.5px; font-weight: 900; color: #5c3415; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lp-now-sub { display: block; font-size: 9.5px; font-weight: 700; color: #9a8370; }
+    .lp-sec { margin-top: 6px; font-size: 10px; font-weight: 900; color: #8a5a2b; letter-spacing: -0.1px; }
+    .lp-tracks { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; }
+    .lp-track {
+      appearance: none; -webkit-appearance: none; display: flex; align-items: center; gap: 6px; width: 100%; border: 1px solid transparent;
+      background: transparent; text-align: left; font-family: inherit; padding: 5px 6px; border-radius: 9px; cursor: pointer; color: #2b1d12; font-size: 11px; font-weight: 800;
+    }
+    .lp-track:hover { background: #f7eddb; }
+    .lp-track.is-active { background: #fbeed4; border-color: #e3cda9; color: #6b3d14; }
+    .lp-track .lp-num { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; background: #efe0c2; color: #7a4f22; font-size: 9.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+    .lp-track.is-active .lp-num { background: #c98a2c; color: #fffaf2; }
+    .lp-track .lp-tsub { display: block; font-size: 9.5px; font-weight: 700; color: #9a8370; }
+    .lp-amb-row { display: flex; gap: 4px; margin-top: 4px; }
+    .lp-amb {
+      appearance: none; -webkit-appearance: none; flex: 1 1 0; border: 1.5px solid #e3cda9; background: #fbf3e4; color: #6b4520; border-radius: 999px;
+      padding: 4px 2px; font-family: inherit; font-size: 10px; font-weight: 800; line-height: 1.15; cursor: pointer; white-space: nowrap;
+    }
+    .lp-amb:hover { background: #f3e4c7; }
+    .lp-amb.is-on { background: #dce9f5; border-color: #a9c4dd; color: #2f4f6f; }
+    .lp-amb[data-lp-amb="fire"].is-on { background: #fbe1cf; border-color: #e2ab84; color: #8a4a1e; }
+    .lp-foot { margin-top: 5px; font-size: 9.5px; font-weight: 700; color: #9a8370; line-height: 1.35; }
+
+    .scene-popover { width: 252px; max-width: calc(100% - 12px); padding: 9px 11px 9px; pointer-events: auto; }
+    .scene-popover[hidden] { display: none; }
+    .sp-date { font-size: 10px; font-weight: 800; color: #9a8370; margin: -1px 0 5px; }
+    .sp-en { font-size: 14px; font-weight: 900; color: #2b1d12; line-height: 1.32; overflow-wrap: anywhere; }
+    .sp-kr { margin-top: 3px; font-size: 11.5px; font-weight: 800; color: #5c3818; line-height: 1.38; overflow-wrap: anywhere; }
+    .sp-desc { margin-top: 5px; padding-top: 5px; border-top: 1px dashed #eadcc4; font-size: 10.5px; font-weight: 700; color: #7b6855; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+    .sp-src { margin-top: 5px; font-size: 9.5px; font-weight: 800; color: #a07a4e; }
+    .sp-actions { display: flex; align-items: center; gap: 5px; margin-top: 6px; }
+    .sp-btn {
+      appearance: none; -webkit-appearance: none; border: 1.5px solid #e3cda9; background: #fbf3e4; color: #6b4520;
+      border-radius: 999px; padding: 4px 10px; font-family: inherit; font-size: 10.5px; font-weight: 800; line-height: 1.2; cursor: pointer; white-space: nowrap;
+    }
+    .sp-btn:hover { background: #f3e4c7; }
+    .sp-btn:active { transform: scale(0.96); }
+    .sp-btn:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    .wx-city { padding: 6px 7px; border-radius: 11px; background: rgba(255, 255, 255, 0.62); border: 1px solid #f0e2c9; }
+    .wx-city + .wx-city { margin-top: 5px; }
+    .wx-head { display: flex; align-items: baseline; gap: 5px; }
+    .wx-name { font-size: 11.5px; font-weight: 900; color: #6b4520; }
+    .wx-now { font-size: 11.5px; font-weight: 900; color: #2b1d12; }
+    .wx-desc { font-size: 10px; font-weight: 700; color: #9a8370; }
+    .wx-hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; margin-top: 5px; }
+    .wx-h { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 0 2px; border-radius: 8px; background: rgba(251, 243, 228, 0.8); }
+    .wx-h.is-first { background: #fbeed4; }
+    .wx-h .wx-hh { font-size: 9px; font-weight: 800; color: #8a7660; }
+    .wx-h .wx-ico { font-size: 12px; line-height: 1.1; }
+    .wx-h .wx-t { font-size: 10px; font-weight: 900; color: #2b1d12; }
+    .wx-h .wx-pop { font-size: 8.5px; font-weight: 800; color: #4c7aa3; }
+    .wx-empty { margin-top: 4px; font-size: 10px; font-weight: 700; color: #9a8370; }
+    .wx-foot { margin-top: 5px; font-size: 9.5px; font-weight: 700; color: #9a8370; }
+
+    /* v184 ⑤ 빠른 추가(+) 모달 — 크림·우드 */
+    .quickadd-overlay {
+      position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px;
+      background: rgba(28, 18, 10, 0.46); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+    }
+    .quickadd-overlay[hidden] { display: none; }
+    .quickadd-card {
+      position: relative; width: min(94vw, 380px); max-height: calc(100vh - 32px); overflow-y: auto;
+      background: linear-gradient(180deg, #fffdf8 0%, #fbf3e6 100%); border: 1.5px solid #e6d3b3; border-radius: 22px;
+      padding: 15px 16px 14px; box-shadow: 0 24px 56px rgba(38, 24, 12, 0.34), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+      animation: charPopIn 0.16s ease-out;
+    }
+    .qa-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .qa-title { font-size: 15px; font-weight: 900; color: var(--wood-dark); letter-spacing: -0.3px; }
+    .qa-close {
+      appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #eadcc6;
+      background: #fffaf1; color: #8a5a2b; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer;
+    }
+    .qa-tabs { display: flex; gap: 6px; margin-bottom: 9px; }
+    .qa-tab {
+      appearance: none; -webkit-appearance: none; flex: 1 1 0; border: 1.5px solid #e3cda9; background: #fbf3e4; color: #7b6855;
+      border-radius: 999px; padding: 7px 8px; font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
+    }
+    .qa-tab.is-active { background: #f6e2bd; border-color: #d9b77c; color: #6b3d14; }
+    .qa-tab:focus-visible, .qa-close:focus-visible { outline: 2px solid #b4552f; outline-offset: 2px; }
+    .qa-form { display: flex; flex-direction: column; gap: 7px; }
+    .qa-form[hidden] { display: none; }
+    .qa-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .qa-row label { font-size: 11.5px; font-weight: 800; color: #8a5a2b; flex: 0 0 auto; }
+    .qa-row .text-input { flex: 1 1 120px; min-width: 0; }
+    .qa-check { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; color: #6b4520; }
+    .qa-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 3px; }
+    .qa-hint { font-size: 10.5px; font-weight: 700; color: #9a8370; line-height: 1.4; }
+    @media (max-width: 420px) {
+      .scene-popover { width: 236px; }
+      .lp-popover { width: 204px; }
+    }
   </style>
 </head>
 <body>
@@ -2521,6 +2673,8 @@
               <span class="hud-ico">👟</span><span>--</span><span class="hud-unit">보</span>
             </button>
             <div class="hud-br-group" id="hudBrGroup">
+              <!-- v184 ⑤: 빠른 추가(+) — 누르면 할일/일정 모달(#quickAddOverlay)이 열립니다. 기존 HUD 4칩·🎵·📋 버튼은 그대로. -->
+              <button type="button" class="hud-mini hud-quick-add" id="hudQuickAdd" aria-label="빠른 추가 — 할일 또는 일정" aria-haspopup="dialog" aria-expanded="false" title="빠른 추가 — 할일 또는 일정을 바로 등록">＋</button>
               <!-- v132: 미니 🎵 음악 토글 — LP플레이어 클릭과 같은 toggleLpMusic() 상태를 공유합니다. -->
               <button type="button" class="hud-mini" id="hudMusic" aria-label="배경 음악 재생" aria-pressed="false" title="배경 음악 재생 — 누르면 LP플레이어가 켜집니다">🎵</button>
               <!-- v155: 오늘 하루 마무리 카드 진입점(📋 하루 정리) — 시계·노트북·쿠션·커피잔·LP·카펫·브롬톤 이스터에그와 겹치지 않는 HUD 버튼 -->
@@ -2539,6 +2693,11 @@
           <div class="clock-tip" id="clockTip" hidden></div>
           <!-- v172 ① 캐릭터 클릭 → 상태 요약 팝오버 (polaris: 다음 일정·최우선 마감·오늘 걸음수 / 4everbae: 안 읽은 메일·남은 할일·마지막 동기화) -->
           <div class="char-popover" id="charPopover" role="dialog" aria-label="캐릭터 상태 요약" hidden></div>
+          <!-- v184 ①: LP 플레이어 · 날씨 환경음 미니 팝오버 (LP 테이블 · 미니 🎵 클릭으로 열림) -->
+          <div class="lp-popover" id="lpPopover" role="dialog" aria-label="LP 플레이어와 환경음" hidden></div>
+          <!-- v184 ②: 서재 책장 → 오늘의 영어 / 유리창 → 시간별 날씨 미니 팝오버 -->
+          <div class="char-popover scene-popover" id="studyPopover" role="dialog" aria-label="오늘의 영어" hidden></div>
+          <div class="char-popover scene-popover" id="windowPopover" role="dialog" aria-label="시간별 날씨 예보" hidden></div>
         </div>
 
         <form class="command-bar ai-ask-bar" id="aiAskForm">
@@ -2752,6 +2911,56 @@
         <button type="button" class="op-confirm-cancel" id="btnOpConfirmCancel">취소</button>
         <button type="button" class="op-confirm-ok" id="btnOpConfirmOk">확인</button>
       </div>
+    </div>
+  </div>
+
+  <!-- v184 ⑤: 빠른 추가(+) 모달 — ✅ 할일 / 📅 일정 탭. 탭 2번 안에 등록(＋ → 탭 → 제목 입력 → 추가). -->
+  <div class="quickadd-overlay" id="quickAddOverlay" role="dialog" aria-modal="true" aria-labelledby="qaTitle" hidden>
+    <div class="quickadd-card">
+      <div class="qa-head">
+        <div class="qa-title" id="qaTitle">＋ 빠른 추가</div>
+        <button type="button" class="qa-close" id="btnQaClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="qa-tabs" role="tablist" aria-label="빠른 추가 종류">
+        <button type="button" class="qa-tab is-active" id="qaTabTask" data-qa-tab="task" role="tab" aria-selected="true">✅ 할일</button>
+        <button type="button" class="qa-tab" id="qaTabEvent" data-qa-tab="event" role="tab" aria-selected="false">📅 일정</button>
+      </div>
+      <form class="qa-form" id="qaTaskForm" data-qa-panel="task" novalidate>
+        <div class="qa-row">
+          <input type="text" class="text-input" id="qaTaskInput" placeholder="할 일 제목" maxlength="200" autocomplete="off" aria-label="할 일 제목" />
+        </div>
+        <div class="qa-actions">
+          <button type="button" class="op-confirm-cancel" id="btnQaTaskCancel">취소</button>
+          <button type="submit" class="small-btn" id="btnQaTaskSubmit">추가</button>
+        </div>
+        <div class="qa-hint" id="qaTaskHint">연결돼 있으면 Google Tasks에 바로 추가돼요 · 미연결이면 이 브라우저 할 일에 저장돼요.</div>
+      </form>
+      <form class="qa-form" id="qaEventForm" data-qa-panel="event" novalidate hidden>
+        <div class="qa-row">
+          <label for="qaTitleInput">제목</label>
+          <input type="text" class="text-input" id="qaTitleInput" placeholder="일정 제목" maxlength="300" autocomplete="off" />
+        </div>
+        <div class="qa-row">
+          <label for="qaDateInput">날짜</label>
+          <input type="date" class="text-input" id="qaDateInput" />
+          <label class="qa-check"><input type="checkbox" id="qaAllDayInput" /> 종일</label>
+        </div>
+        <div class="qa-row" id="qaTimeRow">
+          <label for="qaStartInput">시작</label>
+          <input type="time" class="text-input" id="qaStartInput" value="09:00" />
+          <label for="qaEndInput">종료</label>
+          <input type="time" class="text-input" id="qaEndInput" value="10:00" />
+        </div>
+        <div class="qa-row">
+          <label for="qaLocInput">장소</label>
+          <input type="text" class="text-input" id="qaLocInput" placeholder="장소 (선택)" maxlength="300" autocomplete="off" />
+        </div>
+        <div class="qa-actions">
+          <button type="button" class="op-confirm-cancel" id="btnQaEventCancel">취소</button>
+          <button type="submit" class="small-btn" id="btnQaEventSubmit">일정 추가</button>
+        </div>
+        <div class="qa-hint">한국 시간(Asia/Seoul) 기준 · Google Calendar에 추가돼요.</div>
+      </form>
     </div>
   </div>
 
@@ -8515,6 +8724,75 @@
         };
       }
 
+      // === v184 ②: 시간별 예보(유리창 팝오버) — Open-Meteo hourly 응답을 향후 12시간 · 2시간 간격 최대 6슬롯으로 추림 ===
+      //  · hourly.time 은 요청 timezone(Asia/Seoul) 기준 "YYYY-MM-DDTHH:00" 문자열입니다.
+      //  · 기준 시각은 서울 고정(+09:00)이라 UTC+9 더한 UTC 필드로 간단히 구합니다(한국은 DST 없음).
+      //  · 실패·누락(hourly 없음)은 null — 팝오버는 현재 날씨만 보여 주고 오류를 내지 않습니다.
+      const WEATHER_HOURLY_CACHE_KEY = "uspecial_4everbae_weather_hourly_v1";
+      const WEATHER_HOURLY_STEP_H = 2;     // 2시간 간격
+      const WEATHER_HOURLY_SLOTS = 6;      // 향후 12시간
+      const WEATHER_HOURLY_CACHE_MS = 3 * 60 * 60 * 1000;
+
+      function kstPseudoNow() {
+        const d = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours() };
+      }
+
+      function hourlyForecastFrom(hourly) {
+        if (!hourly || !Array.isArray(hourly.time) || !Array.isArray(hourly.temperature_2m)) return null;
+        const now = kstPseudoNow();
+        const curKey = now.y + "-" + pad2(now.m) + "-" + pad2(now.d) + "T" + pad2(now.h) + ":00";
+        let idx = -1;
+        for (let i = 0; i < hourly.time.length; i++) {
+          if (String(hourly.time[i]) >= curKey) { idx = i; break; }
+        }
+        if (idx < 0) return null;
+        const codes = Array.isArray(hourly.weathercode) ? hourly.weathercode : (Array.isArray(hourly.weather_code) ? hourly.weather_code : []);
+        const pops = Array.isArray(hourly.precipitation_probability) ? hourly.precipitation_probability : [];
+        const slots = [];
+        for (let k = 1; k <= WEATHER_HOURLY_SLOTS; k++) {
+          const j = idx + k * WEATHER_HOURLY_STEP_H;
+          if (j >= hourly.time.length) break;
+          const tempN = Number(hourly.temperature_2m[j]);
+          const codeN = (codes[j] === null || codes[j] === undefined) ? null : Number(codes[j]);
+          const mapped = mapWeatherCode(isFinite(codeN) && codeN !== null ? codeN : -1);
+          const popN = (pops[j] === null || pops[j] === undefined) ? null : Number(pops[j]);
+          const tStr = String(hourly.time[j] || "");
+          slots.push({
+            time: tStr,
+            hour: Number(tStr.slice(11, 13)),
+            temp: isFinite(tempN) ? Math.round(tempN * 10) / 10 : null,
+            code: isFinite(codeN) ? codeN : null,
+            icon: mapped.icon,
+            desc: mapped.desc,
+            pop: (isFinite(popN) && popN !== null) ? Math.round(popN) : null
+          });
+        }
+        return slots.length > 0 ? slots : null;
+      }
+
+      function weatherHourlyCacheRead() {
+        try {
+          const raw = localStorage.getItem(WEATHER_HOURLY_CACHE_KEY);
+          if (!raw) return null;
+          const rec = JSON.parse(raw);
+          if (!rec || typeof rec !== "object" || !rec.cities) return null;
+          if (!rec.at || (Date.now() - Number(rec.at)) > WEATHER_HOURLY_CACHE_MS) return null;
+          return rec;
+        } catch (e) { return null; }
+      }
+
+      function weatherHourlyCacheSave() {
+        try {
+          const out = { at: Date.now(), cities: {} };
+          ["seoul", "jeju"].forEach(function (k) {
+            const w = weatherState[k];
+            if (w && Array.isArray(w.hourly) && w.hourly.length > 0) out.cities[k] = w.hourly;
+          });
+          if (Object.keys(out.cities).length > 0) localStorage.setItem(WEATHER_HOURLY_CACHE_KEY, JSON.stringify(out));
+        } catch (e) {}
+      }
+
       async function fetchOneCityWeather(city) {
         if (city.latitude === null || city.longitude === null || city.latitude === undefined) {
           throw new Error(city.key + " weather coords missing");
@@ -8523,6 +8801,7 @@
           "https://api.open-meteo.com/v1/forecast?latitude=" + city.latitude +
           "&longitude=" + city.longitude +
           "&current=temperature_2m,weather_code" +
+          "&hourly=temperature_2m,weathercode,precipitation_probability" +
           "&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3" +
           "&timezone=Asia%2FSeoul";
         const res = await fetch(url);
@@ -8539,7 +8818,9 @@
           code: code,
           desc: mapped.desc,
           icon: mapped.icon,
-          tomorrow: tomorrowFromDaily(data.daily)
+          tomorrow: tomorrowFromDaily(data.daily),
+          // v184 ②: 향후 12시간 시간별 예보(실패·누락이면 null)
+          hourly: hourlyForecastFrom(data.hourly)
         };
       }
 
@@ -8564,11 +8845,22 @@
         const results = await Promise.allSettled(cities.map(fetchOneCityWeather));
         results.forEach(function (result, idx) {
           const city = cities[idx];
-          weatherState[city.key] = result.status === "fulfilled"
-            ? result.value
-            : { label: city.label, temp: null, code: null, desc: city.isLocal ? "현지 날씨 확인 불가" : "조회 대기", icon: "🌤️", tomorrow: null };
+          if (result.status === "fulfilled") {
+            weatherState[city.key] = result.value;
+            return;
+          }
+          // v184 ②: 조회 실패 — 직전에 성공해 둔 값이 있으면 그대로 두고, 없으면 현재 날씨 카드만 표시한다.
+          const prev = weatherState[city.key];
+          if (prev && prev.temp !== null && prev.temp !== undefined) return;
+          const cached = weatherHourlyCacheRead();
+          const fallback = { label: city.label, temp: null, code: null, desc: city.isLocal ? "현지 날씨 확인 불가" : "조회 대기", icon: "🌤️", tomorrow: null, hourly: null };
+          if (cached && cached.cities && Array.isArray(cached.cities[city.key])) fallback.hourly = cached.cities[city.key];
+          weatherState[city.key] = fallback;
         });
         weatherState.loading = false;
+        weatherHourlyCacheSave();
+        // v184 ②: 유리창 시간별 팝오버가 열려 있으면 새 예보로 다시 그립니다.
+        refreshWindowPopoverIfOpen();
         // v106: 좌상단 날씨 칩도 같이 갱신합니다(회의실이 아닌 탭에서도).
         hudRenderChips();
         if ((appData.activeZone || "hq") === "hq") {
@@ -10644,6 +10936,7 @@
 
         drawDioramaBackground();
         updateSeasonalPropState();   // v156: 계절·기념일 소품 상태(kind·box) 갱신
+        updateAnniversaryState();    // v184 ④: 오늘 D-0 기념일이면 티 테이블 위 미니 꽃다발
         drawWallClock();
         drawSeasonalPropBack();      // v156: 12월 리스·봄 벚꽃 가지 — 벽·선반 소품이라 배경·시계 위, 캐릭터 아래(항상 캐릭터 뒤)
         drawDeskStatusLayer();       // v172 ③: 책상 위 포스트잇·서류 더미(남은 할일+안 읽은 메일 0~3단계) — 배경 위, 캐릭터 아래
@@ -10670,14 +10963,17 @@
         // v156: 계절 소품 깊이 정렬 — 생일 케이크(티 테이블 위)는 캐릭터 발 Y(화면 y)보다 위(뒤)에 서면
         //   케이크를 나중에 그려 캐릭터가 가려지지 않게, 발 Y가 케이크보다 아래(앞)면 먼저 그려 캐릭터가 케이크를 가리게 합니다.
         const cakeY = seasonalCakeCanvasY();
+        const annivY = anniversaryDecorCanvasY();   // v184 ④: 기념일 미니 꽃다발(티 테이블 위) — 생일 케이크와 같은 깊이 정렬
+        const tablePropY = (cakeY === null) ? annivY : (annivY === null ? cakeY : Math.min(cakeY, annivY));
+        const drawTableProps = function () { drawSeasonalPropCake(); drawAnniversaryDecor(); };
         let drewChars = false;
         let drewKiss = false;
         if (kissScene.phase === "play" && !NO_ACTORS_PREVIEW) {
           const kissFeetY = iso(kissScene.midGx, kissScene.midGy, 0.02).y;
-          const cakeBeforeKiss = cakeY !== null && kissFeetY >= cakeY;
-          if (cakeBeforeKiss) drawSeasonalPropCake();
+          const cakeBeforeKiss = tablePropY !== null && kissFeetY >= tablePropY;
+          if (cakeBeforeKiss) drawTableProps();
           drewKiss = drawKissPair(tick);
-          if (cakeY !== null && !cakeBeforeKiss) drawSeasonalPropCake();
+          if (tablePropY !== null && !cakeBeforeKiss) drawTableProps();
         } else {
           let cakeDrawn = false;
           // v177: 밤 + 휴식 아님 + 두 사람 모두 소파 앞 밤 거점에 도착(waypoints 없음 && 거리 ≤ 42)이면
@@ -10686,18 +10982,19 @@
           if (sofaSleep) SOFA_SLEEP.draw(ctx, {});
           sortedActors.forEach(function (actor) {
             if (sofaSleep) return;
-            if (cakeY !== null && !cakeDrawn && iso(actor.gx, actor.gy, 0.02).y >= cakeY) {
-              drawSeasonalPropCake();
+            if (tablePropY !== null && !cakeDrawn && iso(actor.gx, actor.gy, 0.02).y >= tablePropY) {
+              drawTableProps();
               cakeDrawn = true;
             }
             drawCharacter(actor, tick);
           });
-          if (cakeY !== null && !cakeDrawn) drawSeasonalPropCake();
+          if (tablePropY !== null && !cakeDrawn) drawTableProps();
           drewChars = sortedActors.length > 0;
         }
         if (drewChars && drewKiss) kissScene.overlapFrames += 1;
         drawKissHearts(performance.now());   // 키스 그림과 무관한 작은 하트(전환을 부드럽게)
         drawLoveHearts(performance.now());   // v120: 카펫 클릭·근접 반응의 빨간 하트
+        drawAnniversaryParticles(performance.now());   // v184 ④: 기념일 반짝이·하트 파티클
         drawLpMusicVisuals(performance.now());   // v130: LP플레이어 재생 중 떠오르는 음표·따뜻한 잔광
         drawStepsGoalSparkles(performance.now());   // v172 ③: 걸음 목표 달성 시 두 캐릭터 주변 골드 스파클
 
@@ -11103,8 +11400,15 @@
       //  · 벽시계·브롬톤·소파 쿠션·노트북·커피잔·카펫·캐릭터 클릭과 겹치지 않습니다.
       //  · 승욱님이 고른 음악(v131 교체): downloads/lp-music-1-sweet-acoustic.mp3 (55.056초, 192kbps, 1.27MiB).
       //    한 번 누르면 loop 로 반복 재생(volume 0.55), 다시 누르면 일시정지합니다.
-      const LP_MUSIC_SRC = "./lp-music-1-sweet-acoustic.mp3?v=20261219e";
-      const LP_MUSIC_VOLUME = 0.55;
+      // v184 ①: 3트랙 — 1번 기존 스위트 어쿠스틱(v131) 유지 · 2번 포근한 로파이 재즈 · 3번 잔잔한 밤 피아노(신규 생성, 96kbps 경량).
+      //   클릭할 때마다 곡 전환·트랙 선택·날씨 환경음을 콕팩트한 미니 팝오버(#lpPopover)에서 조절합니다.
+      const LP_TRACKS = [
+        { id: "sweet", name: "스위트 어쿠스틱", sub: "따뜻한 어쿠스틱 기타", src: "./lp-music-1-sweet-acoustic.mp3?v=20261219e" },
+        { id: "jazz", name: "포근한 로파이 재즈", sub: "로파이 재즈", src: "./lp-music-2-cozy-jazz.mp3?v=20261230a" },
+        { id: "piano", name: "잔잔한 밤 피아노", sub: "밤 피아노", src: "./lp-music-3-soft-piano.mp3?v=20261230a" }
+      ];
+      const LP_MUSIC_SRC = LP_TRACKS[0].src;   // 호환: 1번 트랙 주소
+      const LP_MUSIC_VOLUME = 0.55;             // 호환: 기본 불륨(트랙별로 LP_MUSIC.volume 사용)
       // 2026-12-20 (v137): 테이블이 하늘색 빈백 왼쪽 위(738,774)로 이동(Δ−16,−126)해 다각형·음표 앵커도 함께 이동.
       // v180: 테이블을 +24px 동쪽(762,774)으로 이동 — LP 클릭 다각형·음표 앵커도 +24x.
       const LP_PLAYER_POLY = [
@@ -11118,6 +11422,7 @@
       const LP_MUSIC = {
         audio: null,
         playing: false,
+        trackIndex: 0,          // v184: 지금 고른 트랙(0..2)
         notes: [],
         spawnCount: 0,
         nextNoteAt: 0,
@@ -11127,13 +11432,16 @@
       function getLpAudio() {
         if (!LP_MUSIC.audio) {
           try {
-            const a = new Audio(LP_MUSIC_SRC);
+            const track = LP_TRACKS[LP_MUSIC.trackIndex] || LP_TRACKS[0];
+            const a = new Audio(track.src);
             a.preload = "auto";
             a.loop = true;
             a.volume = LP_MUSIC_VOLUME;
             a.setAttribute("playsinline", "");
-            a.addEventListener("play", function () { LP_MUSIC.playing = true; hudRenderMusicChip(); });
-            a.addEventListener("pause", function () { LP_MUSIC.playing = false; hudRenderMusicChip(); });
+            a.addEventListener("play", function () { LP_MUSIC.playing = true; hudRenderMusicChip(); renderLpPopoverIfOpen(); });
+            a.addEventListener("pause", function () { LP_MUSIC.playing = false; hudRenderMusicChip(); renderLpPopoverIfOpen(); });
+            a.addEventListener("ended", function () { LP_MUSIC.playing = false; hudRenderMusicChip(); renderLpPopoverIfOpen(); });
+            a.addEventListener("error", function () { LP_MUSIC.playing = false; LP_MUSIC.lastError = "audio_error"; hudRenderMusicChip(); renderLpPopoverIfOpen(); });
             LP_MUSIC.audio = a;
           } catch (e) {
             LP_MUSIC.lastError = String(e);
@@ -11151,22 +11459,321 @@
           if (!a.paused) {
             a.pause();
             hudRenderMusicChip();
+            renderLpPopoverIfOpen();
             return false;
           }
           a.muted = false;
           a.volume = LP_MUSIC_VOLUME;
           const played = a.play();
           if (played && typeof played.catch === "function") {
-            played.catch(function (err) { LP_MUSIC.lastError = String(err); hudRenderMusicChip(); });
+            played.catch(function (err) { LP_MUSIC.lastError = String(err); hudRenderMusicChip(); renderLpPopoverIfOpen(); });
           }
           hudRenderMusicChip();
+          renderLpPopoverIfOpen();
           return true;
         } catch (e) {
           LP_MUSIC.lastError = String(e);
           hudRenderMusicChip();
+          renderLpPopoverIfOpen();
           return false;
         }
       }
+
+      // v184 ①: 트랙 전환 — 오디오를 아직 한 번도 만들지 않았으면 트랙 index만 바꿔 두고 다음 재생 때 그 곡으로 만듭니다.
+      //   재생 중에 바꾸면 같은 재생 상태를 유지한 채 새 곡을 이어 팝니다.
+      function lpSetTrack(idx, opts) {
+        const n = LP_TRACKS.length;
+        const next = ((Number(idx) % n) + n) % n;
+        const wasPlaying = !!(LP_MUSIC.audio && !LP_MUSIC.audio.paused);
+        LP_MUSIC.trackIndex = next;
+        const a = LP_MUSIC.audio;
+        if (a) {
+          try {
+            a.pause();
+            a.src = LP_TRACKS[next].src;
+            a.loop = true;
+            a.volume = LP_MUSIC_VOLUME;
+            try { a.currentTime = 0; } catch (e) {}
+            if (wasPlaying || (opts && opts.play)) {
+              const played = a.play();
+              if (played && typeof played.catch === "function") {
+                played.catch(function (err) { LP_MUSIC.lastError = String(err); hudRenderMusicChip(); renderLpPopoverIfOpen(); });
+              }
+            }
+          } catch (e) { LP_MUSIC.lastError = String(e); }
+        }
+        hudRenderMusicChip();
+        renderLpPopoverIfOpen();
+        return next;
+      }
+      function lpStepTrack(dir) {
+        return lpSetTrack(LP_MUSIC.trackIndex + (dir < 0 ? -1 : 1));
+      }
+
+      // === v184 ①: 날씨 환경음 — Web Audio 필터드 노이즈로 합성(파일 없음) · 기본 꺼짐 · 사용자 탭 안에서만 AudioContext 생성 ===
+      const LP_AMBIENCE = { mode: "off", ctx: null, master: null, nodes: [], timers: [], buffers: null, lastError: "", startedAt: 0 };
+      const LP_AMBIENCE_MODES = ["off", "rain", "fire"];
+
+      function lpEnsureAudioCtx() {
+        if (LP_AMBIENCE.ctx) return LP_AMBIENCE.ctx;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) { LP_AMBIENCE.lastError = "no_audiocontext"; return null; }
+        try {
+          LP_AMBIENCE.ctx = new AC();
+        } catch (e) {
+          LP_AMBIENCE.lastError = String(e);
+          LP_AMBIENCE.ctx = null;
+        }
+        return LP_AMBIENCE.ctx;
+      }
+
+      // 화이트·브라운 노이즈 버퍼(2초) — 한 번 만들어 재사용
+      function lpNoiseBuffer(ctx, kind) {
+        if (!LP_AMBIENCE.buffers) LP_AMBIENCE.buffers = {};
+        if (LP_AMBIENCE.buffers[kind]) return LP_AMBIENCE.buffers[kind];
+        const len = Math.floor(ctx.sampleRate * 2);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        if (kind === "brown") {
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            last = (last + 0.02 * w) / 1.02;
+            d[i] = last * 3.2;
+          }
+        } else if (kind === "crackle") {
+          // 짧고 마른 장작 팟 소리용 — 대부분 0, 날카로운 단발 펄스
+          for (let i = 0; i < len; i++) d[i] = 0;
+          [0.04, 0.21, 0.47, 0.83, 1.19, 1.55].forEach(function (t) {
+            const s = Math.floor(t * ctx.sampleRate);
+            const dur = Math.floor(ctx.sampleRate * (0.006 + Math.random() * 0.012));
+            for (let i = 0; i < dur && s + i < len; i++) {
+              const env = 1 - i / dur;
+              d[s + i] = (Math.random() * 2 - 1) * env * env * (0.6 + Math.random() * 0.4);
+            }
+          });
+        } else {
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        }
+        LP_AMBIENCE.buffers[kind] = buf;
+        return buf;
+      }
+
+      function lpAmbienceStopNodes() {
+        LP_AMBIENCE.timers.forEach(function (t) { clearInterval(t); });
+        LP_AMBIENCE.timers = [];
+        const ctx = LP_AMBIENCE.ctx;
+        const master = LP_AMBIENCE.master;
+        if (master && ctx) {
+          try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, 0.08); } catch (e) {}
+        }
+        const nodes = LP_AMBIENCE.nodes.slice();
+        LP_AMBIENCE.nodes = [];
+        const oldMaster = master;
+        LP_AMBIENCE.master = null;
+        setTimeout(function () {
+          nodes.forEach(function (n) { try { if (n && n.stop) n.stop(); } catch (e) {} try { if (n && n.disconnect) n.disconnect(); } catch (e) {} });
+          try { if (oldMaster && oldMaster.disconnect) oldMaster.disconnect(); } catch (e) {}
+        }, 420);
+      }
+
+      function lpSetAmbience(mode) {
+        const want = LP_AMBIENCE_MODES.indexOf(mode) >= 0 ? mode : "off";
+        lpAmbienceStopNodes();
+        LP_AMBIENCE.mode = want;
+        LP_AMBIENCE.lastError = "";
+        if (want === "off") { renderLpPopoverIfOpen(); return true; }
+        const ctx = lpEnsureAudioCtx();
+        if (!ctx) { LP_AMBIENCE.mode = "off"; renderLpPopoverIfOpen(); return false; }
+        try {
+          if (ctx.state === "suspended" && typeof ctx.resume === "function") ctx.resume();
+          const master = ctx.createGain();
+          master.gain.value = 0;
+          master.connect(ctx.destination);
+          LP_AMBIENCE.master = master;
+          LP_AMBIENCE.startedAt = Date.now();
+          const loopSource = function (kind) {
+            const src = ctx.createBufferSource();
+            src.buffer = lpNoiseBuffer(ctx, kind);
+            src.loop = true;
+            LP_AMBIENCE.nodes.push(src);
+            return src;
+          };
+          if (want === "rain") {
+            // 빗소리 — 넓은 히스(하이패스+로우패스) + 낮은 럼블 두 겹
+            const src1 = loopSource("white");
+            const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 700; hp.Q.value = 0.4;
+            const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5200; lp.Q.value = 0.5;
+            const g1 = ctx.createGain(); g1.gain.value = 0.16;
+            src1.connect(hp); hp.connect(lp); lp.connect(g1); g1.connect(master);
+            const src2 = loopSource("brown");
+            const lp2 = ctx.createBiquadFilter(); lp2.type = "lowpass"; lp2.frequency.value = 420;
+            const g2 = ctx.createGain(); g2.gain.value = 0.20;
+            src2.connect(lp2); lp2.connect(g2); g2.connect(master);
+            LP_AMBIENCE.nodes.push(hp, lp, g1, lp2, g2);
+            // 아주 완만한 기복(바람에 빗줄기가 물결치듯)
+            const lfo = ctx.createOscillator(); lfo.frequency.value = 0.13;
+            const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.035;
+            lfo.connect(lfoGain); lfoGain.connect(g1.gain); lfo.start();
+            LP_AMBIENCE.nodes.push(lfo, lfoGain);
+            src1.start(); src2.start();
+            master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.25);
+          } else if (want === "fire") {
+            // 모닥불·장작 — 브라운 노이즈 저음 + 무작위 장작 튀는 소리
+            const src = loopSource("brown");
+            const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 480; lp.Q.value = 0.6;
+            const g = ctx.createGain(); g.gain.value = 0.30;
+            src.connect(lp); lp.connect(g); g.connect(master);
+            LP_AMBIENCE.nodes.push(lp, g);
+            const crackleBuf = lpNoiseBuffer(ctx, "crackle");
+            const crackle = function () {
+              if (!LP_AMBIENCE.ctx || LP_AMBIENCE.mode !== "fire") return;
+              try {
+                const c = LP_AMBIENCE.ctx;
+                const s = c.createBufferSource(); s.buffer = crackleBuf;
+                const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1400 + Math.random() * 1800; bp.Q.value = 1.2;
+                const cg = c.createGain(); cg.gain.value = 0.10 + Math.random() * 0.22;
+                s.connect(bp); bp.connect(cg); cg.connect(LP_AMBIENCE.master || master);
+                s.start();
+              } catch (e) {}
+            };
+            LP_AMBIENCE.timers.push(setInterval(function () { if (Math.random() < 0.72) crackle(); }, 190));
+            src.start();
+            master.gain.setTargetAtTime(1.0, ctx.currentTime, 0.3);
+          }
+        } catch (e) {
+          LP_AMBIENCE.lastError = String(e);
+          LP_AMBIENCE.mode = "off";
+          lpAmbienceStopNodes();
+        }
+        renderLpPopoverIfOpen();
+        return LP_AMBIENCE.mode === want;
+      }
+      function lpCycleAmbience() {
+        const i = LP_AMBIENCE_MODES.indexOf(LP_AMBIENCE.mode);
+        return lpSetAmbience(LP_AMBIENCE_MODES[(i + 1) % LP_AMBIENCE_MODES.length]);
+      }
+      function getLpAmbienceState() {
+        return {
+          mode: LP_AMBIENCE.mode,
+          active: LP_AMBIENCE.mode !== "off" && !!LP_AMBIENCE.master,
+          ctxState: LP_AMBIENCE.ctx ? LP_AMBIENCE.ctx.state : "none",
+          nodeCount: LP_AMBIENCE.nodes.length,
+          timers: LP_AMBIENCE.timers.length,
+          lastError: LP_AMBIENCE.lastError
+        };
+      }
+
+      // === v184 ①: LP 미니 팝오버 (#lpPopover) — 트랙 선택 · 이전/다음 · 재생/일시정지 · 날씨 환경음 ===
+      const LP_POPOVER = { open: false, timer: null };
+      function lpPopoverEl() { return document.getElementById("lpPopover"); }
+
+      function buildLpPopoverHtml() {
+        const cur = LP_MUSIC.trackIndex || 0;
+        const playing = hudMusicPlaying();
+        const tracksHtml = LP_TRACKS.map(function (t, i) {
+          return '<button type="button" class="lp-track' + (i === cur ? " is-active" : "") + '" data-lp-track="' + i + '" aria-pressed="' + (i === cur ? "true" : "false") + '">' +
+            '<span class="lp-num">' + (i + 1) + '</span>' +
+            '<span style="min-width:0;"><span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(t.name) + '</span><span class="lp-tsub">' + escapeHtml(t.sub) + '</span></span>' +
+          '</button>';
+        }).join("");
+        const amb = LP_AMBIENCE.mode;
+        return '<div class="lp-head"><span class="lp-title">🎶 LP 플레이어</span><button type="button" class="lp-close" data-lp-action="close" aria-label="LP 팝오버 닫기">×</button></div>' +
+          '<div class="lp-now">' +
+            '<button type="button" class="lp-ctl" data-lp-action="prev" aria-label="이전 곡" title="이전 곡">⏮</button>' +
+            '<button type="button" class="lp-ctl is-main" data-lp-action="play" aria-label="' + (playing ? "일시정지" : "재생") + '" title="' + (playing ? "일시정지" : "재생") + '">' + (playing ? "⏸" : "▶") + '</button>' +
+            '<button type="button" class="lp-ctl" data-lp-action="next" aria-label="다음 곡" title="다음 곡">⏭</button>' +
+            '<span class="lp-now-text"><span class="lp-now-name">' + (cur + 1) + '. ' + escapeHtml(LP_TRACKS[cur].name) + '</span>' +
+              '<span class="lp-now-sub">' + (playing ? "재생 중" : "멈춤") + ' · ' + LP_TRACKS.length + '곡</span></span>' +
+          '</div>' +
+          '<div class="lp-sec">트랙 선택</div><div class="lp-tracks">' + tracksHtml + '</div>' +
+          '<div class="lp-sec">날씨 환경음</div>' +
+          '<div class="lp-amb-row">' +
+            '<button type="button" class="lp-amb' + (amb === "off" ? " is-on" : "") + '" data-lp-amb="off" aria-pressed="' + (amb === "off" ? "true" : "false") + '">끔</button>' +
+            '<button type="button" class="lp-amb' + (amb === "rain" ? " is-on" : "") + '" data-lp-amb="rain" aria-pressed="' + (amb === "rain" ? "true" : "false") + '">🌧 빗소리</button>' +
+            '<button type="button" class="lp-amb' + (amb === "fire" ? " is-on" : "") + '" data-lp-amb="fire" aria-pressed="' + (amb === "fire" ? "true" : "false") + '">🔥 모닥불</button>' +
+          '</div>' +
+          '<div class="lp-foot">LP 테이블·미니 🎵 로 켜고 꺼요 · 환경음은 눌렀을 때만 재생돼요.</div>';
+      }
+
+      function renderLpPopoverIfOpen() {
+        if (!LP_POPOVER.open) return;
+        const el = lpPopoverEl();
+        if (!el) return;
+        const html = buildLpPopoverHtml();
+        if (el.getAttribute("data-html-hash") !== html) {
+          el.innerHTML = html;
+          el.setAttribute("data-html-hash", html);
+        }
+      }
+
+      function lpPopoverAutoHide(ms) {
+        if (LP_POPOVER.timer) clearTimeout(LP_POPOVER.timer);
+        LP_POPOVER.timer = setTimeout(function () { closeLpPopover(); }, ms || 10000);
+      }
+
+      function openLpPopover(autoHideMs) {
+        const el = lpPopoverEl();
+        if (!el) return;
+        LP_POPOVER.open = true;
+        el.hidden = false;
+        // 390px 모빌에서는 오른쪽 아래 LP 테이블을 가리지 않도록 왼쪽 위로 띄웁니다(재탭으로 꺼져야 하므로).
+        el.classList.toggle("is-left", (typeof window !== "undefined" && window.innerWidth <= 620));
+        el.removeAttribute("data-html-hash");
+        renderLpPopoverIfOpen();
+        lpPopoverAutoHide(autoHideMs || 10000);
+      }
+
+      function closeLpPopover() {
+        if (LP_POPOVER.timer) { clearTimeout(LP_POPOVER.timer); LP_POPOVER.timer = null; }
+        LP_POPOVER.open = false;
+        const el = lpPopoverEl();
+        if (el) el.hidden = true;
+      }
+
+      (function bindLpPopoverOnce() {
+        const el = lpPopoverEl();
+        if (!el) return;
+        el.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); lpPopoverAutoHide(10000); });
+        el.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          const t = ev.target && ev.target.closest ? ev.target.closest("[data-lp-action],[data-lp-track],[data-lp-amb]") : null;
+          if (!t) return;
+          const act = t.getAttribute("data-lp-action");
+          if (act === "close") { closeLpPopover(); return; }
+          if (act === "play") { toggleLpMusic(); lpPopoverAutoHide(10000); return; }
+          if (act === "prev") { lpStepTrack(-1); lpPopoverAutoHide(10000); return; }
+          if (act === "next") { lpStepTrack(1); lpPopoverAutoHide(10000); return; }
+          const tr = t.getAttribute("data-lp-track");
+          if (tr !== null && tr !== undefined && tr !== "") {
+            const idx = Number(tr);
+            const a = LP_MUSIC.audio;
+            // 트랙을 고르면 바로 듣게 해 줍니다(아직 안 켜져 있으면 새로 만들어 재생).
+            if (!a) {
+              LP_MUSIC.trackIndex = ((idx % LP_TRACKS.length) + LP_TRACKS.length) % LP_TRACKS.length;
+              toggleLpMusic();
+            } else {
+              lpSetTrack(idx, { play: true });
+            }
+            renderLpPopoverIfOpen();
+            lpPopoverAutoHide(10000);
+            return;
+          }
+          const amb = t.getAttribute("data-lp-amb");
+          if (amb) { lpSetAmbience(amb); lpPopoverAutoHide(10000); }
+        });
+      })();
+      document.addEventListener("pointerdown", function (ev) {
+        if (!LP_POPOVER.open) return;
+        const el = lpPopoverEl();
+        if (ev.target && el && (ev.target === el || el.contains(ev.target))) return;
+        // 캔버스 클릭은 아래 캔버스 핸들러가 LP/닫기 판단을 합니다(캐릭터·바닥 클릭은 여기서 닫힘).
+        if (ev.target && ev.target.id === "officeCanvas") return;
+        closeLpPopover();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if ((ev.key === "Escape" || ev.key === "Esc") && LP_POPOVER.open) closeLpPopover();
+      });
 
       function isOverLpPlayer(px, py) {
         return isOverPoly(px, py, LP_PLAYER_POLY);
@@ -11304,6 +11911,11 @@
         const now = performance.now();
         return {
           playing: LP_MUSIC.playing,
+          trackIndex: LP_MUSIC.trackIndex || 0,
+          trackName: (LP_TRACKS[LP_MUSIC.trackIndex || 0] || LP_TRACKS[0]).name,
+          trackCount: LP_TRACKS.length,
+          ambience: getLpAmbienceState(),
+          popoverOpen: !!LP_POPOVER.open,
           exists: !!a,
           paused: a ? a.paused : null,
           loop: a ? a.loop : null,
@@ -11317,6 +11929,566 @@
           lastError: LP_MUSIC.lastError
         };
       };
+
+      // ============================================================
+      //  v184 ② 조용한 소품 미니 인터랙션 — 서재 책장(오늘의 영어) · 유리창(시간별 날씨)
+      //   · 서재 책장(Keep 책꽂이 앞면 윤곽 BOOKCASE_POLY)을 누르면 #studyPopover
+      //   · 유리창(WINDOW_GLASS_POLYS 8칸)을 누르면 #windowPopover
+      //   · 벽쪽 소품이라 시계·브롬톤·비밀 영상·캐릭터·바닥 클릭 영역과 겹치지 않습니다.
+      // ============================================================
+      const BOOKCASE_POLY = [[238, 292], [430, 244], [430, 436], [238, 462]];
+      function isOverBookcase(px, py) { return isOverPoly(px, py, BOOKCASE_POLY, true); }
+      function isOverWindowPane(px, py) {
+        for (let i = 0; i < WINDOW_GLASS_POLYS.length; i++) {
+          if (isOverPoly(px, py, WINDOW_GLASS_POLYS[i], true)) return true;
+        }
+        return false;
+      }
+      function v184ImgToCanvas(ix, iy) {
+        const r = getDioramaRect();
+        if (!r || !r.dw || !r.dh) return { x: 0, y: 0 };
+        return { x: r.dx + (ix / DIORAMA.w) * r.dw, y: r.dy + (iy / DIORAMA.h) * r.dh };
+      }
+
+      // 기기 시간대와 관계없이 한국 시간(Asia/Seoul) 날짜·시각 — v174 일정 쓰기·기상 인사·팝오버 공용
+      function kstDateHm(iso) {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return null;
+        try {
+          const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+            hour: "2-digit", minute: "2-digit", hour12: false
+          }).formatToParts(d);
+          const o = {};
+          parts.forEach(function (p) { o[p.type] = p.value; });
+          if (o.hour === "24") o.hour = "00";
+          if (!o.year || !o.month || !o.day) return null;
+          return { date: o.year + "-" + o.month + "-" + o.day, hm: o.hour + ":" + o.minute };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      const STUDY_POPOVER = { open: false, timer: null, data: null };
+      const WINDOW_POPOVER = { open: false, timer: null };
+      const SCENE_POPOVER_MS = 15000;
+
+      function getTodayEnglishEvent() {
+        const today = getTodayLocalISO();
+        const lists = [];
+        if (Array.isArray(appData.calendarDetailed)) lists.push(appData.calendarDetailed);
+        if (Array.isArray(appData.events60)) lists.push(appData.events60);
+        const seen = {};
+        for (let li = 0; li < lists.length; li++) {
+          for (let i = 0; i < lists[li].length; i++) {
+            const ev = lists[li][i];
+            if (!ev || !ev.title) continue;
+            if (!/오늘의\s*영어/.test(String(ev.title))) continue;
+            if (eventStartDate(ev) !== today) continue;
+            const key = String(ev.id || "") + "|" + String(ev.title) + "|" + String(ev.start || "");
+            if (seen[key]) continue;
+            seen[key] = true;
+            return ev;
+          }
+        }
+        return null;
+      }
+
+      function parseTodayEnglishEvent(ev) {
+        const rawTitle = String(ev.title || "").trim();
+        let phrase = rawTitle.replace(/^[\s\u{1F300}-\u{1FAFF}\u2600-\u27BF]*\[?\s*오늘의\s*영어\s*\]?\s*[:：·\-–—]?\s*/u, "").trim();
+        phrase = phrase.replace(/^[\p{P}\p{S}\s]+/u, "").trim();
+        const descLines = String(ev.description || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return !!l; });
+        const isLatinLine = function (s) { return /[A-Za-z]{2,}/.test(s) && !/[\uAC00-\uD7A3]/.test(s); };
+        let en = "", ko = "";
+        const extra = [];
+        if (phrase) {
+          if (isLatinLine(phrase)) en = phrase; else ko = phrase;
+        }
+        descLines.forEach(function (line) {
+          const clean = line.replace(/^[-•*·\s]+/, "").replace(/^(?:english|en|문장|표현|오늘의\s*문장|영어)\s*[:：]\s*/i, "").trim();
+          if (!clean) return;
+          if (!en && isLatinLine(clean)) { en = clean.replace(/^["“”'‘’]+|["“”'‘’]+$/g, ""); return; }
+          const krClean = clean.replace(/^(?:뜻|의미|해석|한국어|kr|ko)\s*[:：]\s*/i, "").trim();
+          if (!ko && /[\uAC00-\uD7A3]/.test(krClean) && !isLatinLine(krClean)) { ko = krClean; return; }
+          if (clean !== en && clean !== ko) extra.push(line);
+        });
+        if (!en && !ko && extra.length === 0) return null;
+        return {
+          en: en, ko: ko,
+          extra: extra.slice(0, 4),
+          fromCalendar: true,
+          source: "📅 오늘 캘린더 · " + rawTitle.slice(0, 42)
+        };
+      }
+
+      function todayEnglishFromPool() {
+        const d = new Date();
+        const start = new Date(d.getFullYear(), 0, 0);
+        const dayOfYear = Math.floor((d.getTime() - start.getTime()) / 86400000);
+        const item = ENGLISH_SENTENCES[((dayOfYear % ENGLISH_SENTENCES.length) + ENGLISH_SENTENCES.length) % ENGLISH_SENTENCES.length];
+        return { en: item.en, ko: item.ko, extra: [], fromCalendar: false, source: "📖 기본 생활영어 문장 · 날짜 기준" };
+      }
+
+      function getTodayEnglishData() {
+        const ev = getTodayEnglishEvent();
+        if (ev) {
+          const parsed = parseTodayEnglishEvent(ev);
+          if (parsed) return parsed;
+        }
+        return todayEnglishFromPool();
+      }
+
+      function buildStudyPopoverHtml() {
+        const d = STUDY_POPOVER.data || getTodayEnglishData();
+        const now = new Date();
+        const dateLabel = (now.getMonth() + 1) + "월 " + now.getDate() + "일 (" + WEEKDAY_KO_CHIP[now.getDay()] + ") · " + (d.fromCalendar ? "오늘 캘린더 일정에서 읽음" : "캘린더 일정 없음 · 오늘의 기본 문장");
+        return '<div class="cp-head"><span class="cp-title">📖 오늘의 영어</span><button type="button" class="cp-close" data-sp-close="1" aria-label="닫기">×</button></div>' +
+          '<div class="sp-date">' + escapeHtml(dateLabel) + '</div>' +
+          (d.en ? '<div class="sp-en" id="studyEn">' + escapeHtml(d.en) + '</div>' : '') +
+          (d.ko ? '<div class="sp-kr" id="studyKo">' + escapeHtml(d.ko) + '</div>' : '') +
+          (d.extra && d.extra.length ? '<div class="sp-desc">' + escapeHtml(d.extra.join("\n")) + '</div>' : '') +
+          '<div class="sp-actions">' +
+            (d.en ? '<button type="button" class="sp-btn" data-sp-say="1" title="영어 원어민 발음 듣기">🔊 듣기</button>' : '') +
+            '<span class="sp-src">' + escapeHtml(d.source) + '</span>' +
+          '</div>';
+      }
+
+      function buildWindowPopoverHtml() {
+        let html = '<div class="cp-head"><span class="cp-title">🪟 시간별 날씨</span><button type="button" class="cp-close" data-wp-close="1" aria-label="닫기">×</button></div>';
+        [{ key: "seoul", label: "서울" }, { key: "jeju", label: "제주" }].forEach(function (c) {
+          const w = weatherState[c.key] || {};
+          const hasTemp = (w.temp !== null && w.temp !== undefined);
+          const nowTxt = hasTemp ? (Math.round(Number(w.temp) * 10) / 10) + "°" : "--°";
+          html += '<div class="wx-city" data-wx-city="' + c.key + '">' +
+            '<div class="wx-head"><span class="wx-name">' + c.label + '</span>' +
+              '<span class="wx-now">' + escapeHtml((w.icon || "🌤️") + " " + nowTxt) + '</span>' +
+              '<span class="wx-desc">' + escapeHtml(w.desc || "불러오는 중") + '</span></div>';
+          const slots = Array.isArray(w.hourly) ? w.hourly : [];
+          if (slots.length > 0) {
+            html += '<div class="wx-hours">' + slots.map(function (s, i) {
+              const tip = pad2(s.hour) + "시 · " + (s.desc || "") + (s.pop !== null && s.pop !== undefined ? " · 강수 " + s.pop + "%" : "");
+              return '<div class="wx-h' + (i === 0 ? " is-first" : "") + '" title="' + escapeHtml(tip) + '">' +
+                '<span class="wx-hh">' + pad2(s.hour) + '시</span>' +
+                '<span class="wx-ico">' + escapeHtml(s.icon || "🌤️") + '</span>' +
+                '<span class="wx-t">' + (s.temp !== null && s.temp !== undefined ? Math.round(Number(s.temp)) + "°" : "–") + '</span>' +
+                '<span class="wx-pop">' + (s.pop !== null && s.pop !== undefined ? "💧" + s.pop + "%" : "💧–") + '</span>' +
+              '</div>';
+            }).join("") + '</div>';
+          } else {
+            html += '<div class="wx-empty">시간별 예보가 아직 없어요 · 현재 날씨만 보여요.</div>';
+          }
+          html += '</div>';
+        });
+        html += '<div class="wx-foot">향후 12시간 · 2시간 간격 6슬롯 · Open-Meteo</div>';
+        return html;
+      }
+
+      function placeScenePopover(el, ax, ay) {
+        if (!el) return;
+        const pad = 6;
+        const w = el.offsetWidth || 252, h = el.offsetHeight || 120;
+        const maxX = Math.max(pad, canvasW - w - pad);
+        const maxY = Math.max(pad, canvasH - h - pad);
+        let x = ax - w / 2;
+        let y = ay;
+        if (y + h > canvasH - pad) y = Math.max(pad, ay - h - 14);
+        x = Math.min(Math.max(x, pad), maxX);
+        y = Math.min(Math.max(y, pad), maxY);
+        el.style.left = Math.round(x) + "px";
+        el.style.top = Math.round(y) + "px";
+      }
+
+      function scenePopoverAutoHide(state, el) {
+        if (state.timer) clearTimeout(state.timer);
+        state.timer = setTimeout(function () {
+          state.open = false;
+          state.timer = null;
+          if (el) el.hidden = true;
+        }, SCENE_POPOVER_MS);
+      }
+
+      function closeStudyPopover() {
+        if (STUDY_POPOVER.timer) { clearTimeout(STUDY_POPOVER.timer); STUDY_POPOVER.timer = null; }
+        STUDY_POPOVER.open = false;
+        const el = document.getElementById("studyPopover");
+        if (el) el.hidden = true;
+      }
+      function closeWindowPopover() {
+        if (WINDOW_POPOVER.timer) { clearTimeout(WINDOW_POPOVER.timer); WINDOW_POPOVER.timer = null; }
+        WINDOW_POPOVER.open = false;
+        const el = document.getElementById("windowPopover");
+        if (el) el.hidden = true;
+      }
+      function closeScenePopovers() { closeStudyPopover(); closeWindowPopover(); }
+
+      function openStudyPopover() {
+        const el = document.getElementById("studyPopover");
+        if (!el) return;
+        closeWindowPopover(); closeLpPopover(); closeCharPopover();
+        STUDY_POPOVER.data = getTodayEnglishData();
+        STUDY_POPOVER.open = true;
+        el.innerHTML = buildStudyPopoverHtml();
+        el.hidden = false;
+        const a = v184ImgToCanvas(334, 468);
+        placeScenePopover(el, a.x, a.y);
+        scenePopoverAutoHide(STUDY_POPOVER, el);
+      }
+      function openWindowPopover() {
+        const el = document.getElementById("windowPopover");
+        if (!el) return;
+        closeStudyPopover(); closeLpPopover(); closeCharPopover();
+        WINDOW_POPOVER.open = true;
+        el.innerHTML = buildWindowPopoverHtml();
+        el.hidden = false;
+        const a = v184ImgToCanvas(690, 284);
+        placeScenePopover(el, a.x, a.y);
+        scenePopoverAutoHide(WINDOW_POPOVER, el);
+      }
+      function refreshWindowPopoverIfOpen() {
+        if (!WINDOW_POPOVER.open) return;
+        const el = document.getElementById("windowPopover");
+        if (!el) return;
+        el.innerHTML = buildWindowPopoverHtml();
+        const a = v184ImgToCanvas(690, 284);
+        placeScenePopover(el, a.x, a.y);
+      }
+
+      (function bindScenePopoversOnce() {
+        const studyEl = document.getElementById("studyPopover");
+        const winEl = document.getElementById("windowPopover");
+        if (studyEl) {
+          studyEl.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); if (STUDY_POPOVER.open) scenePopoverAutoHide(STUDY_POPOVER, studyEl); });
+          studyEl.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            const t = ev.target && ev.target.closest ? ev.target.closest("[data-sp-close],[data-sp-say]") : null;
+            if (!t) return;
+            if (t.getAttribute("data-sp-close")) { closeStudyPopover(); return; }
+            if (t.getAttribute("data-sp-say")) {
+              const d = STUDY_POPOVER.data;
+              if (d && d.en) speakText(d.en, "en-US");
+            }
+          });
+        }
+        if (winEl) {
+          winEl.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); if (WINDOW_POPOVER.open) scenePopoverAutoHide(WINDOW_POPOVER, winEl); });
+          winEl.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            const t = ev.target && ev.target.closest ? ev.target.closest("[data-wp-close]") : null;
+            if (t) closeWindowPopover();
+          });
+        }
+        document.addEventListener("pointerdown", function (ev) {
+          if (!STUDY_POPOVER.open && !WINDOW_POPOVER.open) return;
+          const tg = ev.target;
+          if (tg && ((studyEl && (tg === studyEl || studyEl.contains(tg))) || (winEl && (tg === winEl || winEl.contains(tg))))) return;
+          if (tg && tg.id === "officeCanvas") return;   // 캔버스 클릭은 캔버스 핸들러가 판단
+          closeScenePopovers();
+        });
+        document.addEventListener("keydown", function (ev) {
+          if ((ev.key === "Escape" || ev.key === "Esc") && (STUDY_POPOVER.open || WINDOW_POPOVER.open)) closeScenePopovers();
+        });
+      })();
+
+      // ============================================================
+      //  v184 ③ 아침 7시 기상 인사 한 줄 — hudMode night→day 전환(07:00 자동 기상 · 수면 중 수동 낮) 시
+      //   두 사람은 자유 로밍 그대로(고정 없음) 6.5초 동안만 짧은 말풍선을 띄웁니다.
+      // ============================================================
+      const WAKE_GREETING_MS = 6500;
+      let wakeGreeting = { activeUntil: 0, startedAt: 0, text: "", polaris: "", companion: "", weatherLine: "", eventLine: "", hasEvent: false };
+
+      function getTodayFirstEvent() {
+        const today = getTodayLocalISO();
+        const seen = {};
+        const evs = [];
+        const lists = [];
+        if (Array.isArray(appData.calendarDetailed)) lists.push(appData.calendarDetailed);
+        if (Array.isArray(appData.events60)) lists.push(appData.events60);
+        lists.forEach(function (list) {
+          list.forEach(function (ev) {
+            if (!ev || !ev.title) return;
+            if (eventStartDate(ev) !== today) return;
+            const key = String(ev.id || "") + "|" + String(ev.title) + "|" + String(ev.start || "");
+            if (seen[key]) return;
+            seen[key] = true;
+            evs.push(ev);
+          });
+        });
+        if (evs.length === 0) return null;
+        const timed = evs.filter(function (ev) { return !ev.allDay && ev.start; }).sort(function (a, b) {
+          const at = new Date(a.start).getTime(), bt = new Date(b.start).getTime();
+          return (isFinite(at) ? at : Infinity) - (isFinite(bt) ? bt : Infinity);
+        });
+        if (timed.length > 0) return timed[0];
+        return evs.filter(function (ev) { return ev.allDay; })[0] || evs[0];
+      }
+
+      function buildWakeGreetingData() {
+        const w = weatherState.seoul || {};
+        const hasTemp = (w.temp !== null && w.temp !== undefined);
+        const weatherLine = hasTemp ? ((w.icon || "☀️") + " 서울 " + Math.round(Number(w.temp)) + "° " + (w.desc || "")) : "서울 날씨 확인 중";
+        const ev = getTodayFirstEvent();
+        let evLine = "";
+        if (ev) {
+          let title = String(ev.title || "").replace(/\s+/g, " ").trim();
+          if (title.length > 18) title = title.slice(0, 18) + "…";
+          let when = "종일";
+          if (!ev.allDay) { const p = kstDateHm(ev.start); when = p ? p.hm : ""; }
+          evLine = (when ? when + " " : "") + title;
+        }
+        const polaris = "좋은 아침! " + weatherLine;
+        const companion = ev ? ("오늘 첫 일정은 " + evLine + " 예요!") : "오늘도 편안한 하루! ✨";
+        return { polaris: polaris, companion: companion, weatherLine: weatherLine, eventLine: evLine, hasEvent: !!ev, text: polaris + " · " + companion };
+      }
+
+      function triggerWakeGreeting() {
+        const data = buildWakeGreetingData();
+        const nowP = performance.now();
+        const until = nowP + WAKE_GREETING_MS;
+        wakeGreeting = Object.assign({ activeUntil: until, startedAt: nowP }, data);
+        if (actors[0]) { actors[0].bubble = data.polaris; actors[0].bubbleUntil = until; }
+        if (actors[1]) { actors[1].bubble = data.companion; actors[1].bubbleUntil = until; }
+        return data;
+      }
+
+      function getWakeGreetingState() {
+        const now = performance.now();
+        return {
+          active: now < wakeGreeting.activeUntil,
+          remainingMs: Math.max(0, Math.round(wakeGreeting.activeUntil - now)),
+          durationMs: WAKE_GREETING_MS,
+          text: wakeGreeting.text, polaris: wakeGreeting.polaris, companion: wakeGreeting.companion,
+          weatherLine: wakeGreeting.weatherLine, eventLine: wakeGreeting.eventLine, hasEvent: wakeGreeting.hasEvent,
+          actors: actors.map(function (a) { return { id: a.id, bubble: a.bubble || "", bubbleActive: !!(a.bubble && now < a.bubbleUntil) }; })
+        };
+      }
+
+      // ============================================================
+      //  v184 ④ 기념일 D-0 자동 작은 연출 — 소파 앞 티 테이블 오른쪽 위 미니 꽃다발(이미지 616,806)
+      //   · 화분 비밀 영상 영역(x 542~576 · y 775~829)과 생일 케이크 자리(586,823)를 가리지 않습니다.
+      //   · 생일(케이크·배너)은 제외, 그 외 기념일이 당일(D-0)일 때만. ?testAnniv=기념일명 으로 미리보기.
+      // ============================================================
+      const ANNIV_BOUQUET = { x: 616, baseY: 806, hitPoly: [[600, 770], [634, 770], [634, 809], [600, 809]] };
+      const ANNIV_PARTICLES = [];
+      const annivState = { active: false, title: "", rawTitle: "", test: false, clickCount: 0, celebrateCount: 0, firstBurstDone: false, lastCheck: 0, lastTest: "" };
+
+      function isBirthdayTitle(title) { return /(생일|birthday|출생|🎂)/i.test(String(title || "")); }
+      function cleanAnnivTitle(raw) {
+        const t = String(raw || "").replace(/\s+/g, " ").trim();
+        const cleaned = t.replace(/^[^\p{L}\p{N}]+/u, "").trim();
+        return cleaned || t;
+      }
+
+      function getTodayAnniversaryInfo() {
+        const forced = (readUrlParam("testAnniv") || "").trim();
+        if (forced) return { title: forced, rawTitle: forced, test: true };
+        const today = getTodayLocalISO();
+        const collect = [];
+        getAnniversaryItems().forEach(function (it) {
+          if (it && it.diff === 0) collect.push(String(it.title || ""));
+        });
+        if (Array.isArray(appData.calendarDetailed)) {
+          appData.calendarDetailed.forEach(function (ev) {
+            if (!ev || !ev.title) return;
+            if (!ANNIVERSARY_PATTERN.test(String(ev.title))) return;
+            if (eventStartDate(ev) !== today) return;
+            collect.push(String(ev.title));
+          });
+        }
+        for (let i = 0; i < collect.length; i++) {
+          const raw = collect[i];
+          if (!raw || isBirthdayTitle(raw)) continue;
+          return { title: cleanAnnivTitle(raw), rawTitle: raw, test: false };
+        }
+        return null;
+      }
+
+      function updateAnniversaryState(force) {
+        const now = Date.now();
+        if (!force && annivState.lastCheck && (now - annivState.lastCheck) < 5000) return annivState.active;
+        annivState.lastCheck = now;
+        const info = getTodayAnniversaryInfo();
+        if (info) {
+          const wasActive = annivState.active;
+          annivState.active = true;
+          annivState.title = info.title;
+          annivState.rawTitle = info.rawTitle;
+          annivState.test = !!info.test;
+          if (!wasActive) {
+            annivState.firstBurstDone = false;
+            setTimeout(function () {
+              if (annivState.active && !annivState.firstBurstDone) celebrateAnniv("entry");
+            }, 1400);
+          }
+        } else {
+          annivState.active = false;
+          annivState.title = "";
+          annivState.rawTitle = "";
+          annivState.test = false;
+          annivState.firstBurstDone = false;
+        }
+        return annivState.active;
+      }
+
+      function isOverAnnivDecor(px, py) {
+        if (!annivState.active) return false;
+        return isOverPoly(px, py, ANNIV_BOUQUET.hitPoly, true);
+      }
+
+      function anniversaryDecorCanvasY() {
+        if (!annivState.active) return null;
+        const rect = getDioramaRect();
+        if (!rect || !rect.dw || !rect.dh) return null;
+        return rect.dy + (ANNIV_BOUQUET.baseY + 1.5) * (rect.dh / DIORAMA.h);
+      }
+
+      function drawAnnivBouquet(g, cx, baseY, t) {
+        const sway = Math.sin(t * 1.15) * 0.022;
+        uc3Blob(g, cx - 1.6, baseY + 1.5, 12.5, 3.1, 0.30, null, 0);
+        g.save();
+        g.translate(cx, baseY);
+        g.rotate(sway);
+        const vg = g.createLinearGradient(-5.2, 0, 5.2, 0);
+        vg.addColorStop(0, "#e4d3bb"); vg.addColorStop(0.5, "#fff7ea"); vg.addColorStop(1, "#ffffff");
+        g.fillStyle = vg;
+        g.beginPath();
+        g.moveTo(-4.6, -9.5); g.lineTo(4.6, -9.5);
+        g.quadraticCurveTo(5.8, -6.2, 4.0, -0.8);
+        g.quadraticCurveTo(0, 1.4, -4.0, -0.8);
+        g.quadraticCurveTo(-5.8, -6.2, -4.6, -9.5);
+        g.closePath(); g.fill();
+        g.strokeStyle = "rgba(178, 150, 112, 0.72)"; g.lineWidth = 0.65; g.stroke();
+        g.fillStyle = "#f1e4cf";
+        g.beginPath(); g.ellipse(0, -9.5, 4.6, 1.5, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(178, 150, 112, 0.6)"; g.lineWidth = 0.5; g.stroke();
+        g.fillStyle = "rgba(255, 255, 255, 0.72)";
+        g.beginPath(); g.ellipse(2.2, -5.2, 0.8, 2.3, 0.08, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#d98f99"; g.lineWidth = 1.5; g.lineCap = "round";
+        g.beginPath(); g.moveTo(-4.5, -8.2); g.quadraticCurveTo(0, -6.6, 4.5, -8.2); g.stroke();
+        g.beginPath(); g.moveTo(0.6, -7.5); g.quadraticCurveTo(2.6, -4.6, 1.8, -2.6); g.stroke();
+        const bloomSpecs = [
+          [-8.2, -18.6, 3.5, "#f6b6c1", "#e88fa0"],
+          [8.4, -17.4, 3.3, "#fbd9a0", "#f0b877"],
+          [-2.4, -23.0, 3.8, "#fff3e2", "#f2d3ae"],
+          [3.2, -21.2, 3.2, "#f7c9d0", "#e79aa7"],
+          [-11.6, -12.6, 2.7, "#fbd3db", "#eaa0ad"],
+          [11.4, -11.2, 2.6, "#fff0dd", "#edcba4"]
+        ];
+        g.strokeStyle = "#7f9a74"; g.lineWidth = 1.05;
+        bloomSpecs.forEach(function (b) {
+          g.beginPath(); g.moveTo(0, -9.2);
+          g.quadraticCurveTo(b[0] * 0.45, -14.5, b[0], b[1] + 1.2);
+          g.stroke();
+        });
+        [[-5.6, -13.6, -0.7], [5.8, -12.4, 0.6]].forEach(function (l) {
+          g.save(); g.translate(l[0], l[1]); g.rotate(l[2]);
+          const lg = g.createLinearGradient(0, -1.4, 0, 1.4);
+          lg.addColorStop(0, "#cfe0bd"); lg.addColorStop(0.55, "#a9bf9a"); lg.addColorStop(1, "#7f9a74");
+          g.fillStyle = lg;
+          g.beginPath(); g.ellipse(0, 0, 3.1, 1.3, 0, 0, Math.PI * 2); g.fill();
+          g.restore();
+        });
+        bloomSpecs.forEach(function (b) {
+          const hx = b[0], hy = b[1], r = b[2];
+          g.fillStyle = "rgba(110, 78, 52, 0.22)";
+          g.beginPath(); g.ellipse(hx - 0.5, hy + 0.7, r * 1.02, r * 0.94, 0, 0, Math.PI * 2); g.fill();
+          const fg = g.createRadialGradient(hx + r * 0.32, hy - r * 0.36, r * 0.15, hx, hy, r * 1.05);
+          fg.addColorStop(0, "#ffffff"); fg.addColorStop(0.35, b[3]); fg.addColorStop(1, b[4]);
+          g.fillStyle = fg;
+          g.beginPath(); g.arc(hx, hy, r, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "rgba(255, 250, 240, 0.85)";
+          g.beginPath(); g.arc(hx + r * 0.1, hy, r * 0.28, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#f2d38f";
+          g.beginPath(); g.arc(hx + r * 0.1, hy, r * 0.14, 0, Math.PI * 2); g.fill();
+        });
+        g.restore();
+      }
+
+      function drawAnniversaryDecor() {
+        if (!annivState.active) return;
+        const rect = getDioramaRect();
+        if (!rect || !rect.dw || !rect.dh) return;
+        const t = performance.now() * 0.001;
+        ctx.save();
+        ctx.translate(rect.dx, rect.dy);
+        ctx.scale(rect.dw / DIORAMA.w, rect.dh / DIORAMA.h);
+        drawAnnivBouquet(ctx, ANNIV_BOUQUET.x, ANNIV_BOUQUET.baseY, t);
+        ctx.restore();
+      }
+
+      function spawnAnnivParticles(n) {
+        const now = performance.now();
+        const colors = ["#f6b6c1", "#f2d38f", "#e88fa0", "#fff3e2", "#a9c4dd", "#f7c9d0"];
+        for (let i = 0; i < n; i++) {
+          const spark = i % 3 === 0;
+          ANNIV_PARTICLES.push({
+            x: ANNIV_BOUQUET.x + (Math.random() - 0.5) * 26,
+            y: ANNIV_BOUQUET.baseY - 18 - Math.random() * 12,
+            vx: (Math.random() - 0.5) * 26,
+            vy: -14 - Math.random() * 24,
+            size: spark ? (2.4 + Math.random() * 2.0) : (3.0 + Math.random() * 2.2),
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 3.2,
+            life: 1100 + Math.random() * 900,
+            born: now,
+            kind: spark ? "spark" : "heart",
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function celebrateAnniv(kind) {
+        if (!annivState.active) return false;
+        if (kind === "click") annivState.clickCount += 1;
+        annivState.celebrateCount += 1;
+        annivState.firstBurstDone = true;
+        const name = annivState.title || "기념일";
+        const until = performance.now() + 4600;
+        if (actors[0]) { actors[0].bubble = "🎉 오늘은 " + name + "! 축하해요!"; actors[0].bubbleUntil = until; }
+        if (actors[1]) { actors[1].bubble = "✨ " + name + " · 정말 축하드려요 ♥️"; actors[1].bubbleUntil = until; }
+        spawnAnnivParticles(kind === "click" ? 18 : 22);
+        return true;
+      }
+
+      function drawAnniversaryParticles(now) {
+        if (ANNIV_PARTICLES.length === 0) return;
+        for (let i = ANNIV_PARTICLES.length - 1; i >= 0; i--) {
+          if (now - ANNIV_PARTICLES[i].born >= ANNIV_PARTICLES[i].life) ANNIV_PARTICLES.splice(i, 1);
+        }
+        if (ANNIV_PARTICLES.length === 0) return;
+        const rect = getDioramaRect();
+        if (!rect || !rect.dw || !rect.dh) return;
+        ctx.save();
+        ctx.translate(rect.dx, rect.dy);
+        ctx.scale(rect.dw / DIORAMA.w, rect.dh / DIORAMA.h);
+        ANNIV_PARTICLES.forEach(function (p) {
+          const age = (now - p.born) / 1000;
+          const tt = (now - p.born) / p.life;
+          const alpha = Math.max(0, Math.min(1, (1 - tt) * 1.4)) * Math.min(1, tt * 8 + 0.1);
+          const x = p.x + p.vx * age;
+          const y = p.y + p.vy * age + 12 * age * age;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(x, y); ctx.rotate(p.rot + p.vr * age);
+          ctx.fillStyle = p.color;
+          if (p.kind === "heart") {
+            const s = p.size;
+            ctx.beginPath();
+            ctx.moveTo(0, s * 0.55);
+            ctx.bezierCurveTo(-s * 1.1, -s * 0.25, -s * 0.45, -s * 1.05, 0, -s * 0.35);
+            ctx.bezierCurveTo(s * 0.45, -s * 1.05, s * 1.1, -s * 0.25, 0, s * 0.55);
+            ctx.fill();
+          } else {
+            const s = p.size;
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 1.4); ctx.quadraticCurveTo(s * 0.18, -s * 0.18, s * 1.4, 0);
+            ctx.quadraticCurveTo(s * 0.18, s * 0.18, 0, s * 1.4); ctx.quadraticCurveTo(-s * 0.18, s * 0.18, -s * 1.4, 0);
+            ctx.quadraticCurveTo(-s * 0.18, -s * 0.18, 0, -s * 1.4); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        });
+        ctx.restore();
+      }
 
       // === 💕 v119: 중앙 카펫('polaris & 4everbae') 숨은 이스터에그 ===
       //  · v151 카펫(=렌더러 work/v151/mat151.py, v118·v122 파이프라인 그대로)의 바닥 좌표:
@@ -11557,7 +12729,8 @@
         const py = e.clientY - rect.top;
         const over = isOverWallClock(px, py);
         // v178: 작은 화분(비밀 영상 트리거) 위에서도 데스크톱 마우스 커서를 pointer 로 보여 줍니다.
-        canvas.style.cursor = (over || isOverBrompton(px, py) || isOverLpPlayer(px, py) || isOverSecretVase(px, py)) ? "pointer" : "";
+        // v184: 서재 책장·유리창·기념일 꽃다발 위에서도 pointer.
+        canvas.style.cursor = (over || isOverBrompton(px, py) || isOverLpPlayer(px, py) || isOverSecretVase(px, py) || isOverBookcase(px, py) || isOverWindowPane(px, py) || isOverAnnivDecor(px, py)) ? "pointer" : "";
         if (over) {
           showClockTip(0);
         } else if (performance.now() > clockTipUntil) {
@@ -11990,6 +13163,26 @@
 
         // 2-3. 브롬톤 클릭·터치 시 두 캐릭터가 함께 운동 격려 대사를 띄웁니다.
         //      (아래 캐릭터·바닥 이동 판정으로 흘러가 목적지가 바뀌지 않도록 바로 return)
+        // v184 ②: 조용한 소품 미니 인터랙션 — 서재 책장(Keep 책꽂이) → 📖 오늘의 영어 팝오버 · 유리창 → 시간별 날씨 팝오버.
+        //   벽쪽 소품이라 시계·브롬톤·비밀 영상·캐릭터·바닥 클릭 영역과 겹치지 않습니다.
+        if (isOverBookcase(clickX, clickY)) {
+          noteClick("bookcase");
+          openStudyPopover(clickX, clickY);
+          return;
+        }
+        if (isOverWindowPane(clickX, clickY)) {
+          noteClick("windowpane");
+          openWindowPopover(clickX, clickY);
+          return;
+        }
+
+        // v184 ④: 기념일 미니 꽃다발(티 테이블 오른쪽 위)을 누르면 축하 연출이 한 번 더 터집니다.
+        if (isOverAnnivDecor(clickX, clickY)) {
+          noteClick("anniv");
+          celebrateAnniv("click");
+          return;
+        }
+
         if (isOverBrompton(clickX, clickY)) {
           noteClick("brompton");
           showBromptonCheer();
@@ -12048,6 +13241,7 @@
         if (isOverLpPlayer(clickX, clickY)) {
           noteClick("lp");
           toggleLpMusic();
+          openLpPopover();   // v184 ①: 곡 전환·트랙 선택·환경음 미니 팝오버
           return;
         }
 
@@ -12280,10 +13474,15 @@
 
       function hudApplyMode(mode, opts) {
         const next = mode === "night" ? "night" : "day";
+        const prevMode = hudMode;
         const changed = hudMode !== next;
         hudMode = next;
         const stageEl = document.getElementById("dioramaStage");
         if (stageEl) stageEl.classList.toggle("hud-night", next === "night");
+        // v184 ③: 밤→낮 전환(07:00 자동 기상 · 수면 중 수동 낮 버튼)이면 두 사람이 자유 로밍 그대로 짧은 아침 인사(6.5초)를 띄웁니다.
+        if (changed && next === "day" && prevMode === "night") {
+          try { triggerWakeGreeting(); } catch (e) {}
+        }
         hudRenderMoodChip();
         if (changed && opts && opts.announce) {
           const until = hudBoundaryLabel(hudNextBoundaryAt(Date.now()));
@@ -12723,6 +13922,7 @@
             ev.stopPropagation();
             toggleLpMusic();
             hudRenderMusicChip();
+            openLpPopover();   // v184 ①: 미니 🎵 로도 같은 미니 팝오버가 열립니다.
           });
         }
         // v172 ② 🔔 확인 배지 — 누르면 목록(#needsPop) 토글 · 항목 클릭 시 해당 탭/연동 설정으로 이동
@@ -12859,11 +14059,25 @@
       let opConfirmPending = null;
       let writeNotice = { code: "", text: "" };
       // 일정 추가/수정 폼 상태 — 60초 자동 동기화로 패널이 다시 그려져도 입력 중인 값을 잃지 않게 보관
-      let calFormState = { open: false, mode: "add", id: "", calendarId: "", title: "", date: "", allDay: false, startTime: "09:00", endTime: "10:00", location: "", description: "" };
+      let calFormState = { open: false, mode: "add", id: "", calendarId: "", title: "", date: "", allDay: false, origAllDay: false, startTime: "09:00", endTime: "10:00", location: "", description: "" };
       let taskAddDraft = "";
 
       function hasGasConnection() {
         return !!(String(appData.gasUrl || "").trim() && String(appData.gasKey || "").trim());
+      }
+
+      // v184 ⑤: 시각 입력을 HH:mm 으로 정규화 — "9:05" 문자열 비교(사전순)로 종료 시각 검사가 틀리던 문제 수정
+      function normalizeHmText(raw) {
+        const m = /^(\d{1,2}):(\d{2})$/.exec(String(raw || "").trim());
+        if (!m) return "";
+        const hh = Number(m[1]), mm = Number(m[2]);
+        if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return "";
+        return pad2(hh) + ":" + pad2(mm);
+      }
+      // 일정 쓰기(추가·수정·삭제) 성공 뒤 — 60일 일정 캐시를 바로 새로 받고 기념일 소품·아침 인사 데이터도 갱신
+      function afterCalendarWriteRefresh() {
+        try { updateAnniversaryState(true); } catch (e) {}
+        try { refreshEvents60(true); } catch (e) {}
       }
 
       function gasWriteErrorMessage(res) {
@@ -12969,16 +14183,14 @@
       function calendarEventWhenLabel(ev) {
         const s = ev && (ev.startIso || ev.start);
         if (!s) return "";
-        const sd = new Date(s);
-        if (isNaN(sd.getTime())) return String(s);
-        let label = pad2(sd.getMonth() + 1) + "-" + pad2(sd.getDate()) + " " + pad2(sd.getHours()) + ":" + pad2(sd.getMinutes());
+        // v184 ⑤: 일정 쓰기는 한국 시간(Asia/Seoul) 기준 — 표시·편집도 같은 기준으로 맞춥니다(서울 기기에선 기존과 동일).
+        const sp = kstDateHm(s);
+        if (!sp) return String(s);
+        let label = sp.date.slice(5) + " " + sp.hm;
         const e = ev && (ev.endIso || ev.end);
         if (e) {
-          const ed = new Date(e);
-          if (!isNaN(ed.getTime())) {
-            const sameDay = ed.getFullYear() === sd.getFullYear() && ed.getMonth() === sd.getMonth() && ed.getDate() === sd.getDate();
-            label += " ~ " + (sameDay ? "" : pad2(ed.getMonth() + 1) + "-" + pad2(ed.getDate()) + " ") + pad2(ed.getHours()) + ":" + pad2(ed.getMinutes());
-          }
+          const ep = kstDateHm(e);
+          if (ep) label += " ~ " + (ep.date === sp.date ? "" : ep.date.slice(5) + " ") + ep.hm;
         }
         return label;
       }
@@ -13029,6 +14241,16 @@
       }
 
       // --- Gmail: 읽음/안읽음 · 휴지통 ---
+      // v184 ⑤: 응답을 기다리는 동안 60초 자동 동기화가 목록을 갈아치울 수 있어서, 결과 반영은
+      //   인덱스가 아니라 ID 로 다시 찾아서 합니다(인덱스가 다른 메일을 가리키는 문제 수정).
+      function findGmailIndexById(id) {
+        const list = Array.isArray(appData.gmailItems) ? appData.gmailItems : [];
+        for (let i = 0; i < list.length; i++) {
+          const it = list[i];
+          if (it && typeof it === "object" && String(it.threadId || it.id || "") === id) return i;
+        }
+        return -1;
+      }
       async function gmailToggleRead(idx) {
         const item = (appData.gmailItems || [])[idx];
         if (!item || typeof item !== "object") return;
@@ -13041,11 +14263,14 @@
         gasWriteBusy = false;
         if (!res.ok) { handleWriteFailure(res); return; }
         clearWriteNoticeIfOk();
-        item.unread = (res.unread === true || res.isUnread === true);
+        const pos = findGmailIndexById(id);
+        const target = pos >= 0 ? appData.gmailItems[pos] : null;
+        const nextUnread = (res.unread === true || res.isUnread === true);
+        if (target) target.unread = nextUnread;
         rebuildGmailSummaryFromItems();
         saveStateData();
         renderRightPanel();
-        showToast(item.unread ? "📬 안 읽음으로 표시했어요" : "✉️ 읽음으로 표시했어요");
+        showToast(target && target.unread ? "📬 안 읽음으로 표시했어요" : "✉️ 읽음으로 표시했어요");
       }
       async function gmailTrash(idx) {
         const item = (appData.gmailItems || [])[idx];
@@ -13063,14 +14288,16 @@
         gasWriteBusy = false;
         if (!res.ok) {
           if (res.errorCode === "not_found") {
-            appData.gmailItems.splice(idx, 1);
+            const pos0 = findGmailIndexById(id);
+            if (pos0 >= 0) appData.gmailItems.splice(pos0, 1);
             rebuildGmailSummaryFromItems(); saveStateData(); renderRightPanel();
           }
           handleWriteFailure(res);
           return;
         }
         clearWriteNoticeIfOk();
-        appData.gmailItems.splice(idx, 1);
+        const pos = findGmailIndexById(id);
+        if (pos >= 0) appData.gmailItems.splice(pos, 1);
         rebuildGmailSummaryFromItems();
         saveStateData();
         renderRightPanel();
@@ -13100,26 +14327,40 @@
         renderRightPanel();
         showToast("✅ Google Tasks에 추가했어요");
       }
+      function findTaskIndexById(id) {
+        const list = Array.isArray(appData.tasksDetailed) ? appData.tasksDetailed : [];
+        for (let i = 0; i < list.length; i++) {
+          if (list[i] && list[i].id && String(list[i].id) === String(id)) return i;
+        }
+        return -1;
+      }
       async function toggleGoogleTask(idx, checked) {
         const t = (appData.tasksDetailed || [])[idx];
         if (!t || !t.id) return;
         if (gasWriteBusy) { renderRightPanel(); return; }
+        const tid = String(t.id);
         gasWriteBusy = true;
-        const res = await gasWriteAction("task_toggle", { listId: t.listId || "", id: t.id, completed: !!checked });
+        const res = await gasWriteAction("task_toggle", { listId: t.listId || "", id: tid, completed: !!checked });
         gasWriteBusy = false;
         if (!res.ok || !res.task) { handleWriteFailure(res); renderRightPanel(); return; }
         clearWriteNoticeIfOk();
-        t.completed = res.task.completed === true;
-        t.status = res.task.status || (t.completed ? "completed" : "needsAction");
-        t.completedAt = res.task.completedAt || "";
+        // v184: 대기 중 동기화로 목록이 바뀌었어도 id 로 다시 찾아 반영합니다.
+        const pos = findTaskIndexById(tid);
+        const cur = pos >= 0 ? appData.tasksDetailed[pos] : null;
+        if (cur) {
+          cur.completed = res.task.completed === true;
+          cur.status = res.task.status || (cur.completed ? "completed" : "needsAction");
+          cur.completedAt = res.task.completedAt || "";
+        }
         rebuildTasksLegacyFromDetailed("");
         saveStateData();
         renderRightPanel();
-        showToast(t.completed ? "☑️ 할 일을 완료로 표시했어요" : "↩️ 다시 남은 할 일로 돌렸어요");
+        showToast(cur && cur.completed ? "☑️ 할 일을 완료로 표시했어요" : "↩️ 다시 남은 할 일로 돌렸어요");
       }
       async function deleteGoogleTask(idx) {
         const t = (appData.tasksDetailed || [])[idx];
         if (!t || !t.id) return;
+        const tid = String(t.id);
         const ok = await openOpConfirm({
           title: "🗑️ 할 일 삭제",
           message: "“" + String(t.title || "") + "”\n\nGoogle Tasks에서 삭제할까요? 삭제한 할 일은 되돌릴 수 없어요.",
@@ -13127,18 +14368,20 @@
         });
         if (!ok || gasWriteBusy) return;
         gasWriteBusy = true;
-        const res = await gasWriteAction("task_delete", { listId: t.listId || "", id: t.id });
+        const res = await gasWriteAction("task_delete", { listId: t.listId || "", id: tid });
         gasWriteBusy = false;
         if (!res.ok) {
           if (res.errorCode === "not_found") {
-            appData.tasksDetailed.splice(idx, 1);
+            const pos0 = findTaskIndexById(tid);
+            if (pos0 >= 0) appData.tasksDetailed.splice(pos0, 1);
             rebuildTasksLegacyFromDetailed(""); saveStateData(); renderRightPanel();
           }
           handleWriteFailure(res);
           return;
         }
         clearWriteNoticeIfOk();
-        appData.tasksDetailed.splice(idx, 1);
+        const pos = findTaskIndexById(tid);
+        if (pos >= 0) appData.tasksDetailed.splice(pos, 1);
         rebuildTasksLegacyFromDetailed("");
         saveStateData();
         renderRightPanel();
@@ -13187,12 +14430,12 @@
 
       // --- Calendar: 추가 · 수정 · 삭제 (한국 시간 기준) ---
       function resetCalForm() {
-        calFormState = { open: false, mode: "add", id: "", calendarId: "", title: "", date: getTodayLocalISO(), allDay: false, startTime: "09:00", endTime: "10:00", location: "", description: "" };
+        calFormState = { open: false, mode: "add", id: "", calendarId: "", title: "", date: getTodayLocalISO(), allDay: false, origAllDay: false, startTime: "09:00", endTime: "10:00", location: "", description: "" };
       }
       function openCalAddForm() {
         calFormState = {
           open: true, mode: "add", id: "", calendarId: "", title: "",
-          date: getTodayLocalISO(), allDay: false,
+          date: getTodayLocalISO(), allDay: false, origAllDay: false,
           startTime: calFormState.startTime || "09:00", endTime: calFormState.endTime || "10:00",
           location: "", description: ""
         };
@@ -13211,21 +14454,23 @@
         if (!ev || !ev.id) return;
         const allDay = ev.allDay === true;
         const startStr = String(ev.startIso || ev.start || "");
+        // v184 ⑤: 편집 폼의 날짜·시각도 한국 시간(Asia/Seoul)으로 읽습니다 — 서버(cal_update)가 KST 로 해석하기 때문.
+        const kp = kstDateHm(startStr);
         let date = "";
         if (allDay) {
-          date = startStr.slice(0, 10);
+          date = startStr.slice(0, 10) || (kp ? kp.date : getTodayLocalISO());
         } else {
-          const sd = new Date(startStr);
-          date = isNaN(sd.getTime()) ? getTodayLocalISO() : (sd.getFullYear() + "-" + pad2(sd.getMonth() + 1) + "-" + pad2(sd.getDate()));
+          date = kp ? kp.date : getTodayLocalISO();
         }
         let st = "09:00", et = "10:00";
         if (!allDay) {
-          st = formatHmLocal(startStr) || "09:00";
-          et = formatHmLocal(ev.endIso || ev.end) || addMinutesHmLocal(st, 60);
+          st = (kp && kp.hm) || "09:00";
+          const ep = kstDateHm(ev.endIso || ev.end);
+          et = (ep && ep.hm) || addMinutesHmLocal(st, 60);
         }
         calFormState = {
           open: true, mode: "edit", id: String(ev.id), calendarId: String(ev.calendarId || ""),
-          title: String(ev.title || ""), date: date, allDay: allDay,
+          title: String(ev.title || ""), date: date, allDay: allDay, origAllDay: allDay,
           startTime: st, endTime: et, location: String(ev.location || ""), description: String(ev.description || "")
         };
         renderRightPanel();
@@ -13250,9 +14495,19 @@
         const title = String(f.title || "").trim();
         if (!title) { showToast("일정 제목을 입력해 주세요."); return; }
         if (!/^\d{4}-\d{2}-\d{2}$/.test(String(f.date || ""))) { showToast("날짜를 선택해 주세요."); return; }
+        if (f.mode === "edit" && !!f.allDay !== !!f.origAllDay) {
+          showToast("종일 ↔ 시간 일정 변경은 지원하지 않아요 — 삭제 후 새로 추가해 주세요.");
+          return;
+        }
+        let stHm = "", etHm = "";
         if (!f.allDay) {
-          if (!/^\d{1,2}:\d{2}$/.test(String(f.startTime || ""))) { showToast("시작 시각을 입력해 주세요."); return; }
-          if (f.endTime && f.endTime <= f.startTime) { showToast("종료 시각은 시작 시각보다 뒤여야 해요."); return; }
+          stHm = normalizeHmText(f.startTime);
+          etHm = f.endTime ? normalizeHmText(f.endTime) : "";
+          if (!stHm) { showToast("시작 시각을 HH:mm 형식으로 입력해 주세요."); return; }
+          if (f.endTime && !etHm) { showToast("종료 시각을 HH:mm 형식으로 입력해 주세요."); return; }
+          if (etHm && etHm <= stHm) { showToast("종료 시각은 시작 시각보다 뒤여야 해요."); return; }
+          f.startTime = stHm;
+          f.endTime = etHm;
         }
         if (!hasGasConnection()) { showToast("⚙️ 먼저 Apps Script 웹앱 주소와 비밀 키를 등록해 주세요."); openSettingsModal(); return; }
         if (gasWriteBusy) return;
@@ -13260,7 +14515,7 @@
           title: title.slice(0, 300), date: f.date, allDay: !!f.allDay,
           location: String(f.location || "").trim(), description: String(f.description || "").trim()
         };
-        if (!f.allDay) { payload.startTime = f.startTime; payload.endTime = f.endTime || ""; }
+        if (!f.allDay) { payload.startTime = stHm; payload.endTime = etHm || ""; }
         let res = null;
         if (f.mode === "edit" && f.id) {
           payload.id = f.id;
@@ -13270,12 +14525,14 @@
           gasWriteBusy = false;
           if (!res.ok || !res.event) { handleWriteFailure(res); return; }
           clearWriteNoticeIfOk();
-          const list = Array.isArray(appData.calendarDetailed) ? appData.calendarDetailed : [];
-          const pos = list.findIndex(function (ev) { return ev && ev.id === f.id; });
-          if (pos >= 0) list[pos] = res.event; else list.push(res.event);
+          if (!Array.isArray(appData.calendarDetailed)) appData.calendarDetailed = [];
+          // v184: 대기 중 동기화로 목록이 바뀌었어도 id 로 다시 찾아 반영합니다.
+          const pos = appData.calendarDetailed.findIndex(function (ev) { return ev && ev.id === f.id; });
+          if (pos >= 0) appData.calendarDetailed[pos] = res.event; else appData.calendarDetailed.push(res.event);
           rebuildCalendarLegacyFromDetailed();
           saveStateData();
           resetCalForm();
+          afterCalendarWriteRefresh();
           renderRightPanel();
           showToast("✏️ 일정을 수정했어요");
         } else {
@@ -13294,6 +14551,7 @@
           rebuildCalendarLegacyFromDetailed();
           saveStateData();
           resetCalForm();
+          afterCalendarWriteRefresh();
           renderRightPanel();
           showToast("📅 일정을 추가했어요");
         }
@@ -13301,6 +14559,7 @@
       async function deleteCalendarEvent(idx) {
         const ev = (appData.calendarDetailed || [])[idx];
         if (!ev || !ev.id) return;
+        const evId = String(ev.id);
         const when = ev.allDay ? (String(ev.startIso || ev.start || "").slice(0, 10) + " · 종일") : calendarEventWhenLabel(ev);
         const recLine = ev.recurring ? "\n🔁 반복 일정이에요 — 이 일정을 포함한 반복 전체가 삭제돼요." : "";
         const ok = await openOpConfirm({
@@ -13310,24 +14569,213 @@
         });
         if (!ok || gasWriteBusy) return;
         gasWriteBusy = true;
-        const res = await gasWriteAction("cal_delete", { id: ev.id, calendarId: ev.calendarId || "" });
+        const res = await gasWriteAction("cal_delete", { id: evId, calendarId: ev.calendarId || "" });
         gasWriteBusy = false;
+        const posNow = (appData.calendarDetailed || []).findIndex(function (x) { return x && String(x.id) === evId; });
         if (!res.ok) {
           if (res.errorCode === "not_found") {
-            appData.calendarDetailed.splice(idx, 1);
-            rebuildCalendarLegacyFromDetailed(); saveStateData(); renderRightPanel();
+            if (posNow >= 0) appData.calendarDetailed.splice(posNow, 1);
+            rebuildCalendarLegacyFromDetailed(); saveStateData(); afterCalendarWriteRefresh(); renderRightPanel();
           }
           handleWriteFailure(res);
           return;
         }
         clearWriteNoticeIfOk();
-        appData.calendarDetailed.splice(idx, 1);
-        if (calFormState.open && calFormState.mode === "edit" && calFormState.id === ev.id) resetCalForm();
+        if (posNow >= 0) appData.calendarDetailed.splice(posNow, 1);
+        if (calFormState.open && calFormState.mode === "edit" && calFormState.id === evId) resetCalForm();
         rebuildCalendarLegacyFromDetailed();
         saveStateData();
+        afterCalendarWriteRefresh();
         renderRightPanel();
         showToast("🗑️ 일정을 삭제했어요");
       }
+
+      // ============================================================
+      //  v184 ⑤ 빠른 추가(+) 모달 — HUD ＋ 버튼으로 열어 탭 2번 안에 할일/일정 등록
+      // ============================================================
+      const QUICK_ADD = { open: false, tab: "task", busy: false, lastAction: "", lastError: "", lastAt: 0 };
+      const quickAddOverlayEl = document.getElementById("quickAddOverlay");
+      const quickAddBtnEl = document.getElementById("hudQuickAdd");
+
+      function setQuickAddTab(tab) {
+        const t = tab === "event" ? "event" : "task";
+        QUICK_ADD.tab = t;
+        const tabTask = document.getElementById("qaTabTask");
+        const tabEvent = document.getElementById("qaTabEvent");
+        const formTask = document.getElementById("qaTaskForm");
+        const formEvent = document.getElementById("qaEventForm");
+        if (tabTask) { tabTask.classList.toggle("is-active", t === "task"); tabTask.setAttribute("aria-selected", t === "task" ? "true" : "false"); }
+        if (tabEvent) { tabEvent.classList.toggle("is-active", t === "event"); tabEvent.setAttribute("aria-selected", t === "event" ? "true" : "false"); }
+        if (formTask) formTask.hidden = t !== "task";
+        if (formEvent) formEvent.hidden = t !== "event";
+        const hint = document.getElementById("qaTaskHint");
+        if (hint) {
+          hint.textContent = hasGasConnection()
+            ? "연결돼 있어요 · Google Tasks에 바로 추가돼요."
+            : "연결 전이에요 · 이 브라우저 할 일에 저장돼요.";
+        }
+        if (t === "task") { const i = document.getElementById("qaTaskInput"); if (i) { try { i.focus(); } catch (e) {} } }
+        if (t === "event") { const i = document.getElementById("qaTitleInput"); if (i) { try { i.focus(); } catch (e) {} } }
+      }
+
+      function openQuickAdd(tab) {
+        if (!quickAddOverlayEl) return;
+        QUICK_ADD.open = true;
+        QUICK_ADD.lastError = "";
+        const dt = document.getElementById("qaDateInput");
+        if (dt && !dt.value) dt.value = getTodayLocalISO();
+        quickAddOverlayEl.hidden = false;
+        if (quickAddBtnEl) { quickAddBtnEl.classList.add("is-open"); quickAddBtnEl.setAttribute("aria-expanded", "true"); }
+        setQuickAddTab(tab || QUICK_ADD.tab || "task");
+      }
+
+      function closeQuickAdd() {
+        if (!quickAddOverlayEl) return;
+        QUICK_ADD.open = false;
+        quickAddOverlayEl.hidden = true;
+        if (quickAddBtnEl) { quickAddBtnEl.classList.remove("is-open"); quickAddBtnEl.setAttribute("aria-expanded", "false"); }
+      }
+
+      async function quickAddSubmitTask() {
+        if (QUICK_ADD.busy) return;
+        const inp = document.getElementById("qaTaskInput");
+        const title = String((inp && inp.value) || "").replace(/\s+/g, " ").trim();
+        QUICK_ADD.lastError = "";
+        if (!title) {
+          QUICK_ADD.lastError = "empty_title";
+          showToast("추가할 할 일 제목을 입력해 주세요.");
+          if (inp) { try { inp.focus(); } catch (e) {} }
+          return;
+        }
+        if (hasGasConnection()) {
+          QUICK_ADD.busy = true;
+          const first = (Array.isArray(appData.tasksDetailed) ? appData.tasksDetailed : []).find(function (t) { return t && t.listId; });
+          const payload = { title: title.slice(0, 200) };
+          if (first) payload.listId = first.listId;
+          const res = await gasWriteAction("task_add", payload);
+          QUICK_ADD.busy = false;
+          if (res.ok && res.task) {
+            clearWriteNoticeIfOk();
+            if (!Array.isArray(appData.tasksDetailed)) appData.tasksDetailed = [];
+            appData.tasksDetailed.unshift(res.task);
+            rebuildTasksLegacyFromDetailed("");
+            saveStateData();
+            if (inp) inp.value = "";
+            taskAddDraft = "";
+            QUICK_ADD.lastAction = "task_add";
+            QUICK_ADD.lastAt = Date.now();
+            closeQuickAdd();
+            renderRightPanel();
+            showToast("✅ Google Tasks에 추가했어요");
+            return;
+          }
+          const code = (res && res.errorCode) ? String(res.errorCode) : "failed";
+          if (code === "insufficient_scope" || code === "permission_required" || code === "unknown_action") {
+            // Keep 버튼처럼 로컬 할일로 폴백
+            const fb = addQuickTaskFromText(title, "quick");
+            if (fb && !fb.duplicate) {
+              if (inp) inp.value = "";
+              QUICK_ADD.lastAction = "task_add_local";
+              QUICK_ADD.lastAt = Date.now();
+              closeQuickAdd();
+              renderRightPanel();
+            }
+            handleWriteFailure(res);
+            showToast("✅ 이 브라우저 할 일에 저장했어요 · Google Tasks는 권한 승인 후 추가돼요");
+            return;
+          }
+          QUICK_ADD.lastError = code;
+          handleWriteFailure(res);
+          return;
+        }
+        const fb2 = addQuickTaskFromText(title, "quick");
+        if (!fb2) return;
+        if (fb2.duplicate) { QUICK_ADD.lastError = "duplicate"; showToast("✅ 이미 할일 목록에 있어요"); return; }
+        QUICK_ADD.lastAction = "task_add_local";
+        QUICK_ADD.lastAt = Date.now();
+        if (inp) inp.value = "";
+        closeQuickAdd();
+        renderRightPanel();
+        showToast("✅ 할 일에 추가했어요 · 이 브라우저에 저장");
+      }
+
+      async function quickAddSubmitEvent() {
+        if (QUICK_ADD.busy) return;
+        const val = function (id) { const el = document.getElementById(id); return el ? String(el.value || "").trim() : ""; };
+        const title = val("qaTitleInput");
+        const date = val("qaDateInput");
+        const alldayEl = document.getElementById("qaAllDayInput");
+        const allDay = !!(alldayEl && alldayEl.checked);
+        const stHm = normalizeHmText(val("qaStartInput") || "09:00");
+        const etRaw = val("qaEndInput");
+        const etHm = etRaw ? normalizeHmText(etRaw) : "";
+        const location = val("qaLocInput");
+        QUICK_ADD.lastError = "";
+        if (!title) { QUICK_ADD.lastError = "empty_title"; showToast("일정 제목을 입력해 주세요."); return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { QUICK_ADD.lastError = "invalid_date"; showToast("날짜를 선택해 주세요."); return; }
+        if (!allDay) {
+          if (!stHm) { QUICK_ADD.lastError = "invalid_time"; showToast("시작 시각을 HH:mm 형식으로 입력해 주세요."); return; }
+          if (etRaw && !etHm) { QUICK_ADD.lastError = "invalid_time"; showToast("종료 시각을 HH:mm 형식으로 입력해 주세요."); return; }
+          if (etHm && etHm <= stHm) { QUICK_ADD.lastError = "invalid_time_range"; showToast("종료 시각은 시작 시각보다 뒤여야 해요."); return; }
+        }
+        if (!hasGasConnection()) { QUICK_ADD.lastError = "not_configured"; showToast("⚙️ 먼저 Apps Script 웹앱 주소와 비밀 키를 등록해 주세요."); openSettingsModal(); return; }
+        const payload = { title: title.slice(0, 300), date: date, allDay: allDay, location: location.slice(0, 300), description: "" };
+        if (!allDay) { payload.startTime = stHm; payload.endTime = etHm || ""; }
+        QUICK_ADD.busy = true;
+        const res = await gasWriteAction("cal_add", payload);
+        QUICK_ADD.busy = false;
+        if (!res.ok || !res.event) {
+          QUICK_ADD.lastError = (res && res.errorCode) ? String(res.errorCode) : "failed";
+          handleWriteFailure(res);
+          return;
+        }
+        clearWriteNoticeIfOk();
+        if (!Array.isArray(appData.calendarDetailed)) appData.calendarDetailed = [];
+        appData.calendarDetailed.push(res.event);
+        appData.calendarDetailed.sort(function (a, b) {
+          const as = String((a && (a.startIso || a.start)) || "");
+          const bs = String((b && (b.startIso || b.start)) || "");
+          return as < bs ? -1 : (as > bs ? 1 : 0);
+        });
+        rebuildCalendarLegacyFromDetailed();
+        saveStateData();
+        QUICK_ADD.lastAction = "cal_add";
+        QUICK_ADD.lastAt = Date.now();
+        ["qaTitleInput", "qaLocInput"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
+        closeQuickAdd();
+        afterCalendarWriteRefresh();
+        renderRightPanel();
+        showToast("📅 일정을 추가했어요");
+      }
+
+      (function bindQuickAddOnce() {
+        if (!quickAddOverlayEl) return;
+        if (quickAddBtnEl) {
+          quickAddBtnEl.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (QUICK_ADD.open) closeQuickAdd(); else openQuickAdd("task");
+          });
+        }
+        const closeBtn = document.getElementById("btnQaClose");
+        if (closeBtn) closeBtn.addEventListener("click", closeQuickAdd);
+        ["btnQaTaskCancel", "btnQaEventCancel"].forEach(function (id) { const b = document.getElementById(id); if (b) b.addEventListener("click", closeQuickAdd); });
+        const tabTask = document.getElementById("qaTabTask");
+        const tabEvent = document.getElementById("qaTabEvent");
+        if (tabTask) tabTask.addEventListener("click", function () { setQuickAddTab("task"); });
+        if (tabEvent) tabEvent.addEventListener("click", function () { setQuickAddTab("event"); });
+        const formTask = document.getElementById("qaTaskForm");
+        if (formTask) formTask.addEventListener("submit", function (ev) { ev.preventDefault(); quickAddSubmitTask(); });
+        const formEvent = document.getElementById("qaEventForm");
+        if (formEvent) formEvent.addEventListener("submit", function (ev) { ev.preventDefault(); quickAddSubmitEvent(); });
+        const alldayEl = document.getElementById("qaAllDayInput");
+        const timeRow = document.getElementById("qaTimeRow");
+        if (alldayEl && timeRow) alldayEl.addEventListener("change", function () { timeRow.hidden = !!alldayEl.checked; });
+        quickAddOverlayEl.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+        quickAddOverlayEl.addEventListener("click", function (ev) { if (ev.target === quickAddOverlayEl) closeQuickAdd(); });
+        document.addEventListener("keydown", function (ev) {
+          if ((ev.key === "Escape" || ev.key === "Esc") && QUICK_ADD.open) closeQuickAdd();
+        });
+      })();
 
       function renderRightPanel() {
         const zk = appData.activeZone || "hq";
@@ -14151,6 +15599,7 @@
           appData.lastSyncText = pad2(nowGas.getHours()) + ":" + pad2(nowGas.getMinutes());
           lastGoogleSyncAt = Date.now();
           needsReauth = false;
+          updateAnniversaryState(true);   // v184 ④: 동기화된 일정에서 오늘 기념일(D-0) 확인
           saveStateData();
           renderRightPanel();
           if (!silent) showToast("✅ Apps Script 동기화 완료!");
@@ -14203,6 +15652,7 @@
           }).filter(function (ev) { return !!ev && !!ev.title; });
           appData.events60At = Date.now();
           saveStateData();
+          updateAnniversaryState(true);   // v184 ④: 새 기념일·일정이 들어오면 티 테이블 꽃다발도 바로 갱신
           renderRightPanel();
           return true;
         } catch (e) {
@@ -18497,6 +19947,84 @@
             })
           };
         }
+      };
+
+      // v184 검증용 핸들 — 5대 기능(① LP·환경음 ② 책장·유리창 ③ 기상 인사 ④ 기념일 ⑤ 빠른 추가) 상태를 읽고 테스트합니다.
+      window.__officeNav.v184 = {
+        tracks: LP_TRACKS.map(function (t, i) { return { index: i, id: t.id, name: t.name, src: t.src }; }),
+        popover: function () { return { lp: !!LP_POPOVER.open, study: !!STUDY_POPOVER.open, window: !!WINDOW_POPOVER.open }; },
+        getLpState: function () {
+          const s = window.__officeNav.getLpMusicState();
+          const el = document.getElementById("lpPopover");
+          const r = (el && !el.hidden) ? el.getBoundingClientRect() : null;
+          s.popoverEl = el ? { hidden: el.hidden, text: el.textContent, rect: r ? { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height } : null } : null;
+          return s;
+        },
+        setTrack: function (i) { return lpSetTrack(i); },
+        stepTrack: function (d) { return lpStepTrack(d); },
+        setAmbience: function (m) { return lpSetAmbience(m); },
+        getAmbience: getLpAmbienceState,
+        closeLpPopover: closeLpPopover,
+        // ② 서재 책장 · 유리창
+        bookcasePoly: BOOKCASE_POLY,
+        isOverBookcase: isOverBookcase,
+        isOverWindowPane: isOverWindowPane,
+        getStudy: function () {
+          const el = document.getElementById("studyPopover");
+          const r = (el && !el.hidden) ? el.getBoundingClientRect() : null;
+          return {
+            open: !!STUDY_POPOVER.open, data: STUDY_POPOVER.data ? Object.assign({}, STUDY_POPOVER.data) : null,
+            hidden: el ? el.hidden : null, text: el ? el.textContent : "", html: el ? el.innerHTML : "",
+            en: (document.getElementById("studyEn") || {}).textContent || "",
+            ko: (document.getElementById("studyKo") || {}).textContent || "",
+            sayButton: !!document.querySelector("#studyPopover [data-sp-say]"),
+            rect: r ? { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height } : null
+          };
+        },
+        getWindow: function () {
+          const el = document.getElementById("windowPopover");
+          const r = (el && !el.hidden) ? el.getBoundingClientRect() : null;
+          return {
+            open: !!WINDOW_POPOVER.open, hidden: el ? el.hidden : null, text: el ? el.textContent : "", html: el ? el.innerHTML : "",
+            rect: r ? { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height } : null,
+            hourly: {
+              seoul: (weatherState.seoul && Array.isArray(weatherState.seoul.hourly)) ? weatherState.seoul.hourly.slice() : null,
+              jeju: (weatherState.jeju && Array.isArray(weatherState.jeju.hourly)) ? weatherState.jeju.hourly.slice() : null
+            }
+          };
+        },
+        closeScenePopovers: closeScenePopovers,
+        // ③ 아침 7시 기상 인사
+        getWakeGreeting: getWakeGreetingState,
+        triggerWakeGreeting: triggerWakeGreeting,
+        // ④ 기념일 D-0
+        getAnniversary: function () {
+          return {
+            active: annivState.active, title: annivState.title, rawTitle: annivState.rawTitle, test: annivState.test,
+            clickCount: annivState.clickCount, celebrateCount: annivState.celebrateCount, firstBurstDone: annivState.firstBurstDone,
+            particles: ANNIV_PARTICLES.length, hitPoly: ANNIV_BOUQUET.hitPoly, box: { x: ANNIV_BOUQUET.x, baseY: ANNIV_BOUQUET.baseY },
+            canvasY: anniversaryDecorCanvasY(), isOver: isOverAnnivDecor
+          };
+        },
+        celebrateAnniv: celebrateAnniv,
+        // ⑤ 빠른 추가(+) · v174 쓰기
+        getQuickAdd: function () {
+          const ov = document.getElementById("quickAddOverlay");
+          const btn = document.getElementById("hudQuickAdd");
+          const qi = document.getElementById("qaTaskInput");
+          const rt = btn ? btn.getBoundingClientRect() : null;
+          return {
+            open: QUICK_ADD.open, tab: QUICK_ADD.tab, busy: QUICK_ADD.busy, lastAction: QUICK_ADD.lastAction, lastError: QUICK_ADD.lastError,
+            overlayHidden: ov ? ov.hidden : null, btnText: btn ? btn.textContent : "", btnAria: btn ? btn.getAttribute("aria-label") : "",
+            btnRect: rt ? { l: rt.left, t: rt.top, r: rt.right, b: rt.bottom, w: rt.width, h: rt.height } : null,
+            taskInputFocused: !!(qi && document.activeElement === qi),
+            taskFormHidden: (document.getElementById("qaTaskForm") || {}).hidden,
+            eventFormHidden: (document.getElementById("qaEventForm") || {}).hidden
+          };
+        },
+        openQuickAdd: openQuickAdd,
+        closeQuickAdd: closeQuickAdd,
+        normalizeHm: normalizeHmText
       };
 
       let lastTime = performance.now();
