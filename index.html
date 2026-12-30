@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!-- v186 (2026-12-31) — 🕯️ 밤 서재 책장 간접등 "아주 조금만 더 밝게"(승욱님 "아주 조금만"):
+  v185 서재 책장 광원 5개의 알파(stops)만 약 +15%(1.15배)로 부드럽게 올림 — 반경·좌표·rgb 톤·유리창 분리(x 최대 496 < 514)·낮 모드 완전 꺼짐·클릭 영역·보안/PWA 메타는 그대로.
+  · bookcase-glow: 0.20→0.23 · 0.105→0.120 · 0.035→0.040
+  · bookcase-shelf: 0.11→0.127 · 0.045→0.052
+  · bookcase-shelf-line-1~3: 0.06→0.070 · 0.027→0.031
+  검증용: window.__officeNav.v186(변경된 stops 포함) · v185 핸들도 그대로 유효. -->
 <!-- v185 (2026-12-30) — 🕯️ 밤 모드 서재 책장(Keep 책꽂이) 쪽 은은한 따뜻한 간접등 추가(승욱님 "밤 시간에 책장 쪽도 다른 곳처럼 은은하게 조명이 있었으면 좋겠어"):
   ① v119 밤 간접등 캔버스(#hudIndirectCanvas · screen 블렌딩 · hud-night 일 때만 opacity 1)에 서재 책장 쪽 광원을 같은 색감·블렌드·강도 기준으로 추가 — 책장 위·뒤 벽면으로 퍼지는 넓은 살구빛 후광(bookcase-glow) + 책장 칸 안쪽의 작은 핵(bookcase-shelf) + 칸별 아주 약한 선반 조명 3줄(bookcase-shelf-line-1~3).
   ② 좌표는 기존 이미지 px 기준(BOOKCASE_POLY x 238~430 · y 244~462 부근). 낮 모드(hudMode day)에서는 .hud-indirect opacity 0 으로 완전히 꺼지고, 07:00/23:00 자동 전환·수동 낮/밤 버튼에 그대로 연동됩니다.
@@ -7806,18 +7812,19 @@
           stops: [[0, 0.18], [0.5, 0.07], [1, 0]] },
         // ③ v185 서재 책장(Keep 책꽂이) 쪽 — 책장 위·뒤 벽면으로 퍼지는 넓은 살구빛 후광
         //    (BOOKCASE_POLY x 238~430 · y 244~462 중심 334,352 부근 · x 최대 496 로 유리창 x 514 와 분리)
+        //    v186: 승욱님 "아주 조금만" — v185 알파에서 약 +15%(1.15배)만 부드럽게 올림(반경·좌표·rgb 그대로)
         { name: "bookcase-glow", cx: 334, cy: 338, rx: 162, ry: 164, rgb: "255, 197, 122",
-          stops: [[0, 0.20], [0.42, 0.105], [0.76, 0.035], [1, 0]] },
+          stops: [[0, 0.23], [0.42, 0.120], [0.76, 0.040], [1, 0]] },
         // 책장 칸 안쪽 작은 핵 — 선반·책등 자리가 은은하게 밝아짐
         { name: "bookcase-shelf", cx: 334, cy: 360, rx: 82, ry: 94, rgb: "255, 224, 164",
-          stops: [[0, 0.11], [0.5, 0.045], [1, 0]] },
+          stops: [[0, 0.127], [0.5, 0.052], [1, 0]] },
         // 칸별 아주 약한 선반 조명 — 위·가운데·아래 선반 높이를 따라 가늘게 퍼지는 빛
         { name: "bookcase-shelf-line-1", cx: 334, cy: 306, rx: 88, ry: 13, rgb: "255, 224, 164",
-          stops: [[0, 0.06], [0.55, 0.027], [1, 0]] },
+          stops: [[0, 0.070], [0.55, 0.031], [1, 0]] },
         { name: "bookcase-shelf-line-2", cx: 334, cy: 360, rx: 88, ry: 13, rgb: "255, 224, 164",
-          stops: [[0, 0.06], [0.55, 0.027], [1, 0]] },
+          stops: [[0, 0.070], [0.55, 0.031], [1, 0]] },
         { name: "bookcase-shelf-line-3", cx: 334, cy: 416, rx: 88, ry: 13, rgb: "255, 224, 164",
-          stops: [[0, 0.06], [0.55, 0.027], [1, 0]] }
+          stops: [[0, 0.070], [0.55, 0.031], [1, 0]] }
       ];
 
       function drawHudIndirectLights() {
@@ -20074,6 +20081,18 @@
             }
             return { mode: hudMode, night: ind.night, opacity: ind.opacity, blend: ind.blend, alpha: alpha };
           }
+        };
+      })();
+
+      // v186 검증용 핸들 — v185 밤 서재 책장 간접등의 알파(stops)가 약 +15%만 올라갔는지 읽습니다.
+      window.__officeNav.v186 = (function () {
+        const BOOKCASE_LIGHTS = HUD_INDIRECT_LIGHTS.filter(function (L) { return L.name.indexOf("bookcase") === 0; });
+        return {
+          bookcaseLights: BOOKCASE_LIGHTS.map(function (L) {
+            return { name: L.name, cx: L.cx, cy: L.cy, rx: L.rx, ry: L.ry, rgb: L.rgb,
+              stops: L.stops.map(function (s) { return [s[0], s[1]]; }) };
+          }),
+          getState: function () { return window.__officeNav.v185.getState(); }
         };
       })();
 
