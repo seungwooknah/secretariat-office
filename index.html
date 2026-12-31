@@ -1,4 +1,16 @@
 <!DOCTYPE html>
+<!-- v189 (2026-12-31) — 🎧 집중 모드(Focus Mode) + 🌿 미세 생명감(Ambient Life): 승욱님 선택 "1번하고 2번 적용해줘":
+  ① 🎧 집중 모드 — 우하단 HUD 미니 버튼(#hudFocus 🎧)·탕비실/할일 패널 카드(#focusCard)로 열고 닫는 #focusPopover: 25분/50분 선택(기본 25분)·시작·일시정지·이어서·종료.
+     · 집중 중: 캐릭터 두 사람이 책상 앞(할일 워크룸 대기 지점 640,470 · 800,468)으로 걸어가 머리 위 작은 🎧 배지로 대기(디렉터 우선순위 ☕ 휴식 > 💤 밤 수면 > 🎧 집중 > ⏳·✉️ 낮 알림 — 수면·휴식·비밀 영상 우선순위 그대로).
+     · 조명: 무대에 .focus-on — .focus-dusk(은은한 톤 다운 multiply) + .focus-lamp(책상 스탠드 784,264 쪽 따뜻한 포커스 screen) + #officeCanvas 밝기 미세 하향.
+     · 사운드: 시작 클릭 이벤트 안에서 현재 선택된 LP 곡(#lpPopover 트랙)과 잔잔한 빗소리(LP_AMBIENCE rain)를 자동 재생. 시작 전 상태(재생 여부·환경음 모드)를 기억해 종료/완료 시 원복.
+     · 미니 플로팅 타이머 #focusTimer(왼쪽 위 날씨 칩 아래): 남은 시간 24:59 + ⏸/⏹ 만. 타이머가 끝나면 부드러운 알림 한 줄 + 말풍선 한 줄과 함께 원래 조명·로밍·사운드로 복귀.
+  ② 🌿 미세 생명감(배경 diorama-bg.png 무변경 · 전부 officeCanvas/CSS 오버레이 · 클릭 히트박스/비밀 영상 무간섭):
+     · 탕비실 커피잔 김 — 두 머그 입구(1055,378.4 · 1073,391.2)에서 옅은 흰 곡선 김 3줄기가 5~6초 주기로 천천히 피어오름(밤에도 은은하게).
+     · 낮 창문 햇살 줄기 + 먼지 입자 — hudMode day + 맑음/흐림일 때만 창 두 짝 아래쪽 프레임에서 사선(내려가며 왼쪽) 빛줄기 4개(screen) + 떠다니는 먼지 6개(비/눈/뇌우·밤엔 꺼짐, 창 유리 캔버스 영역은 클립으로 제외).
+     · 벽시계 — 기존 v130/v165 3D 벽시계가 이미 canvas 로 실시간 시침·분침을 그리고 있어(초침 없음) 그대로 유지하고, v189에서 시각을 명시적 KST(Asia/Seoul) 기준으로 못박음(getKstClockParts) + 검증 핸들 추가.
+     · prefers-reduced-motion: 김·먼지·빛줄기 애니메이션과 집중 모드 전환을 멈춤/정적으로.
+  · 검증용: window.__officeNav.v189 (getFocus · start/pause/resume/stop · ambient.getState/setOverride/sample · getClockState). -->
 <!-- v188 (2026-12-31) — 🎨 중앙 양탄자 색 → 회의실 오른쪽 의자 색 맞춤 + 원목 바닥 저주파 톤 얼룩 정리(승욱님 "카페트 색깔을 표시한 의자와 동일하게 해줘" + "바닥의 얼룩덜룩한 부분 있으면 찾아서 깨끗하게 정리해줘"):
   ① 배경 diorama-bg.png 교체 — v187(MD5 dc7ccaab92b10b4895e5869687724044) → v188(MD5 3ef90676c6b4acb84c002789e9195aa1, 2222268 bytes).
   ② 양탄자: v187 라운드 직사각형(r=150@4x) 실루엣·크림 스티치·그림자 그대로, 내부 직물(dn≥44 canvas px)만 회의실 오른쪽 의자 샘플 평균(하이라이트~중간톤, V≥0.70: RGB 195.4/204.3/198.8, H 135°·S 4.48%·V 80.4%)에 맞춰 채널별 곱셈 게인(R×1.0405·G×1.0292·B×0.9702)로 색 변환 — 내부 평균 RGB 187.8/198.5/204.9 → 195.6/204.5/198.9, 의자와 ΔE76 6.61→0.14. 로즈 잉크 글자 보호 마스크 유지(잉크 픽셀 100% 원본), 크림 스티치 테두리(dn<44) 0px 변경.
@@ -2640,6 +2652,112 @@
       .scene-popover { width: 236px; }
       .lp-popover { width: 204px; }
     }
+
+    /* ============================================================
+       v189: 🎧 집중 모드(Focus Mode) + 🌿 미세 생명감 스타일
+       · diorama-bg.png 무수정 — 조명은 CSS 오버레이(pointer-events none), 김·햇살·먼지는 officeCanvas 캔버스
+       ============================================================ */
+    /* 집중 모드 차분한 조명: 은은한 톤 다운(multiply) + 책상 스탠드(784,264 이미지 px = 무대 60.7% 21.8%) 쪽 따뜻한 포커스(screen) */
+    .focus-dusk, .focus-lamp {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
+      transition: opacity 0.65s ease;
+    }
+    .focus-dusk {
+      background: radial-gradient(120% 105% at 50% 38%, rgba(72, 80, 112, 0.10) 0%, rgba(72, 80, 112, 0.24) 62%, rgba(58, 54, 84, 0.40) 100%);
+      mix-blend-mode: multiply;
+    }
+    .focus-lamp {
+      background:
+        radial-gradient(11% 11% at 60.7% 21.8%, rgba(255, 214, 150, 0.76) 0%, rgba(255, 214, 150, 0.0) 70%),
+        radial-gradient(20% 17% at 60.5% 26%, rgba(255, 208, 140, 0.36) 0%, rgba(255, 208, 140, 0.0) 74%),
+        radial-gradient(34% 30% at 59% 40%, rgba(255, 214, 158, 0.18) 0%, rgba(255, 214, 158, 0.0) 78%);
+      mix-blend-mode: screen;
+    }
+    .focus-on .focus-dusk, .focus-on .focus-lamp { opacity: 1; }
+    .focus-on #officeCanvas { filter: brightness(0.95) saturate(0.96); }
+    .hud-night.focus-on #officeCanvas { filter: brightness(0.67) saturate(0.90) contrast(1.03); }
+
+    /* 미니 플로팅 타이머 — 집중 중 왼쪽 위(날씨 칩 아래)에 남은 시간 + 일시정지/종료만 깔끔하게 */
+    .focus-timer {
+      position: absolute; top: calc(2.2% + 42px); left: 2.2%; z-index: 12;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 6px 4px 9px; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 252, 244, 0.94), rgba(250, 240, 222, 0.88));
+      -webkit-backdrop-filter: blur(8px) saturate(140%); backdrop-filter: blur(8px) saturate(140%);
+      border: 1px solid rgba(214, 178, 124, 0.80);
+      box-shadow: 0 4px 14px rgba(96, 62, 26, 0.18), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+      color: #6b4520; font-size: 12px; font-weight: 900; letter-spacing: -0.1px; line-height: 1;
+      pointer-events: auto; animation: charPopIn 0.16s ease-out;
+    }
+    .focus-timer[hidden] { display: none; }
+    .focus-timer .ft-ico { font-size: 12px; line-height: 1; }
+    .focus-timer .ft-text { min-width: 40px; font-variant-numeric: tabular-nums; font-size: 13px; letter-spacing: 0.2px; }
+    .focus-timer.is-paused .ft-text { color: #a08a72; }
+    .ft-btn {
+      appearance: none; -webkit-appearance: none; width: 22px; height: 22px; padding: 0; border-radius: 999px;
+      border: 1px solid #e3cda9; background: #fbf3e4; color: #6b4520; font-size: 10px; font-family: inherit;
+      line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ft-btn:hover { background: #f3e4c7; }
+    .ft-btn:active { transform: scale(0.94); }
+    .ft-btn:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    .ft-btn.ft-stop { color: #9a4a26; }
+
+    /* 집중 모드 팝오버 — 우하단 HUD 🎧 위(데스크톱) / 좁은 화면은 왼쪽 위 */
+    .focus-popover {
+      position: absolute; z-index: 9; right: 2.4%; bottom: calc(2.6% + 36px);
+      width: 236px; max-width: calc(100% - 12px); pointer-events: auto;
+    }
+    .focus-popover[hidden] { display: none; }
+    .focus-popover.is-left { right: auto; left: 1.6%; }
+    .focus-popover .cp-title { white-space: nowrap; }
+    .fp-times { display: flex; gap: 5px; margin: 2px 0 4px; }
+    .fp-time {
+      appearance: none; -webkit-appearance: none; flex: 1 1 0; border: 1.5px solid #e3cda9; background: #fbf3e4; color: #7b6855;
+      border-radius: 999px; padding: 5px 4px; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer;
+    }
+    .fp-time.is-active { background: #f6e2bd; border-color: #d9b77c; color: #6b3d14; }
+    .fp-clock { text-align: center; font-size: 26px; font-weight: 900; letter-spacing: 0.4px; color: #4a2c12; font-variant-numeric: tabular-nums; padding: 5px 0 1px; }
+    .fp-clock.is-paused { color: #a08a72; }
+    .fp-state { text-align: center; font-size: 10px; font-weight: 800; color: #9a8370; margin-bottom: 6px; }
+    .fp-actions { display: flex; gap: 5px; }
+    .fp-act {
+      appearance: none; -webkit-appearance: none; flex: 1 1 0; border: 1.5px solid #e3cda9; background: #fbf3e4; color: #6b4520;
+      border-radius: 999px; padding: 6px 4px; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap;
+    }
+    .fp-act:hover { background: #f3e4c7; }
+    .fp-act:active { transform: scale(0.96); }
+    .fp-act.is-main { background: #f6e2bd; border-color: #d9b77c; }
+    .fp-act.is-stop { color: #9a4a26; }
+    .fp-time:focus-visible, .fp-act:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    .fp-hint { margin-top: 6px; font-size: 9.5px; font-weight: 700; color: #9a8370; line-height: 1.4; }
+
+    /* 탕비실·할일 패널 안 집중 모드 카드 */
+    .focus-card-desc { font-size: 11.5px; font-weight: 700; color: #7b6855; line-height: 1.45; margin: 4px 0 7px; }
+    .focus-card-status { font-size: 10.5px; font-weight: 900; color: #8a5a2b; white-space: nowrap; }
+    .focus-card-status.is-on { color: #b4552f; }
+    .focus-card-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .focus-card-row + .focus-card-row { margin-top: 5px; }
+    .fc-btn {
+      appearance: none; -webkit-appearance: none; flex: 1 1 0; min-width: 64px; border: 1.5px solid #e3cda9; background: #fbf3e4; color: #6b4520;
+      border-radius: 999px; padding: 6px 8px; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+    }
+    .fc-btn:hover { background: #f3e4c7; }
+    .fc-btn:active { transform: scale(0.97); }
+    .fc-btn.is-active { background: #f6e2bd; border-color: #d9b77c; color: #6b3d14; }
+    .fc-btn.is-main { background: #f0d8a8; border-color: #d0a766; color: #5c3410; }
+    .fc-btn.is-stop { color: #9a4a26; }
+    .fc-btn:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    @media (max-width: 520px) {
+      .focus-timer { top: calc(2.2% + 36px); padding: 3px 5px 3px 7px; gap: 4px; }
+      .focus-timer .ft-text { font-size: 11.5px; min-width: 36px; }
+      .ft-btn { width: 20px; height: 20px; font-size: 9px; }
+    }
+    @media (max-width: 420px) { .focus-popover { width: 204px; } }
+    @media (prefers-reduced-motion: reduce) {
+      .focus-dusk, .focus-lamp { transition: none; }
+      .focus-timer, .focus-popover { animation: none; }
+    }
   </style>
 </head>
 <body>
@@ -2675,6 +2793,9 @@
           <div class="hud-lamp"></div>
           <!-- v119: 밤 모드 간접 조명 캔버스 — 탕비실 커피바 쪽·소파 앞 테이블/쿠션 쪽(낮에는 opacity 0) -->
           <canvas class="hud-indirect" id="hudIndirectCanvas" aria-hidden="true"></canvas>
+          <!-- v189: 🎧 집중 모드 차분한 조명 — 은은한 톤 다운(.focus-dusk multiply) + 책상 스탠드 쪽 따뜻한 포커스(.focus-lamp screen). 집중 중(.focus-on)에만 opacity 1 -->
+          <div class="focus-dusk" aria-hidden="true"></div>
+          <div class="focus-lamp" aria-hidden="true"></div>
           <div class="pin-layer" id="pinLayer"></div>
           <!-- 🔖 v107: 네 모서리 HUD — 값은 hudRenderChips()가 실데이터로 직계 채웁니다.
                ↖️ 서울·제주 오늘/내일 날씨(2줄) / ↗️ 일정·메일·할일·D-Day(2줄, 휴식 중엔 ☕ 카운트다운) /
@@ -2692,6 +2813,8 @@
               <span class="hud-ico">👟</span><span>--</span><span class="hud-unit">보</span>
             </button>
             <div class="hud-br-group" id="hudBrGroup">
+              <!-- v189: 🎧 집중 모드 버튼 — 누르면 #focusPopover(25/50분 선택·시작·일시정지·종료)가 열립니다. 집중 중에는 따뜻한 활성 표시 + 남은 시간은 #focusTimer -->
+              <button type="button" class="hud-mini hud-focus" id="hudFocus" aria-label="집중 모드" aria-pressed="false" aria-haspopup="dialog" title="집중 모드 — 25분·50분 타이머와 차분한 조명·음악">🎧</button>
               <!-- v184 ⑤: 빠른 추가(+) — 누르면 할일/일정 모달(#quickAddOverlay)이 열립니다. 기존 HUD 4칩·🎵·📋 버튼은 그대로. -->
               <button type="button" class="hud-mini hud-quick-add" id="hudQuickAdd" aria-label="빠른 추가 — 할일 또는 일정" aria-haspopup="dialog" aria-expanded="false" title="빠른 추가 — 할일 또는 일정을 바로 등록">＋</button>
               <!-- v132: 미니 🎵 음악 토글 — LP플레이어 클릭과 같은 toggleLpMusic() 상태를 공유합니다. -->
@@ -2714,6 +2837,14 @@
           <div class="char-popover" id="charPopover" role="dialog" aria-label="캐릭터 상태 요약" hidden></div>
           <!-- v184 ①: LP 플레이어 · 날씨 환경음 미니 팝오버 (LP 테이블 · 미니 🎵 클릭으로 열림) -->
           <div class="lp-popover" id="lpPopover" role="dialog" aria-label="LP 플레이어와 환경음" hidden></div>
+          <!-- v189: 🎧 집중 모드 미니 플로팅 타이머(왼쪽 위 날씨 칩 아래 — 남은 시간·일시정지/종료) + 설정 팝오버 -->
+          <div class="focus-timer" id="focusTimer" role="status" aria-live="polite" hidden>
+            <span class="ft-ico" aria-hidden="true">🎧</span>
+            <span class="ft-text" id="focusTimerText">25:00</span>
+            <button type="button" class="ft-btn" id="focusPauseBtn" aria-label="집중 타이머 일시정지" title="일시정지">⏸</button>
+            <button type="button" class="ft-btn ft-stop" id="focusStopBtn" aria-label="집중 모드 종료" title="집중 종료">⏹</button>
+          </div>
+          <div class="char-popover focus-popover" id="focusPopover" role="dialog" aria-label="집중 모드" hidden></div>
           <!-- v184 ②: 서재 책장 → 오늘의 영어 / 유리창 → 시간별 날씨 미니 팝오버 -->
           <div class="char-popover scene-popover" id="studyPopover" role="dialog" aria-label="오늘의 영어" hidden></div>
           <div class="char-popover scene-popover" id="windowPopover" role="dialog" aria-label="시간별 날씨 예보" hidden></div>
@@ -2751,6 +2882,9 @@
         <section class="status-card travel-card" id="travelModeCard" hidden aria-label="출장 모드"></section>
 
         <section class="status-card" id="zoneInfoCard"></section>
+
+        <!-- v189: 🎧 집중 모드 카드 — 할일·탕비실 패널에서도 바로 켜고 끌 수 있는 카드(다른 구역에서는 숨김) -->
+        <section class="status-card focus-card" id="focusCard" hidden aria-label="집중 모드"></section>
 
         <!-- ✈️ 마일리지 게이지: 모닝캄 프리미엄까지 남은 마일리지 — 💡 Keep 탭에서만 보입니다(회의실 패널 정리) -->
         <section class="status-card mileage-card" id="mileageCard" hidden aria-label="마일리지 게이지"></section>
@@ -7641,7 +7775,7 @@
         if (actors.length !== 2) return false;
         // v156: ☕ 휴식·💤 밤 디렉터 연출 중에는 두 사람이 가까운 거점으로 모이는 중이라도 키스가 끼어들지 않습니다.
         //   (새 휴식 거점 189px 은 키스 트리거 170px 바로 위라, 걸어오는 도중 스쳐 가까워질 때 만남이 시작되던 문제 방지)
-        if (actors.some(function (a) { return a.directorMode === "break" || a.directorMode === "night"; })) return false;
+        if (actors.some(function (a) { return a.directorMode === "break" || a.directorMode === "night" || a.directorMode === "focus"; })) return false;
         return actors.every(function (a) { return now >= (a.scriptedUntil || 0); });
       }
 
@@ -10499,14 +10633,39 @@
         g.stroke();
         g.restore();
       }
+      // v189: 벽시계는 항상 한국 시간(KST · Asia/Seoul)을 가리킵니다 — 기기 시간대가 달라져도(해외 출장) 방의 벽시계는 서울 시각.
+      //   실패하면 기기 로컬 시각으로 안전하게 물러섭니다.
+      function getKstClockParts(nowMs) {
+        const d = new Date(typeof nowMs === "number" ? nowMs : Date.now());
+        try {
+          const parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+          }).formatToParts(d);
+          let h = NaN, m = NaN, s = NaN;
+          parts.forEach(function (p) {
+            if (p.type === "hour") h = parseInt(p.value, 10);
+            else if (p.type === "minute") m = parseInt(p.value, 10);
+            else if (p.type === "second") s = parseInt(p.value, 10);
+          });
+          if (isFinite(h) && isFinite(m) && isFinite(s)) {
+            return { hours: ((h % 24) + 24) % 24, minutes: m, seconds: s + d.getMilliseconds() / 1000 };
+          }
+        } catch (e) {}
+        return { hours: d.getHours(), minutes: d.getMinutes(), seconds: d.getSeconds() + d.getMilliseconds() / 1000 };
+      }
+      let wallClockLastDraw = null;   // v189: 마지막으로 그린 바늘 각도(검증용)
       function drawWallClock() {
         const p = getWallClockPoint();
         if (!(p.faceR > 0.5)) return;
-        const now = new Date();
-        const ms = now.getMilliseconds();
-        const sec = now.getSeconds() + ms / 1000;
-        const min = now.getMinutes() + sec / 60;
-        const hour = (now.getHours() % 12) + min / 60;
+        const nowMs = Date.now();
+        const kp = getKstClockParts(nowMs);
+        const sec = kp.seconds;
+        const min = kp.minutes + sec / 60;
+        const hour = (kp.hours % 12) + min / 60;
+        wallClockLastDraw = {
+          nowMs: nowMs, kstHours: kp.hours, kstMinutes: kp.minutes, kstSeconds: Math.floor(sec),
+          hourAngle: hour * 30, minuteAngle: min * 6, secondAngle: sec * 6
+        };
 
         const r = p.tickR;          // 바늘 길이 기준
         const faceR = p.faceR;      // 크림색 시계판 반지름
@@ -10975,6 +11134,7 @@
         drawWallClock();
         drawSeasonalPropBack();      // v156: 12월 리스·봄 벚꽃 가지 — 벽·선반 소품이라 배경·시계 위, 캐릭터 아래(항상 캐릭터 뒤)
         drawDeskStatusLayer();       // v172 ③: 책상 위 포스트잇·서류 더미(남은 할일+안 읽은 메일 0~3단계) — 배경 위, 캐릭터 아래
+        drawAmbientSunbeams();       // v189: 낮 햇살 줄기 — hudMode day + 맑음/흐림일 때만, 배경·가구 위·캐릭터 아래(창 유리 캔버스는 클립으로 제외)
 
         if (clickRipple && performance.now() < clickRipple.until) {
           const rp = iso(clickRipple.gx, clickRipple.gy, 0.02);
@@ -11032,6 +11192,8 @@
         drawAnniversaryParticles(performance.now());   // v184 ④: 기념일 반짝이·하트 파티클
         drawLpMusicVisuals(performance.now());   // v130: LP플레이어 재생 중 떠오르는 음표·따뜻한 잔광
         drawStepsGoalSparkles(performance.now());   // v172 ③: 걸음 목표 달성 시 두 캐릭터 주변 골드 스파클
+        drawAmbientSteam(performance.now());        // v189: 탕비실 커피잔 김 3줄기(밤에도 은은하게)
+        drawAmbientDust(performance.now());         // v189: 낮 햇살 속을 떠다니는 미세 먼지 6개(맑음/흐림 낮에만)
 
         drawSpeechBubbles();
       }
@@ -15468,6 +15630,7 @@
         renderTravelCard();
         renderMileageCard();
         bindFeaturePanels();
+        renderFocusCard();   // v189: 🎧 집중 모드 카드(탕비실·할일 구역에서만 보임)
       }
 
       // 401: 토큰 만료 → 조용한 재발급 1회 시도, 실패하면 재연결을 분명히 알린다.
@@ -19218,8 +19381,13 @@
         breakA:   navPxToGrid(1075, 530),   // v156: polaris → 탕비실 커피바 카운터 오른쪽 모서리 바로 앞(브롬톤 옆) — v155 (863,532) 에서 이동
         breakB:   navPxToGrid(1200, 672),   // v156: 4everbae → 탕비실 카운터 앞 오른쪽 마루 — v155 (1165,700) 에서 이동. 두 사람 간격 345px → 189px
         nightA:   navPxToGrid(398, 888),    // polaris → 소파 앞 러그 왼쪽
-        nightB:   navPxToGrid(586, 922)     // 4everbae → 소파 앞·하늘색 빈백 옆
+        nightB:   navPxToGrid(586, 922),     // 4everbae → 소파 앞·하늘색 빈백 옆
+        // v189: 🎧 집중 모드 — 책상 앞(할일 워크룸 대기 지점과 같은 자리, 이미지 px 640,470 · 800,468). 두 사람 간격 ≈160px(≥ MIN_SEP 150)
+        focusA:   navPxToGrid(640, 470),    // polaris → 책상 앞 왼쪽
+        focusB:   navPxToGrid(800, 468)     // 4everbae → 책상 앞 오른쪽
       };
+      // v189: 디렉터 우선순위 — ☕ 휴식 > 💤 밤 수면 > 🎧 집중 > ⏳·✉️ 낮 알림(기존 수면·휴식 우선순위 그대로)
+      //   · 집중 모드 상태(FOCUS)는 아래 v189 블록에서 정의되며, 루프가 돌기 전에 초기화되므로 여기서 참조해도 안전합니다.
       // v179: 밤 소파 수면 시간대 — 밤 11시 ~ 아침 7시 (07:00 기상).
       //  · v183: 방의 밤/낮 배경 테마(hudMode)도 같은 23:00~06:59 밤 창으로 통일되어, 이제 두 조건은 같은 시간대입니다.
       //  · 캐릭터가 소파로 가 잠드는(💤 night 거점 → sofa-sleep.png) 시간은 23:00~06:59(07:00 기상).
@@ -19261,6 +19429,7 @@
       function getDirectorSignals() {
         const nowMs = Date.now();
         const breakOn = isBreakRunning();
+        const focusOn = !!(typeof FOCUS !== "undefined" && FOCUS.active);   // v189: 🎧 집중 모드
         const nightTheme = hudMode === "night";                       // 방 배경·조명 테마 (v183: 23:00~06:59 · 수동 전환 포함)
         const sleepWindow = isSofaSleepWindow(nowMs);                  // v179: 캐릭터 소파 수면 시간 (23:00~06:59)
         const manualNight = isHudManualNight(nowMs);                   // v180: HUD 밤 버튼 수동 전환(낮에도 밤처럼 잠들기)
@@ -19271,7 +19440,7 @@
         const urgentDL = !!(dl && dl.diff !== null && dl.diff >= 0 && dl.diff <= 3);
         const soonEvent = getUpcomingSoonEvent(nowMs);
         return {
-          breakOn: breakOn, night: night, nightTheme: nightTheme, sleepWindow: sleepWindow, manualNight: manualNight,
+          breakOn: breakOn, focusOn: focusOn, night: night, nightTheme: nightTheme, sleepWindow: sleepWindow, manualNight: manualNight,
           synced: synced, unread: unread,
           urgentDL: urgentDL, dl: dl, soonEvent: soonEvent
         };
@@ -19286,6 +19455,10 @@
         } else if (s.night) {
           plan.a0 = { mode: "night", icon: "💤", anchor: STATUS_ANCHORS.nightA };
           plan.a1 = { mode: "night", icon: "💤", anchor: STATUS_ANCHORS.nightB };
+        } else if (s.focusOn) {
+          // v189: 🎧 집중 모드 — 두 사람이 책상 앞으로 걸어가 작은 집중 배지로 대기
+          plan.a0 = { mode: "focus", icon: "🎧", anchor: STATUS_ANCHORS.focusA };
+          plan.a1 = { mode: "focus", icon: "🎧", anchor: STATUS_ANCHORS.focusB };
         } else {
           if (s.urgentDL || s.soonEvent) plan.a0 = { mode: "deadline", icon: "⏳", anchor: STATUS_ANCHORS.deadline };
           if (s.unread > 0) plan.a1 = { mode: "mail", icon: "✉️", anchor: STATUS_ANCHORS.mail };
@@ -19295,8 +19468,9 @@
 
       // v179: 거점으로 불러 멈춰 세우는 모드는 ☕ 휴식(break)·💤 밤 소파 수면(night) 뿐입니다.
       //  · ⏳ 마감·임박 일정 / ✉️ 안 읽은 메일은 머리 위 말풍선(statusIcon)만 띄우고 자유롭게 돌아다닙니다.
+      //  · v189: 🎧 집중도 같은 거점 고정 모드 — 책상 앞에서 충돌·끼임 없이 대기합니다.
       function directorModePinsActor(mode) {
-        return mode === "break" || mode === "night";
+        return mode === "break" || mode === "night" || mode === "focus";
       }
 
       // v179: 거점 고정 해제(휴식 종료·07:00 기상·수면 창 밖) — 걸어가는 중이 아니면 로밍 재개를 160ms 안에 앞당깁니다.
@@ -19317,8 +19491,8 @@
         const planKey = (plan.a0 ? plan.a0.mode : "-") + "|" + (plan.a1 ? plan.a1.mode : "-");
         if (planKey !== directorState.lastPlanKey) {
           directorState.lastPlanKey = planKey;
-          // 휴식·밤 수면처럼 두 사람을 부르는 연출이 시작되면 진행 중이던 만남은 조용히 접습니다.
-          if ((s.breakOn || s.night) && kissScene.phase !== "idle") abortKiss("director:" + planKey);
+          // 휴식·밤 수면·집중 모드처럼 두 사람을 부르는 연출이 시작되면 진행 중이던 만남은 조용히 접습니다.
+          if ((s.breakOn || s.night || s.focusOn) && kissScene.phase !== "idle") abortKiss("director:" + planKey);
         }
         actors.forEach(function (actor, idx) {
           const want = idx === 0 ? plan.a0 : plan.a1;
@@ -19345,7 +19519,7 @@
           if (actor.waypoints && actor.waypoints.length > 0) {
             // v156: ☕ 휴식·💤 밤 연출 중 상대와 스치다 양보 우회(bypass)로 엉뚱한 로밍 지점 쪽으로 방향이 바뀌면,
             //   잠시(900ms) 뒤 원래 거점으로 다시 보냅니다(우회 한 번에 20초 넘게 돌아가던 문제 방지).
-            if (want.mode === "break" || want.mode === "night") {
+            if (want.mode === "break" || want.mode === "night" || want.mode === "focus") {
               const lastWp = actor.waypoints[actor.waypoints.length - 1];
               const wpToAnchor = (lastWp && typeof lastWp.gx === "number")
                 ? navScreenDist(lastWp.gx, lastWp.gy, anchor.gx, anchor.gy) : Infinity;
@@ -20104,6 +20278,510 @@
           getState: function () { return window.__officeNav.v185.getState(); }
         };
       })();
+
+      // ============================================================
+      //  v189: 🎧 집중 모드(Focus Mode) + 🌿 미세 생명감(Ambient Life)
+      //   · 배경 diorama-bg.png 무변경 — 조명은 CSS 오버레이(.focus-dusk / .focus-lamp), 김·햇살·먼지는 officeCanvas
+      //   · 디렉터 우선순위: ☕ 휴식 > 💤 밤 수면 > 🎧 집중 > ⏳·✉️ 낮 알림(기존 수면·휴식 그대로)
+      // ============================================================
+
+      // ---- (A) 🌿 미세 생명감: 커피잔 김 · 낮 햇살 줄기 · 먼지 입자 --------------------------
+      //  · 모두 캔버스 벡터(officeCanvas) — 이미지 px 좌표 기준, getDioramaRect()로 무대에 맞춤
+      //  · 클릭 판정(히트박스)·비밀 영상 다각형과 무관(캔버스에 그리기만 함 · DOM pointer-events 없음)
+      const AMBIENT = {
+        override: null,   // 검증용: {steam:false, beams:false, dust:false} 로 레이어를 잠시 꺼 픽셀 차이를 잽니다
+        // 탕비실 커피잔 두 개의 입구(머그 윗면 타원 중심) — diorama-bg.png 실측: 뒤 왼쪽 잔 (1055,378.4) · 앞 오른쪽 잔 (1073,391.2)
+        steam: {
+          vents: [{ x: 1055.5, y: 378.4, rx: 8.5, ry: 4.6 }, { x: 1073.5, y: 391.2, rx: 7.4, ry: 4.2 }],
+          wisps: [
+            { x: 1054.0, y: 378.6, rise: 25, sway: 3.4, period: 5.2, phase: 0.00, width: 1.55, alpha: 0.24 },
+            { x: 1058.0, y: 378.2, rise: 21, sway: 2.5, period: 6.4, phase: 0.55, width: 1.25, alpha: 0.19 },
+            { x: 1073.5, y: 391.4, rise: 23, sway: 2.9, period: 5.8, phase: 0.30, width: 1.45, alpha: 0.22 }
+          ]
+        },
+        // 두 창문 아래쪽 유리 경계에서 시작해 왼쪽 아래로 사선으로 내려오는 빛줄기 4개(top = 시작 모서리 2점, dir = 진행 벡터, spread = 퍼짐)
+        beams: [
+          { top: [[530, 262], [593, 235]], dir: [-58, 150], spread: 15, alpha: 0.125 },
+          { top: [[606, 232], [668, 204]], dir: [-64, 162], spread: 15, alpha: 0.115 },
+          { top: [[729, 203], [787, 235]], dir: [-92, 194], spread: 17, alpha: 0.145 },
+          { top: [[797, 241], [859, 273]], dir: [-104, 212], spread: 17, alpha: 0.135 }
+        ],
+        // 빛줄기 안을 아주 천천히 떠다니는 먼지 6개(이미지 px 기준 기본 위치)
+        dust: [
+          { x: 668, y: 336, ax: 15, ay: 9, s1: 0.21, s2: 0.17, p1: 0.4, p2: 1.7, r: 1.25, a: 0.38 },
+          { x: 632, y: 382, ax: 13, ay: 8, s1: 0.17, s2: 0.23, p1: 2.1, p2: 0.6, r: 1.05, a: 0.32 },
+          { x: 586, y: 352, ax: 14, ay: 7, s1: 0.24, s2: 0.19, p1: 4.0, p2: 2.9, r: 1.10, a: 0.34 },
+          { x: 712, y: 356, ax: 16, ay: 8, s1: 0.19, s2: 0.15, p1: 1.2, p2: 3.8, r: 1.35, a: 0.40 },
+          { x: 756, y: 392, ax: 12, ay: 9, s1: 0.16, s2: 0.21, p1: 3.3, p2: 5.1, r: 1.00, a: 0.30 },
+          { x: 548, y: 398, ax: 13, ay: 7, s1: 0.22, s2: 0.18, p1: 5.3, p2: 2.2, r: 1.15, a: 0.34 }
+        ]
+      };
+
+      function ambientReducedMotion() {
+        try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
+      }
+      function ambientFlag(name) {
+        const o = AMBIENT.override;
+        return !(o && o[name] === false);
+      }
+      function ambientWeatherCls() {
+        try { return currentWindowWeather().cls; } catch (e) { return "clear"; }
+      }
+      // 낮 햇살 기본 조건 — hudMode === 'day' 이고 날씨가 맑음(1.0)·흐림(0.42)일 때만. 밤·비·눈·뇌우는 꺼짐(기존 창문 연출과 충돌 없음)
+      function getAmbientSunState() {
+        const weather = ambientWeatherCls();
+        if (hudMode !== "day") return { on: false, scale: 0, weather: weather, reason: "night" };
+        if (weather === "clear") return { on: true, scale: 1.0, weather: weather, reason: "clear" };
+        if (weather === "cloudy") return { on: true, scale: 0.42, weather: weather, reason: "cloudy" };
+        return { on: false, scale: 0, weather: weather, reason: "weather" };
+      }
+      function getAmbientBeamState() {
+        const st = getAmbientSunState();
+        if (!ambientFlag("beams")) return { on: false, scale: 0, weather: st.weather, reason: "override" };
+        return st;
+      }
+      function drawAmbientSunbeams() {
+        const st = getAmbientBeamState();
+        if (!st.on || st.scale <= 0) return;
+        const rect = getDioramaRect();
+        if (!rect || !rect.dw) return;
+        ctx.save();
+        ctx.translate(rect.dx, rect.dy);
+        ctx.scale(rect.dw / DIORAMA.w, rect.dh / DIORAMA.h);
+        // 창 유리(창밖 풍경 캔버스) 안은 건드리지 않음 — 빛줄기가 유리창 연출을 덧칠하지 않게 evenodd 클립으로 제외
+        ctx.beginPath();
+        ctx.rect(-60, -60, DIORAMA.w + 120, DIORAMA.h + 120);
+        ctx.rect(WINDOW_CANVAS.x, WINDOW_CANVAS.y, WINDOW_CANVAS.w, WINDOW_CANVAS.h);
+        ctx.clip("evenodd");
+        ctx.globalCompositeOperation = "screen";
+        AMBIENT.beams.forEach(function (b) {
+          const a = b.top[0], c = b.top[1];
+          const dx = b.dir[0], dy = b.dir[1];
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len, ny = dx / len;
+          const sx = nx * b.spread, sy = ny * b.spread;
+          const mx = (a[0] + c[0]) / 2, my = (a[1] + c[1]) / 2;
+          const al = b.alpha * st.scale;
+          const g = ctx.createLinearGradient(mx, my, mx + dx, my + dy);
+          g.addColorStop(0, "rgba(255, 236, 196, " + al.toFixed(3) + ")");
+          g.addColorStop(0.45, "rgba(255, 236, 196, " + (al * 0.55).toFixed(3) + ")");
+          g.addColorStop(1, "rgba(255, 236, 196, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(a[0], a[1]);
+          ctx.lineTo(c[0], c[1]);
+          ctx.lineTo(c[0] + dx + sx, c[1] + dy + sy);
+          ctx.lineTo(a[0] + dx - sx, a[1] + dy - sy);
+          ctx.closePath();
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+      function drawAmbientDust(now) {
+        const sun = getAmbientSunState();
+        if (!sun.on || !ambientFlag("dust") || ambientReducedMotion()) return;
+        const st = sun;
+        const rect = getDioramaRect();
+        if (!rect || !rect.dw) return;
+        const t = now / 1000;
+        ctx.save();
+        ctx.translate(rect.dx, rect.dy);
+        ctx.scale(rect.dw / DIORAMA.w, rect.dh / DIORAMA.h);
+        ctx.globalCompositeOperation = "screen";
+        AMBIENT.dust.forEach(function (d) {
+          const x = d.x + Math.sin(t * d.s1 + d.p1) * d.ax + Math.sin(t * 0.07 + d.p2) * 3;
+          const y = d.y + Math.cos(t * d.s2 + d.p2) * d.ay + Math.sin(t * 0.11 + d.p2 * 1.7) * 5;
+          const tw = 0.55 + 0.45 * Math.sin(t * 0.9 + d.p1 * 3.1);
+          const al = d.a * st.scale * tw;
+          if (al <= 0.02) return;
+          const rr = d.r * 2.6;
+          const g = ctx.createRadialGradient(x, y, 0, x, y, rr);
+          g.addColorStop(0, "rgba(255, 246, 220, " + al.toFixed(3) + ")");
+          g.addColorStop(0.5, "rgba(255, 246, 220, " + (al * 0.4).toFixed(3) + ")");
+          g.addColorStop(1, "rgba(255, 246, 220, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, rr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+      function drawAmbientSteam(now) {
+        if (!ambientFlag("steam")) return;
+        const rect = getDioramaRect();
+        if (!rect || !rect.dw) return;
+        const reduced = ambientReducedMotion();
+        const t = now / 1000;
+        ctx.save();
+        ctx.translate(rect.dx, rect.dy);
+        ctx.scale(rect.dw / DIORAMA.w, rect.dh / DIORAMA.h);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        AMBIENT.steam.wisps.forEach(function (w) {
+          const tt = reduced ? 0.55 : ((((t / w.period + w.phase) % 1) + 1) % 1);   // 0 → 1 상승 주기
+          const fadeIn = Math.min(1, tt / 0.18);
+          const fadeOut = Math.max(0, 1 - tt);
+          const baseA = w.alpha * fadeIn * Math.pow(fadeOut, 1.15) * (reduced ? 0.6 : 1);
+          if (baseA <= 0.004) return;
+          const SEG = 9, span = 0.42;
+          const pts = [];
+          for (let i = 0; i <= SEG; i++) {
+            const tp = tt - (1 - i / SEG) * span;   // i가 클수록 잔 입구(새 김)
+            if (tp < 0) continue;
+            const yy = w.y - tp * w.rise;
+            const xx = w.x + Math.sin(tp * 6.4 + w.phase * 9.0) * w.sway * (0.25 + tp * 0.95) + Math.sin(tp * 13 + w.phase * 4) * 0.6 * tp;
+            pts.push([xx, yy]);
+          }
+          if (pts.length < 3) return;
+          const strokePath = function (lw, a) {
+            ctx.beginPath();
+            pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+            ctx.strokeStyle = "rgba(255, 252, 246, " + a.toFixed(3) + ")";
+            ctx.lineWidth = lw;
+            ctx.stroke();
+          };
+          const growLw = w.width * (0.75 + 0.75 * tt);
+          strokePath(growLw * 2.1, baseA * 0.34);
+          strokePath(growLw, baseA);
+        });
+        ctx.restore();
+      }
+
+      // ---- (B) 🎧 집중 모드(Focus Mode) -----------------------------------------------------
+      const FOCUS_CHOICES = [25, 50];
+      const FOCUS_DEFAULT_MIN = 25;
+      const FOCUS = {
+        active: false, paused: false, durationMin: FOCUS_DEFAULT_MIN,
+        endAt: 0, remainMs: 0, startedAt: 0, ticker: null,
+        soundSnap: null, popoverOpen: false,
+        startedCount: 0, completedCount: 0, stoppedCount: 0, pausedCount: 0,
+        lastResult: "", lastMessage: ""
+      };
+      function focusClampMin(m) { return FOCUS_CHOICES.indexOf(Number(m)) >= 0 ? Number(m) : FOCUS_DEFAULT_MIN; }
+      function focusRemainingMs() {
+        if (!FOCUS.active) return 0;
+        if (FOCUS.paused) return Math.max(0, FOCUS.remainMs);
+        return Math.max(0, FOCUS.endAt - Date.now());
+      }
+      function focusFormatText(ms) {
+        const total = Math.max(0, Math.ceil(ms / 1000));
+        const mm = Math.floor(total / 60), ss = total % 60;
+        return (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+      }
+      function focusStartSound() {
+        // 시작 전 상태를 기억(종료 때 원복) — 이미 재생 중이던 LP는 건드리지 않음
+        FOCUS.soundSnap = { lpWasPlaying: hudMusicPlaying(), ambWas: LP_AMBIENCE.mode };
+        if (!hudMusicPlaying()) toggleLpMusic();                 // 현재 선택된 트랙(#lpPopover) 그대로
+        if (LP_AMBIENCE.mode !== "rain") lpSetAmbience("rain"); // 잔잔한 빗소리
+      }
+      function focusRestoreSound() {
+        const snap = FOCUS.soundSnap;
+        FOCUS.soundSnap = null;
+        if (!snap) return;
+        try {
+          if (!snap.lpWasPlaying && hudMusicPlaying()) toggleLpMusic();
+          if (snap.ambWas !== "rain" && LP_AMBIENCE.mode !== snap.ambWas) lpSetAmbience(snap.ambWas);
+        } catch (e) {}
+      }
+      function focusStart(minutes) {
+        const min = focusClampMin(typeof minutes === "number" ? minutes : FOCUS.durationMin);
+        const wasActive = FOCUS.active;
+        FOCUS.durationMin = min;
+        if (!wasActive) focusStartSound();
+        FOCUS.remainMs = min * 60000;
+        FOCUS.startedAt = Date.now();
+        FOCUS.endAt = FOCUS.startedAt + FOCUS.remainMs;
+        FOCUS.active = true; FOCUS.paused = false;
+        FOCUS.startedCount += 1; FOCUS.lastResult = ""; FOCUS.lastMessage = "started";
+        focusEnsureTicker();
+        closeFocusPopover();
+        updateFocusUI();
+        showToast("🎧 집중 모드 시작 · " + min + "분");
+        return true;
+      }
+      function focusPause() {
+        if (!FOCUS.active || FOCUS.paused) return false;
+        FOCUS.remainMs = Math.max(0, FOCUS.endAt - Date.now());
+        FOCUS.paused = true; FOCUS.pausedCount += 1; FOCUS.lastMessage = "paused";
+        focusClearTicker();
+        updateFocusUI();
+        return true;
+      }
+      function focusResume() {
+        if (!FOCUS.active || !FOCUS.paused) return false;
+        if (FOCUS.remainMs <= 0) FOCUS.remainMs = FOCUS.durationMin * 60000;
+        FOCUS.endAt = Date.now() + FOCUS.remainMs;
+        FOCUS.paused = false; FOCUS.lastMessage = "resumed";
+        focusEnsureTicker();
+        updateFocusUI();
+        return true;
+      }
+      function focusFinish(result) {
+        if (!FOCUS.active) return false;
+        const min = FOCUS.durationMin;
+        focusClearTicker();
+        focusRestoreSound();
+        FOCUS.active = false; FOCUS.paused = false; FOCUS.remainMs = 0; FOCUS.endAt = 0;
+        FOCUS.lastResult = result;
+        if (result === "completed") {
+          FOCUS.completedCount += 1; FOCUS.lastMessage = "completed";
+          showToast("🎧 집중 끝! " + min + "분 동안 집중하느라 수고했어요 ✨");
+          const nowP = performance.now();
+          if (actors[0]) { actors[0].bubble = "집중 끝! 정말 수고했어 ✨"; actors[0].bubbleUntil = nowP + 3200; }
+          if (actors[1]) { actors[1].bubble = "와, 끝까지 해냈어! 🌟"; actors[1].bubbleUntil = nowP + 3200; }
+        } else {
+          FOCUS.stoppedCount += 1; FOCUS.lastMessage = "stopped";
+          showToast("🎧 집중 모드를 마쳤어요");
+        }
+        updateFocusUI();
+        return true;
+      }
+      function focusTick() {
+        if (!FOCUS.active || FOCUS.paused) return;
+        if (FOCUS.endAt - Date.now() <= 0) { focusFinish("completed"); return; }
+        focusUpdateClocks();
+      }
+      function focusEnsureTicker() { focusClearTicker(); FOCUS.ticker = setInterval(focusTick, 250); }
+      function focusClearTicker() { if (FOCUS.ticker) { clearInterval(FOCUS.ticker); FOCUS.ticker = null; } }
+
+      function focusRemainingText() { return focusFormatText(FOCUS.active ? focusRemainingMs() : FOCUS.durationMin * 60000); }
+      function renderFocusPopover() {
+        const el = document.getElementById("focusPopover");
+        if (!el) return;
+        if (!FOCUS.popoverOpen) { el.hidden = true; return; }
+        el.hidden = false;
+        const cur = FOCUS.durationMin;
+        const times = FOCUS_CHOICES.map(function (m) {
+          return '<button type="button" class="fp-time' + (m === cur ? " is-active" : "") + '" data-focus-act="set" data-focus-min="' + m + '" aria-pressed="' + (m === cur ? "true" : "false") + '">' + m + '분</button>';
+        }).join("");
+        let actions, state;
+        if (!FOCUS.active) {
+          state = "준비됨 · 길이를 고르고 시작";
+          actions = '<button type="button" class="fp-act is-main" data-focus-act="start">▶ 시작</button>';
+        } else if (FOCUS.paused) {
+          state = "일시정지됨 · 남은 시간";
+          actions = '<button type="button" class="fp-act is-main" data-focus-act="resume">▶ 이어서</button>' +
+            '<button type="button" class="fp-act is-stop" data-focus-act="stop">⏹ 종료</button>';
+        } else {
+          state = "집중 중 · 남은 시간";
+          actions = '<button type="button" class="fp-act" data-focus-act="pause">⏸ 일시정지</button>' +
+            '<button type="button" class="fp-act is-stop" data-focus-act="stop">⏹ 종료</button>';
+        }
+        el.innerHTML = '<div class="cp-head"><span class="cp-title">🎧 집중 모드</span>' +
+          '<button type="button" class="cp-close" data-focus-act="close" aria-label="집중 모드 팝오버 닫기">×</button></div>' +
+          '<div class="fp-times">' + times + '</div>' +
+          '<div class="fp-clock' + (FOCUS.paused ? " is-paused" : "") + '">' + focusRemainingText() + '</div>' +
+          '<div class="fp-state">' + state + '</div>' +
+          '<div class="fp-actions">' + actions + '</div>' +
+          '<div class="fp-hint">시작하면 지금 고른 LP 곡과 잔잔한 빗소리, 차분한 조명이 함께 켜지고 끝나면 원래대로 돌아가요.</div>';
+      }
+      function openFocusPopover() {
+        FOCUS.popoverOpen = true;
+        try { if (typeof closeLpPopover === "function") closeLpPopover(); } catch (e) {}
+        try { if (typeof closeScenePopovers === "function") closeScenePopovers(); } catch (e) {}
+        const el = document.getElementById("focusPopover");
+        if (el) el.classList.toggle("is-left", (typeof window !== "undefined" && window.innerWidth <= 620));
+        renderFocusPopover();
+      }
+      function closeFocusPopover() {
+        FOCUS.popoverOpen = false;
+        const el = document.getElementById("focusPopover");
+        if (el) el.hidden = true;
+      }
+      function toggleFocusPopover() { if (FOCUS.popoverOpen) closeFocusPopover(); else openFocusPopover(); }
+
+      function renderFocusCard() {
+        const card = document.getElementById("focusCard");
+        if (!card) return;
+        const zk = (appData && appData.activeZone) || "hq";
+        const show = (zk === "tasks" || zk === "pantry");
+        card.hidden = !show;
+        if (!show) return;
+        const cur = FOCUS.durationMin;
+        const times = FOCUS_CHOICES.map(function (m) {
+          return '<button type="button" class="fc-btn' + (m === cur ? " is-active" : "") + '" data-focus-act="set" data-focus-min="' + m + '" aria-pressed="' + (m === cur ? "true" : "false") + '">' + m + '분</button>';
+        }).join("");
+        let ctl, status;
+        if (!FOCUS.active) {
+          status = "꺼짐 · " + cur + "분";
+          ctl = '<button type="button" class="fc-btn is-main" data-focus-act="start">▶ 집중 시작</button>';
+        } else if (FOCUS.paused) {
+          status = "🎧 " + focusRemainingText() + " 일시정지";
+          ctl = '<button type="button" class="fc-btn is-main" data-focus-act="resume">▶ 이어서</button>' +
+            '<button type="button" class="fc-btn is-stop" data-focus-act="stop">⏹ 종료</button>';
+        } else {
+          status = "🎧 " + focusRemainingText() + " 집중 중";
+          ctl = '<button type="button" class="fc-btn" data-focus-act="pause">⏸ 일시정지</button>' +
+            '<button type="button" class="fc-btn is-stop" data-focus-act="stop">⏹ 종료</button>';
+        }
+        card.innerHTML = '<div class="card-header-row"><h3 class="card-title">🎧 집중 모드</h3>' +
+            '<span class="focus-card-status' + (FOCUS.active ? " is-on" : "") + '">' + escapeHtml(status) + '</span></div>' +
+          '<p class="focus-card-desc">25분·50분 타이머로 차분한 조명과 함께 지금 고른 LP 곡·잔잔한 빗소리를 켜요. 두 사람은 책상 앞에서 함께 집중해요.</p>' +
+          '<div class="focus-card-row">' + times + '</div>' +
+          '<div class="focus-card-row">' + ctl + '</div>';
+      }
+
+      function focusUpdateClocks() {
+        const timerEl = document.getElementById("focusTimer");
+        if (!timerEl || timerEl.hidden) return;
+        const txt = focusRemainingText();
+        const tx = document.getElementById("focusTimerText");
+        if (tx && tx.textContent !== txt) tx.textContent = txt;
+        if (FOCUS.popoverOpen) {
+          const c = document.querySelector("#focusPopover .fp-clock");
+          if (c && c.textContent !== txt) c.textContent = txt;
+        }
+        const card = document.getElementById("focusCard");
+        if (card && !card.hidden) {
+          const cs = card.querySelector(".focus-card-status");
+          const want = "🎧 " + txt + (FOCUS.paused ? " 일시정지" : " 집중 중");
+          if (cs && cs.textContent !== want) cs.textContent = want;
+        }
+      }
+      function updateFocusUI() {
+        const btn = document.getElementById("hudFocus");
+        if (btn) {
+          btn.classList.toggle("is-on", FOCUS.active);
+          const pressed = FOCUS.active ? "true" : "false";
+          if (btn.getAttribute("aria-pressed") !== pressed) btn.setAttribute("aria-pressed", pressed);
+        }
+        const stageEl = document.getElementById("dioramaStage");
+        if (stageEl) stageEl.classList.toggle("focus-on", FOCUS.active);
+        const timerEl = document.getElementById("focusTimer");
+        if (timerEl) {
+          timerEl.hidden = !FOCUS.active;
+          timerEl.classList.toggle("is-paused", FOCUS.active && FOCUS.paused);
+          const tx = document.getElementById("focusTimerText");
+          if (tx) tx.textContent = focusRemainingText();
+          const pb = document.getElementById("focusPauseBtn");
+          if (pb) {
+            const label = FOCUS.paused ? "▶" : "⏸";
+            if (pb.textContent !== label) pb.textContent = label;
+            pb.setAttribute("aria-label", FOCUS.paused ? "집중 타이머 이어서" : "집중 타이머 일시정지");
+            pb.title = FOCUS.paused ? "이어서" : "일시정지";
+          }
+        }
+        renderFocusPopover();
+        renderFocusCard();
+      }
+
+      (function bindFocusUiOnce() {
+        const btn = document.getElementById("hudFocus");
+        if (btn) btn.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); toggleFocusPopover(); });
+        const pb = document.getElementById("focusPauseBtn");
+        if (pb) pb.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); if (FOCUS.paused) focusResume(); else focusPause(); });
+        const sb = document.getElementById("focusStopBtn");
+        if (sb) sb.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); focusFinish("stopped"); });
+        document.addEventListener("click", function (ev) {
+          const t = ev.target && ev.target.closest ? ev.target.closest("[data-focus-act]") : null;
+          if (!t) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          const act = t.getAttribute("data-focus-act");
+          if (act === "start") focusStart(FOCUS.durationMin);
+          else if (act === "set") {
+            const m = focusClampMin(t.getAttribute("data-focus-min"));
+            if (FOCUS.active) focusStart(m);          // 집중 중 길이를 바꾸면 새 길이로 다시 시작
+            else { FOCUS.durationMin = m; updateFocusUI(); }
+          }
+          else if (act === "pause") focusPause();
+          else if (act === "resume") focusResume();
+          else if (act === "stop") focusFinish("stopped");
+          else if (act === "close") closeFocusPopover();
+        });
+        document.addEventListener("pointerdown", function (ev) {
+          if (!FOCUS.popoverOpen) return;
+          const pop = document.getElementById("focusPopover");
+          const hb = document.getElementById("hudFocus");
+          if (ev.target && pop && (ev.target === pop || pop.contains(ev.target))) return;
+          if (ev.target && hb && (ev.target === hb || hb.contains(ev.target))) return;
+          closeFocusPopover();
+        });
+        document.addEventListener("keydown", function (ev) {
+          if ((ev.key === "Escape" || ev.key === "Esc") && FOCUS.popoverOpen) closeFocusPopover();
+        });
+      })();
+
+      // v189 검증용 핸들 — 집중 모드 상태 · 미세 생명감 · 벽시계(KST)
+      window.__officeNav.v189 = {
+        focusChoices: FOCUS_CHOICES.slice(),
+        focusAnchors: {
+          A: { gx: STATUS_ANCHORS.focusA.gx, gy: STATUS_ANCHORS.focusA.gy, px: navGridToPx(STATUS_ANCHORS.focusA.gx, STATUS_ANCHORS.focusA.gy) },
+          B: { gx: STATUS_ANCHORS.focusB.gx, gy: STATUS_ANCHORS.focusB.gy, px: navGridToPx(STATUS_ANCHORS.focusB.gx, STATUS_ANCHORS.focusB.gy) }
+        },
+        start: focusStart, pause: focusPause, resume: focusResume,
+        stop: function () { return focusFinish("stopped"); },
+        openPopover: openFocusPopover, closePopover: closeFocusPopover, togglePopover: toggleFocusPopover,
+        getFocus: function () {
+          const el = document.getElementById("focusPopover");
+          const tEl = document.getElementById("focusTimer");
+          const hb = document.getElementById("hudFocus");
+          const card = document.getElementById("focusCard");
+          const r = (tEl && !tEl.hidden) ? tEl.getBoundingClientRect() : null;
+          const hr = hb ? hb.getBoundingClientRect() : null;
+          const pr = (el && !el.hidden) ? el.getBoundingClientRect() : null;
+          const st = document.getElementById("dioramaStage");
+          return {
+            active: FOCUS.active, paused: FOCUS.paused, running: FOCUS.active && !FOCUS.paused,
+            durationMin: FOCUS.durationMin, remainingMs: focusRemainingMs(), remainingText: focusRemainingText(),
+            timerHidden: tEl ? tEl.hidden : null, timerText: (document.getElementById("focusTimerText") || {}).textContent || "",
+            timerRect: r ? { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height } : null,
+            pauseBtnText: (document.getElementById("focusPauseBtn") || {}).textContent || "",
+            popoverOpen: FOCUS.popoverOpen, popoverHidden: el ? el.hidden : null, popoverText: el ? el.textContent : "",
+            popoverRect: pr ? { l: pr.left, t: pr.top, r: pr.right, b: pr.bottom, w: pr.width, h: pr.height } : null,
+            hudOn: !!(hb && hb.classList.contains("is-on")), hudPressed: hb ? hb.getAttribute("aria-pressed") : null,
+            hudRect: hr ? { l: hr.left, t: hr.top, r: hr.right, b: hr.bottom, w: hr.width, h: hr.height } : null,
+            stageFocusOn: !!(st && st.classList.contains("focus-on")),
+            soundSnap: FOCUS.soundSnap ? Object.assign({}, FOCUS.soundSnap) : null,
+            lpPlaying: hudMusicPlaying(), lpTrackIndex: LP_MUSIC.trackIndex || 0, ambience: LP_AMBIENCE.mode,
+            startedCount: FOCUS.startedCount, completedCount: FOCUS.completedCount, stoppedCount: FOCUS.stoppedCount, pausedCount: FOCUS.pausedCount,
+            lastResult: FOCUS.lastResult, lastMessage: FOCUS.lastMessage,
+            cardHidden: card ? card.hidden : null, cardText: card ? card.textContent : "",
+            toast: (document.getElementById("toast") || {}).textContent || ""
+          };
+        },
+        ambient: {
+          setOverride: function (o) { AMBIENT.override = o || null; },
+          // 테스트용: 지금 이 순간의 무대를 한 번 다시 그립니다(clock.pause_at 뒤 DOM 만 바꾼 
+          //   오버레이 효과를 캔버스에 반영하기 위해).
+          render: function () { try { renderScene(typeof performance !== "undefined" ? performance.now() : Date.now()); return true; } catch (e) { return false; } },
+          getState: function () {
+            const st = getAmbientBeamState();
+            const sun = getAmbientSunState();
+            return {
+              mode: hudMode, weather: ambientWeatherCls(), reduced: ambientReducedMotion(),
+              beamsOn: st.on, beamScale: st.scale, beamReason: st.reason,
+              steamOn: ambientFlag("steam"), dustOn: sun.on && ambientFlag("dust") && !ambientReducedMotion(),
+              steamVents: AMBIENT.steam.vents, steamWisps: AMBIENT.steam.wisps.length,
+              beams: AMBIENT.beams, dustCount: AMBIENT.dust.length,
+              windowCanvas: WINDOW_CANVAS, timeframe: { x: 530, y: 97, w: 332, h: 180 }
+            };
+          },
+          // officeCanvas 현재 픽셀 샘플(이미지 px 위치) — 테스트에서 레이어 켬/끔 픽셀 차이를 재는 용도
+          sample: function (ix, iy) {
+            const r = getDioramaRect();
+            const cv = document.getElementById("officeCanvas");
+            const b = cv.getBoundingClientRect();
+            const dpr = cv.width / (b.width || 1);
+            const x = Math.max(0, Math.min(cv.width - 1, Math.round((r.dx + (ix / DIORAMA.w) * r.dw) * dpr)));
+            const y = Math.max(0, Math.min(cv.height - 1, Math.round((r.dy + (iy / DIORAMA.h) * r.dh) * dpr)));
+            const d = cv.getContext("2d").getImageData(x, y, 1, 1).data;
+            return [d[0], d[1], d[2], d[3]];
+          }
+        },
+        getClockState: function () {
+          const p = getWallClockPoint();
+          const kp = getKstClockParts(Date.now());
+          const min = kp.minutes + kp.seconds / 60;
+          const hour = (kp.hours % 12) + min / 60;
+          return {
+            kst: { hours: kp.hours, minutes: kp.minutes, seconds: Math.floor(kp.seconds) },
+            expectedHourAngle: hour * 30, expectedMinuteAngle: min * 6,
+            drawn: wallClockLastDraw ? Object.assign({}, wallClockLastDraw) : null,
+            point: p, wallClock: Object.assign({}, WALL_CLOCK)
+          };
+        }
+      };
 
       let lastTime = performance.now();
       let lastFrameNow = performance.now();
