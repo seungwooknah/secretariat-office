@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- v193 (2026-12-31) — 🌿 서재 책장 아이비 잎 크기를 대·중·소로 자연스럽게 섞음(승욱님 "아이비 잎사귀들 사이즈가 너무 똑같아. 크고 작은 걸 섞어서 구성해줘" → v192 시안 승인 후 "🌿 이대로 v193 라이브 배포 (추천)"):
+  ① 배경 diorama-bg.png 교체 — v191(MD5 9d700032e7329160479156a3e4af72f8, 1947084 bytes) → v192 시안(MD5 48679bb691ee4f81b81c72d4edbd1159, 1945998 bytes, work/v192-ivy-varied/diorama-bg-v192-ivy.png 그대로).
+  ② 변경 범위: 책장 화분 아이비 영역만(bbox x 361–418 · y 192–301, 크롭 x 320~470 · y 150~340 안) — 변경 RGB 픽셀 3,351px(전체 0.21%), bbox 밖 0px · 알파 채널 100% 동일. 큰 성숙 잎(약 1.4배)·중간 잎·끝의 어린 잎과 연한 새순을 섞은 구성(합성 스크립트 work/v192-ivy-varied/build_v192.py). 화분·책장·바인더·벽시계·다른 가구·바닥 원본 그대로.
+  ③ 코드: 캐시버스터 diorama-bg.png ?v=20261231c → ?v=20261231d 뿐(2곳: preload link · DIORAMA.src). 캐릭터·좌표·OBSTACLE_BOXES·v192 밤 탕비실 조명·v190 소리 볼륨·v189 집중 모드/생명감·보안/PWA 메타·기능 변경 없음(수정 2파일 index.html + diorama-bg.png). -->
 <!-- v192 (2026-12-31) — 🕯️ 밤 탕비실 간접등 알파 한 번 더 축소(×0.70)(승욱님 "그리고 밤 탕비실 조명을 조금만 더 줄여주고"):
   ① 코드: HUD_INDIRECT_LIGHTS의 탕비실 두 광원 알파(stops)만 v191 대비 ×0.70로 낮춤
      · coffee-bar: 0.122→0.085 · 0.063→0.044 · 0.021→0.015
@@ -347,7 +351,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261231c" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261231d" />
   <link rel="preload" as="image" href="./uspecial-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./4everbae-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./sofa-sleep.png?v=20261227a" />
@@ -5977,7 +5981,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261231c",
+        src: "./diorama-bg.png?v=20261231d",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
