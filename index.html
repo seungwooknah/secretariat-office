@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- v191 (2026-12-31) — 🌿 서재 책장 오른쪽 위 화분 식물 → 밑으로 늘어진 녹색 아이비(승욱님 "그리고 이 식물을 밑으로 늘어진 녹색 '아이비'로 바꿔줘" → 시안 승인 후 "🌿 이대로 v191 라이브 배포 (추천)"):
+  ① 배경 diorama-bg.png 교체 — v190(MD5 3ef90676c6b4acb84c002789e9195aa1, 2222268 bytes) → v191(MD5 9d700032e7329160479156a3e4af72f8, 1947084 bytes).
+  ② 변경 범위: v190 배경에서 책장 화분 자리(크롭 x 290~500 · y 130~370)만 3x 편집본을 차이 기반 페더로 합성 — 기존 구슬(콩) 식물 실루엣 ∪ 새 아이비 잎 마스크. 변경 RGB 픽셀 4,277px(전체 0.27%), bbox x 360–420 · y 190–308, bbox 밖 0px · 알파 채널 100% 동일. 화분·책장·바인더·벽시계·다른 가구·바닥 원본 그대로(합성 스크립트 work/v191-ivy-draft/build_v191_ivy.py).
+  ③ 코드: 캐시버스터 diorama-bg.png ?v=20261231b → ?v=20261231c 뿐(2곳: preload link · DIORAMA.src). 캐릭터·좌표·OBSTACLE_BOXES·v190 소리/탕비실 조명·v189 집중 모드/생명감·보안/PWA 메타·기능 변경 없음(수정 2파일 index.html + diorama-bg.png). -->
 <!-- v189 (2026-12-31) — 🎧 집중 모드(Focus Mode) + 🌿 미세 생명감(Ambient Life): 승욱님 선택 "1번하고 2번 적용해줘":
   ① 🎧 집중 모드 — 우하단 HUD 미니 버튼(#hudFocus 🎧)·탕비실/할일 패널 카드(#focusCard)로 열고 닫는 #focusPopover: 25분/50분 선택(기본 25분)·시작·일시정지·이어서·종료.
      · 집중 중: 캐릭터 두 사람이 책상 앞(할일 워크룸 대기 지점 640,470 · 800,468)으로 걸어가 머리 위 작은 🎧 배지로 대기(디렉터 우선순위 ☕ 휴식 > 💤 밤 수면 > 🎧 집중 > ⏳·✉️ 낮 알림 — 수면·휴식·비밀 영상 우선순위 그대로).
@@ -338,7 +342,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261231b" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261231c" />
   <link rel="preload" as="image" href="./uspecial-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./4everbae-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./sofa-sleep.png?v=20261227a" />
@@ -5968,7 +5972,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261231b",
+        src: "./diorama-bg.png?v=20261231c",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
