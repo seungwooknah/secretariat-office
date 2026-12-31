@@ -11814,7 +11814,7 @@
             lfo.connect(lfoGain); lfoGain.connect(g1.gain); lfo.start();
             LP_AMBIENCE.nodes.push(lfo, lfoGain);
             src1.start(); src2.start();
-            master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.25);
+            master.gain.setTargetAtTime(0.288, ctx.currentTime, 0.25); // v190: 0.9 → 0.288 (×0.32, −9.9 dB — "빗소리 볼륨이 너무 커") · 서브 게인 0.16/0.20 그대로
           } else if (want === "fire") {
             // 모닥불·장작 — 브라운 노이즈 저음 + 무작위 장작 튀는 소리
             const src = loopSource("brown");
@@ -11829,14 +11829,14 @@
                 const c = LP_AMBIENCE.ctx;
                 const s = c.createBufferSource(); s.buffer = crackleBuf;
                 const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1400 + Math.random() * 1800; bp.Q.value = 1.2;
-                const cg = c.createGain(); cg.gain.value = 0.10 + Math.random() * 0.22;
+                const cg = c.createGain(); cg.gain.value = 0.08 + Math.random() * 0.17; // v190: 0.10+0.22 → 0.08+0.17 (피크 0.32→0.25, −2.1 dB — 크래클이 유독 튀지 않게 살짝)
                 s.connect(bp); bp.connect(cg); cg.connect(LP_AMBIENCE.master || master);
                 s.start();
               } catch (e) {}
             };
             LP_AMBIENCE.timers.push(setInterval(function () { if (Math.random() < 0.72) crackle(); }, 190));
             src.start();
-            master.gain.setTargetAtTime(1.0, ctx.currentTime, 0.3);
+            master.gain.setTargetAtTime(0.32, ctx.currentTime, 0.3); // v190: 1.0 → 0.32 (×0.32, −9.9 dB) · 저역 게인 0.30 그대로
           }
         } catch (e) {
           LP_AMBIENCE.lastError = String(e);
