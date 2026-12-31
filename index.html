@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- v187 (2026-12-31) — 🧶 중앙 카펫 교체: B안 모양(라운드 직사각형 r=150@4x) + C안 색(반 톤 차분한 더스티 블루)(승욱님 선택 카드 C안 → "근데 모양은 b안으로 해줘"):
+  ① 배경 diorama-bg.png 교체 — v186(MD5 7655221ff9a63e70e680b960e0db7efe) → v187 BC안(라운드 직사각형 + 더스티 블루, MD5 dc7ccaab92b10b4895e5869687724044). v187-rug-draft 의 v187_lib/step3_compose 와 같은 합성(방사형 프로파일·그림자 모델·dusty_blue 곱셈 tint R×0.956 · G×0.9425 · B×0.9395)·로즈 잉크 보호 마스크 그대로, 실루엣만 r=150 pill.
+  ② 알파 채널 원본 100% 동일 · 변경 픽셀 20,302px 전부 양탄자+그림자 bbox(x 587~884 · y 472~605) 안 · 그 밖(원목 마루·가구·문서수발실 책장) 0px · 글자(로즈 잉크) 보호 확인.
+  ③ 코드: 캐시버스터 diorama-bg.png ?v=20261228b → ?v=20261231a 뿐. 캐릭터·좌표·OBSTACLE_BOXES·보안/PWA 메타·기능 변경 없음(수정 2파일 index.html + diorama-bg.png). -->
 <!-- v186 (2026-12-31) — 🕯️ 밤 서재 책장 간접등 "아주 조금만 더 밝게"(승욱님 "아주 조금만"):
   v185 서재 책장 광원 5개의 알파(stops)만 약 +15%(1.15배)로 부드럽게 올림 — 반경·좌표·rgb 톤·유리창 분리(x 최대 496 < 514)·낮 모드 완전 꺼짐·클릭 영역·보안/PWA 메타는 그대로.
   · bookcase-glow: 0.20→0.23 · 0.105→0.120 · 0.035→0.040
@@ -317,7 +321,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261228b" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20261231a" />
   <link rel="preload" as="image" href="./uspecial-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./4everbae-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./sofa-sleep.png?v=20261227a" />
@@ -5825,7 +5829,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261228b",
+        src: "./diorama-bg.png?v=20261231a",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
