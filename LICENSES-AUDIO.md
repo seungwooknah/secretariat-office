@@ -10,7 +10,7 @@ rendering each have their own terms:
 - **Composer**: Antonio Vivaldi — *The Four Seasons*, Op. 8 (composed 1723, published 1725) —
   **public domain**.
   - 봄 Spring — Concerto No. 1 in E major, RV 269 — I. Allegro
-  - 여름 Summer — Concerto No. 2 in G minor, RV 315 — I. Allegro non molto
+  - 여름 Summer — Concerto No. 2 in G minor, RV 315 — III. Presto
   - 가을 Autumn — Concerto No. 3 in F major, RV 293 — I. Allegro
   - 겨울 Winter — Concerto No. 4 in F minor, RV 297 — I. Allegro non molto
 - **MIDI score**: Mutopia Project (https://www.mutopiaproject.org/) — typeset score / MIDI,
@@ -25,7 +25,7 @@ rendering each have their own terms:
 | Season (KST month) | File in repo | Movement | Length | Size (bytes) | Measured BPM | SHA-256 |
 |---|---|---|---|---|---|---|
 | 봄 spring (3–5) | `lp-vivaldi-spring.mp3` | Spring RV 269 — I. Allegro | 90.247 s | 2,168,745 | 85.09 | `d6439776f63f658b571cd4d726b086173798d3c447f33dc6294692a8c30a5d8c` |
-| 여름 summer (6–8) | `lp-vivaldi-summer.mp3` | Summer RV 315 — I. Allegro non molto | 90.000 s | 2,163,106 | 101.96 | `7b9eb99218d5c01074a845f387f8e393e170eeb108d30e2b4d9b1eb7dd7461ee` |
+| 여름 summer (6–8) | `lp-vivaldi-summer.mp3` | Summer RV 315 — III. Presto | 90.000 s | 2,163,106 | 101.96 | `7b9eb99218d5c01074a845f387f8e393e170eeb108d30e2b4d9b1eb7dd7461ee` |
 | 가을 autumn (9–11) | `lp-vivaldi-autumn.mp3` | Autumn RV 293 — I. Allegro | 89.189 s | 2,143,667 | 88.78 | `0deec1d8a1418cc00f01c0e1e7cba5542caa8c02f8eb81a638a65484fa324847` |
 | 겨울 winter (12–2) | `lp-vivaldi-winter.mp3` | Winter RV 297 — I. Allegro non molto | 90.476 s | 2,174,408 | 100.74 | `85ee43a6cdd6278be37ff9ce1e2ba3f079595ae9c298b47a637a1fcae4f260f0` |
 

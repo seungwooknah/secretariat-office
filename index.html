@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- v199 (2027-01-02) — 🎻 LP 턴테이블 비발디 『사계』 v6 크리미 오버드라이브 레스폴 4곡(계절 자동 선택·전환) + 은은한 볼륨(승욱님 "일단 턴테이블에 올려줘" · "볼륨을 작게 해줘. 은은한 배경음악" · "빗소리 모닥불소리도"):
   ① 음원(v6 4곡 · 192kbps 44.1kHz 스테레오 · 89.2~90.5초 · 2.14~2.17MB): Antonio Vivaldi 『사계』 1악장 — MIDI 악보 Mutopia Project(CC BY-SA 3.0) → 일렉기타 편곡·오디오 렌더링 AI 자체 제작 v6(−1옥타브, 크리미 오버드라이브 레스폴: GM29 Overdrive 75% + GM30 Distortion 25% 블렌드, 2단 진공관 새추레이션, 캐비닛 EQ, 룸 리버브). 기존 lp-music-1/2/3.mp3 3곡은 저장소에서 제거(work/lp-backup-v195/ 백업).
-  ② 트랙 매핑(KST 월 기준 · 3~5 봄 / 6~8 여름 / 9~11 가을 / 12~2 겨울 · ?testSeason=spring|summer|autumn|winter 와 기존 ?season= 미리보기 값 존중): 봄=Spring I. Allegro(RV 269) · 여름=Summer I. Allegro non molto(RV 315) · 가을=Autumn I. Allegro(RV 293) · 겨울=Winter I. Allegro non molto(RV 297).
+  ② 트랙 매핑(KST 월 기준 · 3~5 봄 / 6~8 여름 / 9~11 가을 / 12~2 겨울 · ?testSeason=spring|summer|autumn|winter 와 기존 ?season= 미리보기 값 존중): 봄=Spring I. Allegro(RV 269) · 여름=Summer III. Presto(RV 315) · 가을=Autumn I. Allegro(RV 293) · 겨울=Winter I. Allegro non molto(RV 297).
   ③ 동작: 페이지를 열면 지금 계절 악장이 기본 선택(LP_MUSIC.trackIndex = lpSeasonTrackIndex()) — 턴테이블·미니 🎵 첫 재생 때 계절 악장이 흐릅니다. 목록에서 다른 계절 곡을 직접 고르면(manualPick) 같은 계절 안에서는 그 곡을 유지하고, 페이지를 열어 둔 채 계절이 바뀌면(30초 주기·탭 복귀 시 확인 · 2/28→3/1 KST 자정) 새 계절 악장으로 자동 전환(재생 중이면 이어서 재생 · manualPick 해제 · localStorage 영구 고정 없음). #lpPopover 곡 목록 4개(봄·여름·가을·겨울)에 현재 계절 '계절' 배지, 하단 출처 문구 "Vivaldi: The Four Seasons (Electric Guitar Arr.)".
   ④ 볼륨(은은한 배경음악): LP <audio> 기본 볼륨 LP_MUSIC_VOLUME 0.55 → 0.25. 환경음 마스터 ×0.50 — 빗소리 0.288 → 0.14 · 모닥불 0.32 → 0.16 · 장작 크래클 게인 0.08+rand·0.17(피크 0.25) → 0.04+rand·0.085(피크 0.125).
   ⑤ 파일: index.html · lp-vivaldi-spring/summer/autumn/winter.mp3 · LICENSES-AUDIO.md. 검증용: window.__officeNav.v196(setTestSeason·recheckSeason·getSeasonState) · getLpMusicState().season. v197 배경·v198 내비게이션·v189 집중 모드·v190 환경음 구조·배경 diorama-bg.png(?v=20270101a) 변경 없음. -->
@@ -11761,7 +11761,7 @@
       //   2단 진공관 새추레이션 → 캐비닛 EQ → 룸 리버브). 4곡 총 8.65MB. 출처·내역: LICENSES-AUDIO.md
       const LP_TRACKS = [
         { id: "spring", season: "spring", name: "봄 — 비발디 사계", short: "봄 · 사계", sub: "Spring · I. Allegro (RV 269)", src: "./lp-vivaldi-spring.mp3?v=20270102a" },
-        { id: "summer", season: "summer", name: "여름 — 비발디 사계", short: "여름 · 사계", sub: "Summer · I. Allegro non molto (RV 315)", src: "./lp-vivaldi-summer.mp3?v=20270102a" },
+        { id: "summer", season: "summer", name: "여름 — 비발디 사계", short: "여름 · 사계", sub: "Summer · III. Presto (RV 315)", src: "./lp-vivaldi-summer.mp3?v=20270102a" },
         { id: "autumn", season: "autumn", name: "가을 — 비발디 사계", short: "가을 · 사계", sub: "Autumn · I. Allegro (RV 293)", src: "./lp-vivaldi-autumn.mp3?v=20270102a" },
         { id: "winter", season: "winter", name: "겨울 — 비발디 사계", short: "겨울 · 사계", sub: "Winter · I. Allegro non molto (RV 297)", src: "./lp-vivaldi-winter.mp3?v=20270102a" }
       ];
