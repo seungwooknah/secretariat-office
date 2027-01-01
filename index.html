@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!-- v204 (2027-01-02) — 🔥 장작 탁탁 튀는 소리 + 🌧 조용한 이슬비 (승욱님 "모닥불 소리 중간에 나무가 타면서 불꽃이 탁탁 튀기는 소리가 있으면 좋겠어" · "빗소리도 이슬비처럼 조용히 내리는 빗소리가 좋아"):
+  ① 🔥 큰 우드 팝("탁!") — 불규칙 1.2~4.5초 랜덤. 2~8ms 고밀도 노이즈 임펄스(지수 감쇠) → 중역 공명 bandpass 900~1900Hz·Q 2.2~4.0 + 얇은 저역 바디 bandpass 180~320Hz·12ms("툭"). 때때로(32%) 30~90ms 뒤 더블 팝("탁-탁!"). 게인 0.40~0.85(에코 ×0.72, 바디 ×0.5) — 기존 크래클(최대 0.085)의 4~5배로 "탁"이 또렷하게 들리되 은은한 불소리 안에서.
+  ② 🔥 잔 불티 파지직("타닥, 치직") — 불규칙 0.25~1.1초 랜덤. 4~18ms 마이크로 노이즈 버스트 → bandpass 2200~4800Hz·Q 1.5~2.8 → lowpass 5500Hz(Q 0.6)로 5.5kHz 이상은 부드럽게 눌러 따뜻한 나무 질감. 게인 0.022~0.057.
+  ③ 🌧 이슬비 — 메인 빗줄기 white → highpass 320Hz·Q 0.5 → lowpass 2400Hz·Q 0.55(먹먹하게) · 게인 0.16 → 0.095 · 낮은 럼블 brown → lowpass 420Hz · 게인 0.20 → 0.10 · LFO 0.13Hz ±0.035 → 0.11Hz ±0.022. 출력 RMS −7 dB(v203 0.0040 → 0.0018). 창문에 닿는 아주 작고 부드러운 빗방울 "톡" — 불규칙 1.5~4.8초 랜덤 · 짧은 사인 1200~2200Hz(살짝 내려앉는 피치) 28~70ms 지수 감쇠 · 게인 0.065~0.15.
+  ④ 유지: LP_MUSIC_VOLUME 0.09 · LP_AMBIENCE_GAIN { rain: 0.06, fire: 0.11 } · '음량' 슬라이더(0–100% · localStorage uspecial_lp_volume_v1) 연동(모든 새 소리도 masterGain 경유) · 모닥불 저역 0.30·LPF 480Hz · 크래클 0.027+rand·0.058·190ms · 음원 4곡·계절 자동 전환 · 배경 ?v=20270101a · 내비게이션·좌표.
+  ⑤ 정리: 새 타이머는 LP_AMBIENCE.timeouts(setTimeout 체인)로 관리 — 끄기/전환 시 clearInterval(timers)+clearTimeout(timeouts) 전부 해제. 검증용: window.__officeNav.v204 · getLpAmbienceState()의 timeouts·stats.
+-->
 <!-- v203 (2027-01-02) — 🔥 모닥불 소리 소폭 상향 (승욱님 "모닥불 소리는 조금 볼륨을 높여줘"):
   ① 🔥 모닥불 마스터 게인 LP_AMBIENCE_GAIN.fire 0.07 → 0.11 (+57% · +3.9 dB).
   ② 장작 크래클 게인 0.017+rand·0.037(피크 0.054) → 0.027+rand·0.058(피크 0.085, 비례 상향).
@@ -11996,8 +12003,121 @@
       }
 
       // === v184 ①: 날씨 환경음 — Web Audio 필터드 노이즈로 합성(파일 없음) · 기본 꺼짐 · 사용자 탭 안에서만 AudioContext 생성 ===
-      const LP_AMBIENCE = { mode: "off", ctx: null, master: null, nodes: [], timers: [], buffers: null, lastError: "", startedAt: 0 };
+      const LP_AMBIENCE = { mode: "off", ctx: null, master: null, nodes: [], timers: [], timeouts: [], buffers: null, stats: null, lastError: "", startedAt: 0 };
       const LP_AMBIENCE_MODES = ["off", "rain", "fire"];
+      // v204: 🔥 장작 우드 팝·잔 불티 파지직 / 🌧 이슬비 빗방울 "톡" 세기(모두 masterGain 이전 게인)
+      const LP_FIRE_POP_GAIN_BASE = 0.40;
+      const LP_FIRE_POP_GAIN_RANGE = 0.45;
+      const LP_FIRE_FIZZ_GAIN_BASE = 0.022;
+      const LP_FIRE_FIZZ_GAIN_RANGE = 0.035;
+      const LP_RAIN_DROP_GAIN_BASE = 0.065;
+      const LP_RAIN_DROP_GAIN_RANGE = 0.085;
+
+      // v204: 환경음 setTimeout 체인 — 끄기/전환 때 clearTimeout 으로 전부 해제(누수 없음). 실행되면 목록에서 스스로 빠짐.
+      function lpAmbienceLater(fn, ms) {
+        const id = setTimeout(function () {
+          const i = LP_AMBIENCE.timeouts.indexOf(id);
+          if (i >= 0) LP_AMBIENCE.timeouts.splice(i, 1);
+          fn();
+        }, ms);
+        LP_AMBIENCE.timeouts.push(id);
+        return id;
+      }
+      function lpAmbienceStat(key) {
+        if (LP_AMBIENCE.stats) LP_AMBIENCE.stats[key] = (LP_AMBIENCE.stats[key] || 0) + 1;
+      }
+
+      // v204: 아주 짧은 노이즈 임펄스 버퍼 — 지수 감쇠, 꼬리 끝은 0 으로 매끄럽게 닫아 딸깍임 방지
+      function lpBurstBuffer(ctx, durMs, decay) {
+        const len = Math.max(2, Math.round(ctx.sampleRate * durMs / 1000));
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const t = i / len;
+          d[i] = (Math.random() * 2 - 1) * Math.exp(-t * decay) * (1 - t);
+        }
+        return buf;
+      }
+
+      // v204: 🔥 큰 우드 팝("탁!") — 2~8ms 고밀도 임펄스 → 중역 공명 bandpass 900~1900Hz·Q 2.2~4.0 + 얇은 저역 바디(180~320Hz·12ms). 때때로 30~90ms 뒤 더블 팝.
+      function lpFireWoodPop(isEcho) {
+        if (!LP_AMBIENCE.ctx || LP_AMBIENCE.mode !== "fire" || !LP_AMBIENCE.master) return;
+        try {
+          const c = LP_AMBIENCE.ctx;
+          const master = LP_AMBIENCE.master;
+          const peak = (LP_FIRE_POP_GAIN_BASE + Math.random() * LP_FIRE_POP_GAIN_RANGE) * (isEcho ? 0.72 : 1);
+          // ① 중역 공명 "탁" — 고밀도 임펄스 2~8ms 지수 감쇠 → bandpass 900~1900Hz · Q 2.2~4.0
+          const mid = c.createBufferSource();
+          mid.buffer = lpBurstBuffer(c, 2 + Math.random() * 6, 2.4);
+          const midBp = c.createBiquadFilter();
+          midBp.type = "bandpass";
+          midBp.frequency.value = 900 + Math.random() * 1000;
+          midBp.Q.value = 2.2 + Math.random() * 1.8;
+          const midG = c.createGain(); midG.gain.value = peak;
+          mid.connect(midBp); midBp.connect(midG); midG.connect(master);
+          mid.start();
+          // ② 얇은 저역 바디 "툭" — 12ms · bandpass 180~320Hz
+          const body = c.createBufferSource();
+          body.buffer = lpBurstBuffer(c, 12, 2.3);
+          const bodyBp = c.createBiquadFilter();
+          bodyBp.type = "bandpass";
+          bodyBp.frequency.value = 180 + Math.random() * 140;
+          bodyBp.Q.value = 1.15;
+          const bodyG = c.createGain(); bodyG.gain.value = peak * 0.5;
+          body.connect(bodyBp); bodyBp.connect(bodyG); bodyG.connect(master);
+          body.start();
+          lpAmbienceStat(isEcho ? "popEcho" : "pop");
+          if (!isEcho && Math.random() < 0.32) {           // 때때로 더블 팝("탁-탁!") — 30~90ms 간격
+            lpAmbienceStat("popDouble");
+            lpAmbienceLater(function () { lpFireWoodPop(true); }, 30 + Math.random() * 60);
+          }
+        } catch (e) {}
+      }
+
+      // v204: 🔥 잔 불티 파지직("타닥, 치직") — 4~18ms 마이크로 버스트 → bandpass 2200~4800Hz·Q 1.5~2.8 → lowpass 5.5kHz(쨍함 완화)
+      function lpFireEmberFizz() {
+        if (!LP_AMBIENCE.ctx || LP_AMBIENCE.mode !== "fire" || !LP_AMBIENCE.master) return;
+        try {
+          const c = LP_AMBIENCE.ctx;
+          const s = c.createBufferSource();
+          s.buffer = lpBurstBuffer(c, 4 + Math.random() * 14, 2.0);
+          const bp = c.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 2200 + Math.random() * 2600;
+          bp.Q.value = 1.5 + Math.random() * 1.3;
+          const warm = c.createBiquadFilter();            // 5.5kHz 이상은 부드럽게 눌러 쨍하지 않은 따뜻한 나무 질감
+          warm.type = "lowpass";
+          warm.frequency.value = 5500;
+          warm.Q.value = 0.6;
+          const fg = c.createGain(); fg.gain.value = LP_FIRE_FIZZ_GAIN_BASE + Math.random() * LP_FIRE_FIZZ_GAIN_RANGE;
+          s.connect(bp); bp.connect(warm); warm.connect(fg); fg.connect(LP_AMBIENCE.master);
+          s.start();
+          lpAmbienceStat("fizz");
+        } catch (e) {}
+      }
+
+      // v204: 🌧 창문에 닿는 아주 작고 부드러운 빗방울 "톡" — 짧은 사인 1200~2200Hz · 28~70ms 지수 감쇠(살짝 내려앉는 피치)
+      function lpRainDrop() {
+        if (!LP_AMBIENCE.ctx || LP_AMBIENCE.mode !== "rain" || !LP_AMBIENCE.master) return;
+        try {
+          const c = LP_AMBIENCE.ctx;
+          const t0 = c.currentTime + 0.012;
+          const f = 1200 + Math.random() * 1000;
+          const dur = 0.028 + Math.random() * 0.042;       // 28~70ms
+          const peak = (LP_RAIN_DROP_GAIN_BASE + Math.random() * LP_RAIN_DROP_GAIN_RANGE) * (0.75 + Math.random() * 0.25);
+          const osc = c.createOscillator();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f * 1.16, t0);
+          osc.frequency.exponentialRampToValueAtTime(f, t0 + Math.min(0.03, dur * 0.5));
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(peak, t0 + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g); g.connect(LP_AMBIENCE.master);
+          osc.start(t0); osc.stop(t0 + dur + 0.02);
+          lpAmbienceStat("drop");
+        } catch (e) {}
+      }
 
       function lpEnsureAudioCtx() {
         if (LP_AMBIENCE.ctx) return LP_AMBIENCE.ctx;
@@ -12047,6 +12167,8 @@
       function lpAmbienceStopNodes() {
         LP_AMBIENCE.timers.forEach(function (t) { clearInterval(t); });
         LP_AMBIENCE.timers = [];
+        LP_AMBIENCE.timeouts.forEach(function (t) { clearTimeout(t); });   // v204: 우드 팝·파지직·빗방울 setTimeout 체인 전부 해제
+        LP_AMBIENCE.timeouts = [];
         const ctx = LP_AMBIENCE.ctx;
         const master = LP_AMBIENCE.master;
         if (master && ctx) {
@@ -12067,6 +12189,7 @@
         lpAmbienceStopNodes();
         LP_AMBIENCE.mode = want;
         LP_AMBIENCE.lastError = "";
+        LP_AMBIENCE.stats = { crackle: 0, pop: 0, popEcho: 0, popDouble: 0, fizz: 0, drop: 0 };   // v204: 소리별 발생 횟수(검증용)
         if (want === "off") { renderLpPopoverIfOpen(); return true; }
         const ctx = lpEnsureAudioCtx();
         if (!ctx) { LP_AMBIENCE.mode = "off"; renderLpPopoverIfOpen(); return false; }
@@ -12085,24 +12208,31 @@
             return src;
           };
           if (want === "rain") {
-            // 빗소리 — 넓은 히스(하이패스+로우패스) + 낮은 럼블 두 겹
+            // 빗소리 — v204: 조용히 스며드는 이슬비 · 먹먹한 메인(highpass 320Hz · lowpass 2400Hz) + 낮은 기복 + 아주 작은 빗방울 "톡"
             const src1 = loopSource("white");
-            const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 700; hp.Q.value = 0.4;
-            const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5200; lp.Q.value = 0.5;
-            const g1 = ctx.createGain(); g1.gain.value = 0.16;
+            const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 320; hp.Q.value = 0.5;     // v204: 700 → 320 (저역 웅웅거림 완화)
+            const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.Q.value = 0.55;    // v204: 5200 → 2400 (고역 치찰음 눌러 먹먹하게)
+            const g1 = ctx.createGain(); g1.gain.value = 0.095;                                                          // v204: 0.16 → 0.095 (한층 잔잔하게)
             src1.connect(hp); hp.connect(lp); lp.connect(g1); g1.connect(master);
             const src2 = loopSource("brown");
             const lp2 = ctx.createBiquadFilter(); lp2.type = "lowpass"; lp2.frequency.value = 420;
-            const g2 = ctx.createGain(); g2.gain.value = 0.20;
+            const g2 = ctx.createGain(); g2.gain.value = 0.10;                                                           // v204: 0.20 → 0.10 (낮은 럼블 절반)
             src2.connect(lp2); lp2.connect(g2); g2.connect(master);
             LP_AMBIENCE.nodes.push(hp, lp, g1, lp2, g2);
-            // 아주 완만한 기복(바람에 빗줄기가 물결치듯)
-            const lfo = ctx.createOscillator(); lfo.frequency.value = 0.13;
-            const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.035;
+            // 아주 완만한 기복(바람에 빗줄기가 물결치듯) — v204: 더 느리고 잔잔하게
+            const lfo = ctx.createOscillator(); lfo.frequency.value = 0.11;
+            const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.022;
             lfo.connect(lfoGain); lfoGain.connect(g1.gain); lfo.start();
             LP_AMBIENCE.nodes.push(lfo, lfoGain);
+            // v204: 창문에 닿는 아주 작고 부드러운 빗방울 "톡" — 불규칙 1.5~4.8초 랜덤
+            const scheduleDrop = function () {
+              if (!LP_AMBIENCE.ctx || LP_AMBIENCE.mode !== "rain") return;
+              lpRainDrop();
+              lpAmbienceLater(scheduleDrop, 1500 + Math.random() * 3300);
+            };
+            lpAmbienceLater(scheduleDrop, 900 + Math.random() * 2200);
             src1.start(); src2.start();
-            master.gain.setTargetAtTime(lpAmbienceBaseGain("rain") * lpVolumeScale(), ctx.currentTime, 0.25); // v201: 0.14 → 0.06 (−7.4 dB) · 음량 슬라이더 배율(기본 100% = 0.06) · 서브 게인 0.16/0.20 그대로
+            master.gain.setTargetAtTime(lpAmbienceBaseGain("rain") * lpVolumeScale(), ctx.currentTime, 0.25); // v201/v203: 0.06 그대로 · 음량 슬라이더 배율(기본 100% = 0.06) · 빗방울은 masterGain 경유
           } else if (want === "fire") {
             // 모닥불·장작 — 브라운 노이즈 저음 + 무작위 장작 튀는 소리
             const src = loopSource("brown");
@@ -12121,8 +12251,23 @@
                 s.connect(bp); bp.connect(cg); cg.connect(LP_AMBIENCE.master || master);
                 s.start();
               } catch (e) {}
+              lpAmbienceStat("crackle");
             };
             LP_AMBIENCE.timers.push(setInterval(function () { if (Math.random() < 0.72) crackle(); }, 190));
+            // v204 ①: 큰 우드 팝("탁!") — 불규칙 1.2~4.5초 랜덤 · 때때로 30~90ms 더블 팝
+            const schedulePop = function () {
+              if (!LP_AMBIENCE.ctx || LP_AMBIENCE.mode !== "fire") return;
+              lpFireWoodPop(false);
+              lpAmbienceLater(schedulePop, 1200 + Math.random() * 3300);
+            };
+            lpAmbienceLater(schedulePop, 700 + Math.random() * 1600);
+            // v204 ②: 잔 불티 파지직("타닥, 치직") — 불규칙 0.25~1.1초 랜덤
+            const scheduleFizz = function () {
+              if (!LP_AMBIENCE.ctx || LP_AMBIENCE.mode !== "fire") return;
+              lpFireEmberFizz();
+              lpAmbienceLater(scheduleFizz, 250 + Math.random() * 850);
+            };
+            lpAmbienceLater(scheduleFizz, 120 + Math.random() * 500);
             src.start();
             master.gain.setTargetAtTime(lpAmbienceBaseGain("fire") * lpVolumeScale(), ctx.currentTime, 0.3); // v203: 0.07 → 0.11 (+3.9 dB) · 음량 슬라이더 배율(기본 100% = 0.11) · 저역 게인 0.30 그대로
           }
@@ -12148,6 +12293,8 @@
           volumePercent: lpVolumePercent(),                                                    // v201: 음량 슬라이더 값 0–100%
           nodeCount: LP_AMBIENCE.nodes.length,
           timers: LP_AMBIENCE.timers.length,
+          timeouts: LP_AMBIENCE.timeouts.length,                                              // v204: 우드 팝·파지직·빗방울 setTimeout 체인 개수
+          stats: LP_AMBIENCE.stats ? Object.assign({}, LP_AMBIENCE.stats) : null,            // v204: crackle·pop·popEcho·popDouble·fizz·drop 발생 횟수
           lastError: LP_AMBIENCE.lastError
         };
       }
@@ -20558,6 +20705,28 @@
         openQuickAdd: openQuickAdd,
         closeQuickAdd: closeQuickAdd,
         normalizeHm: normalizeHmText
+      };
+
+      // v204 검증용 핸들 — 🔥 장작 우드 팝·잔 불티 파지직 · 🌧 이슬비 빗방울의 설계값과 발생 통계를 읽습니다.
+      window.__officeNav.v204 = {
+        fireDesign: {
+          popIntervalMs: [1200, 4500], popImpulseMs: [2, 8], popBandHz: [900, 1900], popQ: [2.2, 4.0],
+          bodyHz: [180, 320], bodyMs: 12, doubleGapMs: [30, 90], doubleChance: 0.32,
+          fizzIntervalMs: [250, 1100], fizzBurstMs: [4, 18], fizzBandHz: [2200, 4800], fizzQ: [1.5, 2.8], fizzLowpassHz: 5500,
+          popGain: [LP_FIRE_POP_GAIN_BASE, LP_FIRE_POP_GAIN_BASE + LP_FIRE_POP_GAIN_RANGE],
+          fizzGain: [LP_FIRE_FIZZ_GAIN_BASE, LP_FIRE_FIZZ_GAIN_BASE + LP_FIRE_FIZZ_GAIN_RANGE]
+        },
+        rainDesign: {
+          mainHighpassHz: 320, mainLowpassHz: 2400, mainGain: 0.095, rumbleLowpassHz: 420, rumbleGain: 0.10,
+          lfoHz: 0.11, lfoDepth: 0.022, dropIntervalMs: [1500, 4800], dropHz: [1200, 2200], dropDurMs: [28, 70],
+          dropGain: [LP_RAIN_DROP_GAIN_BASE, LP_RAIN_DROP_GAIN_BASE + LP_RAIN_DROP_GAIN_RANGE]
+        },
+        getAmbience: getLpAmbienceState,
+        stats: function () { return LP_AMBIENCE.stats ? Object.assign({}, LP_AMBIENCE.stats) : null; },
+        pendingTimeouts: function () { return LP_AMBIENCE.timeouts.length; },
+        firePop: function () { lpFireWoodPop(false); },
+        fireFizz: function () { lpFireEmberFizz(); },
+        rainDrop: function () { lpRainDrop(); }
       };
 
       // v185 검증용 핸들 — 밤 서재 책장 간접등(광원 목록·캔버스 알파·낮밤 상태)을 읽습니다.
