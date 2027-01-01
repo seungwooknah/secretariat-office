@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!-- v199 (2027-01-02) — 🎻 LP 턴테이블 비발디 『사계』 v6 크리미 오버드라이브 레스폴 4곡(계절 자동 선택·전환) + 은은한 볼륨(승욱님 "일단 턴테이블에 올려줘" · "볼륨을 작게 해줘. 은은한 배경음악" · "빗소리 모닥불소리도"):
+  ① 음원(v6 4곡 · 192kbps 44.1kHz 스테레오 · 89.2~90.5초 · 2.14~2.17MB): Antonio Vivaldi 『사계』 1악장 — MIDI 악보 Mutopia Project(CC BY-SA 3.0) → 일렉기타 편곡·오디오 렌더링 AI 자체 제작 v6(−1옥타브, 크리미 오버드라이브 레스폴: GM29 Overdrive 75% + GM30 Distortion 25% 블렌드, 2단 진공관 새추레이션, 캐비닛 EQ, 룸 리버브). 기존 lp-music-1/2/3.mp3 3곡은 저장소에서 제거(work/lp-backup-v195/ 백업).
+  ② 트랙 매핑(KST 월 기준 · 3~5 봄 / 6~8 여름 / 9~11 가을 / 12~2 겨울 · ?testSeason=spring|summer|autumn|winter 와 기존 ?season= 미리보기 값 존중): 봄=Spring I. Allegro(RV 269) · 여름=Summer I. Allegro non molto(RV 315) · 가을=Autumn I. Allegro(RV 293) · 겨울=Winter I. Allegro non molto(RV 297).
+  ③ 동작: 페이지를 열면 지금 계절 악장이 기본 선택(LP_MUSIC.trackIndex = lpSeasonTrackIndex()) — 턴테이블·미니 🎵 첫 재생 때 계절 악장이 흐릅니다. 목록에서 다른 계절 곡을 직접 고르면(manualPick) 같은 계절 안에서는 그 곡을 유지하고, 페이지를 열어 둔 채 계절이 바뀌면(30초 주기·탭 복귀 시 확인 · 2/28→3/1 KST 자정) 새 계절 악장으로 자동 전환(재생 중이면 이어서 재생 · manualPick 해제 · localStorage 영구 고정 없음). #lpPopover 곡 목록 4개(봄·여름·가을·겨울)에 현재 계절 '계절' 배지, 하단 출처 문구 "Vivaldi: The Four Seasons (Electric Guitar Arr.)".
+  ④ 볼륨(은은한 배경음악): LP <audio> 기본 볼륨 LP_MUSIC_VOLUME 0.55 → 0.25. 환경음 마스터 ×0.50 — 빗소리 0.288 → 0.14 · 모닥불 0.32 → 0.16 · 장작 크래클 게인 0.08+rand·0.17(피크 0.25) → 0.04+rand·0.085(피크 0.125).
+  ⑤ 파일: index.html · lp-vivaldi-spring/summer/autumn/winter.mp3 · LICENSES-AUDIO.md. 검증용: window.__officeNav.v196(setTestSeason·recheckSeason·getSeasonState) · getLpMusicState().season. v197 배경·v198 내비게이션·v189 집중 모드·v190 환경음 구조·배경 diorama-bg.png(?v=20270101a) 변경 없음. -->
 <!-- v198 (2027-01-01) — 🚶 소파 왼쪽·노란 꽃 화분 옆 갇힘 구멍 탈출(승욱님 IMG_9246 "이곳에서도 캐릭터가 갇혀서 못 움직여. 이것도 수정해줘" · work/v195b-nav-fix 패치를 v197 위에 적용):
   ① 지점(SIFT 정합 · diorama-bg 좌표) — polaris (304,999) 아래 왼쪽 곡선 벽 안쪽 · 4everbae (363,868) 노란 화분(plant-sofa-left)과 소파 왼팔 사이 주머니(바닥 x 346~420 · y 862~910, 위쪽 목 x 346~356). 두 사람 거리 143.7px(< MIN_SEP 150).
   ② 원인 — 분리 밀어내기가 두 사람을 딱 MIN_SEP 150px 경계까지 밀어내고 섭니다(push 는 sepD<150 일 때만, need 만큼만). 그 자리에서 한 걸음(≈1.2px)만 상대 쪽으로 가도 dNext<150 이라 양보(hold)가 걸리고, 양보는 dNow 가 MIN_SEP+HOLD_RELEASE_MARGIN(160) 밖으로 벌어질 때까지 풀리지 않습니다. 그런데 v195 pickEscapeTarget 은 `dNow >= MIN_SEP_PX → null` 이라 150~160 구간에서는 탈출 목적지를 아예 주지 않았습니다. 그래서 650ms 양보 → 우회(pickEscapeTarget null → 자율 로밍: 첫 걸음이 상대 쪽) → 다시 양보 → 워치독 recover(2.5초)도 escape null → 같은 자율 로밍 … ∞ (실측 정지 15.5초 · recover 12회, 키스 쿨다운이 끝나 <170px 접근이 시작될 때까지).
@@ -2621,6 +2627,23 @@
     .lp-amb.is-on { background: #dce9f5; border-color: #a9c4dd; color: #2f4f6f; }
     .lp-amb[data-lp-amb="fire"].is-on { background: #fbe1cf; border-color: #e2ab84; color: #8a4a1e; }
     .lp-foot { margin-top: 5px; font-size: 9.5px; font-weight: 700; color: #9a8370; line-height: 1.35; }
+    /* v199: 비발디 사계 — 계절 배지 · 출처 표기 */
+    .lp-track .lp-track-txt { flex: 1 1 auto; min-width: 0; display: block; }
+    .lp-track .lp-tname { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lp-season-badge {
+      display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 999px; background: #e7d2ab; color: #7a4f22;
+      font-size: 8.5px; font-weight: 900; line-height: 1.45; vertical-align: 1px; letter-spacing: 0;
+    }
+    .lp-credit { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #eadcc4; font-size: 8.8px; font-weight: 700; color: #9a8370; line-height: 1.4; overflow-wrap: anywhere; }
+    /* v199: 좁은 화면(<=620px · .is-left) — 무대(overflow:hidden)에 상단이 잘리지 않게 화면 기준(fixed)으로 띄우고
+       4계절 4곡·출처 문구까지 한 번에 보이게 합니다(390px 무대 높이 347px < 팝오버 ~385px). */
+    @media (max-width: 620px) {
+      .lp-popover.is-left {
+        position: fixed; left: 8px; right: auto; top: 88px; bottom: auto; z-index: 15;
+        width: min(290px, calc(100vw - 16px));
+        max-height: calc(100vh - 104px); overflow-y: auto;
+      }
+    }
 
     .scene-popover { width: 252px; max-width: calc(100% - 12px); padding: 9px 11px 9px; pointer-events: auto; }
     .scene-popover[hidden] { display: none; }
@@ -2856,7 +2879,7 @@
               <!-- v184 ⑤: 빠른 추가(+) — 누르면 할일/일정 모달(#quickAddOverlay)이 열립니다. 기존 HUD 4칩·🎵·📋 버튼은 그대로. -->
               <button type="button" class="hud-mini hud-quick-add" id="hudQuickAdd" aria-label="빠른 추가 — 할일 또는 일정" aria-haspopup="dialog" aria-expanded="false" title="빠른 추가 — 할일 또는 일정을 바로 등록">＋</button>
               <!-- v132: 미니 🎵 음악 토글 — LP플레이어 클릭과 같은 toggleLpMusic() 상태를 공유합니다. -->
-              <button type="button" class="hud-mini" id="hudMusic" aria-label="배경 음악 재생" aria-pressed="false" title="배경 음악 재생 — 누르면 LP플레이어가 켜집니다">🎵</button>
+              <button type="button" class="hud-mini" id="hudMusic" aria-label="배경 음악 재생" aria-pressed="false" title="배경 음악 재생 — 누르면 LP플레이어가 켜집니다 (지금 계절의 비발디 사계)">🎵</button>
               <!-- v155: 오늘 하루 마무리 카드 진입점(📋 하루 정리) — 시계·노트북·쿠션·커피잔·LP·카펫·브롬톤 이스터에그와 겹치지 않는 HUD 버튼 -->
               <button type="button" class="hud-mini hud-recap" id="hudRecap" aria-label="오늘 하루 마무리 카드 열기" aria-haspopup="dialog" title="오늘 하루 마무리 카드 — 오늘 할 일·메일·걸음수·마감">
                 <span class="hud-recap-ico">📋</span><span class="hud-recap-lbl">하루 정리</span>
@@ -6098,7 +6121,9 @@
 
       function getSeasonOverride() {
         try {
-          const q = new URLSearchParams(location.search).get("season");
+          const sp = new URLSearchParams(location.search);
+          // v196: LP 사계 검증용 ?testSeason= 도 같은 계절 미리보기로 받아들입니다.
+          const q = sp.get("testSeason") || sp.get("season");
           return SEASON_NAMES.indexOf(q) >= 0 ? q : null;
         } catch (e) {
           return null;
@@ -11730,13 +11755,58 @@
       //    한 번 누르면 loop 로 반복 재생(volume 0.55), 다시 누르면 일시정지합니다.
       // v184 ①: 3트랙 — 1번 기존 스위트 어쿠스틱(v131) 유지 · 2번 포근한 로파이 재즈 · 3번 잔잔한 밤 피아노(신규 생성, 96kbps 경량).
       //   클릭할 때마다 곡 전환·트랙 선택·날씨 환경음을 콕팩트한 미니 팝오버(#lpPopover)에서 조절합니다.
+      // v199: 🎻 비발디 사계 v6 (크리미 오버드라이브 레스폴) — 계절마다 그 계절 악장 1곡(봄 3~5 · 여름 6~8 · 가을 9~11 · 겨울 12~2, KST 기준 월).
+      //   음원(v6 4곡 · 192kbps 44.1kHz 스테레오 · 89.2~90.5초): 작곡 Antonio Vivaldi(1725, 퍼블릭 도메인) · MIDI 악보 Mutopia Project(CC BY-SA 3.0)
+      //   · 일렉기타 편곡·오디오 렌더링 AI 자체 제작(−1옥타브, 크리미 오버드라이브 레스폴: GM29 Overdrive 75% + GM30 Distortion 25%,
+      //   2단 진공관 새추레이션 → 캐비닛 EQ → 룸 리버브). 4곡 총 8.65MB. 출처·내역: LICENSES-AUDIO.md
       const LP_TRACKS = [
-        { id: "sweet", name: "스위트 어쿠스틱", sub: "따뜻한 어쿠스틱 기타", src: "./lp-music-1-sweet-acoustic.mp3?v=20261219e" },
-        { id: "jazz", name: "포근한 로파이 재즈", sub: "로파이 재즈", src: "./lp-music-2-cozy-jazz.mp3?v=20261230a" },
-        { id: "piano", name: "잔잔한 밤 피아노", sub: "밤 피아노", src: "./lp-music-3-soft-piano.mp3?v=20261230a" }
+        { id: "spring", season: "spring", name: "봄 — 비발디 사계", short: "봄 · 사계", sub: "Spring · I. Allegro (RV 269)", src: "./lp-vivaldi-spring.mp3?v=20270102a" },
+        { id: "summer", season: "summer", name: "여름 — 비발디 사계", short: "여름 · 사계", sub: "Summer · I. Allegro non molto (RV 315)", src: "./lp-vivaldi-summer.mp3?v=20270102a" },
+        { id: "autumn", season: "autumn", name: "가을 — 비발디 사계", short: "가을 · 사계", sub: "Autumn · I. Allegro (RV 293)", src: "./lp-vivaldi-autumn.mp3?v=20270102a" },
+        { id: "winter", season: "winter", name: "겨울 — 비발디 사계", short: "겨울 · 사계", sub: "Winter · I. Allegro non molto (RV 297)", src: "./lp-vivaldi-winter.mp3?v=20270102a" }
       ];
-      const LP_MUSIC_SRC = LP_TRACKS[0].src;   // 호환: 1번 트랙 주소
-      const LP_MUSIC_VOLUME = 0.55;             // 호환: 기본 불륨(트랙별로 LP_MUSIC.volume 사용)
+      // v196: 지금 계절(KST 월 기준 · 3~5 봄 / 6~8 여름 / 9~11 가을 / 12~2 겨울).
+      //   · 검증·미리보기용 ?testSeason=spring|summer|autumn|winter (또는 창밖 계절과 같은 ?season=) 값이 있으면 그 값을 따릅니다.
+      //   · 페이지를 열어 둔 채 계절이 바뀌면(예: 2/28→3/1 KST 자정) 30초 주기·탭 복귀 시 확인해 새 계절 악장으로 자동 전환합니다
+      //     (재생 중이면 그대로 이어서 재생 · 직접 고른 곡도 새 계절이 오면 양보 · localStorage 등에 영구 고정하지 않음).
+      const LP_SEASON = { override: null, key: "", timer: null, checks: 0, changes: [] };
+      function lpKstParts(date) {
+        const d = new Date((date || new Date()).getTime() + 9 * 3600 * 1000);
+        return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 };
+      }
+      function lpSeasonForMonth(m) {
+        if (m >= 3 && m <= 5) return "spring";
+        if (m >= 6 && m <= 8) return "summer";
+        if (m >= 9 && m <= 11) return "autumn";
+        return "winter";
+      }
+      function lpSeasonForDate(date) { return lpSeasonForMonth(lpKstParts(date).m); }
+      function lpSeasonKeyForDate(date) { const p = lpKstParts(date); return p.y + "-" + lpSeasonForMonth(p.m); }
+      function lpSeasonForced() {
+        if (LP_SEASON.override) return LP_SEASON.override;
+        return (typeof SEASON_OVERRIDE !== "undefined" && SEASON_OVERRIDE) ? SEASON_OVERRIDE : null;
+      }
+      function lpCurrentSeason(date) {
+        return lpSeasonForced() || lpSeasonForDate(date);
+      }
+      function lpSeasonKey(date) {
+        const forced = lpSeasonForced();
+        return forced ? ("test-" + forced) : lpSeasonKeyForDate(date);
+      }
+      function lpSeasonTrackIndex(season) {
+        const s = season || lpCurrentSeason();
+        for (let i = 0; i < LP_TRACKS.length; i++) { if (LP_TRACKS[i].season === s) return i; }
+        return 3;
+      }
+      function lpAppliedSeason() {
+        const k = LP_SEASON.key || "";
+        if (k.indexOf("test-") === 0) return k.slice(5);
+        const p = k.split("-");
+        return p.length > 1 ? p[1] : lpCurrentSeason();
+      }
+      LP_SEASON.key = lpSeasonKey();
+      const LP_MUSIC_SRC = LP_TRACKS[lpSeasonTrackIndex()].src;   // 호환: 지금 계절 트랙 주소
+      const LP_MUSIC_VOLUME = 0.25;             // v199: 은은한 배경음악 — 0.55 → 0.25 (승욱님 "볼륨을 작게 해줘. 은은한 배경음악") · 트랙별 LP_MUSIC.volume
       // 2026-12-20 (v137): 테이블이 하늘색 빈백 왼쪽 위(738,774)로 이동(Δ−16,−126)해 다각형·음표 앵커도 함께 이동.
       // v180: 테이블을 +24px 동쪽(762,774)으로 이동 — LP 클릭 다각형·음표 앵커도 +24x.
       const LP_PLAYER_POLY = [
@@ -11750,12 +11820,34 @@
       const LP_MUSIC = {
         audio: null,
         playing: false,
-        trackIndex: 0,          // v184: 지금 고른 트랙(0..2)
+        trackIndex: lpSeasonTrackIndex(),   // v196: 지금 계절 악장에서 시작(봄0·여름1·가을2·겨울3)
+        manualPick: false,                  // v196: 사용자가 목록·⏮⏭로 직접 고른 곡이면 true(계절 기본값으로 덮지 않음)
         notes: [],
         spawnCount: 0,
         nextNoteAt: 0,
         lastError: ""
       };
+
+      // v196: 계절 전환 감시 — 날짜가 바뀌어 계절이 달라졌으면(연도-계절 키 변경) 새 계절 악장으로 자동 전환.
+      //   manualPick(직접 고른 곡)은 같은 계절 안에서만 유지되고 계절이 바뀌면 풀립니다(저장소에 영구 고정하지 않음).
+      function lpRecheckSeason(opts) {
+        const date = (opts && opts.date) || new Date();
+        LP_SEASON.checks += 1;
+        const key = lpSeasonKey(date);
+        if (key === LP_SEASON.key) return false;
+        const prevKey = LP_SEASON.key;
+        LP_SEASON.key = key;
+        if (!prevKey) return false;   // 첫 초기화는 LP_MUSIC.trackIndex가 이미 맡습니다
+        const season = lpCurrentSeason(date);
+        const idx = lpSeasonTrackIndex(season);
+        LP_MUSIC.manualPick = false;
+        lpSetTrack(idx, { auto: true });   // 재생 중이면 lpSetTrack이 새 계절 곡으로 이어서 재생
+        LP_SEASON.changes.push({ from: prevKey, to: key, season: season, trackIndex: idx, playing: hudMusicPlaying(), at: date.getTime() });
+        if (LP_SEASON.changes.length > 20) LP_SEASON.changes.shift();
+        return true;
+      }
+      LP_SEASON.timer = setInterval(function () { lpRecheckSeason(); }, 30000);
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) lpRecheckSeason(); });
 
       function getLpAudio() {
         if (!LP_MUSIC.audio) {
@@ -11781,6 +11873,8 @@
 
       // 재생 중이면 일시정지, 멈춰 있으면 이어서 재생(사용자 탭 안에서 play() 를 불러 iOS에서도 소리 재생).
       function toggleLpMusic() {
+        // v196: 아직 재생한 적 없고 사용자가 직접 고른 곡도 없으면, 지금 계절 악장으로 맞춥니다.
+        if (!LP_MUSIC.audio && !LP_MUSIC.manualPick) LP_MUSIC.trackIndex = lpSeasonTrackIndex();
         const a = getLpAudio();
         if (!a) return false;
         try {
@@ -11814,6 +11908,7 @@
         const next = ((Number(idx) % n) + n) % n;
         const wasPlaying = !!(LP_MUSIC.audio && !LP_MUSIC.audio.paused);
         LP_MUSIC.trackIndex = next;
+        if (!(opts && opts.auto)) LP_MUSIC.manualPick = true;   // v196: 직접 고른 곡(계절 자동 전환은 auto:true — 수동 선택으로 치지 않음)
         const a = LP_MUSIC.audio;
         if (a) {
           try {
@@ -11945,7 +12040,7 @@
             lfo.connect(lfoGain); lfoGain.connect(g1.gain); lfo.start();
             LP_AMBIENCE.nodes.push(lfo, lfoGain);
             src1.start(); src2.start();
-            master.gain.setTargetAtTime(0.288, ctx.currentTime, 0.25); // v190: 0.9 → 0.288 (×0.32, −9.9 dB — "빗소리 볼륨이 너무 커") · 서브 게인 0.16/0.20 그대로
+            master.gain.setTargetAtTime(0.14, ctx.currentTime, 0.25); // v199: 0.288 → 0.14 (×0.486, −6.3 dB — "빗소리 모닥불소리도") · 서브 게인 0.16/0.20 그대로
           } else if (want === "fire") {
             // 모닥불·장작 — 브라운 노이즈 저음 + 무작위 장작 튀는 소리
             const src = loopSource("brown");
@@ -11960,14 +12055,14 @@
                 const c = LP_AMBIENCE.ctx;
                 const s = c.createBufferSource(); s.buffer = crackleBuf;
                 const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1400 + Math.random() * 1800; bp.Q.value = 1.2;
-                const cg = c.createGain(); cg.gain.value = 0.08 + Math.random() * 0.17; // v190: 0.10+0.22 → 0.08+0.17 (피크 0.32→0.25, −2.1 dB — 크래클이 유독 튀지 않게 살짝)
+                const cg = c.createGain(); cg.gain.value = 0.04 + Math.random() * 0.085; // v199: 0.08+rand·0.17(피크 0.25) → 0.04+rand·0.085(피크 0.125, ×0.50 — 환경음 마스터와 함께 절반)
                 s.connect(bp); bp.connect(cg); cg.connect(LP_AMBIENCE.master || master);
                 s.start();
               } catch (e) {}
             };
             LP_AMBIENCE.timers.push(setInterval(function () { if (Math.random() < 0.72) crackle(); }, 190));
             src.start();
-            master.gain.setTargetAtTime(0.32, ctx.currentTime, 0.3); // v190: 1.0 → 0.32 (×0.32, −9.9 dB) · 저역 게인 0.30 그대로
+            master.gain.setTargetAtTime(0.16, ctx.currentTime, 0.3); // v199: 0.32 → 0.16 (×0.50, −6.0 dB — "빗소리 모닥불소리도") · 저역 게인 0.30 그대로
           }
         } catch (e) {
           LP_AMBIENCE.lastError = String(e);
@@ -11986,6 +12081,7 @@
           mode: LP_AMBIENCE.mode,
           active: LP_AMBIENCE.mode !== "off" && !!LP_AMBIENCE.master,
           ctxState: LP_AMBIENCE.ctx ? LP_AMBIENCE.ctx.state : "none",
+          masterGain: LP_AMBIENCE.master ? Math.round(LP_AMBIENCE.master.gain.value * 10000) / 10000 : null,   // v199: 환경음 마스터 실측값(빗 0.14 · 모닥불 0.16)
           nodeCount: LP_AMBIENCE.nodes.length,
           timers: LP_AMBIENCE.timers.length,
           lastError: LP_AMBIENCE.lastError
@@ -11999,10 +12095,12 @@
       function buildLpPopoverHtml() {
         const cur = LP_MUSIC.trackIndex || 0;
         const playing = hudMusicPlaying();
+        const seasonNow = lpCurrentSeason();
         const tracksHtml = LP_TRACKS.map(function (t, i) {
-          return '<button type="button" class="lp-track' + (i === cur ? " is-active" : "") + '" data-lp-track="' + i + '" aria-pressed="' + (i === cur ? "true" : "false") + '">' +
+          const isSeason = t.season === seasonNow;
+          return '<button type="button" class="lp-track' + (i === cur ? " is-active" : "") + '" data-lp-track="' + i + '" data-season="' + t.season + '" aria-pressed="' + (i === cur ? "true" : "false") + '">' +
             '<span class="lp-num">' + (i + 1) + '</span>' +
-            '<span style="min-width:0;"><span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(t.name) + '</span><span class="lp-tsub">' + escapeHtml(t.sub) + '</span></span>' +
+            '<span class="lp-track-txt"><span class="lp-tname">' + escapeHtml(t.name) + (isSeason ? '<span class="lp-season-badge" title="지금 계절">계절</span>' : '') + '</span><span class="lp-tsub">' + escapeHtml(t.sub) + '</span></span>' +
           '</button>';
         }).join("");
         const amb = LP_AMBIENCE.mode;
@@ -12011,17 +12109,18 @@
             '<button type="button" class="lp-ctl" data-lp-action="prev" aria-label="이전 곡" title="이전 곡">⏮</button>' +
             '<button type="button" class="lp-ctl is-main" data-lp-action="play" aria-label="' + (playing ? "일시정지" : "재생") + '" title="' + (playing ? "일시정지" : "재생") + '">' + (playing ? "⏸" : "▶") + '</button>' +
             '<button type="button" class="lp-ctl" data-lp-action="next" aria-label="다음 곡" title="다음 곡">⏭</button>' +
-            '<span class="lp-now-text"><span class="lp-now-name">' + (cur + 1) + '. ' + escapeHtml(LP_TRACKS[cur].name) + '</span>' +
+            '<span class="lp-now-text"><span class="lp-now-name">' + (cur + 1) + '. ' + escapeHtml(LP_TRACKS[cur].short || LP_TRACKS[cur].name) + '</span>' +
               '<span class="lp-now-sub">' + (playing ? "재생 중" : "멈춤") + ' · ' + LP_TRACKS.length + '곡</span></span>' +
           '</div>' +
-          '<div class="lp-sec">트랙 선택</div><div class="lp-tracks">' + tracksHtml + '</div>' +
+          '<div class="lp-sec">계절 악장</div><div class="lp-tracks">' + tracksHtml + '</div>' +
           '<div class="lp-sec">날씨 환경음</div>' +
           '<div class="lp-amb-row">' +
             '<button type="button" class="lp-amb' + (amb === "off" ? " is-on" : "") + '" data-lp-amb="off" aria-pressed="' + (amb === "off" ? "true" : "false") + '">끔</button>' +
             '<button type="button" class="lp-amb' + (amb === "rain" ? " is-on" : "") + '" data-lp-amb="rain" aria-pressed="' + (amb === "rain" ? "true" : "false") + '">🌧 빗소리</button>' +
             '<button type="button" class="lp-amb' + (amb === "fire" ? " is-on" : "") + '" data-lp-amb="fire" aria-pressed="' + (amb === "fire" ? "true" : "false") + '">🔥 모닥불</button>' +
           '</div>' +
-          '<div class="lp-foot">LP 테이블·미니 🎵 로 켜고 꺼요 · 환경음은 눌렀을 때만 재생돼요.</div>';
+          '<div class="lp-foot">LP 테이블·미니 🎵 를 누르면 지금 계절의 사계가 흘러요 · 환경음은 눌렀을 때만 재생돼요.</div>' +
+          '<div class="lp-credit">Vivaldi: The Four Seasons (Electric Guitar Arr.)</div>';
       }
 
       function renderLpPopoverIfOpen() {
@@ -12241,6 +12340,10 @@
           playing: LP_MUSIC.playing,
           trackIndex: LP_MUSIC.trackIndex || 0,
           trackName: (LP_TRACKS[LP_MUSIC.trackIndex || 0] || LP_TRACKS[0]).name,
+          season: lpCurrentSeason(),
+          seasonIndex: lpSeasonTrackIndex(),
+          appliedSeason: lpAppliedSeason(),
+          manualPick: !!LP_MUSIC.manualPick,
           trackCount: LP_TRACKS.length,
           ambience: getLpAmbienceState(),
           popoverOpen: !!LP_POPOVER.open,
@@ -14094,7 +14197,7 @@
         if (el.textContent !== ico) el.textContent = ico;
         const label = playing ? "배경 음악 일시정지" : "배경 음악 재생";
         if (el.getAttribute("aria-label") !== label) el.setAttribute("aria-label", label);
-        const title = playing ? "배경 음악 재생 중 — 누르면 일시정지" : "배경 음악 재생 — 누르면 LP플레이어가 켜집니다";
+        const title = playing ? "배경 음악 재생 중 — 누르면 일시정지" : "배경 음악 재생 — 누르면 LP플레이어가 켜집니다 (지금 계절의 비발디 사계)";
         if (el.title !== title) el.title = title;
       }
 
@@ -20918,6 +21021,26 @@
       };
 
       // v195 검증용 핸들 — 갇힘 포켓 탈출(양보 우회) 설정·상태.
+      // v196 검증용 핸들 — 계절별 비발디 사계 매핑·지금 계절(KST 기준)·계절 전환 감시.
+      window.__officeNav.v196 = {
+        seasonNow: lpCurrentSeason,
+        seasonKeyNow: lpSeasonKey,
+        seasonForDate: function (iso) { return lpSeasonForDate(new Date(iso)); },
+        seasonKeyForDate: function (iso) { return lpSeasonKeyForDate(new Date(iso)); },
+        seasonTrackIndex: lpSeasonTrackIndex,
+        kstMonth: function () { return lpKstParts(new Date()).m; },
+        setTestSeason: function (s) {
+          LP_SEASON.override = (typeof s === "string" && SEASON_NAMES.indexOf(s) >= 0) ? s : null;
+          return lpRecheckSeason();
+        },
+        recheckSeason: function (dateIso) { return lpRecheckSeason(dateIso ? { date: new Date(dateIso) } : null); },
+        seasonTimerActive: function () { return LP_SEASON.timer !== null && LP_SEASON.timer !== undefined; },
+        getSeasonState: function () {
+          return { override: LP_SEASON.override, key: LP_SEASON.key, checks: LP_SEASON.checks, changes: LP_SEASON.changes.slice() };
+        },
+        tracks: LP_TRACKS.map(function (t, i) { return { index: i, id: t.id, season: t.season, name: t.name, sub: t.sub, src: t.src }; })
+      };
+
       window.__officeNav.v195 = {
         ESCAPE_BAND_PX: ESCAPE_BAND_PX,   // v198: 탈출 탐색 반경 160 = MIN_SEP 150 + HOLD_RELEASE_MARGIN 10
         ESCAPE_PROBE_NEAR_PX: ESCAPE_PROBE_NEAR_PX,
