@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!-- v197 (2027-01-01) — 🎸 벽걸이 빨간 깁슨 레스폴(승욱님 선택 "A안 · 브롬톤 위 벽걸이 (추천 · 동선 영향 0)" + "3d 입체감을 좀더 보완해줘"):
+  ① 배경 diorama-bg.png 교체 — v194(MD5 b083e484a80fae80b6ce81a743f5788f, 1946147 bytes) → v197 A안 3D 보완+브롬톤 색상 통일본(MD5 c12c6aae521e972238e208e971f64eee, 1873411 bytes). 탕비실 오른쪽 벽면 · 브롬톤 위 벽걸이(우측 벽 원근 +30°) 빨간 깁슨 레스폴.
+  ② 3D 입체감 보완(합성 스크립트 work/v197-lespaul-3d/build_v197_3d.py): 마호가니 사이드 두께 엣지(우측·위 +2.0/−0.85px) · 아치탑 볼록 하이라이트와 하부 림 그라데이션 · 벽 행거(벽 판 + 앞으로 나온 암 + 헤드스톡 크래들) · 이중 그림자(멀리 소프트 캐스트 + 중간 + 접촉 AO, 벽면 크림 영역에만) · 픽업·노브·브리지·현 미세 반사/그림자.
+  ③ 변경 범위: 벽면 국소 ROI(1108,294)~(1200,448) 안 — 변경 픽셀 3412px · bbox x 1130–1180 · y 315–485 · 보행 영역 겹침 0px · 알파 100% 동일. 좌표·OBSTACLE_BOXES·FLOOR_POLY·로밍·음원 코드 변경 없음.
+  ④ 브롬톤 프레임 색 통일(승욱님 "브롬톤색도 깁슨하고 같은 빨강으로 바꿔줘"): 핑크 튜브 영역(x 1132–1179 · y 451–481, 486px)만 레스폴 바디 체리 레드와 같은 램프로 재색칠 — 평균 RGB (213.6,137.3,138.0)→(184.1,63.7,50.8) · 레스폴 바디(170.9,58.2,44.9)와 ΔE2000 25.3→3.0. 하이라이트·그림자·금속 질감·타이어/안장/핸들/우드 림은 원본 그대로.
+  ⑤ 코드: 캐시버스터 diorama-bg.png ?v=20261231e → ?v=20270101a (2곳: preload link · DIORAMA.src) 뿐. -->
 <!-- v195 (2027-01-01) — 🚶 회의실 오른쪽 끝 ~ 소파 위 ~ 꽃 화분 왼쪽 '갇힘 구멍' 탈출(승욱님 IMG_9245 "캐릭터가 저 지점에 있으면 움직이지 못하고 갇혀있어. 이 점 수정해줘"):
   ① 원인 — 회의실 오른쪽 하늘색 의자 폴리곤 오른쪽 끝(x≈523 · y 557~596, 여백 4)·소파 상자 윗변(692 → 여백 12 = 680)·크림 꽃 화분 plant-rug 왼쪽(617 → 여백 12 = 605) 사이 주머니(바닥 x 527~605 · y 596~680)는 걸을 수 있는 바닥이지만 두 사람이 MIN_SEP 150px 안에 들어서면(캡처 실측 polaris 518,589 · 4everbae 589,679 = 116px) 양보(hold)가 "상대에게 가까워지는 걸음"을 둘 다 막고, 650ms 뒤 우회 목적지도 첫 걸음이 상대 쪽이라 다시 양보 → 워치독 recover 무한 반복(실측 정지 15~20초). 게다가 pathPassesPartner 가 168px 기준을 그대로 써서 이 상태에서는 40회 후보가 모두 거절돼 늘 '가장 먼 지점'(첫 걸음이 상대 쪽)만 남았습니다.
   ② 수정(로직만 · 배경 diorama-bg.png(?v=20261231e)·가구 좌표·OBSTACLE_BOXES 변경 없음):
@@ -363,7 +369,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20261231e" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20270101a" />
   <link rel="preload" as="image" href="./uspecial-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./4everbae-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./sofa-sleep.png?v=20261227a" />
@@ -5993,7 +5999,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20261231e",
+        src: "./diorama-bg.png?v=20270101a",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
