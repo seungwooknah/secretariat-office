@@ -4,7 +4,7 @@
   ② 수정(로직만 · 배경 diorama-bg.png(?v=20261231e)·가구 좌표·OBSTACLE_BOXES 변경 없음):
      · pickEscapeTarget — 지금 자리에서 "상대에게서 멀어지는 첫 걸음"이 나오는 목적지(로밍 지점 + 구역 스팟)를 찾아 양보 우회·recover 때 우선 사용(첫 8px 가까워지지 않고 24px 뒤 2px 이상 멀어져야 인정). 탈출로가 없는 쪽(구석)은 양보를 이어 가다 상대가 빠져나가면 풀립니다.
      · pathPassesPartner — 이미 MIN_SEP 안일 때는 "지금 거리보다 8px 이상 가까워지는 경로"만 거절하도록 기준을 낮춤.
-     · destTarget — assignActorDestination 으로 배정한 목적지(구역·집중·할일 등)는 양보 우회 때도 버리지 않고 같은 목적지로 경로만 다시 계산(바닥 클릭 동반자 목적지처럼 MIN_SEP 150px 안에 드는 목적지는 종전처럼 자율 로밍으로 전환).
+     · destTarget — assignActorDestination 으로 배정한 목적지(구역·집중·할일 등)는 양보 우회 때도 버리지 않고 같은 목적지로 경로만 다시 계산(바닥 클릭 동반자 목적지처럼 MIN_SEP 150px 안에 드는 목적지는 종전처럼 자율 로밍으로 전환). 경로 재계산이 없을 때만 pickEscapeTarget → 자율 로밍 순.
      · releaseDirectorPin — 고정 해제 순간 오래된 lastMovedAt 으로 워치독이 곧바로 되돌리지 않게 시각을 다시 잡음.
   ③ 검증: work/secretariat-office-tests/v195_nav_fix.py (v194 기준 실패 15/31 → v195 통과 31/31 · validate_nav 통과 · 콘솔 오류 0). 검증용: window.__officeNav.v195. -->
 <!-- v194 (2026-12-31) — 🌿 서재 책장 아이비 잎 크기 대비를 은은하게 다듬음(승욱님 "큰 잎 작은 잎 대비를 덜 조정해줘" → v194 시안 승인 후 "🌿 이대로 v194 라이브 배포 (추천)"):
@@ -21005,18 +21005,13 @@
                   // 막다른 통로에서 서로 비키지 못하는 상태 — 새 목적지로 돌아섭니다.
                   actor.heldSince = 0;
                   holdForPartner = false;
-                  // v195: 먼저 '상대에게서 멀어지는 첫 걸음'이 나오는 탈출 목적지를 찾고,
-                  //   없을 때만 기존 자율 로밍 목적지로 대신합니다.
-                  const escapeTarget = pickEscapeTarget(actor, idx);
-                  if (escapeTarget) {
-                    ESCAPE_STATS.escapes += 1;
-                    if (ESCAPE_STATS.escapeLog.length < 20) ESCAPE_STATS.escapeLog.push({ id: actor.id, from: "hold", gain: Math.round(escapeTarget.gain * 10) / 10 });
-                  }
-                  let bypass = escapeTarget;
-                  if (!bypass && actor.destTarget) {
-                    // v195: 구역·집중·할일처럼 배정된 목적지는 양보 우회 때도 버리지 않고 같은 목적지로 경로만 다시 계산합니다.
-                    //   단, 바닥 클릭의 동반자 목적지(58px 옆)처럼 상대·상대 목적지와 MIN_SEP(150px) 안에 든 목적지는
-                    //   종전처럼 자율 로밍 목적으로 돌아서게 둡니다(한 명이 자리잡으면 다른 한 명은 짧게 양보 뒤 떠나는 기존 규칙).
+                  // v195: ① 배정된 목적지(구역·집중·할일 등)가 양보로 막힐 차례가 아닌 목적지면 그 목적지로 경로만 다시 계산하고,
+                  //   ② 목적지가 없거나 양보로 막히는 목적지(바닥 클릭 동반자 58px 옆)면 '상대에게서 멀어지는 첫 걸음' 탈출 목적지를,
+                  //   ③ 그것도 없으면 기존 자율 로밍 목적지를 씁니다.
+                  let bypass = null;
+                  if (actor.destTarget) {
+                    // 바닥 클릭의 동반자 목적지(58px 옆)처럼 상대·상대 목적지와 MIN_SEP(150px) 안에 든 목적지는
+                    // 종전처럼 자율 로밍 목적으로 돌아서게 둡니다(한 명이 자리잡으면 다른 한 명은 짧게 양보 뒤 떠나는 기존 규칙).
                     const dtg = actor.destTarget;
                     const keepDest = partnerForMove
                       ? (navScreenDist(dtg.gx, dtg.gy, partnerForMove.gx, partnerForMove.gy) >= MIN_SEP_PX &&
@@ -21026,6 +21021,14 @@
                       const dest = findNearestWalkable(dtg.gx, dtg.gy);
                       const dp = computePath(actor.gx, actor.gy, dest.gx, dest.gy);
                       if (dp && dp.length > 0) bypass = { target: dest, path: dp };
+                    }
+                  }
+                  if (!bypass) {
+                    const escapeTarget = pickEscapeTarget(actor, idx);
+                    if (escapeTarget) {
+                      ESCAPE_STATS.escapes += 1;
+                      if (ESCAPE_STATS.escapeLog.length < 20) ESCAPE_STATS.escapeLog.push({ id: actor.id, from: "hold", gain: Math.round(escapeTarget.gain * 10) / 10 });
+                      bypass = escapeTarget;
                     }
                   }
                   if (!bypass) bypass = pickAutonomousRoamTarget(actor, idx);
