@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!-- v201 (2027-01-02) — 🔊 볼륨 대폭 하향 + #lpPopover '음량' 슬라이더 (승욱님 "그리고 볼륨이 너무 커"):
+  ① 기본 볼륨(진짜 밤에도 조용히 깔리는 배경음악 수준): LP <audio> LP_MUSIC_VOLUME 0.25 → 0.09(−8.9 dB) · 🌧 빗소리 마스터 0.14 → 0.06(−7.4 dB) · 🔥 모닥불 마스터 0.16 → 0.07(−7.2 dB) · 장작 크래클 0.04+rand·0.085 → 0.017+rand·0.037(피크 0.054, 비례 축소).
+  ② #lpPopover 음량 슬라이더(0–100% · 기본 100% = 위 기본 볼륨 그대로): LP 볼륨과 환경음 마스터를 같은 배율로 조절. 드래그 중에는 팝오버를 다시 그리지 않고 % 라벨만 갱신, 변경 즉시 반영 · localStorage["uspecial_lp_volume_v1"]에 정수 % 저장.
+  ③ 유지: 여름 부제 'III. Presto (RV 315)'(v200) · 사계 4곡·계절 자동 선택·출처 문구·음원·배경 변경 없음. 검증용: window.__officeNav.v184.setVolume/getVolume · getLpMusicState().volumePercent.
+-->
 <!-- v199 (2027-01-02) — 🎻 LP 턴테이블 비발디 『사계』 v6 크리미 오버드라이브 레스폴 4곡(계절 자동 선택·전환) + 은은한 볼륨(승욱님 "일단 턴테이블에 올려줘" · "볼륨을 작게 해줘. 은은한 배경음악" · "빗소리 모닥불소리도"):
   ① 음원(v6 4곡 · 192kbps 44.1kHz 스테레오 · 89.2~90.5초 · 2.14~2.17MB): Antonio Vivaldi 『사계』 1악장 — MIDI 악보 Mutopia Project(CC BY-SA 3.0) → 일렉기타 편곡·오디오 렌더링 AI 자체 제작 v6(−1옥타브, 크리미 오버드라이브 레스폴: GM29 Overdrive 75% + GM30 Distortion 25% 블렌드, 2단 진공관 새추레이션, 캐비닛 EQ, 룸 리버브). 기존 lp-music-1/2/3.mp3 3곡은 저장소에서 제거(work/lp-backup-v195/ 백업).
   ② 트랙 매핑(KST 월 기준 · 3~5 봄 / 6~8 여름 / 9~11 가을 / 12~2 겨울 · ?testSeason=spring|summer|autumn|winter 와 기존 ?season= 미리보기 값 존중): 봄=Spring I. Allegro(RV 269) · 여름=Summer III. Presto(RV 315) · 가을=Autumn I. Allegro(RV 293) · 겨울=Winter I. Allegro non molto(RV 297).
@@ -2635,6 +2640,17 @@
       font-size: 8.5px; font-weight: 900; line-height: 1.45; vertical-align: 1px; letter-spacing: 0;
     }
     .lp-credit { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #eadcc4; font-size: 8.8px; font-weight: 700; color: #9a8370; line-height: 1.4; overflow-wrap: anywhere; }
+    /* v201: 음량 슬라이더 (0–100% · 기본 100% = 0.09 / 0.06 / 0.07) */
+    .lp-vol-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 7px 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.66); border: 1px solid #f0e2c9; }
+    .lp-vol-label { flex: 0 0 auto; font-size: 10px; font-weight: 900; color: #8a5a2b; letter-spacing: -0.1px; white-space: nowrap; }
+    .lp-vol-range { -webkit-appearance: none; appearance: none; flex: 1 1 auto; min-width: 0; width: 100%; height: 18px; margin: 0; padding: 0; background: transparent; cursor: pointer; accent-color: #c98a2c; }
+    .lp-vol-range::-webkit-slider-runnable-track { height: 5px; border-radius: 999px; background: #e7d2ab; }
+    .lp-vol-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; margin-top: -5px; border-radius: 50%; background: #fffaf2; border: 2px solid #c98a2c; box-shadow: 0 1px 2px rgba(76, 48, 20, 0.25); }
+    .lp-vol-range::-moz-range-track { height: 5px; border-radius: 999px; background: #e7d2ab; }
+    .lp-vol-range::-moz-range-progress { height: 5px; border-radius: 999px; background: #c98a2c; }
+    .lp-vol-range::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: #fffaf2; border: 2px solid #c98a2c; box-shadow: 0 1px 2px rgba(76, 48, 20, 0.25); }
+    .lp-vol-range:focus-visible { outline: 2px solid #b4552f; outline-offset: 2px; border-radius: 999px; }
+    .lp-vol-val { flex: 0 0 auto; min-width: 30px; text-align: right; font-size: 10px; font-weight: 900; color: #6b4520; font-variant-numeric: tabular-nums; }
     /* v199: 좁은 화면(<=620px · .is-left) — 무대(overflow:hidden)에 상단이 잘리지 않게 화면 기준(fixed)으로 띄우고
        4계절 4곡·출처 문구까지 한 번에 보이게 합니다(390px 무대 높이 347px < 팝오버 ~385px). */
     @media (max-width: 620px) {
@@ -11806,7 +11822,43 @@
       }
       LP_SEASON.key = lpSeasonKey();
       const LP_MUSIC_SRC = LP_TRACKS[lpSeasonTrackIndex()].src;   // 호환: 지금 계절 트랙 주소
-      const LP_MUSIC_VOLUME = 0.25;             // v199: 은은한 배경음악 — 0.55 → 0.25 (승욱님 "볼륨을 작게 해줘. 은은한 배경음악") · 트랙별 LP_MUSIC.volume
+      // v201: 🔊 기본 볼륨 대폭 하향(승욱님 "그리고 볼륨이 너무 커") — 100% 배율 기준값
+      const LP_MUSIC_VOLUME = 0.09;             // v201: 0.25 → 0.09 (−8.9 dB) · LP <audio> 기본 볼륨
+      const LP_VOLUME_STORAGE_KEY = "uspecial_lp_volume_v1";
+      const LP_AMBIENCE_GAIN = { rain: 0.06, fire: 0.07 };   // v201: 빗 0.14 → 0.06 · 모닥불 0.16 → 0.07
+      const LP_CRACKLE_GAIN_BASE = 0.017;       // v201: 0.04 + rand·0.085 → 0.017 + rand·0.037
+      const LP_CRACKLE_GAIN_RANGE = 0.037;
+      const LP_VOLUME = { percent: 100 };       // 0–100% 배율 · 기본 100% = 위 기본 볼륨 그대로
+      (function () {
+        try {
+          const saved = parseFloat(localStorage.getItem(LP_VOLUME_STORAGE_KEY));
+          if (isFinite(saved) && saved >= 0 && saved <= 100) LP_VOLUME.percent = Math.round(saved);
+        } catch (e) {}
+      })();
+      function lpVolumePercent() { return Math.max(0, Math.min(100, Math.round(LP_VOLUME.percent))); }
+      function lpVolumeScale() { return lpVolumePercent() / 100; }
+      function lpEffectiveMusicVolume() { return Math.max(0, Math.min(1, LP_MUSIC_VOLUME * lpVolumeScale())); }
+      function lpAmbienceBaseGain(mode) { return LP_AMBIENCE_GAIN[mode] || 0; }
+      function lpApplyVolume() {
+        const a = LP_MUSIC.audio;
+        if (a) { try { a.volume = lpEffectiveMusicVolume(); } catch (e) {} }
+        const ctx = LP_AMBIENCE.ctx, master = LP_AMBIENCE.master;
+        if (ctx && master) {
+          try {
+            master.gain.cancelScheduledValues(ctx.currentTime);
+            master.gain.setTargetAtTime(lpAmbienceBaseGain(LP_AMBIENCE.mode) * lpVolumeScale(), ctx.currentTime, 0.08);
+          } catch (e) {}
+        }
+      }
+      function lpSetVolumePercent(p) {
+        let v = Number(p);
+        if (!isFinite(v)) return lpVolumePercent();
+        v = Math.max(0, Math.min(100, Math.round(v)));
+        LP_VOLUME.percent = v;
+        try { localStorage.setItem(LP_VOLUME_STORAGE_KEY, String(v)); } catch (e) {}
+        lpApplyVolume();
+        return v;
+      }
       // 2026-12-20 (v137): 테이블이 하늘색 빈백 왼쪽 위(738,774)로 이동(Δ−16,−126)해 다각형·음표 앵커도 함께 이동.
       // v180: 테이블을 +24px 동쪽(762,774)으로 이동 — LP 클릭 다각형·음표 앵커도 +24x.
       const LP_PLAYER_POLY = [
@@ -11856,7 +11908,7 @@
             const a = new Audio(track.src);
             a.preload = "auto";
             a.loop = true;
-            a.volume = LP_MUSIC_VOLUME;
+            a.volume = lpEffectiveMusicVolume();
             a.setAttribute("playsinline", "");
             a.addEventListener("play", function () { LP_MUSIC.playing = true; hudRenderMusicChip(); renderLpPopoverIfOpen(); });
             a.addEventListener("pause", function () { LP_MUSIC.playing = false; hudRenderMusicChip(); renderLpPopoverIfOpen(); });
@@ -11885,7 +11937,7 @@
             return false;
           }
           a.muted = false;
-          a.volume = LP_MUSIC_VOLUME;
+          a.volume = lpEffectiveMusicVolume();
           const played = a.play();
           if (played && typeof played.catch === "function") {
             played.catch(function (err) { LP_MUSIC.lastError = String(err); hudRenderMusicChip(); renderLpPopoverIfOpen(); });
@@ -11915,7 +11967,7 @@
             a.pause();
             a.src = LP_TRACKS[next].src;
             a.loop = true;
-            a.volume = LP_MUSIC_VOLUME;
+            a.volume = lpEffectiveMusicVolume();
             try { a.currentTime = 0; } catch (e) {}
             if (wasPlaying || (opts && opts.play)) {
               const played = a.play();
@@ -12040,7 +12092,7 @@
             lfo.connect(lfoGain); lfoGain.connect(g1.gain); lfo.start();
             LP_AMBIENCE.nodes.push(lfo, lfoGain);
             src1.start(); src2.start();
-            master.gain.setTargetAtTime(0.14, ctx.currentTime, 0.25); // v199: 0.288 → 0.14 (×0.486, −6.3 dB — "빗소리 모닥불소리도") · 서브 게인 0.16/0.20 그대로
+            master.gain.setTargetAtTime(lpAmbienceBaseGain("rain") * lpVolumeScale(), ctx.currentTime, 0.25); // v201: 0.14 → 0.06 (−7.4 dB) · 음량 슬라이더 배율(기본 100% = 0.06) · 서브 게인 0.16/0.20 그대로
           } else if (want === "fire") {
             // 모닥불·장작 — 브라운 노이즈 저음 + 무작위 장작 튀는 소리
             const src = loopSource("brown");
@@ -12055,14 +12107,14 @@
                 const c = LP_AMBIENCE.ctx;
                 const s = c.createBufferSource(); s.buffer = crackleBuf;
                 const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1400 + Math.random() * 1800; bp.Q.value = 1.2;
-                const cg = c.createGain(); cg.gain.value = 0.04 + Math.random() * 0.085; // v199: 0.08+rand·0.17(피크 0.25) → 0.04+rand·0.085(피크 0.125, ×0.50 — 환경음 마스터와 함께 절반)
+                const cg = c.createGain(); cg.gain.value = LP_CRACKLE_GAIN_BASE + Math.random() * LP_CRACKLE_GAIN_RANGE; // v201: 0.04+rand·0.085(피크 0.125) → 0.017+rand·0.037(피크 0.054, 비례 축소)
                 s.connect(bp); bp.connect(cg); cg.connect(LP_AMBIENCE.master || master);
                 s.start();
               } catch (e) {}
             };
             LP_AMBIENCE.timers.push(setInterval(function () { if (Math.random() < 0.72) crackle(); }, 190));
             src.start();
-            master.gain.setTargetAtTime(0.16, ctx.currentTime, 0.3); // v199: 0.32 → 0.16 (×0.50, −6.0 dB — "빗소리 모닥불소리도") · 저역 게인 0.30 그대로
+            master.gain.setTargetAtTime(lpAmbienceBaseGain("fire") * lpVolumeScale(), ctx.currentTime, 0.3); // v201: 0.16 → 0.07 (−7.2 dB) · 음량 슬라이더 배율(기본 100% = 0.07) · 저역 게인 0.30 그대로
           }
         } catch (e) {
           LP_AMBIENCE.lastError = String(e);
@@ -12081,7 +12133,9 @@
           mode: LP_AMBIENCE.mode,
           active: LP_AMBIENCE.mode !== "off" && !!LP_AMBIENCE.master,
           ctxState: LP_AMBIENCE.ctx ? LP_AMBIENCE.ctx.state : "none",
-          masterGain: LP_AMBIENCE.master ? Math.round(LP_AMBIENCE.master.gain.value * 10000) / 10000 : null,   // v199: 환경음 마스터 실측값(빗 0.14 · 모닥불 0.16)
+          masterGain: LP_AMBIENCE.master ? Math.round(LP_AMBIENCE.master.gain.value * 10000) / 10000 : null,   // v201: 환경음 마스터 실측값(기본 100%: 빗 0.06 · 모닥불 0.07)
+          baseGain: lpAmbienceBaseGain(LP_AMBIENCE.mode),                                      // v201: 음량 배율 전 기본 게인
+          volumePercent: lpVolumePercent(),                                                    // v201: 음량 슬라이더 값 0–100%
           nodeCount: LP_AMBIENCE.nodes.length,
           timers: LP_AMBIENCE.timers.length,
           lastError: LP_AMBIENCE.lastError
@@ -12118,6 +12172,11 @@
             '<button type="button" class="lp-amb' + (amb === "off" ? " is-on" : "") + '" data-lp-amb="off" aria-pressed="' + (amb === "off" ? "true" : "false") + '">끔</button>' +
             '<button type="button" class="lp-amb' + (amb === "rain" ? " is-on" : "") + '" data-lp-amb="rain" aria-pressed="' + (amb === "rain" ? "true" : "false") + '">🌧 빗소리</button>' +
             '<button type="button" class="lp-amb' + (amb === "fire" ? " is-on" : "") + '" data-lp-amb="fire" aria-pressed="' + (amb === "fire" ? "true" : "false") + '">🔥 모닥불</button>' +
+          '</div>' +
+          '<div class="lp-vol-row">' +
+            '<span class="lp-vol-label">음량</span>' +
+            '<input type="range" class="lp-vol-range" data-lp-vol="1" min="0" max="100" step="1" value="' + lpVolumePercent() + '" aria-label="음량" title="음량">' +
+            '<span class="lp-vol-val">' + lpVolumePercent() + '%</span>' +
           '</div>' +
           '<div class="lp-foot">LP 테이블·미니 🎵 를 누르면 지금 계절의 사계가 흘러요 · 환경음은 눌렀을 때만 재생돼요.</div>' +
           '<div class="lp-credit">Vivaldi: The Four Seasons (Electric Guitar Arr.)</div>';
@@ -12188,6 +12247,16 @@
           }
           const amb = t.getAttribute("data-lp-amb");
           if (amb) { lpSetAmbience(amb); lpPopoverAutoHide(10000); }
+        });
+        // v201: 음량 슬라이더 — 드래그·키보드 조절 중에는 팝오버를 다시 그리지 않고 % 라벨만 갱신(드래그 끊김 방지)
+        el.addEventListener("input", function (ev) {
+          const t = ev.target;
+          if (!t || !t.getAttribute || t.getAttribute("data-lp-vol") === null) return;
+          ev.stopPropagation();
+          const p = lpSetVolumePercent(t.value);
+          const v = el.querySelector(".lp-vol-val");
+          if (v) v.textContent = p + "%";
+          lpPopoverAutoHide(10000);
         });
       })();
       document.addEventListener("pointerdown", function (ev) {
@@ -12351,6 +12420,8 @@
           paused: a ? a.paused : null,
           loop: a ? a.loop : null,
           volume: a ? a.volume : null,
+          volumePercent: lpVolumePercent(),
+          volumeBase: LP_MUSIC_VOLUME,
           currentTime: a ? a.currentTime : 0,
           duration: a ? (isFinite(a.duration) ? a.duration : 0) : 0,
           src: a ? (a.currentSrc || a.src) : "",
@@ -20408,6 +20479,12 @@
         },
         setTrack: function (i) { return lpSetTrack(i); },
         stepTrack: function (d) { return lpStepTrack(d); },
+        setVolume: lpSetVolumePercent,
+        getVolume: function () {
+          return { percent: lpVolumePercent(), scale: lpVolumeScale(), musicVolume: lpEffectiveMusicVolume(),
+                   musicBase: LP_MUSIC_VOLUME, rainBase: LP_AMBIENCE_GAIN.rain, fireBase: LP_AMBIENCE_GAIN.fire,
+                   storageKey: LP_VOLUME_STORAGE_KEY };
+        },
         setAmbience: function (m) { return lpSetAmbience(m); },
         getAmbience: getLpAmbienceState,
         closeLpPopover: closeLpPopover,
