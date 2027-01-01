@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!-- v205 (2027-01-02) — 🎸 벽걸이 깁슨 레스폴 약 +15% 확대(승욱님 "기타 크기를 조그만 크게 해줘"):
+  ① 배경 diorama-bg.png 교체 — v204(MD5 c12c6aae521e972238e208e971f64eee, 1,873,411 bytes) → v205(MD5 7cd0b2e9aec23a96587e283c30e3166e, 1,874,335 bytes).
+  ② 레스폴만 1.15배(높이 96.0 → 110.4px): v197 고해상도 스프라이트(864×1152)에서 6x 슈퍼샘플로 다시 렌더 — 단순 확대 아님(디테일 유지). 바디 밑변 앵커(1146,418) 그대로 두어 확대분 +14.4px은 전부 위로 자람 — 브롬톤 안장과의 아래 여백 유지(겹침 0), 헤드스톡·벽 행거(판·암·크래들)도 같은 비율로 이동·확대. 사이드 두께(+2.3/−0.98px)·이중 그림자·아치탑·하드웨어 음영은 새 크기에 맞춰 자동 재계산.
+  ③ 변경 범위: 벽면 ROI(1108,294)~(1200,448) 안뿐 — v204 대비 변경 3,304px · bbox x 1128–1172 · y 300–431 · 전부 크림 벽면 픽셀(비벽면 0px) · 알파 100% 동일 · 브롬톤·가구·바닥·양탄자·아이비 0px 변경 · 좌표·OBSTACLE_BOXES·로밍·음원·볼륨 코드 변경 없음.
+  ④ 코드: 캐시버스터 diorama-bg.png ?v=20270101a → ?v=20270102c (2곳: preload link · DIORAMA.src) 뿐. -->
 <!-- v204 (2027-01-02) — 🔥 장작 탁탁 튀는 소리 + 🌧 조용한 이슬비 (승욱님 "모닥불 소리 중간에 나무가 타면서 불꽃이 탁탁 튀기는 소리가 있으면 좋겠어" · "빗소리도 이슬비처럼 조용히 내리는 빗소리가 좋아"):
   ① 🔥 큰 우드 팝("탁!") — 불규칙 1.2~4.5초 랜덤. 2~8ms 고밀도 노이즈 임펄스(지수 감쇠) → 중역 공명 bandpass 900~1900Hz·Q 2.2~4.0 + 얇은 저역 바디 bandpass 180~320Hz·12ms("툭"). 때때로(32%) 30~90ms 뒤 더블 팝("탁-탁!"). 게인 0.40~0.85(에코 ×0.72, 바디 ×0.5) — 기존 크래클(최대 0.085)의 4~5배로 "탁"이 또렷하게 들리되 은은한 불소리 안에서.
   ② 🔥 잔 불티 파지직("타닥, 치직") — 불규칙 0.25~1.1초 랜덤. 4~18ms 마이크로 노이즈 버스트 → bandpass 2200~4800Hz·Q 1.5~2.8 → lowpass 5500Hz(Q 0.6)로 5.5kHz 이상은 부드럽게 눌러 따뜻한 나무 질감. 게인 0.022~0.057.
@@ -404,7 +409,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preload" as="image" href="./diorama-bg.png?v=20270101a" />
+  <link rel="preload" as="image" href="./diorama-bg.png?v=20270102c" />
   <link rel="preload" as="image" href="./uspecial-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./4everbae-sheet.png?v=20261225b" />
   <link rel="preload" as="image" href="./sofa-sleep.png?v=20261227a" />
@@ -6062,7 +6067,7 @@
       //  · 이미지 안 방 바닥(8.8×8.8 칸)의 중심·칸 크기를 0~1 비율로 미리 재 두고,
       //    캐릭터와 구역 라벨 좌표를 그 바닥에 맞춰 그린다.
       const DIORAMA = {
-        src: "./diorama-bg.png?v=20270101a",
+        src: "./diorama-bg.png?v=20270102c",
         w: 1312,
         h: 1199,
         ox: 0.50305, // 바닥 중심 x (이미지 폭 대비)
