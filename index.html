@@ -1,4 +1,12 @@
 <!DOCTYPE html>
+<!-- v195 (2027-01-01) — 🚶 회의실 오른쪽 끝 ~ 소파 위 ~ 꽃 화분 왼쪽 '갇힘 구멍' 탈출(승욱님 IMG_9245 "캐릭터가 저 지점에 있으면 움직이지 못하고 갇혀있어. 이 점 수정해줘"):
+  ① 원인 — 회의실 오른쪽 하늘색 의자 폴리곤 오른쪽 끝(x≈523 · y 557~596, 여백 4)·소파 상자 윗변(692 → 여백 12 = 680)·크림 꽃 화분 plant-rug 왼쪽(617 → 여백 12 = 605) 사이 주머니(바닥 x 527~605 · y 596~680)는 걸을 수 있는 바닥이지만 두 사람이 MIN_SEP 150px 안에 들어서면(캡처 실측 polaris 518,589 · 4everbae 589,679 = 116px) 양보(hold)가 "상대에게 가까워지는 걸음"을 둘 다 막고, 650ms 뒤 우회 목적지도 첫 걸음이 상대 쪽이라 다시 양보 → 워치독 recover 무한 반복(실측 정지 15~20초). 게다가 pathPassesPartner 가 168px 기준을 그대로 써서 이 상태에서는 40회 후보가 모두 거절돼 늘 '가장 먼 지점'(첫 걸음이 상대 쪽)만 남았습니다.
+  ② 수정(로직만 · 배경 diorama-bg.png(?v=20261231e)·가구 좌표·OBSTACLE_BOXES 변경 없음):
+     · pickEscapeTarget — 지금 자리에서 "상대에게서 멀어지는 첫 걸음"이 나오는 목적지(로밍 지점 + 구역 스팟)를 찾아 양보 우회·recover 때 우선 사용(첫 8px 가까워지지 않고 24px 뒤 2px 이상 멀어져야 인정). 탈출로가 없는 쪽(구석)은 양보를 이어 가다 상대가 빠져나가면 풀립니다.
+     · pathPassesPartner — 이미 MIN_SEP 안일 때는 "지금 거리보다 8px 이상 가까워지는 경로"만 거절하도록 기준을 낮춤.
+     · destTarget — assignActorDestination 으로 배정한 목적지(구역·집중·할일 등)는 양보 우회 때도 버리지 않고 같은 목적지로 경로만 다시 계산(바닥 클릭 동반자 목적지처럼 MIN_SEP 150px 안에 드는 목적지는 종전처럼 자율 로밍으로 전환).
+     · releaseDirectorPin — 고정 해제 순간 오래된 lastMovedAt 으로 워치독이 곧바로 되돌리지 않게 시각을 다시 잡음.
+  ③ 검증: work/secretariat-office-tests/v195_nav_fix.py (v194 기준 실패 15/31 → v195 통과 31/31 · validate_nav 통과 · 콘솔 오류 0). 검증용: window.__officeNav.v195. -->
 <!-- v194 (2026-12-31) — 🌿 서재 책장 아이비 잎 크기 대비를 은은하게 다듬음(승욱님 "큰 잎 작은 잎 대비를 덜 조정해줘" → v194 시안 승인 후 "🌿 이대로 v194 라이브 배포 (추천)"):
   ① 배경 diorama-bg.png 교체 — v193(MD5 48679bb691ee4f81b81c72d4edbd1159, 1945998 bytes) → v194 시안(MD5 b083e484a80fae80b6ce81a743f5788f, 1946147 bytes, work/v194-ivy-gentle/diorama-bg-v194-ivy.png 그대로).
   ② 변경 범위: 책장 화분 아이비 영역만(bbox x 361–418 · y 192–302, 크롭 박스 x 356~428 · y 186~312 안) — 변경 RGB 픽셀 2,864px(전체 0.18%), bbox 밖 0px · 알파 채널 100% 동일 · 최대 채널차 191. 18잎 지름 환산 6.4–11.6px(중앙 7.7, v193 최대 15.3 → −24%), 실루엣 폭 x 363–417·아래 끝 y 301 유지, 윗선 y 198(v193 193.3보다 4px 낮음)(합성 스크립트 work/v194-ivy-gentle/build_v194.py). 화분·책장·바인더·벽시계·다른 가구·바닥 원본 그대로.
@@ -7072,6 +7080,7 @@
           a.gx = safe.gx;
           a.gy = safe.gy;
           a.waypoints = [];
+          a.destTarget = null;
           a.nextRoamAt = performance.now() + 60000;
           return true;
         },
@@ -7388,6 +7397,8 @@
         actor.scriptedUntil = performance.now() + 7000;
         const safe = findNearestWalkable(targetGx, targetGy);
         const computed = computePath(actor.gx, actor.gy, safe.gx, safe.gy);
+        // v195: 배정된 목적지 기억 — 양보(hold) 우회가 끼어도 이 목적지는 버리지 않고 경로만 다시 계산합니다.
+        actor.destTarget = { gx: safe.gx, gy: safe.gy };
         actor.waypoints = (computed && computed.length > 0) ? computed : [{ gx: safe.gx, gy: safe.gy }];
         actor.nextRoamAt = performance.now() + 1200 + Math.random() * 800;
         actor.stillSince = 0;
@@ -7440,6 +7451,7 @@
       const WALK_IDLE_MIN_MS = 230;
       const HOLD_MIN_MS = 280;
       const HOLD_RELEASE_MARGIN = 10;
+      const PARTNER_CLOSE_MARGIN_PX = 8;   // v195: 이미 MIN_SEP 안일 때 경로가 지금보다 이만큼 더 가까워질 때만 거절
       const PUSH_MAX_PER_FRAME = 2.0;   // 분리 밀어내기 최대 속도(px/프레임, 두 사람 합) — 순간이동 방지
       const PARTNER_SKIP_FROM_START_PX = 45; // 새 목적지 고를 때 출발 직후 이 안의 경로 샘플은 상대 거리 검사에서 건너뜀
 
@@ -7496,7 +7508,14 @@
         actor.heldSince = 0;
         actor.stillSince = 0;
         actor.lastMovedAt = now;
-        const picked = pickAutonomousRoamTarget(actor, idx);
+        // v195: 상대와 MIN_SEP(150px) 안에 갇힌 자리에서는 상대에게서 멀어지는 탈출 목적지를 먼저 찾습니다.
+        const escapeTarget = pickEscapeTarget(actor, idx);
+        if (escapeTarget) {
+          ESCAPE_STATS.escapes += 1;
+          if (ESCAPE_STATS.escapeLog.length < 20) ESCAPE_STATS.escapeLog.push({ id: actor.id, from: "recover:" + reason, gain: Math.round(escapeTarget.gain * 10) / 10 });
+        }
+        const picked = escapeTarget || pickAutonomousRoamTarget(actor, idx);
+        actor.destTarget = null;
         actor.waypoints = (picked && picked.path && picked.path.length > 0) ? picked.path : [];
         actor.nextRoamAt = now + REST_MIN_MS + Math.random() * 500;
         if (window.__officeDebug) console.info("[office] recover " + actor.id + " (" + reason + ")");
@@ -7512,6 +7531,11 @@
         let prevY = actor.gy;
         const startX = actor.gx;
         const startY = actor.gy;
+        // v195: 이미 상대가 MIN_SEP(150px) 안에 있는 자리에서는 "상대 옆을 스친다"는 이유로
+        //   거의 모든 경로가 거절돼 늘 '가장 먼 지점'만 남았습니다(그 경로는 첫 걸음이 상대 쪽이라
+        //   양보에 막혀 영구 정지). 이때는 기준을 "지금 거리보다 더 가까워지지 않는가"로 낮춥니다.
+        const dStart = navScreenDist(startX, startY, partner.gx, partner.gy);
+        const limit = Math.min(MIN_SEP_PX * 1.12, Math.max(0, dStart - PARTNER_CLOSE_MARGIN_PX));
         for (let i = 0; i < path.length; i++) {
           const wp = path[i];
           const steps = Math.max(1, Math.round(Math.hypot(wp.gx - prevX, wp.gy - prevY) / 0.25));
@@ -7520,7 +7544,7 @@
             const x = prevX + (wp.gx - prevX) * t;
             const y = prevY + (wp.gy - prevY) * t;
             if (navScreenDist(x, y, startX, startY) < PARTNER_SKIP_FROM_START_PX) continue;
-            if (navScreenDist(x, y, partner.gx, partner.gy) < MIN_SEP_PX * 1.12) return true;
+            if (navScreenDist(x, y, partner.gx, partner.gy) < limit) return true;
           }
           prevX = wp.gx;
           prevY = wp.gy;
@@ -7592,6 +7616,67 @@
           target: fallback,
           path: (fallbackPath && fallbackPath.length > 0) ? fallbackPath : [fallback]
         };
+      }
+
+      // 🚶 v195: 갇힘 포켓 탈출 — 회의실 의자·소파·화분 사이 좁은 주머니처럼 두 사람이
+      //   MIN_SEP(150px) 안에 들어선 채 갇히면, 양보(hold)가 '상대에게 가까워지는 걸음'을
+      //   막아 어느 쪽도 출발하지 못합니다(양보 650ms → 우회 목적지도 첫 걸음이 상대 쪽 →
+      //   다시 양보 → 워치독 recover 무한 반복).
+      //   · pickEscapeTarget: 지금 서 있는 자리에서 '상대에게서 멀어지는 첫 걸음'이 나오는
+      //     목적지(로밍 지점 + 구역 스팟)를 찾습니다. 처음 8px 은 가까워지지 않아야 하고,
+      //     24px 걸었을 때 지금보다 2px 이상 멀어져야 탈출로 인정합니다.
+      //   · 탈출로가 없는 쪽(주머니 구석)은 null 을 돌려주고 양보를 이어 가다가, 상대가
+      //     빠져나가 거리가 벌어지면 자연스럽게 풀립니다.
+      const ESCAPE_PROBE_NEAR_PX = 8;
+      const ESCAPE_PROBE_FAR_PX = 24;
+      const ESCAPE_MIN_GAIN_PX = 2;
+      const ESCAPE_STATS = { escapes: 0, escapeLog: [] };
+
+      function pathProbePx(path, startPx, probePx) {
+        let cx = startPx[0], cy = startPx[1], remain = probePx;
+        for (let i = 0; i < path.length && remain > 1e-6; i++) {
+          const w = navGridToPx(path[i].gx, path[i].gy);
+          const dx = w[0] - cx, dy = w[1] - cy;
+          const seg = Math.hypot(dx, dy);
+          if (seg < 1e-6) continue;
+          const take = Math.min(seg, remain);
+          cx += (dx / seg) * take;
+          cy += (dy / seg) * take;
+          remain -= take;
+        }
+        return [cx, cy];
+      }
+
+      function pickEscapeTarget(actor, idx) {
+        const partner = actors[1 - idx] || null;
+        if (!partner) return null;
+        const dNow = navScreenDist(actor.gx, actor.gy, partner.gx, partner.gy);
+        if (dNow >= MIN_SEP_PX) return null;
+        const here = navGridToPx(actor.gx, actor.gy);
+        const nodes = [];
+        ROAM_POINTS.forEach(function (p) { nodes.push([p[0], p[1]]); });
+        Object.keys(ZONES).forEach(function (zk) {
+          const z = ZONES[zk];
+          if (!z || !z.spots) return;
+          if (z.spots.uspecial) nodes.push([z.spots.uspecial.gx, z.spots.uspecial.gy]);
+          if (z.spots["4everbae"]) nodes.push([z.spots["4everbae"].gx, z.spots["4everbae"].gy]);
+        });
+        let best = null;
+        for (let i = 0; i < nodes.length; i++) {
+          const cand = findNearestWalkable(nodes[i][0], nodes[i][1]);
+          if (navScreenDist(cand.gx, cand.gy, actor.gx, actor.gy) < 1.2) continue;
+          const path = computePath(actor.gx, actor.gy, cand.gx, cand.gy);
+          if (!path || path.length === 0) continue;
+          const nearPx = pathProbePx(path, here, ESCAPE_PROBE_NEAR_PX);
+          const nearG = navPxToGrid(nearPx[0], nearPx[1]);
+          if (navScreenDist(nearG.gx, nearG.gy, partner.gx, partner.gy) <= dNow + 0.2) continue;
+          const farPx = pathProbePx(path, here, ESCAPE_PROBE_FAR_PX);
+          const farG = navPxToGrid(farPx[0], farPx[1]);
+          const gain = navScreenDist(farG.gx, farG.gy, partner.gx, partner.gy) - dNow;
+          if (gain < ESCAPE_MIN_GAIN_PX) continue;
+          if (!best || gain > best.gain) best = { target: cand, path: path, gain: gain };
+        }
+        return best;
       }
 
       // === 💋 두 캐릭터가 만나면 키스, 끝나면 각자 랜덤 이동 ===
@@ -7879,6 +7964,7 @@
         kissScene.spotB = { gx: best.waiter.gx, gy: best.waiter.gy };
         best.mover.waypoints = best.path;
         best.waiter.waypoints = [];
+        best.mover.destTarget = null; best.waiter.destTarget = null;
         best.mover.stillSince = 0; best.mover.heldSince = 0;
         best.waiter.stillSince = 0; best.waiter.heldSince = 0;
         if (window.__officeDebug) console.info("[office] kiss approach gap=" + Math.round(gap) + " len=" + Math.round(best.len) + " mover=" + best.mover.id);
@@ -7915,6 +8001,7 @@
         kissScene.readyAt = now + KISS.cooldownMinMs + Math.random() * (KISS.cooldownMaxMs - KISS.cooldownMinMs);
         actors.forEach(function (actor) {
           actor.waypoints = [];
+          actor.destTarget = null;
           actor.heldSince = 0;
           actor.stillSince = 0;
           actor.lastMovedAt = now;
@@ -7935,6 +8022,7 @@
         CARPET_LOVE.nearUntil = Math.max(CARPET_LOVE.nearUntil, now + 4000);
         actors.forEach(function (actor) {
           actor.waypoints = [];
+          actor.destTarget = null;
           actor.heldSince = 0;
           actor.stillSince = 0;
           actor.lastMovedAt = now;
@@ -19499,6 +19587,9 @@
         if (!actor.directorMode) return;
         actor.directorMode = null;
         actor.directorAnchor = null;
+        // v195: 고정 해제 순간에 오래 전 lastMovedAt 이 남아 워치독(2.5초)이 바로 되돌리지 않게 시각을 다시 잡습니다.
+        actor.lastMovedAt = nowMs;
+        actor.stillSince = 0;
         if (!actor.waypoints || actor.waypoints.length === 0) {
           actor.nextRoamAt = Math.min(actor.nextRoamAt || 0, nowMs + 160);
         }
@@ -20804,6 +20895,22 @@
         }
       };
 
+      // v195 검증용 핸들 — 갇힘 포켓 탈출(양보 우회) 설정·상태.
+      window.__officeNav.v195 = {
+        ESCAPE_PROBE_NEAR_PX: ESCAPE_PROBE_NEAR_PX,
+        ESCAPE_PROBE_FAR_PX: ESCAPE_PROBE_FAR_PX,
+        ESCAPE_MIN_GAIN_PX: ESCAPE_MIN_GAIN_PX,
+        PARTNER_CLOSE_MARGIN_PX: PARTNER_CLOSE_MARGIN_PX,
+        pickEscapeTarget: function (actorIdx) {
+          const i = actorIdx === 1 ? 1 : 0;
+          const e = pickEscapeTarget(actors[i], i);
+          return e ? { gain: e.gain, target: e.target, path: e.path } : null;
+        },
+        getStats: function () {
+          return { escapes: ESCAPE_STATS.escapes, escapeLog: ESCAPE_STATS.escapeLog.slice() };
+        }
+      };
+
       let lastTime = performance.now();
       let lastFrameNow = performance.now();
       let fallbackRoamTicker = 0;
@@ -20898,7 +21005,30 @@
                   // 막다른 통로에서 서로 비키지 못하는 상태 — 새 목적지로 돌아섭니다.
                   actor.heldSince = 0;
                   holdForPartner = false;
-                  const bypass = pickAutonomousRoamTarget(actor, idx);
+                  // v195: 먼저 '상대에게서 멀어지는 첫 걸음'이 나오는 탈출 목적지를 찾고,
+                  //   없을 때만 기존 자율 로밍 목적지로 대신합니다.
+                  const escapeTarget = pickEscapeTarget(actor, idx);
+                  if (escapeTarget) {
+                    ESCAPE_STATS.escapes += 1;
+                    if (ESCAPE_STATS.escapeLog.length < 20) ESCAPE_STATS.escapeLog.push({ id: actor.id, from: "hold", gain: Math.round(escapeTarget.gain * 10) / 10 });
+                  }
+                  let bypass = escapeTarget;
+                  if (!bypass && actor.destTarget) {
+                    // v195: 구역·집중·할일처럼 배정된 목적지는 양보 우회 때도 버리지 않고 같은 목적지로 경로만 다시 계산합니다.
+                    //   단, 바닥 클릭의 동반자 목적지(58px 옆)처럼 상대·상대 목적지와 MIN_SEP(150px) 안에 든 목적지는
+                    //   종전처럼 자율 로밍 목적으로 돌아서게 둡니다(한 명이 자리잡으면 다른 한 명은 짧게 양보 뒤 떠나는 기존 규칙).
+                    const dtg = actor.destTarget;
+                    const keepDest = partnerForMove
+                      ? (navScreenDist(dtg.gx, dtg.gy, partnerForMove.gx, partnerForMove.gy) >= MIN_SEP_PX &&
+                         (!partnerForMove.destTarget || navScreenDist(dtg.gx, dtg.gy, partnerForMove.destTarget.gx, partnerForMove.destTarget.gy) >= MIN_SEP_PX))
+                      : true;
+                    if (keepDest) {
+                      const dest = findNearestWalkable(dtg.gx, dtg.gy);
+                      const dp = computePath(actor.gx, actor.gy, dest.gx, dest.gy);
+                      if (dp && dp.length > 0) bypass = { target: dest, path: dp };
+                    }
+                  }
+                  if (!bypass) bypass = pickAutonomousRoamTarget(actor, idx);
                   actor.waypoints = (bypass && bypass.path && bypass.path.length > 0) ? bypass.path : [];
                   plan = planWalkStep(actor, speed * dt);
                   nextX = plan.nextX;
@@ -20958,6 +21088,7 @@
                 actor.lastMovedAt = safeNow;
                 if (actor.waypoints.length === 0) {
                   // 도착 — 1.2~2.2초 쉬었다가 반드시 다음 목적지로 출발합니다.
+                  actor.destTarget = null;
                   actor.nextRoamAt = safeNow + REST_MIN_MS + Math.random() * (REST_MAX_MS - REST_MIN_MS);
                 }
               }
@@ -21003,6 +21134,7 @@
                 // 쿨다운이 끝났으면 가끔 상대 쪽으로 만나러 갑니다(두 사람 모두 목적지 배정).
                 if (tryStartKiss(safeNow, false)) return;
                 const picked = pickAutonomousRoamTarget(actor, idx);
+                actor.destTarget = null;
                 actor.waypoints = (picked && picked.path && picked.path.length > 0) ? picked.path : [];
                 actor.nextRoamAt = safeNow + REST_MIN_MS + Math.random() * (REST_MAX_MS - REST_MIN_MS);
                 actor.stillSince = 0;
