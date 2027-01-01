@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!-- v202 (2027-01-02) — 🎶 LP 턴테이블 음악을 은은한 사계절 오리지널 연주곡 4곡으로 교체 (승욱님 "그래 좋아. 반영해줘"):
+  ① 음원(v202 4곡 · 192kbps 48kHz 스테레오 · 86.6~90.3초 · 2.09~2.17MB · 총 8.20MB): 보컬 없는 자체 AI 생성 오리지널 인스트루멘털(외부 악보·녹음·샘플 미사용) — 봄 lp-season-spring.mp3(89.3s) · 여름 lp-season-summer.mp3(90.3s) · 가을 lp-season-autumn.mp3(89.2s) · 겨울 lp-season-winter.mp3(86.6s). 옛 lp-vivaldi-*.mp3 4곡은 저장소에서 제거.
+  ② 트랙 메타데이터: 봄 '봄 — 햇살 창가의 어쿠스틱 / Spring · Acoustic Folk' · 여름 '여름 — 오후의 보사노바 / Summer · Bossa & Cafe Jazz' · 가을 '가을 — 노을 서재의 로파이 / Autumn · Lo-fi Jazz' · 겨울 '겨울 — 눈 오는 밤의 피아노 / Winter · Felt Piano'. 캐시버스터 ?v=20270102a → ?v=20270102b.
+  ③ #lpPopover 하단 출처 문구 "Original Seasonal Instrumental · 4 Seasons"(비발디·일렉기타 문구 제거) · 섹션 '계절 악장'→'계절 음악' · 안내 '지금 계절의 음악이 흘러요' · 🎵 툴팁 '지금 계절의 음악'.
+  ④ 유지(무변경): v201 기본 볼륨 LP 0.09 · 빗소리 0.06 · 모닥불 0.07 · 크래클 0.017+rand·0.037 · '음량' 슬라이더(0–100% · localStorage uspecial_lp_volume_v1) · 계절 자동 선택·전환(3~5 봄 / 6~8 여름 / 9~11 가을 / 12~2 겨울 KST · 30초 주기·탭 복귀 체크 · ?testSeason=) · v197 배경(?v=20270101a) · v198 길막힘 수정. 출처·내역: LICENSES-AUDIO.md -->
 <!-- v201 (2027-01-02) — 🔊 볼륨 대폭 하향 + #lpPopover '음량' 슬라이더 (승욱님 "그리고 볼륨이 너무 커"):
   ① 기본 볼륨(진짜 밤에도 조용히 깔리는 배경음악 수준): LP <audio> LP_MUSIC_VOLUME 0.25 → 0.09(−8.9 dB) · 🌧 빗소리 마스터 0.14 → 0.06(−7.4 dB) · 🔥 모닥불 마스터 0.16 → 0.07(−7.2 dB) · 장작 크래클 0.04+rand·0.085 → 0.017+rand·0.037(피크 0.054, 비례 축소).
   ② #lpPopover 음량 슬라이더(0–100% · 기본 100% = 위 기본 볼륨 그대로): LP 볼륨과 환경음 마스터를 같은 배율로 조절. 드래그 중에는 팝오버를 다시 그리지 않고 % 라벨만 갱신, 변경 즉시 반영 · localStorage["uspecial_lp_volume_v1"]에 정수 % 저장.
@@ -2632,7 +2637,7 @@
     .lp-amb.is-on { background: #dce9f5; border-color: #a9c4dd; color: #2f4f6f; }
     .lp-amb[data-lp-amb="fire"].is-on { background: #fbe1cf; border-color: #e2ab84; color: #8a4a1e; }
     .lp-foot { margin-top: 5px; font-size: 9.5px; font-weight: 700; color: #9a8370; line-height: 1.35; }
-    /* v199: 비발디 사계 — 계절 배지 · 출처 표기 */
+    /* v199: 사계절 음악 — 계절 배지 · 출처 표기 (v202: 오리지널 4계절 연주곡) */
     .lp-track .lp-track-txt { flex: 1 1 auto; min-width: 0; display: block; }
     .lp-track .lp-tname { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lp-season-badge {
@@ -2895,7 +2900,7 @@
               <!-- v184 ⑤: 빠른 추가(+) — 누르면 할일/일정 모달(#quickAddOverlay)이 열립니다. 기존 HUD 4칩·🎵·📋 버튼은 그대로. -->
               <button type="button" class="hud-mini hud-quick-add" id="hudQuickAdd" aria-label="빠른 추가 — 할일 또는 일정" aria-haspopup="dialog" aria-expanded="false" title="빠른 추가 — 할일 또는 일정을 바로 등록">＋</button>
               <!-- v132: 미니 🎵 음악 토글 — LP플레이어 클릭과 같은 toggleLpMusic() 상태를 공유합니다. -->
-              <button type="button" class="hud-mini" id="hudMusic" aria-label="배경 음악 재생" aria-pressed="false" title="배경 음악 재생 — 누르면 LP플레이어가 켜집니다 (지금 계절의 비발디 사계)">🎵</button>
+              <button type="button" class="hud-mini" id="hudMusic" aria-label="배경 음악 재생" aria-pressed="false" title="배경 음악 재생 — 누르면 LP플레이어가 켜집니다 (지금 계절의 음악)">🎵</button>
               <!-- v155: 오늘 하루 마무리 카드 진입점(📋 하루 정리) — 시계·노트북·쿠션·커피잔·LP·카펫·브롬톤 이스터에그와 겹치지 않는 HUD 버튼 -->
               <button type="button" class="hud-mini hud-recap" id="hudRecap" aria-label="오늘 하루 마무리 카드 열기" aria-haspopup="dialog" title="오늘 하루 마무리 카드 — 오늘 할 일·메일·걸음수·마감">
                 <span class="hud-recap-ico">📋</span><span class="hud-recap-lbl">하루 정리</span>
@@ -6138,7 +6143,7 @@
       function getSeasonOverride() {
         try {
           const sp = new URLSearchParams(location.search);
-          // v196: LP 사계 검증용 ?testSeason= 도 같은 계절 미리보기로 받아들입니다.
+          // v196: LP 계절 음악 검증용 ?testSeason= 도 같은 계절 미리보기로 받아들입니다.
           const q = sp.get("testSeason") || sp.get("season");
           return SEASON_NAMES.indexOf(q) >= 0 ? q : null;
         } catch (e) {
@@ -11771,19 +11776,19 @@
       //    한 번 누르면 loop 로 반복 재생(volume 0.55), 다시 누르면 일시정지합니다.
       // v184 ①: 3트랙 — 1번 기존 스위트 어쿠스틱(v131) 유지 · 2번 포근한 로파이 재즈 · 3번 잔잔한 밤 피아노(신규 생성, 96kbps 경량).
       //   클릭할 때마다 곡 전환·트랙 선택·날씨 환경음을 콕팩트한 미니 팝오버(#lpPopover)에서 조절합니다.
-      // v199: 🎻 비발디 사계 v6 (크리미 오버드라이브 레스폴) — 계절마다 그 계절 악장 1곡(봄 3~5 · 여름 6~8 · 가을 9~11 · 겨울 12~2, KST 기준 월).
-      //   음원(v6 4곡 · 192kbps 44.1kHz 스테레오 · 89.2~90.5초): 작곡 Antonio Vivaldi(1725, 퍼블릭 도메인) · MIDI 악보 Mutopia Project(CC BY-SA 3.0)
-      //   · 일렉기타 편곡·오디오 렌더링 AI 자체 제작(−1옥타브, 크리미 오버드라이브 레스폴: GM29 Overdrive 75% + GM30 Distortion 25%,
-      //   2단 진공관 새추레이션 → 캐비닛 EQ → 룸 리버브). 4곡 총 8.65MB. 출처·내역: LICENSES-AUDIO.md
+      // v202: 🎶 은은한 사계절 오리지널 연주곡 4곡 — 계절마다 그 계절 곡 1곡(봄 3~5 · 여름 6~8 · 가을 9~11 · 겨울 12~2, KST 기준 월).
+      //   음원(v202 4곡 · 192kbps 48kHz 스테레오 · 86.6~90.3초): 보컬 없는 자체 AI 생성 오리지널 인스트루멘털(외부 악보·녹음·샘플 미사용)
+      //   — 봄 nylon acoustic folk · 여름 bossa & cafe jazz · 가을 lo-fi jazz · 겨울 felt piano. 4곡 총 8.20MB. 출처·내역: LICENSES-AUDIO.md
+      //   (v199의 비발디 사계 일렉기타 4곡은 저장소에서 제거.)
       const LP_TRACKS = [
-        { id: "spring", season: "spring", name: "봄 — 비발디 사계", short: "봄 · 사계", sub: "Spring · I. Allegro (RV 269)", src: "./lp-vivaldi-spring.mp3?v=20270102a" },
-        { id: "summer", season: "summer", name: "여름 — 비발디 사계", short: "여름 · 사계", sub: "Summer · III. Presto (RV 315)", src: "./lp-vivaldi-summer.mp3?v=20270102a" },
-        { id: "autumn", season: "autumn", name: "가을 — 비발디 사계", short: "가을 · 사계", sub: "Autumn · I. Allegro (RV 293)", src: "./lp-vivaldi-autumn.mp3?v=20270102a" },
-        { id: "winter", season: "winter", name: "겨울 — 비발디 사계", short: "겨울 · 사계", sub: "Winter · I. Allegro non molto (RV 297)", src: "./lp-vivaldi-winter.mp3?v=20270102a" }
+        { id: "spring", season: "spring", name: "봄 — 햇살 창가의 어쿠스틱", short: "봄 · 어쿠스틱", sub: "Spring · Acoustic Folk", src: "./lp-season-spring.mp3?v=20270102b" },
+        { id: "summer", season: "summer", name: "여름 — 오후의 보사노바", short: "여름 · 보사노바", sub: "Summer · Bossa & Cafe Jazz", src: "./lp-season-summer.mp3?v=20270102b" },
+        { id: "autumn", season: "autumn", name: "가을 — 노을 서재의 로파이", short: "가을 · 로파이", sub: "Autumn · Lo-fi Jazz", src: "./lp-season-autumn.mp3?v=20270102b" },
+        { id: "winter", season: "winter", name: "겨울 — 눈 오는 밤의 피아노", short: "겨울 · 피아노", sub: "Winter · Felt Piano", src: "./lp-season-winter.mp3?v=20270102b" }
       ];
       // v196: 지금 계절(KST 월 기준 · 3~5 봄 / 6~8 여름 / 9~11 가을 / 12~2 겨울).
       //   · 검증·미리보기용 ?testSeason=spring|summer|autumn|winter (또는 창밖 계절과 같은 ?season=) 값이 있으면 그 값을 따릅니다.
-      //   · 페이지를 열어 둔 채 계절이 바뀌면(예: 2/28→3/1 KST 자정) 30초 주기·탭 복귀 시 확인해 새 계절 악장으로 자동 전환합니다
+      //   · 페이지를 열어 둔 채 계절이 바뀌면(예: 2/28→3/1 KST 자정) 30초 주기·탭 복귀 시 확인해 새 계절 곡으로 자동 전환합니다
       //     (재생 중이면 그대로 이어서 재생 · 직접 고른 곡도 새 계절이 오면 양보 · localStorage 등에 영구 고정하지 않음).
       const LP_SEASON = { override: null, key: "", timer: null, checks: 0, changes: [] };
       function lpKstParts(date) {
@@ -11872,7 +11877,7 @@
       const LP_MUSIC = {
         audio: null,
         playing: false,
-        trackIndex: lpSeasonTrackIndex(),   // v196: 지금 계절 악장에서 시작(봄0·여름1·가을2·겨울3)
+        trackIndex: lpSeasonTrackIndex(),   // v196: 지금 계절 곡에서 시작(봄0·여름1·가을2·겨울3)
         manualPick: false,                  // v196: 사용자가 목록·⏮⏭로 직접 고른 곡이면 true(계절 기본값으로 덮지 않음)
         notes: [],
         spawnCount: 0,
@@ -11880,7 +11885,7 @@
         lastError: ""
       };
 
-      // v196: 계절 전환 감시 — 날짜가 바뀌어 계절이 달라졌으면(연도-계절 키 변경) 새 계절 악장으로 자동 전환.
+      // v196: 계절 전환 감시 — 날짜가 바뀌어 계절이 달라졌으면(연도-계절 키 변경) 새 계절 곡으로 자동 전환.
       //   manualPick(직접 고른 곡)은 같은 계절 안에서만 유지되고 계절이 바뀌면 풀립니다(저장소에 영구 고정하지 않음).
       function lpRecheckSeason(opts) {
         const date = (opts && opts.date) || new Date();
@@ -11925,7 +11930,7 @@
 
       // 재생 중이면 일시정지, 멈춰 있으면 이어서 재생(사용자 탭 안에서 play() 를 불러 iOS에서도 소리 재생).
       function toggleLpMusic() {
-        // v196: 아직 재생한 적 없고 사용자가 직접 고른 곡도 없으면, 지금 계절 악장으로 맞춥니다.
+        // v196: 아직 재생한 적 없고 사용자가 직접 고른 곡도 없으면, 지금 계절 곡으로 맞춥니다.
         if (!LP_MUSIC.audio && !LP_MUSIC.manualPick) LP_MUSIC.trackIndex = lpSeasonTrackIndex();
         const a = getLpAudio();
         if (!a) return false;
@@ -12166,7 +12171,7 @@
             '<span class="lp-now-text"><span class="lp-now-name">' + (cur + 1) + '. ' + escapeHtml(LP_TRACKS[cur].short || LP_TRACKS[cur].name) + '</span>' +
               '<span class="lp-now-sub">' + (playing ? "재생 중" : "멈춤") + ' · ' + LP_TRACKS.length + '곡</span></span>' +
           '</div>' +
-          '<div class="lp-sec">계절 악장</div><div class="lp-tracks">' + tracksHtml + '</div>' +
+          '<div class="lp-sec">계절 음악</div><div class="lp-tracks">' + tracksHtml + '</div>' +
           '<div class="lp-sec">날씨 환경음</div>' +
           '<div class="lp-amb-row">' +
             '<button type="button" class="lp-amb' + (amb === "off" ? " is-on" : "") + '" data-lp-amb="off" aria-pressed="' + (amb === "off" ? "true" : "false") + '">끔</button>' +
@@ -12178,8 +12183,8 @@
             '<input type="range" class="lp-vol-range" data-lp-vol="1" min="0" max="100" step="1" value="' + lpVolumePercent() + '" aria-label="음량" title="음량">' +
             '<span class="lp-vol-val">' + lpVolumePercent() + '%</span>' +
           '</div>' +
-          '<div class="lp-foot">LP 테이블·미니 🎵 를 누르면 지금 계절의 사계가 흘러요 · 환경음은 눌렀을 때만 재생돼요.</div>' +
-          '<div class="lp-credit">Vivaldi: The Four Seasons (Electric Guitar Arr.)</div>';
+          '<div class="lp-foot">LP 테이블·미니 🎵 를 누르면 지금 계절의 음악이 흘러요 · 환경음은 눌렀을 때만 재생돼요.</div>' +
+          '<div class="lp-credit">Original Seasonal Instrumental · 4 Seasons</div>';
       }
 
       function renderLpPopoverIfOpen() {
@@ -14268,7 +14273,7 @@
         if (el.textContent !== ico) el.textContent = ico;
         const label = playing ? "배경 음악 일시정지" : "배경 음악 재생";
         if (el.getAttribute("aria-label") !== label) el.setAttribute("aria-label", label);
-        const title = playing ? "배경 음악 재생 중 — 누르면 일시정지" : "배경 음악 재생 — 누르면 LP플레이어가 켜집니다 (지금 계절의 비발디 사계)";
+        const title = playing ? "배경 음악 재생 중 — 누르면 일시정지" : "배경 음악 재생 — 누르면 LP플레이어가 켜집니다 (지금 계절의 음악)";
         if (el.title !== title) el.title = title;
       }
 
@@ -21098,7 +21103,7 @@
       };
 
       // v195 검증용 핸들 — 갇힘 포켓 탈출(양보 우회) 설정·상태.
-      // v196 검증용 핸들 — 계절별 비발디 사계 매핑·지금 계절(KST 기준)·계절 전환 감시.
+      // v196 검증용 핸들 — 계절별 음악 매핑·지금 계절(KST 기준)·계절 전환 감시.
       window.__officeNav.v196 = {
         seasonNow: lpCurrentSeason,
         seasonKeyNow: lpSeasonKey,
