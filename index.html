@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!-- v203 (2027-01-02) — 🔥 모닥불 소리 소폭 상향 (승욱님 "모닥불 소리는 조금 볼륨을 높여줘"):
+  ① 🔥 모닥불 마스터 게인 LP_AMBIENCE_GAIN.fire 0.07 → 0.11 (+57% · +3.9 dB).
+  ② 장작 크래클 게인 0.017+rand·0.037(피크 0.054) → 0.027+rand·0.058(피크 0.085, 비례 상향).
+  ③ 유지(무변경): LP(LP_MUSIC_VOLUME 0.09) · 🌧 빗소리(0.06) · '음량' 슬라이더(0–100% · localStorage uspecial_lp_volume_v1 · 모닥불 50% ≈ 0.055) · 모닥불 저역 게인 0.30·저역 LPF 480Hz·크래클 간격 · 음원 4곡·계절 자동 전환 · 배경 diorama-bg.png(?v=20270101a) · 내비게이션·좌표. 검증용: window.__officeNav.v184.getVolume/getAmbience/getLpState.
+-->
 <!-- v202 (2027-01-02) — 🎶 LP 턴테이블 음악을 은은한 사계절 오리지널 연주곡 4곡으로 교체 (승욱님 "그래 좋아. 반영해줘"):
   ① 음원(v202 4곡 · 192kbps 48kHz 스테레오 · 86.6~90.3초 · 2.09~2.17MB · 총 8.20MB): 보컬 없는 자체 AI 생성 오리지널 인스트루멘털(외부 악보·녹음·샘플 미사용) — 봄 lp-season-spring.mp3(89.3s) · 여름 lp-season-summer.mp3(90.3s) · 가을 lp-season-autumn.mp3(89.2s) · 겨울 lp-season-winter.mp3(86.6s). 옛 lp-vivaldi-*.mp3 4곡은 저장소에서 제거.
   ② 트랙 메타데이터: 봄 '봄 — 햇살 창가의 어쿠스틱 / Spring · Acoustic Folk' · 여름 '여름 — 오후의 보사노바 / Summer · Bossa & Cafe Jazz' · 가을 '가을 — 노을 서재의 로파이 / Autumn · Lo-fi Jazz' · 겨울 '겨울 — 눈 오는 밤의 피아노 / Winter · Felt Piano'. 캐시버스터 ?v=20270102a → ?v=20270102b.
@@ -2645,7 +2650,7 @@
       font-size: 8.5px; font-weight: 900; line-height: 1.45; vertical-align: 1px; letter-spacing: 0;
     }
     .lp-credit { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #eadcc4; font-size: 8.8px; font-weight: 700; color: #9a8370; line-height: 1.4; overflow-wrap: anywhere; }
-    /* v201: 음량 슬라이더 (0–100% · 기본 100% = 0.09 / 0.06 / 0.07) */
+    /* v203: 음량 슬라이더 (0–100% · 기본 100% = 0.09 / 0.06 / 0.11) */
     .lp-vol-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 7px 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.66); border: 1px solid #f0e2c9; }
     .lp-vol-label { flex: 0 0 auto; font-size: 10px; font-weight: 900; color: #8a5a2b; letter-spacing: -0.1px; white-space: nowrap; }
     .lp-vol-range { -webkit-appearance: none; appearance: none; flex: 1 1 auto; min-width: 0; width: 100%; height: 18px; margin: 0; padding: 0; background: transparent; cursor: pointer; accent-color: #c98a2c; }
@@ -11830,9 +11835,9 @@
       // v201: 🔊 기본 볼륨 대폭 하향(승욱님 "그리고 볼륨이 너무 커") — 100% 배율 기준값
       const LP_MUSIC_VOLUME = 0.09;             // v201: 0.25 → 0.09 (−8.9 dB) · LP <audio> 기본 볼륨
       const LP_VOLUME_STORAGE_KEY = "uspecial_lp_volume_v1";
-      const LP_AMBIENCE_GAIN = { rain: 0.06, fire: 0.07 };   // v201: 빗 0.14 → 0.06 · 모닥불 0.16 → 0.07
-      const LP_CRACKLE_GAIN_BASE = 0.017;       // v201: 0.04 + rand·0.085 → 0.017 + rand·0.037
-      const LP_CRACKLE_GAIN_RANGE = 0.037;
+      const LP_AMBIENCE_GAIN = { rain: 0.06, fire: 0.11 };   // v203: 모닥불 0.07 → 0.11 (+57% · +3.9 dB) · 빗 0.06(v201) 그대로
+      const LP_CRACKLE_GAIN_BASE = 0.027;       // v203: 0.017 + rand·0.037 → 0.027 + rand·0.058 (피크 0.085, 비례 상향)
+      const LP_CRACKLE_GAIN_RANGE = 0.058;
       const LP_VOLUME = { percent: 100 };       // 0–100% 배율 · 기본 100% = 위 기본 볼륨 그대로
       (function () {
         try {
@@ -12112,14 +12117,14 @@
                 const c = LP_AMBIENCE.ctx;
                 const s = c.createBufferSource(); s.buffer = crackleBuf;
                 const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1400 + Math.random() * 1800; bp.Q.value = 1.2;
-                const cg = c.createGain(); cg.gain.value = LP_CRACKLE_GAIN_BASE + Math.random() * LP_CRACKLE_GAIN_RANGE; // v201: 0.04+rand·0.085(피크 0.125) → 0.017+rand·0.037(피크 0.054, 비례 축소)
+                const cg = c.createGain(); cg.gain.value = LP_CRACKLE_GAIN_BASE + Math.random() * LP_CRACKLE_GAIN_RANGE; // v203: 0.027+rand·0.058(피크 0.085, 비례 상향) · v201 0.017+rand·0.037(피크 0.054)
                 s.connect(bp); bp.connect(cg); cg.connect(LP_AMBIENCE.master || master);
                 s.start();
               } catch (e) {}
             };
             LP_AMBIENCE.timers.push(setInterval(function () { if (Math.random() < 0.72) crackle(); }, 190));
             src.start();
-            master.gain.setTargetAtTime(lpAmbienceBaseGain("fire") * lpVolumeScale(), ctx.currentTime, 0.3); // v201: 0.16 → 0.07 (−7.2 dB) · 음량 슬라이더 배율(기본 100% = 0.07) · 저역 게인 0.30 그대로
+            master.gain.setTargetAtTime(lpAmbienceBaseGain("fire") * lpVolumeScale(), ctx.currentTime, 0.3); // v203: 0.07 → 0.11 (+3.9 dB) · 음량 슬라이더 배율(기본 100% = 0.11) · 저역 게인 0.30 그대로
           }
         } catch (e) {
           LP_AMBIENCE.lastError = String(e);
@@ -12138,7 +12143,7 @@
           mode: LP_AMBIENCE.mode,
           active: LP_AMBIENCE.mode !== "off" && !!LP_AMBIENCE.master,
           ctxState: LP_AMBIENCE.ctx ? LP_AMBIENCE.ctx.state : "none",
-          masterGain: LP_AMBIENCE.master ? Math.round(LP_AMBIENCE.master.gain.value * 10000) / 10000 : null,   // v201: 환경음 마스터 실측값(기본 100%: 빗 0.06 · 모닥불 0.07)
+          masterGain: LP_AMBIENCE.master ? Math.round(LP_AMBIENCE.master.gain.value * 10000) / 10000 : null,   // v203: 환경음 마스터 실측값(기본 100%: 빗 0.06 · 모닥불 0.11)
           baseGain: lpAmbienceBaseGain(LP_AMBIENCE.mode),                                      // v201: 음량 배율 전 기본 게인
           volumePercent: lpVolumePercent(),                                                    // v201: 음량 슬라이더 값 0–100%
           nodeCount: LP_AMBIENCE.nodes.length,
