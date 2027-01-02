@@ -1,4 +1,16 @@
 <!DOCTYPE html>
+<!-- v209 (2027-01-02) — 🚲 체리 레드 브롬톤 클릭 카드 + ✨ Gemini 질문창 UI 업그레이드 (승욱님 "2번, 3번 해줘"):
+  ① 🚲 브롬톤 히트 버튼(#bromptonHit) — 탕비실 오른쪽 체리 레드 브롬톤(이미지 px 1125~1179 × 428~516) 위 투명 버튼.
+     layoutBromptonHit()이 getDioramaRect()로 옮기고, 좁은 화면(canvasW≤620)은 최소 34×46 CSS px로 '아래로' 넓힘 —
+     위는 레스폴 히트(#lespaulHit) 아래 0.75px 여유로 클램프, 터치 기기의 커피잔 여유(7px)와 겹치면 오른쪽으로 비켜 배치(겹침 0).
+  ② 🚲 브롬톤 라이딩 카드(#bromptonPopover) — 클릭하면 열리는 따뜻한 디오라마 팝오버(#lpPopover와 같은 톤 · 데스크톱은 브롬톤 왼쪽 빈 벽면 · 모바일≤620px은 화면 기준 fixed 300px·스크롤).
+     · 라이딩 지수: API 키 없는 공개 Open-Meteo Weather + Air Quality(서울 용산 기본 좌표 37.5326, 126.9906) — 현재 기온·체감온도·풍속·강수확률·PM10·PM2.5 → 좋음 / 보통 / 주의 / 실내 권장 배지. localStorage 30분 캐시(uspecial_brompton_riding_v1) · 실패 시 깔끔한 오프라인 안내(+직전 캐시 유지·다시 불러오기).
+     · 오늘의 활동 기록: 탕비실 💚 오늘의 건강과 같은 appData.health 그대로(걸음 수·자전거 라이딩·운동 시간) · 아직 불러오지 않았으면 안내 문구.
+     · 코스 바로가기: 공개 지도 검색 링크(한강 자전거길 · 제주 환상자전거길 · 남산 순환로) 새 탭 열기(target=_blank rel=noopener noreferrer).
+     · 닫기 × · 바깥 클릭 · Esc · 25초 자동 숨김. 개인 주소·비밀값 없음.
+  ③ ✨ Gemini 질문창 UI — 답변 머리에 '복사' 버튼(navigator.clipboard.writeText + textarea/execCommand 폴백 · 1.5초 '복사됨 ✓')과 작은 '새 대화'(문맥 초기화) 버튼.
+     · 꼬리 질문 문맥: 최근 최대 2턴(질문·답변 쌍 = 최대 4메시지)을 AI_CONVO + sessionStorage(uspecial_ai_history_v1)에 저장 → 다음 질문 POST 본문에 history: JSON.stringify([...]) 문자열로 전송(Apps Script v19가 읽어 문맥 유지, 구버전은 무시해 하위 호환).
+  ④ CSP connect-src 에 https://air-quality-api.open-meteo.com 추가. 배경 diorama-bg.png·LP·기타·내비게이션·좌표 변경 없음. 검증용: window.__officeNav.v209. -->
 <!-- v208 (2027-01-02) — 🎸 벽걸이 빨간 깁슨 레스폴 클릭 → 오늘의 일렉기타 연주곡 재생 (승욱님 "일렉기타 클릭하면 나오는 멋진 연주곡 만들어줘. 저작권 없는" → "매일매일 연주곡을 만들어줄 수 있어?"):
   ① 벽걸이 레스폴(배경 diorama-bg.png v205 그대로 · 무수정) 위에 투명 <button id="lespaulHit" aria-label="레스폴 일렉기타 연주곡 재생"> — 이미지 px 히트 상자(x 1126~1170 · y 296~420)를 getDioramaRect()로 옮기고, 좁은 화면에서는 최소 34×46 CSS px로 위쪽만 넓히되 브롬톤 클릭 영역(상자 + 4px 여유) 아래로는 절대 넘지 않게 클램프(겹침 0). z-index 4(캔버스 위 · HUD·팝오버 아래).
   ② 클릭 → guitar-daily.mp3 재생(오늘의 곡 · ./guitar-daily.json 메타의 version을 캐시버스터로) · LP 배경음악이 재생 중이면 먼저 일시정지(소리 겹침 0 · 반대로 LP를 켜면 기타도 정지) · 다시 클릭하면 정지 · 끝까지 재생되면 guitar-daily-alt.mp3로 이어지고 alt가 끝나면 자연스럽게 정지.
@@ -418,7 +430,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://open.er-api.com https://script.google.com https://script.googleusercontent.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:; media-src 'self'; manifest-src 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://air-quality-api.open-meteo.com https://geocoding-api.open-meteo.com https://open.er-api.com https://script.google.com https://script.googleusercontent.com https://gmail.googleapis.com https://www.googleapis.com https://tasks.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob:; media-src 'self'; manifest-src 'self';" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -707,6 +719,24 @@
     }
 
     .ai-answer-close:hover { background: #f2e6d3; color: var(--wood-dark); }
+
+    /* v209: ✨ 답변 머리 도구 — 복사 · 새 대화 (작은 크림 pill 버튼) */
+    .ai-answer-tools { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .ai-tool-btn {
+      appearance: none; -webkit-appearance: none;
+      border: 1.5px solid #e3cda9; background: #fbf3e4; color: #6b4520;
+      border-radius: 999px; padding: 2px 8px; height: 20px;
+      font-family: inherit; font-size: 10px; font-weight: 800; line-height: 1;
+      letter-spacing: -0.1px; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .ai-tool-btn:hover { background: #f3e4c7; }
+    .ai-tool-btn:active { transform: scale(0.96); }
+    .ai-tool-btn:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    .ai-tool-btn[hidden] { display: none; }
+    .ai-tool-btn.is-done { background: #e3f2d9; border-color: #a8cf8e; color: #35601d; }
+    .ai-tool-btn.is-fail { background: #fbe0da; border-color: #e0a49a; color: #8a2d1c; }
 
     /* 답변은 최대 5줄까지만 보이고, 넘치면 부드럽게 스크롤됩니다 */
     .ai-answer-body {
@@ -2751,6 +2781,116 @@
       .gb-btn { width: 22px; height: 22px; font-size: 10px; }
     }
 
+    /* ============================================================
+       v209: 🚲 체리 레드 브롬톤 클릭 → 라이딩 카드(라이딩 지수 · 오늘 활동 · 코스)
+       · 투명 히트 버튼(#bromptonHit)은 JS(resizeCanvas→layoutBromptonHit)가 브롬톤 위에 px로 배치
+       · 카드(#bromptonPopover)는 #lpPopover와 같은 크림·우드 톤, 데스크톱은 브롬톤 왼쪽 여백에
+       ============================================================ */
+    .brompton-hit {
+      position: absolute; z-index: 4;
+      appearance: none; -webkit-appearance: none;
+      padding: 0; margin: 0; border: 0; border-radius: 16px;
+      background: transparent; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .brompton-hit:focus-visible { outline: 2px solid rgba(214, 150, 60, 0.9); outline-offset: 2px; }
+    .brompton-popover {
+      position: absolute;
+      z-index: 9;
+      right: 20.4%;
+      top: 20%;
+      width: 262px;
+      max-width: calc(100% - 12px);
+      padding: 9px 10px 8px;
+      background: linear-gradient(180deg, #fffdf8 0%, #fbf3e4 100%);
+      border: 1.5px solid #d9bd94;
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(76, 48, 20, 0.22), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+      color: #2b1d12;
+      font-size: 11.5px;
+      line-height: 1.35;
+      letter-spacing: -0.1px;
+      text-align: left;
+      pointer-events: auto;
+      animation: charPopIn 0.16s ease-out;
+    }
+    .brompton-popover[hidden] { display: none; }
+    .bp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .bp-title { font-size: 12px; font-weight: 900; color: #6b4520; white-space: nowrap; }
+    .bp-close {
+      appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: #a58d72;
+      font-size: 16px; line-height: 1; width: 20px; height: 20px; padding: 0; cursor: pointer; border-radius: 50%; flex: 0 0 auto;
+    }
+    .bp-close:hover { background: #f3e4c7; color: #6b4520; }
+    .bp-city { font-size: 9.5px; font-weight: 800; color: #9a8370; margin: -1px 0 6px; }
+    .bp-index { border-radius: 11px; padding: 7px 8px 6px; border: 1.5px solid #e3cda9; background: rgba(255, 255, 255, 0.66); }
+    .bp-index .bp-badge { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 900; color: #5c3415; }
+    .bp-badge .bp-emoji { font-size: 15px; line-height: 1; }
+    .bp-badge .bp-level {
+      margin-left: auto; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+      border: 1.5px solid transparent; white-space: nowrap; letter-spacing: -0.1px;
+    }
+    .bp-index .bp-reason { margin-top: 3px; font-size: 10px; font-weight: 800; color: #7b6855; line-height: 1.4; overflow-wrap: anywhere; }
+    .bp-index.is-good { border-color: #a8cf8e; background: linear-gradient(180deg, #f5fbf0 0%, #e9f5df 100%); }
+    .bp-index.is-good .bp-level { background: #dcefd0; border-color: #a8cf8e; color: #35601d; }
+    .bp-index.is-soso { border-color: #d9b77c; background: linear-gradient(180deg, #fffaf0 0%, #fbeed4 100%); }
+    .bp-index.is-soso .bp-level { background: #f6e2bd; border-color: #d9b77c; color: #7a5218; }
+    .bp-index.is-caution { border-color: #e0a06d; background: linear-gradient(180deg, #fff5ea 0%, #fde3cc 100%); }
+    .bp-index.is-caution .bp-level { background: #fbd3ae; border-color: #e0a06d; color: #8a4a1e; }
+    .bp-index.is-indoor { border-color: #e0a49a; background: linear-gradient(180deg, #fff3f0 0%, #fbe0da 100%); }
+    .bp-index.is-indoor .bp-level { background: #f7cdc5; border-color: #e0a49a; color: #8a2d1c; }
+    .bp-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 5px; margin-top: 6px; }
+    .bp-metric {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 4px;
+      padding: 4px 7px; border-radius: 9px; background: rgba(255, 255, 255, 0.62); border: 1px solid #f0e2c9;
+      min-width: 0;
+    }
+    .bp-metric .bp-mk { font-size: 9.5px; font-weight: 800; color: #9a8370; white-space: nowrap; }
+    .bp-metric .bp-mv { font-size: 10.5px; font-weight: 900; color: #4a3826; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .bp-status { margin-top: 5px; font-size: 9px; font-weight: 800; color: #9a8370; line-height: 1.35; }
+    .bp-status.is-off { color: #8a5a2b; }
+    .bp-loading { font-size: 10.5px; font-weight: 800; color: #9a8370; padding: 6px 2px; }
+    .bp-offline {
+      border-radius: 10px; padding: 7px 8px; border: 1.5px dashed #d9bd94; background: rgba(255, 255, 255, 0.62);
+      font-size: 10.5px; font-weight: 800; color: #8a5a2b; line-height: 1.45; overflow-wrap: anywhere;
+    }
+    .bp-offline-sub { font-size: 9.5px; font-weight: 700; color: #9a8370; }
+    .bp-retry {
+      appearance: none; -webkit-appearance: none; margin-top: 5px; border: 1.5px solid #e3cda9; background: #fbf3e4; color: #6b4520;
+      border-radius: 999px; padding: 3px 10px; font-family: inherit; font-size: 10px; font-weight: 800; line-height: 1.2; cursor: pointer; white-space: nowrap;
+    }
+    .bp-retry:hover { background: #f3e4c7; }
+    .bp-retry:active { transform: scale(0.96); }
+    .bp-retry:focus-visible, .bp-close:focus-visible, .bp-link:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    .bp-retry-inline { margin-top: 0; padding: 1px 7px; font-size: 9.5px; }
+    .bp-sec { margin-top: 7px; font-size: 10px; font-weight: 900; color: #8a5a2b; letter-spacing: -0.1px; }
+    .bp-act {
+      margin-top: 3px; padding: 5px 7px; border-radius: 10px; background: rgba(255, 255, 255, 0.66); border: 1px solid #f0e2c9;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .bp-act-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 10px; font-weight: 800; color: #7b6855; }
+    .bp-act-row b { color: #4a3826; font-weight: 900; text-align: right; overflow-wrap: anywhere; }
+    .bp-act-note { font-size: 9px; font-weight: 700; color: #9a8370; line-height: 1.4; margin-top: 1px; }
+    .bp-links { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; }
+    .bp-link {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 7px; border-radius: 9px; border: 1px solid #f0e2c9; background: rgba(255, 255, 255, 0.66);
+      color: #6b4520; font-size: 10px; font-weight: 800; text-decoration: none;
+    }
+    .bp-link:hover { background: #f7eddb; }
+    .bp-link .bp-link-go { font-size: 9px; font-weight: 900; color: #a07a4e; white-space: nowrap; }
+    .bp-foot { margin-top: 5px; font-size: 9px; font-weight: 700; color: #9a8370; line-height: 1.35; overflow-wrap: anywhere; }
+    /* 모바일 좁은 화면(<=620px): 카드는 화면 기준(fixed)으로 띄워 무대(overflow:hidden)·짧은 높이에 잘리지 않게 */
+    @media (max-width: 620px) {
+      .brompton-popover {
+        position: fixed; left: 8px; right: auto; top: 88px; bottom: auto; z-index: 15;
+        width: min(300px, calc(100vw - 16px));
+        max-height: calc(100vh - 104px); overflow-y: auto;
+        -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      }
+      .bp-title { font-size: 11.5px; }
+    }
+
     .scene-popover { width: 252px; max-width: calc(100% - 12px); padding: 9px 11px 9px; pointer-events: auto; }
     .scene-popover[hidden] { display: none; }
     .sp-date { font-size: 10px; font-weight: 800; color: #9a8370; margin: -1px 0 5px; }
@@ -2955,6 +3095,8 @@
           <canvas id="officeCanvas"></canvas>
           <!-- v208: 🎸 벽걸이 빨간 깁슨 레스폴 투명 클릭 히트 영역 — 위치·크기는 layoutLespaulHit()이 레스폴 위에 px로 맞춥니다 -->
           <button type="button" class="lespaul-hit" id="lespaulHit" aria-label="레스폴 일렉기타 연주곡 재생" aria-pressed="false" title="레스폴 일렉기타 연주곡 재생"></button>
+          <!-- v209: 🚲 체리 레드 브롬톤 투명 클릭 히트 영역 — 위치·크기는 layoutBromptonHit()이 브롬톤 위에 px로 맞춥니다 -->
+          <button type="button" class="brompton-hit" id="bromptonHit" aria-label="브롬톤 라이딩 카드 열기" aria-haspopup="dialog" aria-expanded="false" title="브롬톤 라이딩 카드 — 라이딩 지수·오늘 활동·코스"></button>
           <!-- v155: 계절·기념일 미니 소품 오버레이(배경 PNG 미수정 · 별도 캔버스 · z 2) — v156 부터 투명 호환 레이어(소품은 officeCanvas 깊이 순서에 따라 그립니다) -->
           <canvas id="propCanvas" class="prop-canvas" aria-hidden="true"></canvas>
           <!-- v106: 밤 무드 레이어 — 낮에는 opacity 0. 캔버스 위·구역 배지 아래(z 3). -->
@@ -3006,6 +3148,8 @@
           <div class="char-popover" id="charPopover" role="dialog" aria-label="캐릭터 상태 요약" hidden></div>
           <!-- v184 ①: LP 플레이어 · 날씨 환경음 미니 팝오버 (LP 테이블 · 미니 🎵 클릭으로 열림) -->
           <div class="lp-popover" id="lpPopover" role="dialog" aria-label="LP 플레이어와 환경음" hidden></div>
+          <!-- v209: 🚲 브롬톤 라이딩 카드 — 라이딩 지수(Open-Meteo · 30분 캐시) · 오늘 활동 · 코스 바로가기 -->
+          <div class="brompton-popover" id="bromptonPopover" role="dialog" aria-label="브롬톤 라이딩 카드" hidden></div>
           <!-- v208: 🎸 레스폴 연주 중 토스트 — 제목·무드는 guitar-daily.json 메타에서 채우고, ⏭ 다음 곡 · ⏹ 정지 -->
           <div class="guitar-badge" id="guitarBadge" role="status" aria-live="polite" hidden>
             <span class="gb-txt"><span class="gb-title" id="guitarBadgeTitle">🎸 오늘의 기타 · 웜 블루스 록 발라드</span><span class="gb-mood" id="guitarBadgeMood">74 BPM · Warm Blues Ballad</span></span>
@@ -3045,7 +3189,12 @@
         <section class="ai-answer-box" id="aiAnswerBox" data-state="idle" aria-live="polite" aria-hidden="true" aria-label="Gemini 요약 답변">
           <div class="ai-answer-head">
             <span class="ai-answer-title" id="aiAnswerTitle">✨ Gemini 요약 답변</span>
-            <button type="button" class="ai-answer-close" id="btnCloseAiAnswer" aria-label="답변 닫기">×</button>
+            <span class="ai-answer-tools">
+              <!-- v209: 답변 복사 · 새 대화(문맥 초기화) -->
+              <button type="button" class="ai-tool-btn" id="btnCopyAiAnswer" aria-label="답변 복사" title="답변 복사" hidden>복사</button>
+              <button type="button" class="ai-tool-btn" id="btnNewAiChat" aria-label="새 대화 시작" title="새 대화 — 이전 질문·답변 문맥을 지웁니다">새 대화</button>
+              <button type="button" class="ai-answer-close" id="btnCloseAiAnswer" aria-label="답변 닫기">×</button>
+            </span>
           </div>
           <div class="ai-answer-body" id="aiAnswerBody"></div>
         </section>
@@ -11526,6 +11675,7 @@
         syncPropCanvasSize();      // v156: propCanvas 는 투명 호환 레이어 — 크기만 무대에 맞춥니다(소품은 officeCanvas 깊이 순서로 그림)
         layoutPins();
         layoutLespaulHit();   // v208: 🎸 레스폴 투명 히트 버튼을 배경 배율에 맞춰 다시 배치
+        layoutBromptonHit();  // v209: 🚲 브롬톤 투명 히트 버튼을 배경 배율에 맞춰 다시 배치(레스폴 아래·커피잔 여유와 겹침 0)
         // v172 ①: 캐릭터 요약 팝오버가 열려 있으면 새 무대 크기로 다시 재고 무대 안으로 클램프
         if (typeof charPopover !== "undefined" && charPopover.open) { measureCharPopover(); layoutCharPopover(); }
       }
@@ -13069,6 +13219,525 @@
       };
 
       // ============================================================
+      //  v209: 🚲 체리 레드 브롬톤 클릭 카드 — 라이딩 지수 · 오늘 활동 · 코스 바로가기
+      //   · 투명 히트 버튼(#bromptonHit)은 JS(resizeCanvas→layoutBromptonHit)가 브롬톤 위에 px로 배치
+      //     (레스폴 히트·커피잔 터치 여유·LP·화분·노트북·책장·창·시계·카펫·핀·HUD 와 겹침 0 · 좁은 화면 최소 34×46)
+      //   · 라이딩 지수: API 키 없는 공개 Open-Meteo Weather + Air Quality(서울 용산 37.5326, 126.9906)
+      //     · localStorage 30분 캐시(uspecial_brompton_riding_v1) · 실패 시 오프라인 안내(+직전 캐시 유지)
+      //   · 오늘의 활동 기록: 탕비실 💚 오늘의 건강과 같은 appData.health 그대로 · 없으면 안내 문구
+      //   · 코스 바로가기: 공개 지도 검색 링크 새 탭 열기
+      //   · 검증용: window.__officeNav.v209
+      // ============================================================
+      const BROMPTON_VISUAL_IMG = { x0: 1125, y0: 428, x1: 1179, y1: 516 };
+      const BROMPTON_HIT_IMG = { x0: 1123, y0: 426, x1: 1181, y1: 518 };
+      const BROMPTON_PLACE = { name: "서울 용산", latitude: 37.5326, longitude: 126.9906, timezone: "Asia/Seoul" };
+      const BROMPTON_RIDING_CACHE_KEY = "uspecial_brompton_riding_v1";
+      const BROMPTON_RIDING_CACHE_MS = 30 * 60 * 1000;
+      const BROMPTON_POPOVER_MS = 25000;
+      const BROMPTON_RIDING_LABELS = ["좋음", "보통", "주의", "실내 권장"];
+      const BROMPTON_RIDING_EMOJI = ["🚲", "🙂", "⚠️", "🏠"];
+      const BROMPTON_RIDING_CLASS = ["is-good", "is-soso", "is-caution", "is-indoor"];
+      const BROMPTON_COURSES = [
+        { icon: "🚴", name: "한강 자전거길", query: "한강 자전거길" },
+        { icon: "🌴", name: "제주 환상자전거길", query: "제주 환상자전거길" },
+        { icon: "🌇", name: "남산 순환로", query: "남산 순환로 서울" }
+      ];
+      const BROMPTON = {
+        open: false, timer: null, loading: false, error: "", source: "", fetchedAt: 0,
+        weather: null, riding: null, requestSeq: 0, fetchCount: 0, lastError: "", hitRect: null
+      };
+
+      function bromptonMapsUrl(query) {
+        return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+      }
+      function bromptonNum(v) {
+        if (v === null || v === undefined || v === "") return null;
+        const n = Number(v);
+        return isFinite(n) ? n : null;
+      }
+      function bromptonRound1(v) { return Math.round(Number(v) * 10) / 10; }
+
+      // 기온·체감·강수확률·풍속·미세먼지 → 라이딩 지수(0 좋음 / 1 보통 / 2 주의 / 3 실내 권장)
+      function computeBromptonRiding(w) {
+        w = w || {};
+        let level = 0;
+        const found = [];
+        const bump = function (lv, msg) {
+          if (lv > level) level = lv;
+          if (msg) found.push({ level: lv, text: msg });
+        };
+        const code = bromptonNum(w.code);
+        const temp = bromptonNum(w.temp);
+        const feels = bromptonNum(w.feels) !== null ? bromptonNum(w.feels) : temp;
+        const wind = bromptonNum(w.wind);
+        const pop = bromptonNum(w.pop);
+        const pm10 = bromptonNum(w.pm10);
+        const pm25 = bromptonNum(w.pm25);
+        const cod = code === null ? 0 : Math.round(code);
+        const thunder = cod >= 95;
+        const snow = (cod >= 71 && cod <= 77) || cod === 85 || cod === 86;
+        const rain = (cod >= 51 && cod <= 67) || (cod >= 80 && cod <= 82);
+        if (thunder) bump(3, "⛈️ 천둥·번개 예보");
+        else if (snow) bump(3, "❄️ 눈 예보");
+        else if (rain) bump(2, "🌧️ 비 소식");
+        if (pop !== null) {
+          if (pop >= 70) bump(3, "☔ 강수확률 " + Math.round(pop) + "%");
+          else if (pop >= 40) bump(2, "☔ 강수확률 " + Math.round(pop) + "%");
+          else if (pop >= 20) bump(1, "☁️ 강수확률 " + Math.round(pop) + "%");
+        }
+        if (feels !== null) {
+          if (feels <= -10 || feels >= 35) bump(3, "🌡️ 체감 " + bromptonRound1(feels) + "°C");
+          else if (feels <= -3 || feels >= 31) bump(2, "🌡️ 체감 " + bromptonRound1(feels) + "°C · 방한·수분 준비");
+          else if (feels <= 4 || feels >= 27) bump(1, "🌡️ 체감 " + bromptonRound1(feels) + "°C · 겉옷 챙기기");
+        }
+        if (wind !== null) {
+          if (wind >= 14) bump(3, "💨 풍속 " + bromptonRound1(wind) + " m/s · 강풍");
+          else if (wind >= 9) bump(2, "💨 풍속 " + bromptonRound1(wind) + " m/s");
+          else if (wind >= 6) bump(1, "💨 풍속 " + bromptonRound1(wind) + " m/s");
+        }
+        if (pm25 !== null) {
+          if (pm25 >= 76) bump(3, "😷 초미세먼지 PM2.5 " + Math.round(pm25));
+          else if (pm25 >= 36) bump(2, "😷 초미세먼지 PM2.5 " + Math.round(pm25));
+          else if (pm25 >= 16) bump(1, "😷 초미세먼지 PM2.5 " + Math.round(pm25));
+        }
+        if (pm10 !== null) {
+          if (pm10 >= 151) bump(3, "🌫️ 미세먼지 PM10 " + Math.round(pm10));
+          else if (pm10 >= 81) bump(2, "🌫️ 미세먼지 PM10 " + Math.round(pm10));
+          else if (pm10 >= 31) bump(1, "🌫️ 미세먼지 PM10 " + Math.round(pm10));
+        }
+        const top = found.filter(function (r) { return r.level === level; }).map(function (r) { return r.text; });
+        const summary = level === 0 ? "기온·바람·공기 모두 양호해요 · 지금 타기 좋아요!"
+          : level === 1 ? "가볍게 타기 괜찮아요 · 컨디션을 살펴 주세요"
+          : level === 2 ? "조심해서 짧게 타세요 · 장비를 챙기세요"
+          : "오늘은 실내 라이딩을 권장해요";
+        return {
+          level: level, label: BROMPTON_RIDING_LABELS[level], emoji: BROMPTON_RIDING_EMOJI[level],
+          summary: summary, reasons: top.length ? top.slice(0, 2) : [summary], allReasons: found
+        };
+      }
+
+      function bromptonCacheRead() {
+        try {
+          const raw = localStorage.getItem(BROMPTON_RIDING_CACHE_KEY);
+          if (!raw) return null;
+          const rec = JSON.parse(raw);
+          if (!rec || typeof rec !== "object" || !rec.data || typeof rec.data !== "object") return null;
+          const at = Number(rec.at);
+          if (!isFinite(at) || at <= 0) return null;
+          return { at: at, data: rec.data };
+        } catch (e) { return null; }
+      }
+      function bromptonCacheSave(data) {
+        try {
+          localStorage.setItem(BROMPTON_RIDING_CACHE_KEY, JSON.stringify({ at: Date.now(), place: BROMPTON_PLACE.name, data: data }));
+        } catch (e) {}
+      }
+      function bromptonCacheFresh(rec) {
+        return !!(rec && rec.at && (Date.now() - rec.at) < BROMPTON_RIDING_CACHE_MS);
+      }
+
+      // Open-Meteo Weather + Air Quality 응답 → 필요한 값만 추림
+      function parseBromptonWeather(wj, aj) {
+        const cur = wj && wj.current ? wj.current : null;
+        if (!cur) return null;
+        const temp = bromptonNum(cur.temperature_2m);
+        if (temp === null) return null;
+        const t = String(cur.time || "");
+        let pop = null;
+        if (wj.hourly && Array.isArray(wj.hourly.time) && Array.isArray(wj.hourly.precipitation_probability) && t) {
+          const hk = t.slice(0, 13);
+          for (let i = 0; i < wj.hourly.time.length; i++) {
+            if (String(wj.hourly.time[i]).slice(0, 13) === hk) { pop = bromptonNum(wj.hourly.precipitation_probability[i]); break; }
+          }
+        }
+        if (pop === null && wj.daily && Array.isArray(wj.daily.precipitation_probability_max)) {
+          pop = bromptonNum(wj.daily.precipitation_probability_max[0]);
+        }
+        const acur = aj && aj.current ? aj.current : null;
+        return {
+          time: t,
+          temp: temp,
+          feels: bromptonNum(cur.apparent_temperature),
+          humidity: bromptonNum(cur.relative_humidity_2m),
+          wind: bromptonNum(cur.wind_speed_10m),
+          precip: bromptonNum(cur.precipitation),
+          code: bromptonNum(cur.weather_code),
+          pop: pop,
+          pm10: acur ? bromptonNum(acur.pm10) : null,
+          pm25: acur ? bromptonNum(acur.pm2_5) : null,
+          airTime: acur && acur.time ? String(acur.time) : ""
+        };
+      }
+
+      // 라이딩 지수 조회 — 30분 캐시가 신선하면 캐시 사용, 아니면 Open-Meteo 호출(실패 시 오프라인 안내 + 직전 캐시 유지)
+      async function fetchBromptonRiding(opts) {
+        const force = !!(opts && opts.force);
+        const cached = bromptonCacheRead();
+        if (!force && bromptonCacheFresh(cached)) {
+          BROMPTON.weather = cached.data;
+          BROMPTON.fetchedAt = cached.at;
+          BROMPTON.source = "cache";
+          BROMPTON.error = "";
+          BROMPTON.riding = computeBromptonRiding(cached.data);
+          renderBromptonPopoverIfOpen();
+          return { ok: true, source: "cache", weather: BROMPTON.weather, riding: BROMPTON.riding };
+        }
+        if (BROMPTON.loading) return { ok: false, pending: true };
+        BROMPTON.loading = true;
+        BROMPTON.error = "";
+        const seq = ++BROMPTON.requestSeq;
+        BROMPTON.fetchCount += 1;
+        renderBromptonPopoverIfOpen();
+        const wUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + BROMPTON_PLACE.latitude +
+          "&longitude=" + BROMPTON_PLACE.longitude +
+          "&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m" +
+          "&hourly=precipitation_probability&daily=precipitation_probability_max&forecast_days=1&wind_speed_unit=ms&timezone=Asia%2FSeoul";
+        const aUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + BROMPTON_PLACE.latitude +
+          "&longitude=" + BROMPTON_PLACE.longitude + "&current=pm10,pm2_5&timezone=Asia%2FSeoul";
+        try {
+          const results = await Promise.allSettled([
+            fetch(wUrl, { cache: "no-store" }),
+            fetch(aUrl, { cache: "no-store" })
+          ]);
+          if (seq !== BROMPTON.requestSeq) return { ok: false, stale: true };
+          const wRes = results[0];
+          if (wRes.status !== "fulfilled" || !wRes.value || !wRes.value.ok) throw new Error("weather_http");
+          const wj = await wRes.value.json();
+          let aj = null;
+          const aRes = results[1];
+          if (aRes.status === "fulfilled" && aRes.value && aRes.value.ok) {
+            try { aj = await aRes.value.json(); } catch (e) { aj = null; }
+          }
+          if (seq !== BROMPTON.requestSeq) return { ok: false, stale: true };
+          const data = parseBromptonWeather(wj, aj);
+          if (!data) throw new Error("weather_parse");
+          BROMPTON.weather = data;
+          BROMPTON.fetchedAt = Date.now();
+          BROMPTON.source = "live";
+          BROMPTON.error = "";
+          BROMPTON.riding = computeBromptonRiding(data);
+          bromptonCacheSave(data);
+          BROMPTON.loading = false;
+          renderBromptonPopoverIfOpen();
+          return { ok: true, source: "live", weather: data, riding: BROMPTON.riding };
+        } catch (err) {
+          if (seq !== BROMPTON.requestSeq) return { ok: false, stale: true };
+          BROMPTON.loading = false;
+          BROMPTON.lastError = String(err && err.message ? err.message : err);
+          BROMPTON.error = "offline";
+          const stale = cached || (BROMPTON.weather ? { at: BROMPTON.fetchedAt, data: BROMPTON.weather } : null);
+          if (stale && stale.data) {
+            BROMPTON.weather = stale.data;
+            BROMPTON.fetchedAt = stale.at;
+            BROMPTON.source = "cache-stale";
+            BROMPTON.riding = computeBromptonRiding(stale.data);
+          } else {
+            BROMPTON.weather = null;
+            BROMPTON.riding = null;
+            BROMPTON.source = "";
+          }
+          renderBromptonPopoverIfOpen();
+          return { ok: false, source: BROMPTON.source, error: "offline", weather: BROMPTON.weather, riding: BROMPTON.riding };
+        }
+      }
+
+      // 오늘의 활동 기록 — 탕비실 💚 오늘의 건강과 같은 appData.health 를 그대로 읽습니다.
+      function bromptonActivityModel() {
+        const h = (appData && appData.health && typeof appData.health === "object") ? appData.health : null;
+        if (!h || !hasHealthData(h)) {
+          return { ready: false, rows: [], note: "아직 불러온 활동 기록이 없어요 · 탕비실 💚 오늘의 건강에서 동기화되면 여기에도 함께 보여요." };
+        }
+        const hDate = (typeof h.date === "string" && h.date) ? h.date.slice(0, 10) : "";
+        if (hDate && hDate !== getTodayLocalISO()) {
+          return { ready: false, rows: [], note: "오늘 활동 기록은 아직 없어요 · 마지막 기록 " + hDate + " (탕비실 💚 오늘의 건강)" };
+        }
+        const model = healthCardModel(h);
+        const sum = model.sum || {};
+        const rows = [];
+        rows.push({ k: "👟 걸음 수", v: model.stepsText });
+        let bike = "오늘 기록된 라이딩은 아직 없어요";
+        if (sum.cycling) {
+          bike = formatActivityLine("자전거", sum.cycling, "회").replace(/^자전거\s*/, "");
+        } else {
+          const legacyKm = cyclingNum(h.cyclingKm);
+          if (legacyKm !== null && legacyKm > 0 && legacyKm < 500) bike = formatDistanceMeters(legacyKm * 1000);
+        }
+        rows.push({ k: "🚴 자전거", v: bike });
+        if (model.exerciseText && model.exerciseText !== "-") rows.push({ k: "🏃 오늘 운동", v: model.exerciseText });
+        let note = "";
+        if (h.syncedAt) {
+          const k = kstDateHm(h.syncedAt);
+          if (k) note = "Google Health " + k.hm + " 동기화";
+        }
+        if (!note && h.updatedAt) {
+          const k2 = kstDateHm(h.updatedAt);
+          if (k2) note = "마지막 기록 " + k2.hm + " 반영";
+        }
+        if (!note && h.localOnly) note = "이 브라우저에만 저장된 기록이에요";
+        return { ready: true, rows: rows, note: note };
+      }
+
+      function bpMetricHtml(k, v) {
+        return '<div class="bp-metric"><span class="bp-mk">' + k + '</span><span class="bp-mv">' + escapeHtml(v) + '</span></div>';
+      }
+      function bpTempText(v) { return v === null || v === undefined ? "–" : bromptonRound1(v) + "°C"; }
+      function bpWindText(v) { return v === null || v === undefined ? "–" : bromptonRound1(v) + " m/s"; }
+
+      function buildBromptonPopoverHtml() {
+        const w = BROMPTON.weather;
+        const riding = BROMPTON.riding;
+        let bodyHtml = "";
+        if (w && riding) {
+          const lv = Math.max(0, Math.min(3, riding.level || 0));
+          bodyHtml +=
+            '<div class="bp-index ' + BROMPTON_RIDING_CLASS[lv] + '" data-level="' + lv + '">' +
+              '<div class="bp-badge"><span class="bp-emoji">' + BROMPTON_RIDING_EMOJI[lv] + '</span><span>라이딩 지수</span><span class="bp-level">' + escapeHtml(riding.label) + '</span></div>' +
+              '<div class="bp-reason">' + escapeHtml((riding.reasons || []).join(" · ")) + '</div>' +
+            '</div>' +
+            '<div class="bp-metrics">' +
+              bpMetricHtml("🌡️ 기온", bpTempText(w.temp)) +
+              bpMetricHtml("🤔 체감", bpTempText(w.feels)) +
+              bpMetricHtml("💨 풍속", bpWindText(w.wind)) +
+              bpMetricHtml("☔ 강수확률", w.pop === null || w.pop === undefined ? "–" : Math.round(w.pop) + "%") +
+              bpMetricHtml("🌫️ 미세먼지", w.pm10 === null || w.pm10 === undefined ? "–" : Math.round(w.pm10) + " ㎍/㎥") +
+              bpMetricHtml("😷 초미세", w.pm25 === null || w.pm25 === undefined ? "–" : Math.round(w.pm25) + " ㎍/㎥") +
+            '</div>';
+          const hm = kstDateHm(new Date(BROMPTON.fetchedAt || Date.now()).toISOString());
+          const hmTxt = hm ? hm.hm : "";
+          if (BROMPTON.loading) {
+            bodyHtml += '<div class="bp-status">🔄 최신 날씨를 불러오는 중…</div>';
+          } else if (BROMPTON.source === "cache-stale") {
+            bodyHtml += '<div class="bp-status is-off">📡 오프라인 · ' + escapeHtml(hmTxt) + ' 기준 캐시를 보여 드려요 ' +
+              '<button type="button" class="bp-retry bp-retry-inline" data-bp-action="retry">🔄 다시 시도</button></div>';
+          } else if (BROMPTON.source === "cache") {
+            bodyHtml += '<div class="bp-status">🕒 ' + escapeHtml(hmTxt) + ' 기준 · 30분 캐시</div>';
+          } else {
+            bodyHtml += '<div class="bp-status">🕒 ' + escapeHtml(hmTxt) + ' 기준 · Open-Meteo</div>';
+          }
+        } else if (BROMPTON.loading) {
+          bodyHtml += '<div class="bp-loading">✨ 라이딩 지수를 불러오는 중이에요...</div>';
+        } else if (BROMPTON.error) {
+          bodyHtml += '<div class="bp-offline">📡 지금은 날씨를 불러올 수 없어요 · 연결이 좋을 때 다시 시도해 주세요.<br>' +
+            '<span class="bp-offline-sub">라이딩 전에 기상청·미세먼지 앱도 함께 확인해 주세요.</span><br>' +
+            '<button type="button" class="bp-retry" data-bp-action="retry">🔄 다시 불러오기</button></div>';
+        }
+
+        const act = bromptonActivityModel();
+        let actHtml = '<div class="bp-act">';
+        if (act.ready) {
+          actHtml += act.rows.map(function (r) {
+            return '<div class="bp-act-row"><span>' + escapeHtml(r.k) + '</span><b>' + escapeHtml(r.v) + '</b></div>';
+          }).join("");
+          if (act.note) actHtml += '<div class="bp-act-note">' + escapeHtml(act.note) + '</div>';
+        } else {
+          actHtml += '<div class="bp-act-note">' + escapeHtml(act.note) + '</div>';
+        }
+        actHtml += '</div>';
+
+        const linksHtml = BROMPTON_COURSES.map(function (c) {
+          return '<a class="bp-link" href="' + escapeHtml(bromptonMapsUrl(c.query)) + '" target="_blank" rel="noopener noreferrer">' +
+            '<span>' + c.icon + ' ' + escapeHtml(c.name) + '</span><span class="bp-link-go">지도 열기 ↗</span></a>';
+        }).join("");
+
+        return '<div class="bp-head"><span class="bp-title">🚲 브롬톤 라이딩 카드</span>' +
+            '<button type="button" class="bp-close" data-bp-action="close" aria-label="브롬톤 라이딩 카드 닫기">×</button></div>' +
+          '<div class="bp-city">📍 ' + escapeHtml(BROMPTON_PLACE.name) + ' 기준 · 공개 날씨·대기질(Open-Meteo)</div>' +
+          bodyHtml +
+          '<div class="bp-sec">오늘의 활동 기록</div>' + actHtml +
+          '<div class="bp-sec">코스 바로가기</div><div class="bp-links">' + linksHtml + '</div>' +
+          '<div class="bp-foot">날씨는 30분마다 새로 불러오고, 활동 기록은 탕비실 💚 오늘의 건강과 같은 데이터예요.</div>';
+      }
+
+      function renderBromptonPopoverIfOpen() {
+        if (!BROMPTON.open) return;
+        const el = document.getElementById("bromptonPopover");
+        if (!el) return;
+        const html = buildBromptonPopoverHtml();
+        if (el.getAttribute("data-html-hash") !== html) {
+          el.innerHTML = html;
+          el.setAttribute("data-html-hash", html);
+        }
+      }
+
+      function bromptonAutoHide(ms) {
+        if (BROMPTON.timer) clearTimeout(BROMPTON.timer);
+        BROMPTON.timer = setTimeout(function () { closeBromptonPopover(); }, ms || BROMPTON_POPOVER_MS);
+      }
+
+      function openBromptonPopover() {
+        const el = document.getElementById("bromptonPopover");
+        if (!el) return;
+        if (typeof LP_POPOVER !== "undefined" && LP_POPOVER.open) closeLpPopover();
+        if (typeof charPopover !== "undefined" && charPopover.open) closeCharPopover();
+        BROMPTON.open = true;
+        el.hidden = false;
+        el.removeAttribute("data-html-hash");
+        const hit = document.getElementById("bromptonHit");
+        if (hit) hit.setAttribute("aria-expanded", "true");
+        // 캐시가 있으면 즉시 보여 주고(오늘 데이터), 없거나 30분 넘었으면 새로 조회합니다.
+        const cached = bromptonCacheRead();
+        if (cached) {
+          BROMPTON.weather = cached.data;
+          BROMPTON.fetchedAt = cached.at;
+          BROMPTON.riding = computeBromptonRiding(cached.data);
+          BROMPTON.source = bromptonCacheFresh(cached) ? "cache" : "cache-stale";
+          BROMPTON.error = "";
+        }
+        if (!cached || !bromptonCacheFresh(cached)) {
+          if (!BROMPTON.loading) fetchBromptonRiding({ force: false });
+        }
+        renderBromptonPopoverIfOpen();
+        bromptonAutoHide(BROMPTON_POPOVER_MS);
+      }
+
+      function closeBromptonPopover() {
+        if (BROMPTON.timer) { clearTimeout(BROMPTON.timer); BROMPTON.timer = null; }
+        BROMPTON.open = false;
+        const el = document.getElementById("bromptonPopover");
+        if (el) el.hidden = true;
+        const hit = document.getElementById("bromptonHit");
+        if (hit) hit.setAttribute("aria-expanded", "false");
+      }
+
+      function toggleBromptonPopover() {
+        if (BROMPTON.open) closeBromptonPopover(); else openBromptonPopover();
+      }
+
+      // 🚲 투명 히트 버튼 배치 — getDioramaRect()로 이미지 px → 무대 CSS px.
+      //   · 좁은 화면에서는 손가락 탭을 위해 최소 34×46 CSS px까지 '아래로' 넓힘(위는 레스폴 히트가 막고 있음).
+      //   · 레스폴 히트(#lespaulHit) 아래 0.75px 여유로 클램프 — 겹침 0.
+      //   · 터치 기기의 커피잔 여유(7 CSS px)와 겹치면 오른쪽으로 비켜 배치(겹침 0).
+      function layoutBromptonHit() {
+        const btn = document.getElementById("bromptonHit");
+        if (!btn) return null;
+        const r = getDioramaRect();
+        if (!r || !r.dw || !r.dh) return null;
+        let x0 = r.dx + (BROMPTON_HIT_IMG.x0 / DIORAMA.w) * r.dw;
+        let x1 = r.dx + (BROMPTON_HIT_IMG.x1 / DIORAMA.w) * r.dw;
+        let y0 = r.dy + (BROMPTON_HIT_IMG.y0 / DIORAMA.h) * r.dh;
+        let y1 = r.dy + (BROMPTON_HIT_IMG.y1 / DIORAMA.h) * r.dh;
+        const lp = document.getElementById("lespaulHit");
+        if (lp) {
+          const lpX0 = parseFloat(lp.style.left), lpW = parseFloat(lp.style.width);
+          const lpY1 = parseFloat(lp.style.top) + parseFloat(lp.style.height);
+          if (isFinite(lpX0) && isFinite(lpW) && isFinite(lpY1)) {
+            const overlapX = Math.min(x1, lpX0 + lpW) - Math.max(x0, lpX0);
+            if (overlapX > 0 && y0 < lpY1 + 0.75) y0 = lpY1 + 0.75;
+          }
+        }
+        const narrow = (typeof canvasW === "number" ? canvasW : window.innerWidth) <= 620;
+        const minW = narrow ? 34 : 30;
+        const minH = narrow ? 46 : 44;
+        if (x1 - x0 < minW) { const cx = (x0 + x1) / 2; x0 = cx - minW / 2; x1 = cx + minW / 2; }
+        if (y1 - y0 < minH) { y1 = y0 + minH; }
+        try {
+          const coarse = (typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches);
+          if (coarse) {
+            let cl = Infinity, ct = Infinity, cr = -Infinity, cb = -Infinity;
+            SECRET_COFFEE_POLY.forEach(function (p) {
+              const x = r.dx + (p[0] / DIORAMA.w) * r.dw, y = r.dy + (p[1] / DIORAMA.h) * r.dh;
+              cl = Math.min(cl, x); ct = Math.min(ct, y); cr = Math.max(cr, x); cb = Math.max(cb, y);
+            });
+            cl -= 7; ct -= 7; cr += 7; cb += 7;
+            if (y0 < cb && y1 > ct && x0 < cr + 0.5 && x1 > cl) {
+              const wKeep = x1 - x0;
+              x0 = cr + 0.5;
+              x1 = x0 + wKeep;
+            }
+          }
+        } catch (e) {}
+        const wMax = (typeof canvasW === "number" && canvasW > 0) ? canvasW : (r.dx + r.dw);
+        const hMax = (typeof canvasH === "number" && canvasH > 0) ? canvasH : (r.dy + r.dh);
+        if (x0 < 0) { x1 -= x0; x0 = 0; }
+        if (x1 > wMax) { x0 -= (x1 - wMax); x1 = wMax; }
+        if (y1 > hMax) { y0 -= (y1 - hMax); y1 = hMax; }
+        if (y0 < 0) y0 = 0;
+        btn.style.left = x0.toFixed(2) + "px";
+        btn.style.top = y0.toFixed(2) + "px";
+        btn.style.width = (x1 - x0).toFixed(2) + "px";
+        btn.style.height = (y1 - y0).toFixed(2) + "px";
+        BROMPTON.hitRect = { x0: x0, y0: y0, x1: x1, y1: y1, w: x1 - x0, h: y1 - y0 };
+        return BROMPTON.hitRect;
+      }
+
+      (function bindBromptonOnce() {
+        const hit = document.getElementById("bromptonHit");
+        if (hit) {
+          hit.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (BROMPTON.open) { closeBromptonPopover(); return; }
+            showBromptonCheer();   // 기존 브롬톤 격려 말풍선 유지
+            noteClick("brompton");
+            openBromptonPopover();
+          });
+        }
+        const el = document.getElementById("bromptonPopover");
+        if (el) {
+          el.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); bromptonAutoHide(BROMPTON_POPOVER_MS); });
+          el.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            const t = ev.target && ev.target.closest ? ev.target.closest("[data-bp-action]") : null;
+            if (!t) return;
+            const act = t.getAttribute("data-bp-action");
+            if (act === "close") { closeBromptonPopover(); return; }
+            if (act === "retry") { fetchBromptonRiding({ force: true }); }
+          });
+        }
+        layoutBromptonHit();
+      })();
+
+      document.addEventListener("pointerdown", function (ev) {
+        if (!BROMPTON.open) return;
+        const el = document.getElementById("bromptonPopover");
+        const t = ev.target;
+        if (t && el && (t === el || el.contains(t))) return;
+        if (t && t.closest && t.closest("#bromptonHit")) return;
+        closeBromptonPopover();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if ((ev.key === "Escape" || ev.key === "Esc") && BROMPTON.open) closeBromptonPopover();
+      });
+
+      window.__officeNav.v209 = {
+        hitId: "bromptonHit", popoverId: "bromptonPopover",
+        place: Object.assign({}, BROMPTON_PLACE),
+        cacheKey: BROMPTON_RIDING_CACHE_KEY, cacheTtlMs: BROMPTON_RIDING_CACHE_MS,
+        popoverAutoHideMs: BROMPTON_POPOVER_MS,
+        visualImg: Object.assign({}, BROMPTON_VISUAL_IMG), hitImg: Object.assign({}, BROMPTON_HIT_IMG),
+        labels: BROMPTON_RIDING_LABELS.slice(),
+        courses: BROMPTON_COURSES.map(function (c) { return { name: c.name, query: c.query, url: bromptonMapsUrl(c.query) }; }),
+        getHitRect: function () { return BROMPTON.hitRect ? Object.assign({}, BROMPTON.hitRect) : null; },
+        getBromptonState: function () {
+          const el = document.getElementById("bromptonPopover");
+          let pr = null;
+          if (el && !el.hidden) {
+            const b = el.getBoundingClientRect();
+            pr = { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height };
+          }
+          return {
+            open: !!BROMPTON.open, visible: !!(el && !el.hidden),
+            loading: !!BROMPTON.loading, error: BROMPTON.error || "",
+            source: BROMPTON.source || "", fetchedAt: BROMPTON.fetchedAt || 0,
+            fetchCount: BROMPTON.fetchCount, requestSeq: BROMPTON.requestSeq, lastError: BROMPTON.lastError || "",
+            weather: BROMPTON.weather ? Object.assign({}, BROMPTON.weather) : null,
+            riding: BROMPTON.riding ? {
+              level: BROMPTON.riding.level, label: BROMPTON.riding.label, summary: BROMPTON.riding.summary,
+              reasons: (BROMPTON.riding.reasons || []).slice()
+            } : null,
+            hitRect: BROMPTON.hitRect ? Object.assign({}, BROMPTON.hitRect) : null,
+            popoverRect: pr
+          };
+        },
+        openBromptonPopover: openBromptonPopover,
+        closeBromptonPopover: closeBromptonPopover,
+        toggleBromptonPopover: toggleBromptonPopover,
+        refreshBromptonRiding: function (force) { return fetchBromptonRiding({ force: !!force }); },
+        computeRidingIndex: computeBromptonRiding,
+        activityModel: bromptonActivityModel
+      };
+
+      // ============================================================
       //  v184 ② 조용한 소품 미니 인터랙션 — 서재 책장(오늘의 영어) · 유리창(시간별 날씨)
       //   · 서재 책장(Keep 책꽂이 앞면 윤곽 BOOKCASE_POLY)을 누르면 #studyPopover
       //   · 유리창(WINDOW_GLASS_POLYS 8칸)을 누르면 #windowPopover
@@ -14324,6 +14993,7 @@
         if (isOverBrompton(clickX, clickY)) {
           noteClick("brompton");
           showBromptonCheer();
+          openBromptonPopover();   // v209: 🚲 브롬톤 라이딩 카드(라이딩 지수·오늘 활동·코스) — 히트 버튼 바깥 여유 영역 클릭도 같은 동작
           return;
         }
 
@@ -17053,6 +17723,130 @@
       // 늦게 도착한 이전 질문의 응답이 새 답변을 덮어쓰지 않도록 순번을 둡니다.
       let aiAskSeq = 0;
 
+      // v209: 꼬리 질문 문맥 — 최근 최대 2턴(질문·답변 쌍 = 최대 4메시지)을 메모리 + sessionStorage 에 보관
+      //   · 다음 질문 POST 본문에 history: JSON.stringify([...]) 로 함께 보내면 Apps Script v19가 문맥을 이어서 답합니다(구버전은 무시).
+      const AI_HISTORY_KEY = "uspecial_ai_history_v1";
+      const AI_HISTORY_MAX_MSGS = 4;   // 2턴 × (질문 user + 답변 model)
+      const AI_CONVO = { history: [], lastMeta: null, copyOk: null, copyCount: 0, copiedText: "", newChatCount: 0, restored: false };
+
+      function aiHistoryNormalize(list) {
+        const out = [];
+        if (!Array.isArray(list)) return out;
+        list.forEach(function (m) {
+          if (!m || (m.role !== "user" && m.role !== "model")) return;
+          const text = String(m.text === undefined || m.text === null ? "" : m.text).trim();
+          if (!text) return;
+          out.push({ role: m.role, text: text.slice(0, 1500) });
+        });
+        const tail = out.slice(-AI_HISTORY_MAX_MSGS);
+        while (tail.length && tail[0].role !== "user") tail.shift();
+        return tail;
+      }
+      function aiHistoryLoad() {
+        try {
+          const raw = sessionStorage.getItem(AI_HISTORY_KEY);
+          if (raw) {
+            AI_CONVO.history = aiHistoryNormalize(JSON.parse(raw));
+            AI_CONVO.restored = AI_CONVO.history.length > 0;
+          }
+        } catch (e) {}
+        return AI_CONVO.history;
+      }
+      function aiHistorySave() {
+        try { sessionStorage.setItem(AI_HISTORY_KEY, JSON.stringify(AI_CONVO.history)); } catch (e) {}
+      }
+      function aiHistoryReset() {
+        AI_CONVO.history = [];
+        try { sessionStorage.removeItem(AI_HISTORY_KEY); } catch (e) {}
+      }
+      function aiHistoryPush(question, answer) {
+        AI_CONVO.history.push({ role: "user", text: String(question || "").slice(0, 500) });
+        AI_CONVO.history.push({ role: "model", text: String(answer || "").slice(0, 1500) });
+        AI_CONVO.history = aiHistoryNormalize(AI_CONVO.history);
+        aiHistorySave();
+      }
+      function aiHistorySnapshot() {
+        return aiHistoryNormalize(AI_CONVO.history).map(function (m) { return { role: m.role, text: m.text }; });
+      }
+      function aiRecordRequest(question, historySent, historyRaw, payload) {
+        // 비밀 키(key)는 기록하지 않습니다 — 검증용으로 보낸 구조만 남김
+        AI_CONVO.lastMeta = {
+          question: String(question || ""),
+          historySent: historySent.map(function (m) { return { role: m.role, text: m.text }; }),
+          historyRaw: historyRaw,
+          historyType: typeof historyRaw,
+          historyLength: historySent.length,
+          bodyKeys: Object.keys(payload || {}).sort(),
+          at: Date.now()
+        };
+      }
+
+      function updateAiAnswerTools(state) {
+        const copyBtn = document.getElementById("btnCopyAiAnswer");
+        if (!copyBtn) return;
+        const show = state === "answer" && !!(aiAnswerBody && aiAnswerBody.textContent && aiAnswerBody.textContent.trim());
+        copyBtn.hidden = !show;
+        if (!show) {
+          if (copyAiAnswer._timer) { clearTimeout(copyAiAnswer._timer); copyAiAnswer._timer = null; }
+          copyBtn.textContent = "복사";
+          copyBtn.classList.remove("is-done", "is-fail");
+          copyBtn.title = "답변 복사";
+        }
+      }
+
+      function aiCopyTextFallback(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-1000px";
+          ta.style.left = "-1000px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try { ta.setSelectionRange(0, text.length); } catch (e) {}
+          let ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          return !!ok;
+        } catch (e) { return false; }
+      }
+
+      // v209: 답변 '복사' — navigator.clipboard.writeText 우선, 실패하면 textarea + execCommand 폴백. 1.5초 '복사됨 ✓'
+      async function copyAiAnswer() {
+        const text = String((aiAnswerBody && aiAnswerBody.textContent) || "").trim();
+        if (!text) return false;
+        let ok = false;
+        try {
+          if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          }
+        } catch (e) { ok = false; }
+        if (!ok) ok = aiCopyTextFallback(text);
+        AI_CONVO.copyOk = ok;
+        AI_CONVO.copyCount += 1;
+        AI_CONVO.copiedText = ok ? text : "";
+        const btn = document.getElementById("btnCopyAiAnswer");
+        if (btn) {
+          btn.textContent = ok ? "복사됨 ✓" : "복사 실패";
+          btn.classList.toggle("is-done", ok);
+          btn.classList.toggle("is-fail", !ok);
+          btn.title = ok ? "복사됨" : "클립보드에 접근할 수 없어요";
+          if (copyAiAnswer._timer) clearTimeout(copyAiAnswer._timer);
+          copyAiAnswer._timer = setTimeout(function () {
+            btn.textContent = "복사";
+            btn.classList.remove("is-done", "is-fail");
+            btn.title = "답변 복사";
+          }, 1500);
+        }
+        return ok;
+      }
+
+      aiHistoryLoad();
+
       function showAiAnswer(state, text, titleText) {
         aiAnswerBox.setAttribute("data-state", state || "answer");
         aiAnswerTitle.textContent = titleText || "✨ Gemini 요약 답변";
@@ -17060,6 +17854,7 @@
         aiAnswerBody.scrollTop = 0;
         aiAnswerBox.classList.add("is-open");
         aiAnswerBox.setAttribute("aria-hidden", "false");
+        updateAiAnswerTools(state || "answer");   // v209: 답변일 때만 '복사' 버튼 표시
         // 화면 밖으로 밀려나면 답변 박스가 다 보이도록 살짝 스크롤합니다(이미 보이면 그대로).
         requestAnimationFrame(function () {
           ensureAiAnswerVisible();
@@ -17085,6 +17880,7 @@
         aiAnswerBox.classList.remove("is-open");
         aiAnswerBox.setAttribute("aria-hidden", "true");
         aiAnswerBox.setAttribute("data-state", "idle");
+        updateAiAnswerTools("idle");
       }
 
       // Gemini가 마크다운 기호를 섮어 보내도 답변 박스에는 깔끔한 평문으로 보여 줍니다.
@@ -17136,12 +17932,17 @@
         const seq = ++aiAskSeq;
         showAiAnswer("loading", "✨ Gemini가 답변을 정리하고 있어요...", "✨ Gemini가 생각하는 중");
         try {
+          // v209: 직전 최대 2턴 문맥을 history 파라미터(JSON 문자열)로 함께 보냅니다 — 구버전 Apps Script는 무시(하위 호환)
+          const historySent = aiHistorySnapshot();
+          const historyRaw = JSON.stringify(historySent);
+          const payload = { key: key, action: "ask_ai", question: question, history: historyRaw };
+          aiRecordRequest(question, historySent, historyRaw, payload);
           const res = await fetch(url, {
             method: "POST",
             redirect: "follow",
             cache: "no-store",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ key: key, action: "ask_ai", question: question })
+            body: JSON.stringify(payload)
           });
           if (seq !== aiAskSeq) return;
           if (!res.ok) {
@@ -17157,7 +17958,9 @@
           if (seq !== aiAskSeq) return;
 
           if (data && data.ok === true && typeof data.answer === "string" && data.answer.trim()) {
-            showAiAnswer("answer", tidyAiAnswer(data.answer));
+            const tidy = tidyAiAnswer(data.answer);
+            showAiAnswer("answer", tidy);
+            aiHistoryPush(question, tidy);   // v209: 답변 성공 턴만 문맥에 저장(최근 최대 2턴)
             return;
           }
 
@@ -17205,6 +18008,64 @@
         aiAskSeq++;
         closeAiAnswer();
       });
+
+      // v209: 답변 복사 버튼 — 클립보드 성공/폴백, 1.5초 '복사됨 ✓'
+      const btnCopyAiAnswer = document.getElementById("btnCopyAiAnswer");
+      if (btnCopyAiAnswer) {
+        btnCopyAiAnswer.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          copyAiAnswer();
+        });
+      }
+
+      // v209: 새 대화 — 저장된 문맥(최대 2턴)을 지우고 답변 박스를 닫습니다.
+      const btnNewAiChat = document.getElementById("btnNewAiChat");
+      if (btnNewAiChat) {
+        btnNewAiChat.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          aiAskSeq++;
+          aiHistoryReset();
+          AI_CONVO.newChatCount += 1;
+          aiAnswerBody.textContent = "";
+          aiAnswerTitle.textContent = "✨ Gemini 요약 답변";
+          closeAiAnswer();
+          if (aiQuestionInput) aiQuestionInput.value = "";
+          showToast("✨ 새 대화를 시작해요 · 이전 문맥을 지웠어요");
+        });
+      }
+
+      // v209 검증용 핸들 — 문맥(history)·복사·요청 구조(키 값 제외)를 읽습니다.
+      window.__officeNav.v209.ai = {
+        storageKey: AI_HISTORY_KEY,
+        historyMaxMessages: AI_HISTORY_MAX_MSGS,
+        getHistory: function () { return AI_CONVO.history.map(function (m) { return { role: m.role, text: m.text }; }); },
+        getState: function () {
+          const box = document.getElementById("aiAnswerBox");
+          const cbtn = document.getElementById("btnCopyAiAnswer");
+          const nbtn = document.getElementById("btnNewAiChat");
+          return {
+            history: AI_CONVO.history.map(function (m) { return { role: m.role, text: m.text }; }),
+            turns: Math.floor(AI_CONVO.history.length / 2),
+            lastMeta: AI_CONVO.lastMeta ? JSON.parse(JSON.stringify(AI_CONVO.lastMeta)) : null,
+            copyOk: AI_CONVO.copyOk, copyCount: AI_CONVO.copyCount, copiedText: AI_CONVO.copiedText,
+            newChatCount: AI_CONVO.newChatCount, restored: AI_CONVO.restored,
+            boxState: box ? box.getAttribute("data-state") : "",
+            boxOpen: !!(box && box.classList.contains("is-open")),
+            copyBtnHidden: cbtn ? !!cbtn.hidden : null,
+            copyBtnText: cbtn ? cbtn.textContent : "",
+            copyBtnClass: cbtn ? cbtn.className : "",
+            newChatBtnText: nbtn ? nbtn.textContent : "",
+            newChatBtnExists: !!nbtn,
+            answerText: (aiAnswerBody && aiAnswerBody.textContent) || "",
+            sessionRaw: (function () { try { return sessionStorage.getItem(AI_HISTORY_KEY); } catch (e) { return null; } })(),
+            askSeq: aiAskSeq
+          };
+        },
+        resetHistory: function () { aiHistoryReset(); },
+        copyAnswer: copyAiAnswer
+      };
 
       // ============================================================
       //  v172 ⑥ 음성으로 바로 질문하기 — 하단 Gemini 질문창 옆 🎤 버튼
