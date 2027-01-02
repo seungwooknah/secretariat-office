@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!-- v207 (2027-01-02) — 🔊 턴테이블 기본 볼륨 한 번 더 상향 (승욱님 "더 올려줘" · v206 직후):
+  ① LP 배경음악 <audio> 기본 볼륨 LP_MUSIC_VOLUME 0.17 → 0.28 (+65% · +4.3 dB).
+  ② 🌧 이슬비 마스터 게인 LP_AMBIENCE_GAIN.rain 0.11 → 0.19 (+73% · +4.7 dB).
+  ③ 🔥 모닥불 마스터 게인 LP_AMBIENCE_GAIN.fire 0.18 → 0.28 (+56% · +3.8 dB).
+  ④ 유지: v204 질감·필터(이슬비 320~2400Hz·빗방울 "톡" · 우드 팝("탁!")·더블 팝·잔 불티 파지직·크래클 0.027+rand·0.058·저역 게인 0.30·LPF 480Hz) 상대 비율 그대로(모두 masterGain 경유라 비례 상향). #lpPopover '음량' 슬라이더(0–100% · localStorage uspecial_lp_volume_v1)는 새 기본값에 곱해져 그대로 작동(기본 100% = 0.28 / 0.19 / 0.28). 음원 4곡·계절 자동 전환·배경 diorama-bg.png(?v=20270102c)·내비게이션·좌표 변경 없음. 검증용: window.__officeNav.v184.getVolume/getAmbience/getLpMusicState.
+-->
 <!-- v206 (2027-01-02) — 🔊 턴테이블 전체 볼륨 상향 (승욱님 "턴테블 소리를 너무 줄인것 같아. 전체적으로 좀 키워줘"):
   ① LP 배경음악 <audio> 기본 볼륨 LP_MUSIC_VOLUME 0.09 → 0.17 (+89% · +5.5 dB) — v199 0.25보다 여유 있게 낮은 중간 선.
   ② 🌧 이슬비 마스터 게인 LP_AMBIENCE_GAIN.rain 0.06 → 0.11 (+83% · +5.3 dB).
@@ -2668,7 +2674,7 @@
       font-size: 8.5px; font-weight: 900; line-height: 1.45; vertical-align: 1px; letter-spacing: 0;
     }
     .lp-credit { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #eadcc4; font-size: 8.8px; font-weight: 700; color: #9a8370; line-height: 1.4; overflow-wrap: anywhere; }
-    /* v206: 음량 슬라이더 (0–100% · 기본 100% = 0.17 / 0.11 / 0.18) */
+    /* v207: 음량 슬라이더 (0–100% · 기본 100% = 0.28 / 0.19 / 0.28) */
     .lp-vol-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 7px 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.66); border: 1px solid #f0e2c9; }
     .lp-vol-label { flex: 0 0 auto; font-size: 10px; font-weight: 900; color: #8a5a2b; letter-spacing: -0.1px; white-space: nowrap; }
     .lp-vol-range { -webkit-appearance: none; appearance: none; flex: 1 1 auto; min-width: 0; width: 100%; height: 18px; margin: 0; padding: 0; background: transparent; cursor: pointer; accent-color: #c98a2c; }
@@ -11850,10 +11856,10 @@
       }
       LP_SEASON.key = lpSeasonKey();
       const LP_MUSIC_SRC = LP_TRACKS[lpSeasonTrackIndex()].src;   // 호환: 지금 계절 트랙 주소
-      // v206: 🔊 기본 볼륨 상향(승욱님 "턴테블 소리를 너무 줄인것 같아. 전체적으로 좀 키워줘") — 100% 배율 기준값
-      const LP_MUSIC_VOLUME = 0.17;             // v206: 0.09 → 0.17 (+89% · +5.5 dB) · LP <audio> 기본 볼륨 (v199 0.25보다 낮은 중간 선)
+      // v207: 🔊 기본 볼륨 한 번 더 상향(승욱님 "더 올려줘" · v206 직후) — 100% 배율 기준값
+      const LP_MUSIC_VOLUME = 0.28;             // v207: 0.17 → 0.28 (+65% · +4.3 dB) · LP <audio> 기본 볼륨
       const LP_VOLUME_STORAGE_KEY = "uspecial_lp_volume_v1";
-      const LP_AMBIENCE_GAIN = { rain: 0.11, fire: 0.18 };   // v206: 빗 0.06 → 0.11 (+5.3 dB) · 모닥불 0.11 → 0.18 (+4.3 dB)
+      const LP_AMBIENCE_GAIN = { rain: 0.19, fire: 0.28 };   // v207: 빗 0.11 → 0.19 (+4.7 dB) · 모닥불 0.18 → 0.28 (+3.8 dB)
       const LP_CRACKLE_GAIN_BASE = 0.027;       // v203: 0.017 + rand·0.037 → 0.027 + rand·0.058 (피크 0.085, 비례 상향)
       const LP_CRACKLE_GAIN_RANGE = 0.058;
       const LP_VOLUME = { percent: 100 };       // 0–100% 배율 · 기본 100% = 위 기본 볼륨 그대로
@@ -12243,7 +12249,7 @@
             };
             lpAmbienceLater(scheduleDrop, 900 + Math.random() * 2200);
             src1.start(); src2.start();
-            master.gain.setTargetAtTime(lpAmbienceBaseGain("rain") * lpVolumeScale(), ctx.currentTime, 0.25); // v206: 0.06 → 0.11 · 음량 슬라이더 배율(기본 100% = 0.11) · 빗방울은 masterGain 경유
+            master.gain.setTargetAtTime(lpAmbienceBaseGain("rain") * lpVolumeScale(), ctx.currentTime, 0.25); // v207: 0.11 → 0.19 · 음량 슬라이더 배율(기본 100% = 0.19) · 빗방울은 masterGain 경유
           } else if (want === "fire") {
             // 모닥불·장작 — 브라운 노이즈 저음 + 무작위 장작 튀는 소리
             const src = loopSource("brown");
@@ -12280,7 +12286,7 @@
             };
             lpAmbienceLater(scheduleFizz, 120 + Math.random() * 500);
             src.start();
-            master.gain.setTargetAtTime(lpAmbienceBaseGain("fire") * lpVolumeScale(), ctx.currentTime, 0.3); // v206: 0.11 → 0.18 · 음량 슬라이더 배율(기본 100% = 0.18) · 저역 게인 0.30 그대로
+            master.gain.setTargetAtTime(lpAmbienceBaseGain("fire") * lpVolumeScale(), ctx.currentTime, 0.3); // v207: 0.18 → 0.28 · 음량 슬라이더 배율(기본 100% = 0.28) · 저역 게인 0.30 그대로
           }
         } catch (e) {
           LP_AMBIENCE.lastError = String(e);
@@ -12299,7 +12305,7 @@
           mode: LP_AMBIENCE.mode,
           active: LP_AMBIENCE.mode !== "off" && !!LP_AMBIENCE.master,
           ctxState: LP_AMBIENCE.ctx ? LP_AMBIENCE.ctx.state : "none",
-          masterGain: LP_AMBIENCE.master ? Math.round(LP_AMBIENCE.master.gain.value * 10000) / 10000 : null,   // v206: 환경음 마스터 실측값(기본 100%: 빗 0.11 · 모닥불 0.18)
+          masterGain: LP_AMBIENCE.master ? Math.round(LP_AMBIENCE.master.gain.value * 10000) / 10000 : null,   // v207: 환경음 마스터 실측값(기본 100%: 빗 0.19 · 모닥불 0.28)
           baseGain: lpAmbienceBaseGain(LP_AMBIENCE.mode),                                      // v201: 음량 배율 전 기본 게인
           volumePercent: lpVolumePercent(),                                                    // v201: 음량 슬라이더 값 0–100%
           nodeCount: LP_AMBIENCE.nodes.length,
