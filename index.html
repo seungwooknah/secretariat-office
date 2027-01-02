@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!-- v208 (2027-01-02) — 🎸 벽걸이 빨간 깁슨 레스폴 클릭 → 오늘의 일렉기타 연주곡 재생 (승욱님 "일렉기타 클릭하면 나오는 멋진 연주곡 만들어줘. 저작권 없는" → "매일매일 연주곡을 만들어줄 수 있어?"):
+  ① 벽걸이 레스폴(배경 diorama-bg.png v205 그대로 · 무수정) 위에 투명 <button id="lespaulHit" aria-label="레스폴 일렉기타 연주곡 재생"> — 이미지 px 히트 상자(x 1126~1170 · y 296~420)를 getDioramaRect()로 옮기고, 좁은 화면에서는 최소 34×46 CSS px로 위쪽만 넓히되 브롬톤 클릭 영역(상자 + 4px 여유) 아래로는 절대 넘지 않게 클램프(겹침 0). z-index 4(캔버스 위 · HUD·팝오버 아래).
+  ② 클릭 → guitar-daily.mp3 재생(오늘의 곡 · ./guitar-daily.json 메타의 version을 캐시버스터로) · LP 배경음악이 재생 중이면 먼저 일시정지(소리 겹침 0 · 반대로 LP를 켜면 기타도 정지) · 다시 클릭하면 정지 · 끝까지 재생되면 guitar-daily-alt.mp3로 이어지고 alt가 끝나면 자연스럽게 정지.
+  ③ 재생 중: 벽걸이 기타 둘레에 은은한 앰버/골드 호흡 글로우(officeCanvas · drawGuitarGlow · 약 0.45초 페이드 인·3.6초 호흡) + 무대 위쪽 작은 토스트 #guitarBadge("🎸 오늘의 기타 · 웜 블루스 록 발라드" · 무드 · ⏭ 다음 곡 · ⏹ 정지).
+  ④ 볼륨: #lpPopover '음량' 슬라이더(uspecial_lp_volume_v1)와 연동 — LP_GUITAR_VOLUME 0.35 × 슬라이더 배율(100% 0.35 · 50% 0.175 · 0% 음소거).
+  ⑤ 파일: guitar-daily.mp3 · guitar-daily-alt.mp3 · guitar-daily.json · LICENSES-AUDIO.md. 검증용: window.__officeNav.v208. 배경 diorama-bg.png(?v=20270102c)·LP 4곡·환경음·내비게이션·좌표 변경 없음. -->
 <!-- v207 (2027-01-02) — 🔊 턴테이블 기본 볼륨 한 번 더 상향 (승욱님 "더 올려줘" · v206 직후):
   ① LP 배경음악 <audio> 기본 볼륨 LP_MUSIC_VOLUME 0.17 → 0.28 (+65% · +4.3 dB).
   ② 🌧 이슬비 마스터 게인 LP_AMBIENCE_GAIN.rain 0.11 → 0.19 (+73% · +4.7 dB).
@@ -2695,6 +2701,56 @@
       }
     }
 
+    /* ============================================================
+       v208: 🎸 벽걸이 빨간 깁슨 레스폴 클릭 → 오늘의 일렉기타 연주곡
+       · 투명 히트 버튼(#lespaulHit)은 JS(resizeCanvas→layoutLespaulHit)가 레스폴 위에 px로 배치
+       · 재생 중 토스트(#guitarBadge)는 위쪽 빈 자리(데스크톱 가운데 · 모바일 왼쪽 위)에 작게
+       ============================================================ */
+    .lespaul-hit {
+      position: absolute; z-index: 4;
+      appearance: none; -webkit-appearance: none;
+      padding: 0; margin: 0; border: 0; border-radius: 14px;
+      background: transparent; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .lespaul-hit:focus-visible { outline: 2px solid rgba(214, 150, 60, 0.9); outline-offset: 2px; }
+    .guitar-badge {
+      position: absolute; z-index: 9;
+      left: 50%; top: 1.9%; transform: translateX(-50%);
+      max-width: 44%;
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 6px 5px 9px;
+      border-radius: 13px;
+      border: 1.5px solid #dcc08a;
+      background: linear-gradient(180deg, rgba(255, 252, 245, 0.96) 0%, rgba(253, 241, 218, 0.95) 100%);
+      box-shadow: 0 7px 18px rgba(90, 58, 22, 0.20), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
+      color: #4d2f15; font-size: 11px; line-height: 1.3; letter-spacing: -0.1px; text-align: left;
+      pointer-events: auto;
+      animation: charPopIn 0.16s ease-out;
+    }
+    .guitar-badge[hidden] { display: none; }
+    .guitar-badge .gb-txt { flex: 1 1 auto; min-width: 0; display: block; }
+    .guitar-badge .gb-title { display: block; font-size: 11.5px; font-weight: 900; color: #5a3314; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .guitar-badge .gb-title .gb-nw { white-space: nowrap; }
+    .guitar-badge .gb-mood { display: block; font-size: 9.2px; font-weight: 700; color: #9a7a55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gb-btn {
+      appearance: none; -webkit-appearance: none; flex: 0 0 auto;
+      width: 24px; height: 24px; padding: 0; border-radius: 999px;
+      border: 1.5px solid #e3cda9; background: #fbf1dd; color: #6b4520;
+      font-family: inherit; font-size: 11px; line-height: 1; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .gb-btn:hover { background: #f3e2c2; }
+    .gb-btn:active { transform: scale(0.94); }
+    .gb-btn:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    .gb-btn.gb-stop { border-color: #e6c9a2; background: #fbead2; }
+    @media (max-width: 620px) {
+      .guitar-badge { left: 1.8%; top: 13.4%; transform: none; max-width: 46%; padding: 4px 5px 4px 7px; gap: 3px; }
+      .guitar-badge .gb-title { font-size: 10px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      .guitar-badge .gb-mood { font-size: 8.4px; }
+      .gb-btn { width: 22px; height: 22px; font-size: 10px; }
+    }
+
     .scene-popover { width: 252px; max-width: calc(100% - 12px); padding: 9px 11px 9px; pointer-events: auto; }
     .scene-popover[hidden] { display: none; }
     .sp-date { font-size: 10px; font-weight: 800; color: #9a8370; margin: -1px 0 5px; }
@@ -2897,6 +2953,8 @@
             <div class="birthday-hint" id="birthdayHint">7월 13일, 오늘 하루도 행복하게 보내세요!</div>
           </div>
           <canvas id="officeCanvas"></canvas>
+          <!-- v208: 🎸 벽걸이 빨간 깁슨 레스폴 투명 클릭 히트 영역 — 위치·크기는 layoutLespaulHit()이 레스폴 위에 px로 맞춥니다 -->
+          <button type="button" class="lespaul-hit" id="lespaulHit" aria-label="레스폴 일렉기타 연주곡 재생" aria-pressed="false" title="레스폴 일렉기타 연주곡 재생"></button>
           <!-- v155: 계절·기념일 미니 소품 오버레이(배경 PNG 미수정 · 별도 캔버스 · z 2) — v156 부터 투명 호환 레이어(소품은 officeCanvas 깊이 순서에 따라 그립니다) -->
           <canvas id="propCanvas" class="prop-canvas" aria-hidden="true"></canvas>
           <!-- v106: 밤 무드 레이어 — 낮에는 opacity 0. 캔버스 위·구역 배지 아래(z 3). -->
@@ -2948,6 +3006,12 @@
           <div class="char-popover" id="charPopover" role="dialog" aria-label="캐릭터 상태 요약" hidden></div>
           <!-- v184 ①: LP 플레이어 · 날씨 환경음 미니 팝오버 (LP 테이블 · 미니 🎵 클릭으로 열림) -->
           <div class="lp-popover" id="lpPopover" role="dialog" aria-label="LP 플레이어와 환경음" hidden></div>
+          <!-- v208: 🎸 레스폴 연주 중 토스트 — 제목·무드는 guitar-daily.json 메타에서 채우고, ⏭ 다음 곡 · ⏹ 정지 -->
+          <div class="guitar-badge" id="guitarBadge" role="status" aria-live="polite" hidden>
+            <span class="gb-txt"><span class="gb-title" id="guitarBadgeTitle">🎸 오늘의 기타 · 웜 블루스 록 발라드</span><span class="gb-mood" id="guitarBadgeMood">74 BPM · Warm Blues Ballad</span></span>
+            <button type="button" class="gb-btn" data-guitar-action="next" aria-label="다음 곡" title="다음 곡">⏭</button>
+            <button type="button" class="gb-btn gb-stop" data-guitar-action="stop" aria-label="기타 연주 정지" title="정지">⏹</button>
+          </div>
           <!-- v189: 🎧 집중 모드 미니 플로팅 타이머(왼쪽 위 날씨 칩 아래 — 남은 시간·일시정지/종료) + 설정 팝오버 -->
           <div class="focus-timer" id="focusTimer" role="status" aria-live="polite" hidden>
             <span class="ft-ico" aria-hidden="true">🎧</span>
@@ -11335,6 +11399,7 @@
         pendingBubbles = [];
 
         drawDioramaBackground();
+        drawGuitarGlow(performance.now());   // v208: 🎸 레스폴 연주 중 은은한 앰버/골드 호흡 글로우(벽·기타 위, 캐릭터 아래)
         updateSeasonalPropState();   // v156: 계절·기념일 소품 상태(kind·box) 갱신
         updateAnniversaryState();    // v184 ④: 오늘 D-0 기념일이면 티 테이블 위 미니 꽃다발
         drawWallClock();
@@ -11460,6 +11525,7 @@
         drawHudIndirectLights();   // v119: 밤 모드 간접 조명(커피바·소파 테이블/쿠션) — 무대 크기에 맞춰 다시 그림
         syncPropCanvasSize();      // v156: propCanvas 는 투명 호환 레이어 — 크기만 무대에 맞춥니다(소품은 officeCanvas 깊이 순서로 그림)
         layoutPins();
+        layoutLespaulHit();   // v208: 🎸 레스폴 투명 히트 버튼을 배경 배율에 맞춰 다시 배치
         // v172 ①: 캐릭터 요약 팝오버가 열려 있으면 새 무대 크기로 다시 재고 무대 안으로 클램프
         if (typeof charPopover !== "undefined" && charPopover.open) { measureCharPopover(); layoutCharPopover(); }
       }
@@ -11876,6 +11942,8 @@
       function lpApplyVolume() {
         const a = LP_MUSIC.audio;
         if (a) { try { a.volume = lpEffectiveMusicVolume(); } catch (e) {} }
+        // v208: 🎸 레스폴 기타도 같은 '음량' 슬라이더 배율을 따른다(LP_GUITAR_VOLUME 0.35 × 배율).
+        try { if (GUITAR.audio) GUITAR.audio.volume = guitarEffectiveVolume(); } catch (e) {}
         const ctx = LP_AMBIENCE.ctx, master = LP_AMBIENCE.master;
         if (ctx && master) {
           try {
@@ -11972,6 +12040,8 @@
           }
           a.muted = false;
           a.volume = lpEffectiveMusicVolume();
+          // v208: 🎸 레스폴 기타가 재생 중이면 소리가 겹치지 않게 먼저 정지합니다.
+          if (GUITAR.playing) stopGuitar("lp");
           const played = a.play();
           if (played && typeof played.catch === "function") {
             played.catch(function (err) { LP_MUSIC.lastError = String(err); hudRenderMusicChip(); renderLpPopoverIfOpen(); });
@@ -12004,6 +12074,8 @@
             a.volume = lpEffectiveMusicVolume();
             try { a.currentTime = 0; } catch (e) {}
             if (wasPlaying || (opts && opts.play)) {
+              // v208: 🎸 레스폴 기타가 재생 중이면 소리가 겹치지 않게 먼저 정지합니다.
+              if (GUITAR.playing) stopGuitar("lp");
               const played = a.play();
               if (played && typeof played.catch === "function") {
                 played.catch(function (err) { LP_MUSIC.lastError = String(err); hudRenderMusicChip(); renderLpPopoverIfOpen(); });
@@ -12604,6 +12676,396 @@
           notesSpawned: LP_MUSIC.spawnCount,
           lastError: LP_MUSIC.lastError
         };
+      };
+
+      // ============================================================
+      //  v208: 🎸 벽걸이 빨간 깁슨 레스폴 클릭 → 오늘의 일렉기타 연주곡
+      //   · 승욱님 요청: "일렉기타 클릭하면 나오는 멋진 연주곡 만들어줘. 저작권 없는" → "매일매일 연주곡을 만들어줄 수 있어?"
+      //   · 오늘의 곡 ./guitar-daily.mp3 · 다음 곡 ./guitar-daily-alt.mp3 (둘 다 100% AI 오리지널 기악 · 저작권 제한 없음 · LICENSES-AUDIO.md)
+      //   · guitar-daily.json { date, title, mood, alt_title, version } — 매일 아침 액션이 MP3·JSON만 바꿔도 배지 제목·캐시버스터가 자동으로 바뀝니다.
+      //   · 소리 충돌 방지: 기타를 켜면 LP 배경음악 pause(음량·트랙 유지) · 반대로 LP를 켜면 기타 정지.
+      //   · 끝까지 재생: 오늘의 곡 → 다음 곡으로 자동 이어짐, 다음 곡이 끝나면 자연스럽게 정지.
+      //   · 볼륨: #lpPopover '음량' 슬라이더(uspecial_lp_volume_v1)와 공유 — LP_GUITAR_VOLUME 0.35 × 슬라이더 배율(50% → 0.175 · 0% → 음소거).
+      // ============================================================
+      const LP_GUITAR_VOLUME = 0.35;
+      const GUITAR_TRACKS = {
+        daily: { id: "daily", file: "guitar-daily.mp3", titleField: "title", moodField: "mood" },
+        alt: { id: "alt", file: "guitar-daily-alt.mp3", titleField: "alt_title", moodField: "alt_mood" }
+      };
+      const GUITAR_META_FALLBACK = Object.freeze({
+        date: "2027-01-02", title: "웜 블루스 록 발라드", mood: "74 BPM · Warm Blues Ballad",
+        alt_title: "미드나잇 소울 재즈-퓨전", version: "20270102"
+      });
+      const GUITAR_ALT_MOOD_FALLBACK = "Midnight Soul · Jazz-Fusion";
+      // 레스폴 실루엣(diorama-bg.png 1312×1199 · v205 +15%): x 1129~1166 · y 300~421 · 밑변 앵커 (1146,418) · 높이 110.4px
+      //   히트 상자는 그보다 살짝 넓게(좌우 +3px · 위 +4px) 잡고, 아래는 브롬톤 클릭 영역(상자+4px 여유) 위로 클램프합니다.
+      const LESPAUL_VISUAL_IMG = { x0: 1129, y0: 300, x1: 1166, y1: 421 };
+      const LESPAUL_HIT_IMG = { x0: 1126, y0: 296, x1: 1170, y1: 420 };
+      const GUITAR = {
+        audio: null, track: "daily", playing: false,
+        glow: 0, glowAlpha: 0, glowFrames: 0, lastGlowAt: 0,
+        meta: Object.assign({}, GUITAR_META_FALLBACK), metaLoaded: false, metaSource: "fallback",
+        playCount: 0, nextCount: 0, stopCount: 0, endedCount: 0,
+        lastEndReason: "", lastStopReason: "", lastError: "",
+        hitRect: null
+      };
+
+      function guitarVersion() {
+        return (GUITAR.meta && GUITAR.meta.version) ? String(GUITAR.meta.version) : GUITAR_META_FALLBACK.version;
+      }
+      function guitarSrc(trackId) {
+        const t = GUITAR_TRACKS[trackId] || GUITAR_TRACKS.daily;
+        return "./" + t.file + "?v=" + encodeURIComponent(guitarVersion());
+      }
+      function guitarTitle(trackId) {
+        const t = GUITAR_TRACKS[trackId] || GUITAR_TRACKS.daily;
+        const v = GUITAR.meta ? GUITAR.meta[t.titleField] : "";
+        if (typeof v === "string" && v) return v;
+        return trackId === "alt" ? GUITAR_META_FALLBACK.alt_title : GUITAR_META_FALLBACK.title;
+      }
+      function guitarMood(trackId) {
+        const t = GUITAR_TRACKS[trackId] || GUITAR_TRACKS.daily;
+        const v = GUITAR.meta ? GUITAR.meta[t.moodField] : "";
+        if (typeof v === "string" && v) return v;
+        return trackId === "alt" ? GUITAR_ALT_MOOD_FALLBACK : GUITAR_META_FALLBACK.mood;
+      }
+      function guitarEffectiveVolume() {
+        return Math.max(0, Math.min(1, LP_GUITAR_VOLUME * lpVolumeScale()));
+      }
+      function guitarBadgeTitleText(trackId) {
+        return "🎸 오늘의 기타 · " + guitarTitle(trackId || GUITAR.track);
+      }
+
+      function getGuitarAudio() {
+        if (!GUITAR.audio) {
+          try {
+            const a = new Audio();
+            a.preload = "auto";
+            a.loop = false;
+            a.volume = guitarEffectiveVolume();
+            a.setAttribute("playsinline", "");
+            a.addEventListener("play", function () { GUITAR.playing = true; updateGuitarUi(); });
+            a.addEventListener("playing", function () { GUITAR.playing = true; updateGuitarUi(); });
+            a.addEventListener("pause", function () {
+              // 트랙 전환(a.src 교체) 중의 순간 pause 는 바로 뒤 play 이벤트가 덮어씁니다.
+              if (a.paused) { GUITAR.playing = false; updateGuitarUi(); }
+            });
+            a.addEventListener("ended", onGuitarEnded);
+            a.addEventListener("error", function () { GUITAR.playing = false; GUITAR.lastError = "audio_error"; updateGuitarUi(); });
+            GUITAR.audio = a;
+          } catch (e) {
+            GUITAR.lastError = String(e);
+            GUITAR.audio = null;
+          }
+        }
+        return GUITAR.audio;
+      }
+
+      // 기타 트랙 재생 — 사용자 탭 안에서 바로 play() 를 부릅니다(iOS 자동재생 정책). LP 음악은 먼저 pause.
+      function playGuitarTrack(trackId) {
+        const a = getGuitarAudio();
+        if (!a) return false;
+        // ① LP 배경음악이 켜져 있으면 소리가 겹치지 않게 먼저 일시정지(트랙·음량·위치는 그대로).
+        try {
+          if (LP_MUSIC.audio && !LP_MUSIC.audio.paused) LP_MUSIC.audio.pause();
+        } catch (e) {}
+        GUITAR.track = (trackId === "alt") ? "alt" : "daily";
+        GUITAR.playCount += 1;
+        GUITAR.lastError = "";
+        try {
+          a.pause();
+          a.src = guitarSrc(GUITAR.track);
+          a.loop = false;
+          a.muted = false;
+          a.volume = guitarEffectiveVolume();
+          try { a.currentTime = 0; } catch (e) {}
+          GUITAR.playing = true;
+          const played = a.play();
+          if (played && typeof played.catch === "function") {
+            played.catch(function (err) { GUITAR.lastError = String(err); GUITAR.playing = false; updateGuitarUi(); });
+          }
+        } catch (e) {
+          GUITAR.lastError = String(e);
+          GUITAR.playing = false;
+        }
+        updateGuitarUi();
+        return GUITAR.playing;
+      }
+
+      function stopGuitar(reason) {
+        const wasPlaying = !!GUITAR.playing;
+        if (GUITAR.audio) {
+          try { GUITAR.audio.pause(); } catch (e) {}
+          try { GUITAR.audio.currentTime = 0; } catch (e) {}
+        }
+        GUITAR.playing = false;
+        if (wasPlaying) GUITAR.stopCount += 1;
+        GUITAR.lastStopReason = reason || "";
+        updateGuitarUi();
+      }
+
+      // 벽걸이 기타 클릭: 재생 중이면 정지, 멈춰 있으면 언제나 오늘의 곡(guitar-daily.mp3)부터.
+      function toggleGuitar() {
+        if (GUITAR.playing) { stopGuitar("toggle"); return false; }
+        return playGuitarTrack("daily");
+      }
+
+      // 다음 곡 버튼: 오늘의 곡 ↔ 다음 곡(alt) 전환하며 이어서 재생.
+      function nextGuitar() {
+        GUITAR.nextCount += 1;
+        return playGuitarTrack(GUITAR.track === "daily" ? "alt" : "daily");
+      }
+
+      function onGuitarEnded() {
+        GUITAR.endedCount += 1;
+        if (GUITAR.track === "daily") {
+          // 오늘의 곡이 끝나면 다음 곡으로 자연스럽게 이어서 재생
+          GUITAR.lastEndReason = "auto_next";
+          playGuitarTrack("alt");
+        } else {
+          // 다음 곡까지 끝나면 자연스럽게 정지(배지·글로우도 사그라듬)
+          GUITAR.lastEndReason = "ended";
+          stopGuitar("ended");
+        }
+      }
+
+      function updateGuitarUi() {
+        const playing = !!GUITAR.playing;
+        const btn = document.getElementById("lespaulHit");
+        if (btn) {
+          btn.classList.toggle("is-playing", playing);
+          const pressed = playing ? "true" : "false";
+          if (btn.getAttribute("aria-pressed") !== pressed) btn.setAttribute("aria-pressed", pressed);
+          btn.setAttribute("data-guitar-track", GUITAR.track);
+        }
+        const badge = document.getElementById("guitarBadge");
+        if (badge) {
+          if (badge.hidden === playing) badge.hidden = !playing;
+          const titleEl = document.getElementById("guitarBadgeTitle");
+          const moodEl = document.getElementById("guitarBadgeMood");
+          if (titleEl) {
+            // 모바일에서는 "🎸 오늘의 기타 ·" / 제목 두 덩어리 사이에서만 줄을 바꿔 단어 중간 잘림을 막습니다.
+            const head = "🎸 오늘의 기타 ·";
+            const title = guitarTitle(GUITAR.track);
+            // 두 덩어리 사이의 공백(일반 텍스트 노드)에서만 줄이 바뀝니다 — textContent 는 "🎸 오늘의 기타 · 제목".
+            const html = '<span class="gb-nw">' + escapeHtml(head) + '</span> <span class="gb-nw">' + escapeHtml(title) + '</span>';
+            if (titleEl.getAttribute("data-html") !== html) {
+              titleEl.innerHTML = html;
+              titleEl.setAttribute("data-html", html);
+            }
+          }
+          if (moodEl) {
+            const m = guitarMood(GUITAR.track);
+            if (moodEl.textContent !== m) moodEl.textContent = m;
+          }
+        }
+      }
+
+      // guitar-daily.json — 매일 아침 갱신되는 오늘의 곡 메타(제목·무드·버전). 실패해도 기본값으로 조용히 동작.
+      function loadGuitarMeta() {
+        try {
+          if (typeof fetch !== "function") return;
+          fetch("./guitar-daily.json", { cache: "no-store" })
+            .then(function (res) { return (res && res.ok) ? res.json() : null; })
+            .then(function (j) {
+              if (!j || typeof j !== "object") return;
+              const m = Object.assign({}, GUITAR_META_FALLBACK);
+              ["date", "title", "mood", "alt_title", "alt_mood", "version"].forEach(function (k) {
+                if (typeof j[k] === "string" && j[k].trim()) m[k] = j[k].trim();
+              });
+              GUITAR.meta = m;
+              GUITAR.metaLoaded = true;
+              GUITAR.metaSource = "json";
+              updateGuitarUi();
+            })
+            .catch(function () { /* 기본 메타 유지 */ });
+        } catch (e) { /* noop */ }
+      }
+
+      // 🎸 투명 히트 버튼 배치 — getDioramaRect()로 이미지 px → 무대 CSS px.
+      //   · 좁은 화면에서는 손가락 탭을 위해 최소 34×46 CSS px까지 '위쪽으로' 넓힘(아래는 브롬톤 경계 고정).
+      //   · 브롬톤 클릭 영역(isOverBrompton = 상자 + max(4, 폭×0.06) 여유)과 절대 겹치지 않게 1px 여유를 두고 클램프.
+      function layoutLespaulHit() {
+        const btn = document.getElementById("lespaulHit");
+        if (!btn) return null;
+        const r = getDioramaRect();
+        if (!r || !r.dw || !r.dh) return null;
+        let x0 = r.dx + (LESPAUL_HIT_IMG.x0 / DIORAMA.w) * r.dw;
+        let x1 = r.dx + (LESPAUL_HIT_IMG.x1 / DIORAMA.w) * r.dw;
+        let y0 = r.dy + (LESPAUL_HIT_IMG.y0 / DIORAMA.h) * r.dh;
+        let y1 = r.dy + (LESPAUL_HIT_IMG.y1 / DIORAMA.h) * r.dh;
+        const br = getBromptonRect();
+        if (br) {
+          const brPad = Math.max(4, (br.x1 - br.x0) * 0.06);
+          const limit = br.y0 - brPad - 1;
+          if (y1 > limit) y1 = limit;
+        }
+        const narrow = (typeof canvasW === "number" ? canvasW : window.innerWidth) <= 620;
+        const minW = narrow ? 34 : 30;
+        const minH = narrow ? 46 : 44;
+        if (x1 - x0 < minW) { const cx = (x0 + x1) / 2; x0 = cx - minW / 2; x1 = cx + minW / 2; }
+        if (y1 - y0 < minH) { y0 = y1 - minH; }
+        // 모바일 터치: 커피잔 터치 여유(7 CSS px)가 히트 상자 왼쪽과 겹치면 오른쪽으로 비켜 배치(겹침 0).
+        try {
+          const coarse = (typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches);
+          if (coarse) {
+            let cl = Infinity, ct = Infinity, cr = -Infinity, cb = -Infinity;
+            SECRET_COFFEE_POLY.forEach(function (p) {
+              const x = r.dx + (p[0] / DIORAMA.w) * r.dw, y = r.dy + (p[1] / DIORAMA.h) * r.dh;
+              cl = Math.min(cl, x); ct = Math.min(ct, y); cr = Math.max(cr, x); cb = Math.max(cb, y);
+            });
+            cl -= 7; ct -= 7; cr += 7; cb += 7;
+            if (y0 < cb && y1 > ct && x0 < cr + 0.5 && x1 > cl) {
+              const wKeep = x1 - x0;
+              x0 = cr + 0.5;
+              x1 = x0 + wKeep;
+            }
+          }
+        } catch (e) {}
+        const wMax = (typeof canvasW === "number" && canvasW > 0) ? canvasW : (r.dx + r.dw);
+        if (x0 < 0) { x1 -= x0; x0 = 0; }
+        if (x1 > wMax) { x0 -= (x1 - wMax); x1 = wMax; }
+        if (y0 < 0) y0 = 0;
+        btn.style.left = x0.toFixed(2) + "px";
+        btn.style.top = y0.toFixed(2) + "px";
+        btn.style.width = (x1 - x0).toFixed(2) + "px";
+        btn.style.height = (y1 - y0).toFixed(2) + "px";
+        GUITAR.hitRect = { x0: x0, y0: y0, x1: x1, y1: y1, w: x1 - x0, h: y1 - y0 };
+        return GUITAR.hitRect;
+      }
+
+      // 🎸 재생 중 벽걸이 기타 둘레의 은은한 앰버/골드 호흡 글로우(officeCanvas · 배경 바로 위, 캐릭터 아래).
+      function drawGuitarGlow(now) {
+        const target = GUITAR.playing ? 1 : 0;
+        const last = GUITAR.lastGlowAt || now;
+        const dt = Math.max(0, Math.min(120, now - last));
+        GUITAR.lastGlowAt = now;
+        const rate = 1 - Math.exp(-dt / 170);   // 약 0.45초면 거의 켜짐
+        GUITAR.glow += (target - GUITAR.glow) * rate;
+        if (target === 0 && GUITAR.glow < 0.004) GUITAR.glow = 0;
+        if (GUITAR.glow <= 0.002) { GUITAR.glowAlpha = 0; return; }
+        const r = getDioramaRect();
+        if (!r || !r.dw || !r.dh) return;
+        const k = r.dw / DIORAMA.w;
+        const cx = r.dx + (1147 / DIORAMA.w) * r.dw;
+        const cy = r.dy + (358 / DIORAMA.h) * r.dh;
+        const rx = Math.max(20, 48 * k);
+        const ry = Math.max(36, 92 * k);
+        const breath = 0.5 + 0.5 * Math.sin(now / 575);   // 약 3.6초 호흡
+        const a = GUITAR.glow * (0.12 + 0.13 * breath);
+        GUITAR.glowAlpha = a;
+        GUITAR.glowFrames += 1;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.translate(cx, cy);
+        ctx.scale(1, ry / rx);
+        // 바깥 넓은 온기
+        let g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx * 1.55);
+        g.addColorStop(0, "rgba(255, 178, 78, " + (a * 0.55).toFixed(3) + ")");
+        g.addColorStop(0.6, "rgba(255, 168, 68, " + (a * 0.22).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(255, 168, 68, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx * 1.55, 0, Math.PI * 2);
+        ctx.fill();
+        // 안쪽 따뜻한 코어
+        g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        g.addColorStop(0, "rgba(255, 205, 120, " + a.toFixed(3) + ")");
+        g.addColorStop(0.55, "rgba(255, 178, 82, " + (a * 0.5).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(255, 178, 82, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      (function bindGuitarOnce() {
+        const hit = document.getElementById("lespaulHit");
+        if (hit) {
+          hit.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            toggleGuitar();
+          });
+        }
+        const badge = document.getElementById("guitarBadge");
+        if (badge) {
+          badge.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+          badge.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            const t = ev.target && ev.target.closest ? ev.target.closest("[data-guitar-action]") : null;
+            if (!t) return;
+            const act = t.getAttribute("data-guitar-action");
+            if (act === "next") nextGuitar();
+            else if (act === "stop") stopGuitar("stop_button");
+          });
+        }
+        updateGuitarUi();
+        layoutLespaulHit();
+        loadGuitarMeta();
+      })();
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) loadGuitarMeta(); });
+
+      // v208 검증용 핸들 — 레스폴 히트 영역·재생 상태·글로우·메타를 읽고, 재생/정지/다음 곡을 직접 호출합니다.
+      window.__officeNav.v208 = {
+        hitId: "lespaulHit", badgeId: "guitarBadge",
+        volumeBase: LP_GUITAR_VOLUME,
+        visualImg: LESPAUL_VISUAL_IMG, hitImg: LESPAUL_HIT_IMG,
+        tracks: { daily: GUITAR_TRACKS.daily, alt: GUITAR_TRACKS.alt },
+        getHitRect: function () { return GUITAR.hitRect ? Object.assign({}, GUITAR.hitRect) : null; },
+        getGuitarState: function () {
+          const a = GUITAR.audio;
+          const badge = document.getElementById("guitarBadge");
+          const titleEl = document.getElementById("guitarBadgeTitle");
+          const moodEl = document.getElementById("guitarBadgeMood");
+          return {
+            playing: !!GUITAR.playing,
+            track: GUITAR.track,
+            trackCount: 2,
+            exists: !!a,
+            paused: a ? a.paused : null,
+            ended: a ? a.ended : null,
+            loop: a ? a.loop : null,
+            src: a ? (a.currentSrc || a.src) : "",
+            currentTime: a ? a.currentTime : 0,
+            duration: a ? (isFinite(a.duration) ? a.duration : 0) : 0,
+            readyState: a ? a.readyState : 0,
+            volume: a ? a.volume : null,
+            volumeBase: LP_GUITAR_VOLUME,
+            volumePercent: lpVolumePercent(),
+            effectiveVolume: guitarEffectiveVolume(),
+            glow: +GUITAR.glow.toFixed(4),
+            glowAlpha: +GUITAR.glowAlpha.toFixed(4),
+            glowFrames: GUITAR.glowFrames,
+            badgeVisible: !!(badge && !badge.hidden),
+            badgeTitle: titleEl ? titleEl.textContent : "",
+            badgeMood: moodEl ? moodEl.textContent : "",
+            meta: Object.assign({}, GUITAR.meta),
+            metaLoaded: !!GUITAR.metaLoaded,
+            metaSource: GUITAR.metaSource,
+            playCount: GUITAR.playCount,
+            nextCount: GUITAR.nextCount,
+            stopCount: GUITAR.stopCount,
+            endedCount: GUITAR.endedCount,
+            lastEndReason: GUITAR.lastEndReason,
+            lastStopReason: GUITAR.lastStopReason,
+            lastError: GUITAR.lastError,
+            lpPlaying: hudMusicPlaying(),
+            lpPaused: LP_MUSIC.audio ? LP_MUSIC.audio.paused : null,
+            hitRect: GUITAR.hitRect ? Object.assign({}, GUITAR.hitRect) : null
+          };
+        },
+        toggleGuitar: toggleGuitar,
+        playGuitarTrack: playGuitarTrack,
+        stopGuitar: stopGuitar,
+        nextGuitar: nextGuitar,
+        seekGuitar: function (sec) {
+          const a = GUITAR.audio;
+          if (!a) return false;
+          try { a.currentTime = Math.max(0, Number(sec) || 0); return true; } catch (e) { return false; }
+        },
+        loadGuitarMeta: loadGuitarMeta
       };
 
       // ============================================================

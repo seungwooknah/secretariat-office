@@ -51,6 +51,35 @@ Format: MP3, 192 kbps CBR, 48 kHz stereo.
   `Original Seasonal Instrumental · 4 Seasons`
 - MP3 metadata: C2PA content credentials (ID3 `GEOB` `application/c2pa`).
 
+## Guitar — wall-hung Les Paul daily tracks (v208)
+
+Clicking the red Gibson Les Paul on the pantry wall in `index.html` plays today's original
+electric-guitar instrumental from the repository root. The daily track is designed to be
+swapped every morning together with `guitar-daily.json` (title / mood / version metadata).
+
+- **Composition & performance**: original, **100% AI-generated** electric-guitar instrumentals
+  (created for this app on 2027-01-02 with the media-generation `music` tool).
+- **No vocals, no lyrics**: wordless instrumentals only.
+- **No copyright restrictions for this project**: no external scores, no third-party
+  recordings, no samples and no other composers' works were used, so the tracks carry no
+  third-party license or attribution obligation.
+- **Metadata**: `guitar-daily.json` — `{ date, title, mood, alt_title, version }`; `version`
+  is used as the cache-buster (`guitar-daily.mp3?v=<version>`).
+
+| Track | File in repo | Title / Mood | Length | Size (bytes) | SHA-256 |
+|---|---|---|---|---|---|
+| 오늘의 기타 (기본) | `guitar-daily.mp3` | 웜 블루스 록 발라드 · 74 BPM · Warm Blues Ballad | 84.768 s | 2,042,240 | `b4f514fe1412c79f50b93e68a1b24de18bdeb959aa56a6c8eae2321dc8aa68f6` |
+| 다음 곡 (선택) | `guitar-daily-alt.mp3` | 미드나잇 소울 재즈-퓨전 · Midnight Soul · Jazz-Fusion | 85.008 s | 2,048,000 | `dba95e0a165317d6a6298b29c0723bc6eb3d680665aee9a9f790e89496717b4d` |
+
+Format: MP3, 192 kbps, 48 kHz stereo. Working copies of the first two tracks live outside the
+repository at `downloads/lespaul-a-warm-blues-ballad.mp3` and
+`downloads/lespaul-b-midnight-soul-guitar.mp3`.
+
+### Where the credit is shown
+
+- `#guitarBadge` toast in `index.html`: `🎸 오늘의 기타 · <title>` (title from `guitar-daily.json`).
+- This file (`LICENSES-AUDIO.md`).
+
 ## Removed tracks (pre-v202)
 
 - The v199 Four Seasons electric-guitar arrangement tracks — `lp-vivaldi-spring.mp3`,
