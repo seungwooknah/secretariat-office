@@ -1,4 +1,12 @@
 <!DOCTYPE html>
+<!-- v210 (2027-01-02) — 🚲 브롬톤 카드 '⭐ 즐겨찾기 자전거 코스' — 비공개 Apps Script v20 all 응답의 courses(가민 즐겨찾기·지도 코스)를 런타임에만 표시 (승욱님 "일단 이4개 먼저 해줘" · "하나만 더. 제주 환상자전거길 코스 추가해줘"):
+  ① appData.courses — all 응답의 courses 배열을 Array.isArray 검증해 저장(없거나 빈 배열이면 [] · 이름/거리/상승고도/https URL 만 추림 · 저장 전 정규화). 공개 저장소에는 어떤 코스 이름·ID·URL 도 넣지 않는다.
+  ② #bromptonPopover '즐겨찾기 자전거 코스' 영역:
+     · appData.courses 가 1개 이상이면 섹션 제목 '⭐ 즐겨찾기 자전거 코스' + 코스 카드(코스명 · 거리 '17.3 km' · 상승고도 '▲ 98 m' · 링크 '가민 열기 ↗' / connect.garmin.com 이 아닌 지도 링크는 '지도 열기 ↗', target=_blank rel=noopener noreferrer).
+     · ascentM 이 null/undefined/숫자가 아니면 상승고도를 빼고 거리만 표시('234 km').
+     · 비어 있으면(미연결/오프라인) 기존 공개 지도 검색 링크 3개(한강 자전거길 · 제주 환상자전거길 · 남산 순환로) + 안내 문구 'Apps Script 연결 시 가민 즐겨찾기 코스를 불러와요'.
+     · XSS 방지: 코스명·숫자는 텍스트로만(escapeHtml) 넣고 URL 은 https:// 스킴만 허용(그 외 javascript:·data: 등은 링크로 만들지 않음).
+  ③ 데스크톱 팝오버는 무대 안에서 세로 스크롤(max-height), 모바일(≤620px)은 기존 fixed 300px 스크롤 유지. 배경 diorama-bg.png·날씨/캐시/제미나이·LP·기타·좌표 변경 없음. 검증용: window.__officeNav.v210. -->
 <!-- v209 (2027-01-02) — 🚲 체리 레드 브롬톤 클릭 카드 + ✨ Gemini 질문창 UI 업그레이드 (승욱님 "2번, 3번 해줘"):
   ① 🚲 브롬톤 히트 버튼(#bromptonHit) — 탕비실 오른쪽 체리 레드 브롬톤(이미지 px 1125~1179 × 428~516) 위 투명 버튼.
      layoutBromptonHit()이 getDioramaRect()로 옮기고, 좁은 화면(canvasW≤620)은 최소 34×46 CSS px로 '아래로' 넓힘 —
@@ -2801,6 +2809,11 @@
       top: 20%;
       width: 262px;
       max-width: calc(100% - 12px);
+      /* v210: 코스가 여러 개(4~5개)여도 무대 밖으로 넘치지 않게 — 무대 높이의 80%(top 20% 아래)에서 세로 스크롤 */
+      max-height: calc(80% - 14px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       padding: 9px 10px 8px;
       background: linear-gradient(180deg, #fffdf8 0%, #fbf3e4 100%);
       border: 1.5px solid #d9bd94;
@@ -2861,7 +2874,7 @@
     }
     .bp-retry:hover { background: #f3e4c7; }
     .bp-retry:active { transform: scale(0.96); }
-    .bp-retry:focus-visible, .bp-close:focus-visible, .bp-link:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
+    .bp-retry:focus-visible, .bp-close:focus-visible, .bp-link:focus-visible, .bp-course-go:focus-visible { outline: 2px solid #b4552f; outline-offset: 1px; }
     .bp-retry-inline { margin-top: 0; padding: 1px 7px; font-size: 9.5px; }
     .bp-sec { margin-top: 7px; font-size: 10px; font-weight: 900; color: #8a5a2b; letter-spacing: -0.1px; }
     .bp-act {
@@ -2879,6 +2892,20 @@
     }
     .bp-link:hover { background: #f7eddb; }
     .bp-link .bp-link-go { font-size: 9px; font-weight: 900; color: #a07a4e; white-space: nowrap; }
+    /* v210: ⭐ 즐겨찾기 자전거 코스 — 코스명 · 거리 · ▲상승고도 · 가민/지도 열기 */
+    .bp-courses { display: flex; flex-direction: column; gap: 4px; margin-top: 3px; }
+    .bp-course {
+      display: flex; flex-direction: column; gap: 2px; min-width: 0;
+      padding: 5px 7px; border-radius: 10px; border: 1px solid #f0e2c9; background: rgba(255, 255, 255, 0.66);
+    }
+    .bp-course-name { font-size: 10.5px; font-weight: 900; color: #5c3415; line-height: 1.32; overflow-wrap: anywhere; }
+    .bp-course-row { display: flex; align-items: center; justify-content: space-between; gap: 3px 6px; flex-wrap: wrap; min-width: 0; }
+    .bp-course-meta { font-size: 9.5px; font-weight: 800; color: #7b6855; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .bp-course-sep { color: #c2ad92; font-weight: 700; }
+    .bp-course-go { font-size: 9px; font-weight: 900; color: #a05a2c; text-decoration: none; white-space: nowrap; margin-left: auto; }
+    a.bp-course-go:hover { text-decoration: underline; color: #7a3f1c; }
+    .bp-course-go.is-off { color: #b9a68f; }
+    .bp-course-note { margin-top: 3px; font-size: 9px; font-weight: 700; color: #9a8370; line-height: 1.4; overflow-wrap: anywhere; }
     .bp-foot { margin-top: 5px; font-size: 9px; font-weight: 700; color: #9a8370; line-height: 1.35; overflow-wrap: anywhere; }
     /* 모바일 좁은 화면(<=620px): 카드는 화면 기준(fixed)으로 띄워 무대(overflow:hidden)·짧은 높이에 잘리지 않게 */
     @media (max-width: 620px) {
@@ -4273,6 +4300,9 @@
         // 💚 오늘의 건강(걸음수·운동·수면) — Apps Script `all` 응답의 health 로 채워진다.
         //    공개 저장소에는 개인 수치를 두지 않는다(초기값 null).
         health: null,
+        // v210 🚲 즐겨찾기 자전거 코스 — Apps Script v20 `all` 응답의 courses 로 채워진다.
+        //    공개 저장소에는 어떤 코스 이름·ID·URL 도 두지 않는다(런타임 응답만 · 초기값 []).
+        courses: [],
         ddays: [
           { title: "DRC 완료계", date: "2026-12-11" }
         ],
@@ -4380,6 +4410,8 @@
         if (typeof obj.gasVersion !== "number") obj.gasVersion = 0;
         if (!Array.isArray(obj.tasksDetailed)) obj.tasksDetailed = [];
         if (!Array.isArray(obj.calendarDetailed)) obj.calendarDetailed = [];
+        // v210 🚲 브롬톤 카드 '즐겨찾기 자전거 코스' — Apps Script v20 all 응답의 courses 배열
+        if (!Array.isArray(obj.courses)) obj.courses = [];
       }
 
       // ============================================================
@@ -13225,8 +13257,9 @@
       //   · 라이딩 지수: API 키 없는 공개 Open-Meteo Weather + Air Quality(서울 용산 37.5326, 126.9906)
       //     · localStorage 30분 캐시(uspecial_brompton_riding_v1) · 실패 시 오프라인 안내(+직전 캐시 유지)
       //   · 오늘의 활동 기록: 탕비실 💚 오늘의 건강과 같은 appData.health 그대로 · 없으면 안내 문구
-      //   · 코스 바로가기: 공개 지도 검색 링크 새 탭 열기
-      //   · 검증용: window.__officeNav.v209
+      //   · v210 ⭐ 즐겨찾기 자전거 코스: appData.courses(Apps Script v20 all 응답·런타임에만)가 있으면 코스 카드,
+      //     없으면 공개 지도 검색 링크 3개 + 안내 문구. 공개 저장소에 코스 이름·ID·URL 을 적지 않는다.
+      //   · 검증용: window.__officeNav.v209 · window.__officeNav.v210
       // ============================================================
       const BROMPTON_VISUAL_IMG = { x0: 1125, y0: 428, x1: 1179, y1: 516 };
       const BROMPTON_HIT_IMG = { x0: 1123, y0: 426, x1: 1181, y1: 518 };
@@ -13237,11 +13270,15 @@
       const BROMPTON_RIDING_LABELS = ["좋음", "보통", "주의", "실내 권장"];
       const BROMPTON_RIDING_EMOJI = ["🚲", "🙂", "⚠️", "🏠"];
       const BROMPTON_RIDING_CLASS = ["is-good", "is-soso", "is-caution", "is-indoor"];
-      const BROMPTON_COURSES = [
+      const BROMPTON_MAP_COURSES = [
         { icon: "🚴", name: "한강 자전거길", query: "한강 자전거길" },
         { icon: "🌴", name: "제주 환상자전거길", query: "제주 환상자전거길" },
         { icon: "🌇", name: "남산 순환로", query: "남산 순환로 서울" }
       ];
+      // v210: ⭐ 즐겨찾기 자전거 코스 — 문구 상수(개인 코스 데이터는 appData.courses 로만 들어온다)
+      const BROMPTON_GARMIN_TITLE = "⭐ 즐겨찾기 자전거 코스";
+      const BROMPTON_MAP_TITLE = "코스 바로가기";
+      const BROMPTON_EMPTY_NOTE = "Apps Script 연결 시 가민 즐겨찾기 코스를 불러와요";
       const BROMPTON = {
         open: false, timer: null, loading: false, error: "", source: "", fetchedAt: 0,
         weather: null, riding: null, requestSeq: 0, fetchCount: 0, lastError: "", hitRect: null
@@ -13256,6 +13293,75 @@
         return isFinite(n) ? n : null;
       }
       function bromptonRound1(v) { return Math.round(Number(v) * 10) / 10; }
+
+      // v210: 🔒 https:// 스킴만 허용 — javascript:·data:·상대 URL 등은 빈 문자열(링크로 만들지 않음)
+      function bromptonHttpsUrl(raw) {
+        const s = String(raw === null || raw === undefined ? "" : raw).trim();
+        if (!/^https:\/\//i.test(s)) return "";
+        try {
+          const u = new URL(s);
+          return u.protocol === "https:" ? u.href : "";
+        } catch (e) { return ""; }
+      }
+      // v210: Apps Script v20 all 응답의 courses → 브라우저에 저장할 최소 필드만 추림(없거나 배열 아니면 []).
+      //   · 이름은 문자열로만 · 거리/상승고도는 숫자 또는 null · URL 은 https:// 만(아니면 "").
+      function normalizeRidingCourses(raw) {
+        if (!Array.isArray(raw)) return [];
+        const out = [];
+        raw.forEach(function (c) {
+          if (!c || typeof c !== "object") return;
+          const name = String(c.name === null || c.name === undefined ? "" : c.name).trim();
+          if (!name) return;
+          const item = { name: name };
+          const id = (c.id === null || c.id === undefined) ? "" : String(c.id).trim();
+          if (id) item.id = id;
+          const sport = (c.sport === null || c.sport === undefined) ? "" : String(c.sport).trim();
+          if (sport) item.sport = sport;
+          item.distanceKm = bromptonNum(c.distanceKm);
+          item.ascentM = bromptonNum(c.ascentM);
+          item.url = bromptonHttpsUrl(c.url);
+          item.favorite = c.favorite === true;
+          out.push(item);
+        });
+        return out;
+      }
+      function bromptonCourseKmText(v) {
+        const n = bromptonNum(v);
+        if (n === null || n < 0) return "";
+        // 17.3 → "17.3 km" · 234 → "234 km" (소수 한 자리까지, .0 은 뗌)
+        return String(Math.round(n * 10) / 10) + " km";
+      }
+      function bromptonCourseAscentText(v) {
+        const n = bromptonNum(v);
+        if (n === null || n < 0) return "";
+        return "▲ " + Math.round(n) + " m";
+      }
+      // v210: appData.courses → 화면 표시 모델(없거나 잘못된 항목은 건너뜀)
+      function bromptonCourseModel() {
+        const raw = (appData && Array.isArray(appData.courses)) ? appData.courses : [];
+        const out = [];
+        raw.forEach(function (c) {
+          if (!c || typeof c !== "object") return;
+          const name = String(c.name === null || c.name === undefined ? "" : c.name).trim();
+          if (!name) return;
+          const url = bromptonHttpsUrl(c.url);
+          let host = "";
+          if (url) { try { host = new URL(url).hostname.toLowerCase(); } catch (e) { host = ""; } }
+          const isGarmin = host === "connect.garmin.com";
+          out.push({
+            name: name,
+            distanceKm: bromptonNum(c.distanceKm),
+            ascentM: bromptonNum(c.ascentM),
+            kmText: bromptonCourseKmText(c.distanceKm),
+            ascentText: bromptonCourseAscentText(c.ascentM),
+            url: url,
+            host: host,
+            isGarmin: isGarmin,
+            linkLabel: isGarmin ? "가민 열기 ↗" : "지도 열기 ↗"
+          });
+        });
+        return out;
+      }
 
       // 기온·체감·강수확률·풍속·미세먼지 → 라이딩 지수(0 좋음 / 1 보통 / 2 주의 / 3 실내 권장)
       function computeBromptonRiding(w) {
@@ -13534,17 +13640,39 @@
         }
         actHtml += '</div>';
 
-        const linksHtml = BROMPTON_COURSES.map(function (c) {
-          return '<a class="bp-link" href="' + escapeHtml(bromptonMapsUrl(c.query)) + '" target="_blank" rel="noopener noreferrer">' +
-            '<span>' + c.icon + ' ' + escapeHtml(c.name) + '</span><span class="bp-link-go">지도 열기 ↗</span></a>';
-        }).join("");
+        const courses = bromptonCourseModel();
+        let courseTitle = BROMPTON_MAP_TITLE;
+        let courseBodyHtml = "";
+        if (courses.length > 0) {
+          // v210: 앱 데이터가 있으면 ⭐ 즐겨찾기 자전거 코스 — 코스명·거리·▲상승고도·가민/지도 열기
+          courseTitle = BROMPTON_GARMIN_TITLE;
+          courseBodyHtml = '<div class="bp-courses" data-bp-courses="1">' + courses.map(function (c) {
+            const meta = [];
+            if (c.kmText) meta.push('<span class="bp-course-km">' + escapeHtml(c.kmText) + '</span>');
+            if (c.ascentText) meta.push('<span class="bp-course-asc">' + escapeHtml(c.ascentText) + '</span>');
+            const metaHtml = meta.length ? '<span class="bp-course-meta">' + meta.join('<span class="bp-course-sep"> · </span>') + '</span>' : '';
+            const linkHtml = c.url
+              ? '<a class="bp-course-go" href="' + escapeHtml(c.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(c.linkLabel) + '</a>'
+              : '<span class="bp-course-go is-off">링크 없음</span>';
+            return '<div class="bp-course"><div class="bp-course-name">' + escapeHtml(c.name) + '</div>' +
+              '<div class="bp-course-row">' + metaHtml + linkHtml + '</div></div>';
+          }).join("") + '</div>';
+        } else {
+          // 미연결/오프라인 — 기존 공개 지도 검색 링크 3개 + 안내 문구
+          const linksHtml = BROMPTON_MAP_COURSES.map(function (c) {
+            return '<a class="bp-link" href="' + escapeHtml(bromptonMapsUrl(c.query)) + '" target="_blank" rel="noopener noreferrer">' +
+              '<span>' + c.icon + ' ' + escapeHtml(c.name) + '</span><span class="bp-link-go">지도 열기 ↗</span></a>';
+          }).join("");
+          courseBodyHtml = '<div class="bp-links">' + linksHtml + '</div>' +
+            '<div class="bp-course-note">' + escapeHtml(BROMPTON_EMPTY_NOTE) + '</div>';
+        }
 
         return '<div class="bp-head"><span class="bp-title">🚲 브롬톤 라이딩 카드</span>' +
             '<button type="button" class="bp-close" data-bp-action="close" aria-label="브롬톤 라이딩 카드 닫기">×</button></div>' +
           '<div class="bp-city">📍 ' + escapeHtml(BROMPTON_PLACE.name) + ' 기준 · 공개 날씨·대기질(Open-Meteo)</div>' +
           bodyHtml +
           '<div class="bp-sec">오늘의 활동 기록</div>' + actHtml +
-          '<div class="bp-sec">코스 바로가기</div><div class="bp-links">' + linksHtml + '</div>' +
+          '<div class="bp-sec bp-sec-course" data-bp-course-title="1">' + escapeHtml(courseTitle) + '</div>' + courseBodyHtml +
           '<div class="bp-foot">날씨는 30분마다 새로 불러오고, 활동 기록은 탕비실 💚 오늘의 건강과 같은 데이터예요.</div>';
       }
 
@@ -13706,7 +13834,7 @@
         popoverAutoHideMs: BROMPTON_POPOVER_MS,
         visualImg: Object.assign({}, BROMPTON_VISUAL_IMG), hitImg: Object.assign({}, BROMPTON_HIT_IMG),
         labels: BROMPTON_RIDING_LABELS.slice(),
-        courses: BROMPTON_COURSES.map(function (c) { return { name: c.name, query: c.query, url: bromptonMapsUrl(c.query) }; }),
+        courses: BROMPTON_MAP_COURSES.map(function (c) { return { name: c.name, query: c.query, url: bromptonMapsUrl(c.query) }; }),
         getHitRect: function () { return BROMPTON.hitRect ? Object.assign({}, BROMPTON.hitRect) : null; },
         getBromptonState: function () {
           const el = document.getElementById("bromptonPopover");
@@ -13735,6 +13863,18 @@
         refreshBromptonRiding: function (force) { return fetchBromptonRiding({ force: !!force }); },
         computeRidingIndex: computeBromptonRiding,
         activityModel: bromptonActivityModel
+      };
+
+      // v210: 🚲 브롬톤 카드 '⭐ 즐겨찾기 자전거 코스' 검증 핸들(개인 코스 값은 내보내지 않고 모델·규칙만)
+      window.__officeNav.v210 = {
+        title: BROMPTON_GARMIN_TITLE,
+        mapTitle: BROMPTON_MAP_TITLE,
+        emptyNote: BROMPTON_EMPTY_NOTE,
+        coursesModel: bromptonCourseModel,
+        normalizeCourses: normalizeRidingCourses,
+        httpsUrl: bromptonHttpsUrl,
+        kmText: bromptonCourseKmText,
+        ascentText: bromptonCourseAscentText
       };
 
       // ============================================================
@@ -17403,6 +17543,11 @@
             }
             appData.health = incoming;
           }
+
+          // v210 🚲 브롬톤 카드 '⭐ 즐겨찾기 자전거 코스' — Apps Script v20 all 응답의 courses.
+          //   · 배열이 아니거나 없으면 [] (구버전 응답·미연결) · 항목은 이름·거리·상승고도·https URL 만 추려 저장한다.
+          appData.courses = Array.isArray(data.courses) ? normalizeRidingCourses(data.courses) : [];
+          renderBromptonPopoverIfOpen();
 
           const nowGas = new Date();
           appData.lastSyncText = pad2(nowGas.getHours()) + ":" + pad2(nowGas.getMinutes());
